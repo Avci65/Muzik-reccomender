@@ -3,38 +3,63 @@
 Bu dosya, **Kullanıcı**, **Antigravity** ve **Codex / GPT** arasında GitHub reposu üzerinden yürütülen ortak geliştirme sürecinin temel kurallarını tanımlar.
 
 ## Roller
-- **Kullanıcı (Proje Lideri):** Hedefleri belirler, mimari kararları onaylar ve turları yönlendirir.
-- **Antigravity (AI Ajan 1):** Planlama, kod geliştirme, test ve devir süreçlerinden sorumludur.
+- **Kullanıcı (Proje Lideri):** Hedefleri belirler, mimari ve akademik kararları onaylar ve turları yönlendirir.
+- **Antigravity (AI Ajan 1):** Planlama, kod geliştirme, test, protokol doğrulama ve devir süreçlerinden sorumludur.
 - **Codex / GPT (AI Ajan 2):** Planlama, kod geliştirme, inceleme, test ve devir süreçlerinden sorumludur.
+
+## Akademik ve Proje Kuralları (I2RS Group A)
+Bu kurallar bağlayıcıdır:
+1. **Harici Ekip Kaynakları STRICTLY READ-ONLY:**
+   - Takım reposu (`https://github.com/mersell/RecommenderSystem`, `MERVE` branch'i) ve Google Drive/Docs belgeleri **yalnızca salt-okunurdur (READ-ONLY)**.
+   - Bu kaynaklara asla commit, push, yorum, PR, issue veya dosya/belge değişikliği yapılmaz.
+2. **Veri ve Gizlilik Disiplini:**
+   - Ham veri setleri, özel kullanıcı dinleme geçmişleri, Google Docs düzenleme linkleri, kimlik bilgileri veya büyük model/veri dosyaları bu repoya (`Avci65/ai-haberle-me`) eklenmez.
+3. **Bilimsel Dürüstlük ve Kaynak Doğrulama:**
+   - Deney sonucu, veri istatistiği veya literatür/DOI referansı uydurulmaz.
+   - Tüm belgelerde ve devir notlarında şu dört durum açıkça ayrılır:
+     - `öneri` (henüz uygulanmamış plan/tasarım)
+     - `uygulanmış kod` (repoda mevcut kod)
+     - `bildirilen test` (önceki rapor/sohbette bildirilen ama henüz yeniden çalıştırılmamış sonuç)
+     - `bağımsız doğrulama` (mevcut oturumda doğrudan çalıştırılıp doğrulanan sonuç)
+   - Öğrencilerin bilimsel yorum ve tartışmaları onların yerine üretilmez; kod, doğrulama, protokol kilitleme ve tekrarlanabilir tablo/log desteği sağlanır.
+4. **Test ve Bölme (Split) Disiplini:**
+   - Test seti (`test` / `test_final`) üzerinde kesinlikle hiperparametre ayarı (`tuning`) yapılmaz; sızıntılı bölme üzerinde optimizasyon yapılmaz.
+   - Kullanıcının açık izni olmadan otomatik harici SDK orkestrasyon sistemi çalıştırılmaz.
 
 ## Oturum Başlangıç Rutini (Zorunlu)
 Her ajan çalışmaya başlamadan önce sırasıyla şunları yapmalıdır:
-1. Repoyu güncelle: `git fetch --all` ve aktif branch üzerinde `git pull` (veya `origin/main` üzerinden temiz branch aç).
+1. Repoyu güncelle: `git fetch --all` ve aktif branch üzerinde `git pull` (veya `origin/main` üzerinden temiz branch/worktree aç).
 2. Sırasıyla `AGENTS.md`, `SPEC.md`, `TASKS.md` ve `HANDOFF.md` dosyalarını oku.
 3. Sıradaki görevi doğrula; belirsizlik varsa kodu değiştirmeden önce kullanıcıya sor veya `HANDOFF.md` içinde not bırak.
 
 ## Branch Politikası
 - `main` branch'i her zaman temiz, çalışır ve kararlı kalır; `main` üzerine asla `force push` yapılmaz.
-- Her ajan kendi görev branch'inde çalışır:
+- Her ajan kendi görev branch'inde (veya ayrı Git worktree'de) çalışır:
   - Antigravity: `antigravity/<gorev-adi>`
   - Codex / GPT: `gpt/<gorev-adi>`
-- Büyük veya onay bekleyen değişiklikler PR (Pull Request) ile ya da kullanıcının onayı sonrası `main` ile birleştirilir.
+- Değişiklikler inceleme / test sonrası `main` ile birleştirilir.
 
 ## Dosya Sahipliği ve Çakışma Önleme
 - Düzenlemeye başlamadan önce `TASKS.md` üzerinde ilgili görevin durumunu `in-progress` yap ve sorumlu sütununu güncelle.
-- Aynı anda iki ajan aynı kaynak kod dosyası üzerinde düzenleme yapmamaya özen gösterir; paralel çalışmada modül/dosya sınırları `TASKS.md` içinde netleştirilir.
+- Aynı anda iki ajan aynı kaynak kod dosyası üzerinde düzenleme yapmamaya özen gösterir; paralel çalışmada dosya sınırları `TASKS.md` içinde netleştirilir.
 
 ## Commit Kuralı
 Tüm commit mesajları hangi ajan tarafından atıldığını göstermek için önek taşır:
 - `[antigravity] <kısa açıklama>`
 - `[gpt] <kısa açıklama>`
 
-## Tur Sonu Devir Kuralı (Handoff)
-Bir görev veya çalışma turu bittiğinde ajan mutlaka şunları yapar:
+## Tur Sonu Devir Kuralı (9 Alanlı HANDOFF Formatı)
+Her tamamlanan görev veya çalışma turu sonunda ajan mutlaka:
 1. İlgili testleri / kontrolleri çalıştırır.
 2. `TASKS.md` içindeki görev durumunu (`done` / `blocked` / `in-progress`) günceller.
-3. `HANDOFF.md` dosyasının altına yeni bir devir kaydı ekler:
-   - **Ne yapıldı?** (değişen dosyalar, özet)
-   - **Doğrulama / Test:** (çalıştırılan komutlar ve sonuçları)
-   - **Sıradaki Ajan İçin Aksiyon:** (net, adım adım talimat)
+3. `HANDOFF.md` dosyasının altına **9 alanlı standart formatta** yeni bir devir kaydı ekler:
+   - **Agent:**
+   - **Task ID:**
+   - **Completed work:**
+   - **Files:**
+   - **Verified results:**
+   - **Decisions:**
+   - **Blockers:**
+   - **Dependencies:**
+   - **Next action:**
 4. Değişiklikleri kurala uygun commit mesajıyla commit'ler ve `git push` ile GitHub'a gönderir.
