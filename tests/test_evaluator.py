@@ -95,8 +95,9 @@ def test_eligible_mask_before_neg_inf_rq3_guard() -> None:
     # Missing-content eligible items tie at -inf -> "001_miss_a" (idx 4) before "002_miss_b" (idx 1).
     assert list(top3) == [2, 4, 1]
 
-    # Even if missing-content eligible item 1 had score 0.99 > valid item 2 score 0.0,
-    # two-tier key puts valid_content=True strictly ahead of valid_content=False.
+    # Even if missing-content eligible items have different high raw scores (0.99 vs 0.5),
+    # their scores MUST be ignored (-inf sentinel) so valid_content=True (score=0.0) ranks first
+    # and all missing-content items tie-break strictly by canonical_item_ids ascending.
     scores_unmasked = np.array([100.0, 0.99, 0.0, 50.0, 0.5], dtype=np.float64)
     top3_tiered = select_top_k_deterministic(
         scores=scores_unmasked,
@@ -105,7 +106,7 @@ def test_eligible_mask_before_neg_inf_rq3_guard() -> None:
         k=3,
         valid_content_mask=valid_content,
     )
-    assert list(top3_tiered) == [2, 1, 4]
+    assert list(top3_tiered) == [2, 4, 1]
 
 
 def test_short_list_handling_without_padding() -> None:
@@ -382,3 +383,59 @@ def test_evaluator_valid_content_batch_fn_and_all_empty_gt_and_full_warm_scores(
     assert res_warm["metrics"]["recall@1"] == pytest.approx(1.0)
     # User 0 had 0 in fit_history (0% discovery), User 1 had only 1 in fit_history (100% discovery)
     assert res_warm["metrics"]["discovery_proportion@1"] == pytest.approx(0.5)
+
+
+def test_memory_cap_batch_capping_float32_and_callback_sparse_json_guards(tmp_path: Path) -> None:
+    n_users, n_items = 5, 10
+    observed_batch_sizes: list[int] = []
+    observed_dtypes: list[np.dtype] = []
+
+    # 10 items * 4 bytes (float32) = 40 bytes/row; cap=80 bytes -> effective_batch_size == 2
+    def float32_score_fn(users: np.ndarray) -> np.ndarray:
+        observed_batch_sizes.append(len(users))
+        out = np.arange(n_items, dtype=np.float32)[None, :] + users[:, None].astype(np.float32)
+        observed_dtypes.append(out.dtype)
+        return out
+
+    # Include explicit zero in CSR fit & eval matrices; eliminate_zeros must drop explicit 0.0 entries
+    fit_csr = sp.csr_matrix(
+        ([1.0, 0.0, 1.0, 1.0, 1.0, 1.0], ([0, 0, 1, 2, 3, 4], [0, 9, 1, 2, 3, 4])),
+        shape=(n_users, n_items),
+    )
+    eval_csr = sp.csr_matrix(
+        ([1.0, 0.0, 1.0, 1.0, 1.0, 1.0], ([0, 0, 1, 2, 3, 4], [9, 8, 8, 8, 8, 8])),
+        shape=(n_users, n_items),
+    )
+    ev = BatchedFullCatalogEvaluator(
+        n_fit_users=n_users,
+        n_fit_items=n_items,
+        canonical_item_ids=np.arange(n_items, dtype=np.int64),
+        fit_history=fit_csr,
+        item_unique_listeners=np.ones(n_items, dtype=np.int64),
+        cutoffs=(2,),
+        batch_size=100,
+        mode="discovery",
+        max_score_buffer_bytes=80,
+    )
+    assert ev.effective_batch_size == 2
+    res = ev.evaluate(eval_csr, score_batch_fn=float32_score_fn)
+    assert observed_batch_sizes == [2, 2, 1]
+    assert all(dt == np.float32 for dt in observed_dtypes)
+    # Item 9 had explicit 0.0 in fit_csr for user 0, so it was eliminated and remains eligible & recommended
+    assert res["metrics"]["recall@2"] == pytest.approx(1.0)
+
+    # recommend_batch_fn guards: negative, out-of-range, and duplicate indices must raise ValueError
+    for bad_rec in ([-1, 2], [2, 10], [2, 2]):
+        with pytest.raises(ValueError):
+            ev.evaluate([{2}, set(), set(), set(), set()], recommend_batch_fn=lambda u, k, b=bad_rec: [np.array(b)])
+
+    # Exact zero-std guard on identical floating-point values across 5 seeds
+    identical = [{"ndcg@10": 0.1234567890123456} for _ in range(5)]
+    agg = aggregate_seed_metrics(identical)
+    assert agg["std"]["ndcg@10"] == 0.0
+
+    # write_run_bundle rejects NaN and empty manifest fields
+    with pytest.raises(ValueError):
+        write_run_bundle(tmp_path / "bad_nan", {}, {"run_id": "x"}, {"ndcg@10": float("nan")})
+    with pytest.raises(ValueError):
+        write_run_bundle(tmp_path / "bad_empty", {}, {"run_id": "  "}, {"ndcg@10": 0.1})
