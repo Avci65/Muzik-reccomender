@@ -151,7 +151,7 @@ $$c_{ui} = 1.0 + \alpha \cdot f(r_{ui})$$
 1. Gözlenen her $(u, i)$ ($r_{ui} > 0$) için CSR matrisine doğrudan tam güven değeri yazılır:
    $$C_{ui}^{\text{CSR}} = 1.0 + \alpha \cdot f(r_{ui}) \quad (\text{dtype}=\texttt{float32})$$
 2. Gözlenmeyen çiftler CSR matrisine **eklenmez** (`implicit` solver'da $c_{ui}=1.0, p_{ui}=0$ kalır).
-3. `implicit.cpu.als.AlternatingLeastSquares(factors=..., regularization=..., alpha=1.0, iterations=15, use_gpu=False, random_state=seed)` (veya genel factory çağrılıyorsa açıkça `use_gpu=False` zorlanarak) çağrılır ve `model.fit(C_csr)` çalıştırılır (`model.alpha` kesinlikle `1.0` sabitlenir; böylece ne `+1` kaybı ne de $\alpha^2$ çift-ölçeklemesi oluşur ve CUDA olan makinelerde sessiz GPU geçişi engellenir).
+3. Doğrudan `implicit.cpu.als.AlternatingLeastSquares(factors=..., regularization=..., alpha=1.0, iterations=15, random_state=seed)` çağrılır (ya da genel `implicit.als.AlternatingLeastSquares` factory'si kullanılıyorsa `use_gpu=False` verilir; CPU sınıfı kurucusu `use_gpu` parametresi almadığından doğrudan CPU importu ile verilir) ve `model.fit(C_csr)` çalıştırılır (`model.alpha` kesinlikle `1.0` sabitlenir; böylece ne `+1` kaybı ne de $\alpha^2$ çift-ölçeklemesi oluşur ve CUDA olan makinelerde sessiz GPU geçişi engellenir).
 4. Kullanılan `implicit` sürümü (`0.7.2`) ve `backend` (`cpu` / `gpu`) run manifest'e kaydedilir.
 5. `tests/test_als.py` içinde sentetik küçük matris üzerinde, `binary`, `raw` ve `log` varyantlarının her biri için solver'ın gözlenen çiftlerde tam olarak $c_{ui} = 1.0 + \alpha \cdot f(r_{ui})$ ve gözlenmeyen çiftlerde $c_{ui} = 1.0$ kullandığını doğrulayan **zorunlu birim testi** yazılacaktır.
 

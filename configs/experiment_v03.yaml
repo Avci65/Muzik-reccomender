@@ -175,8 +175,7 @@ models:
   rq1_implicit_als:
     library: "implicit.cpu.als.AlternatingLeastSquares"
     pinned_version: "0.7.2"
-    backend: "cpu" # cpu | gpu; recorded explicitly in run manifest
-    use_gpu: false # Explicitly enforce CPU backend even when CUDA is present
+    backend: "cpu" # Enforced via direct implicit.cpu.als import (do NOT pass use_gpu kwarg to CPU constructor; if using public factory, pass use_gpu=False)
     iterations: 15
     dtype: "float32"
     confidence_spec:
