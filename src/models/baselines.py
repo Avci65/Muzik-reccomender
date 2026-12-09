@@ -376,7 +376,7 @@ class SparseItemKNNBaseline:
         w_iu = self._build_item_feature_matrix(x_ui)
         w_ui = w_iu.T.tocsr()
 
-        worst_case_bytes_per_row = n_items * 8
+        worst_case_bytes_per_row = n_items * 8 + 8
         if worst_case_bytes_per_row + 8 > self.max_intermediate_bytes:
             raise ValueError(
                 f"Single item similarity row ({worst_case_bytes_per_row + 8} bytes worst-case) "

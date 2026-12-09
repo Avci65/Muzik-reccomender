@@ -555,12 +555,21 @@ def test_pre_coalesce_negative_coo_rejection_and_float32_overflow() -> None:
     with pytest.raises(ValueError, match="overflowed float32"):
         build_confidence_csr(overflow_conf, weighting="raw", alpha=10.0)
 
+    # Valid scipy.sparse.lil_array and dok_array must validate cleanly without TypeError
+    lil_arr = sp.lil_array((2, 3), dtype=np.float64)
+    lil_arr[0, 0] = 2.0
+    lil_arr[1, 2] = 4.0
+    assert build_confidence_csr(lil_arr, weighting="binary", alpha=5.0)[0, 0] == pytest.approx(6.0)
+    dok_arr = sp.dok_array((2, 3), dtype=np.float64)
+    dok_arr[0, 1] = 3.0
+    assert build_confidence_csr(dok_arr, weighting="raw", alpha=2.0)[0, 1] == pytest.approx(7.0)
+
 
 def test_sparse_item_knn_max_intermediate_bytes_capping() -> None:
     train_csr, _, _, _ = _make_synthetic_dataset()
     n_items = train_csr.shape[1]
 
-    # Budget allows ~2 rows per batch (n_items=16 -> 128 bytes/row; 2*128 + 8 = 264 bytes)
+    # Budget allows 2 rows per batch (n_items=16 -> 136 bytes/row; 2*136 + 8 = 280 bytes)
     knn_capped = SparseItemKNNBaseline(
         k=3,
         weighting="log1p",
@@ -570,6 +579,11 @@ def test_sparse_item_knn_max_intermediate_bytes_capping() -> None:
     ).fit(train_csr)
     assert knn_capped.effective_item_batch_size == 2
     assert knn_capped.get_metadata()["hyperparams"]["effective_item_batch_size"] == 2
+
+    # Tiny dense overlap at 80 bytes cap (n_items=3 -> worst_case=32/row -> batch=2) must succeed
+    tiny = sp.csr_matrix([[1.0, 1.0, 1.0]])
+    knn_tiny = SparseItemKNNBaseline(k=2, item_batch_size=512, max_intermediate_bytes=80).fit(tiny)
+    assert knn_tiny.effective_item_batch_size == 2
 
     knn_uncapped = SparseItemKNNBaseline(
         k=3,
@@ -583,10 +597,10 @@ def test_sparse_item_knn_max_intermediate_bytes_capping() -> None:
         atol=1e-7,
     )
 
-    # Budget smaller than a single worst-case row (n_items * 8 + 8) must fail loudly
+    # Budget smaller than a single worst-case row (n_items * 8 + 16) must fail loudly
     with pytest.raises(ValueError, match="max_intermediate_bytes"):
         SparseItemKNNBaseline(
             k=3,
             item_batch_size=512,
-            max_intermediate_bytes=n_items * 8,
+            max_intermediate_bytes=n_items * 8 + 8,
         ).fit(train_csr)

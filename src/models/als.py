@@ -40,12 +40,13 @@ def validate_nonneg_csr(play_counts_csr: sp.spmatrix, name: str = "play_counts_c
 
     # Validate raw entries BEFORE .tocsr()/.sum_duplicates() so cancelling duplicates (+2, -1)
     # in COO or other sparse formats cannot silently coalesce before rejection.
-    if isinstance(play_counts_csr, sp.dok_matrix):
+    fmt = getattr(play_counts_csr, "format", None)
+    if fmt == "dok":
         raw_vals = np.fromiter(play_counts_csr.values(), dtype=np.float64)
         _check_array_nonneg_finite(raw_vals, name, "raw entries")
-    elif isinstance(play_counts_csr, sp.lil_matrix):
+    elif fmt == "lil":
         for row_vals in play_counts_csr.data:
-            if row_vals:
+            if len(row_vals):
                 _check_array_nonneg_finite(np.asarray(row_vals, dtype=np.float64), name, "raw entries")
     elif hasattr(play_counts_csr, "data"):
         _check_array_nonneg_finite(np.asarray(play_counts_csr.data), name, "raw entries")
