@@ -12,7 +12,7 @@ Durum değerleri: `todo` | `in-progress` | `done` | `blocked`
 ## v0.3 Geliştirme ve Doğrulama Planı (Hedef: 15 Aralık 2026)
 | ID | Öncelik | Görev | Sorumlu | Durum | Branch / Bağımlılık |
 | :--- | :---: | :--- | :--- | :---: | :--- |
-| `T-004` | `P0` | `mersell/RecommenderSystem` (`MERVE` branch) **READ-ONLY** denetimi: commit/dosya envanteri, `v2` split kodları ve `results_v2_*.json` ile `I2RS_v0.2.pdf` tutarsızlıklarının kontrolü (`docs/P0_REPO_AUDIT_AND_GAP_ANALYSIS.md`) | `gpt` | `todo` | `gpt/p0-audit-gap-analysis` |
+| `T-004` | `P0` | `mersell/RecommenderSystem` (`MERVE` branch) **READ-ONLY** denetimi: commit/dosya envanteri, `v2` split kodları ve `results_v2_*.json` ile `I2RS_v0.2.pdf` tutarsızlıklarının kontrolü (`docs/P0_REPO_AUDIT_AND_GAP_ANALYSIS.md`) | `gpt` | `done` | `gpt/p0-audit-gap-analysis` |
 | `T-005` | `P0` | v0.3 deney protokolü ve kilitlenmemiş parametre taslağı (`docs/EXPERIMENT_PROTOCOL_v03.md`, `configs/experiment_v03.yaml`): normalizasyon, fallback, aday kümeleri, metrikler, eşit tuning bütçesi, hesaplama fizibilite planı | `antigravity` | `todo` | `antigravity/p0-experiment-protocol` |
 | `T-006` | `P0` | Çapraz P0 incelemesi ve açık kararların ekip/kullanıcı tarafından kilitlenmesi (LFM RQ4 kapsamı, `τ_u`/`H_u`, RQ3/RQ4 formül ayrıntıları, hiperparametre ızgarası) | `kullanıcı + ortak` | `todo` | `T-004`, `T-005` sonrası |
 | `T-007` | `P0` | Salt-okunur split & veri denetleyicisi (`src/verify_splits.py` + `tests/test_verify_splits.py`): ayrık olay ID'leri, kronoloji/tie, `train-only k=5`, `warm` uygunluk, benzersiz çift sayısı, `trainval` yeniden filtreleme | `gpt` | `todo` | `T-006` sonrası (`gpt/p0-split-verifier`) |

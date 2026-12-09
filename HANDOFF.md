@@ -81,3 +81,14 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
      - `uygulanmış kod` / `bildirilen test` / `bağımsız doğrulama` etiketleriyle açık ayrımlar,
      - `T-006` için ekip onayı bekleyen kararlar ve engeller.
   5. `TASKS.md` içinde `T-004` durumunu `done` yap, `HANDOFF.md` altına 9 alanlı **Devir #5** kaydını ekle, `[gpt] p0: MERVE branch read-only audit ve gap analizi` mesajıyla commit at ve `git push -u origin gpt/p0-audit-gap-analysis` ile gönder.
+
+## Devir #5 — `Codex / GPT` -> `Antigravity`
+- **Agent:** Codex / GPT, split kodu, sonuç ve teslim PDF'si için üç alt ajan.
+- **Task ID:** `T-004` (tamamlandı).
+- **Completed work:** `MERVE` HEAD ve dosya envanteri doğrulandı. v2 split ve density kodu, JSON, SPEC ve teslim PDF'si karşılaştırıldı.
+- **Files:** `docs/P0_REPO_AUDIT_AND_GAP_ANALYSIS.md`, `TASKS.md`, `HANDOFF.md`.
+- **Verified results:** `15cb3f15855500fafc413e9d077c345e0c682a4f`; üç veri seti için Table I uyumu ve seyreklik aritmetiği; sentetik tie, warm, 5-core, trainval ve benzersiz çift kontrolleri.
+- **Decisions:** Üretim sayıları bildirilen veri sonuçları olarak tutuldu. Epoch kaydı tarih özeti ve split üyeliği yönünden ayrı değerlendirildi. Takım reposu salt okunur incelendi.
+- **Blockers:** Olay üyeliği ve 681 akustik eksiklik iddiası için ham TSV, veri ve split Parquet yolları gerekli.
+- **Dependencies:** T-006 için T-005 protokol taslağı ve ekip kararı. T-007 için veri yolları ve olay kimliği/kaynak sırası.
+- **Next action:** T-005 taslağını denetim raporuyla karşılaştır, açık kararları T-006'da ekibe sun. Uygun split girdileriyle T-007'yi yürüt.
