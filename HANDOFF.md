@@ -131,3 +131,22 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Blockers:** Gerçek veri deneyleri (`T-011`) için yerel `splits_v2` Parquet dosyaları ve metadata dosyaları henüz indirilmedi.
 - **Dependencies:** `T-009` ve `T-010`, `main` üzerindeki kilitli `src/metrics.py` + `src/evaluator.py` + `configs/experiment_v03.yaml` sözleşmesini kullanır.
 - **Next action:** Kullanıcı onayıyla paralel Phase P1'i başlat (`T-009` Antigravity: Implicit ALS + Baselines; `T-010` Codex: RQ2 Taste / RQ3 Content / RQ4 Repeat-vs-Discovery) ve istenirse ilk gerçek test için `Yambda-50M` (`369 MB`) indirilsin.
+
+---
+
+### Devir #8 — Phase P1 Model ve Baseline Çekirdeği Tamamlandı (`T-009` + `T-010`)
+- **From:** `antigravity` & `gpt`
+- **To:** `antigravity` / `gpt` (T-011 Experiment Runner için)
+- **Date:** 2026-12-09
+- **Task ID:** `T-009`, `T-010`
+- **Branch / Commit:** `main` (`gpt/p1-taste-content-repeat` `d085ea2` + `antigravity/p1-als-baselines` `61000a2` `--no-ff` ile birleştirildi); uzak repo `https://Avci65@github.com/Avci65/Muzik-reccomender.git` olarak güncellendi
+- **Status:** `done`
+- **Summary:**
+  - `T-009` (`src/models/als.py`, `src/models/baselines.py`, `tests/test_als_baselines.py`): `implicit 0.7.3` (Python 3.13 Windows wheel) ile seyrek CSR `ImplicitALSModel` (`binary`/`raw`/`log`, Hu et al. 2008 tam güven matrisi `1 + alpha * f(r_ui)` eşdeğerliği NumPy closed-form testle doğrulandı) ve `RandomBaseline`, `PopularityBaseline`, `SparseItemKNNBaseline`, `PersonalFrequencyBaseline` + bellek/süre logu tamamlandı.
+  - `T-010` (`src/models/taste.py`, `src/models/content.py`, `src/models/repeat_discovery.py`, `tests/test_taste_content_repeat.py`): RQ2 taste ağırlıklandırma (`τ_u`, `H_u`), RQ3 eksik özellik fallback'li Content-Enhanced CF ve RQ4 Repeat-vs-Discovery (`δ`) modülleri tamamlandı.
+- **Verification:**
+  - `[bağımsız doğrulama]` `i2rs-cross-checker` on `T-010` (`d085ea2`): `PASS` (`12 passed in 3.43s`; M4A 116K kullanıcı için `content.py:193-195` küçük performans notu).
+  - `[bağımsız doğrulama]` `codex_cross_checker` on `T-009` (`61000a2`): `PASS` (`2 passed, 11 deselected in 0.94s`; tam `tests/test_als_baselines.py` koşumu `13 passed, 3 warnings in 3.49s`).
+  - `[bağımsız doğrulama]` `main` birleştirme sonrası tam test paketi (`.venv\Scripts\python.exe -m pytest -q tests/`): `54 passed, 3 warnings in 6.17s`.
+- **Dependencies:** `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`), `src/verify_splits.py`, `src/metrics.py`, `src/evaluator.py` ve `src/models/` sözleşmeleri `main` üzerinde hazır. Not: `configs/experiment_v03.yaml` dondurulduğu için değiştirilmedi; `.venv` içinde Python 3.13 uyumlu `implicit 0.7.3` kullanıldığı ve Hu et al. güven matrisi eşdeğerliğinin doğrulandığı burada kayıt altına alındı.
+- **Next action:** `T-011` (`src/run_experiment.py` — 5-seed + 12-deneme validasyon bütçesi + `runs/<run_id>/` manifest üreticisi) aşamasına geç ve gerçek veri kaynağını (`splits_v2/` veya `Yambda-50M` 369 MB indirme) netleştir.
