@@ -113,3 +113,21 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Next action:**
   - **Codex (`T-007`):** `gpt/p0-split-verifier` dalında `src/verify_splits.py` + `tests/test_verify_splits.py` yaz ve `pytest` çalıştır.
   - **Antigravity (`T-008`):** `antigravity/p0-eval-engine` dalında `src/metrics.py`, `src/evaluator.py` + `tests/test_evaluator.py` yaz ve `pytest` çalıştır.
+
+---
+
+## Devir #7 — `Antigravity & Codex / GPT` -> `Phase P1 (T-009 & T-010)`
+- **Agent:** `Antigravity (Koordinatör)` + `Codex / GPT` (`dataset_auditor`, `codex_cross_checker`) + `Antigravity Alt Ajanları` (`i2rs-eval-protocol`, `i2rs-cross-checker`)
+- **Task ID:** `T-007` & `T-008` (tamamlandı ve `main`'e birleştirildi — Phase P0 %100 tamam)
+- **Completed work:**
+  - **T-007 (`gpt/p0-split-verifier`, `619cbc4`):** 5 `splits_v2` Parquet dosyası için salt-okunur tam kolon doğrulayıcı (`src/verify_splits.py`) + Arrow dictionary, kronoloji, `k=5`, `warm`, `trainval`, `1970-01-01` ve LFM akustik / M4A artist denetimleri yazıldı.
+  - **T-008 (`antigravity/p0-eval-engine`, `8746553`):** `src/metrics.py`, `src/evaluator.py` (`BatchedFullCatalogEvaluator`, `select_top_k_deterministic`, `write_run_bundle`) ve `tests/test_evaluator.py` yazıldı; çapraz denetim sonrası RQ3 `-inf` tie-break, `512 MiB` sıkı tampon sınırı, tamsayı `dtype.kind` ve `uint64` taşma korumaları eklendi.
+  - Her iki dal `main` ile birleştirildi; `TASKS.md` ve `HANDOFF.md` güncellendi.
+- **Files:** `src/verify_splits.py`, `tests/test_verify_splits.py`, `src/metrics.py`, `src/evaluator.py`, `tests/test_evaluator.py`, `TASKS.md`, `HANDOFF.md`
+- **Verified results:**
+  - `[bağımsız doğrulama]` `main` üzerinde `.venv\Scripts\python.exe -m pytest -q tests/` -> **`29 passed in 3.68s`** (17 `verify_splits` + 12 `evaluator`).
+  - `[bağımsız doğrulama]` `i2rs-cross-checker` (`T-007`): `PASS_WITH_NOTES` (0 engelleyici hata); `codex_cross_checker` (`T-008`): `PASS`.
+- **Decisions:** Phase P0 (`T-001`..`T-008`) eksiksiz kapatıldı; sıradaki aşama olan Phase P1'de `T-009` (`antigravity/p1-als-baselines`) ve `T-010` (`gpt/p1-taste-content-repeat`) paralel yürütülecektir.
+- **Blockers:** Gerçek veri deneyleri (`T-011`) için yerel `splits_v2` Parquet dosyaları ve metadata dosyaları henüz indirilmedi.
+- **Dependencies:** `T-009` ve `T-010`, `main` üzerindeki kilitli `src/metrics.py` + `src/evaluator.py` + `configs/experiment_v03.yaml` sözleşmesini kullanır.
+- **Next action:** Kullanıcı onayıyla paralel Phase P1'i başlat (`T-009` Antigravity: Implicit ALS + Baselines; `T-010` Codex: RQ2 Taste / RQ3 Content / RQ4 Repeat-vs-Discovery) ve istenirse ilk gerçek test için `Yambda-50M` (`369 MB`) indirilsin.
