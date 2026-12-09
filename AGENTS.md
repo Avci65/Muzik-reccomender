@@ -70,6 +70,7 @@ Tek koordinatör akışında her iki motorun kendi uzman alt ajanları bulunur v
   - `i2rs-eval-protocol` (Agent 05): Deney protokolü, metrikler ve tam katalog yığınlı değerlendirme motoru.
   - `i2rs-als-baselines` (Agent 07): Seyrek CSR Implicit ALS ve baseline modelleri.
   - `i2rs-cross-checker` (Agent 06 + QA): Salt-okunur bağımsız denetçi (Codex çıktıları ve referans kod karşılaştırması).
+  - `merve-repo-watcher`: Yalnızca `mersell/RecommenderSystem` (`main` + `MERVE`) commit'lerini ve JSON çıktılarını izleyen salt-okunur ajan.
 - **Codex CLI Özel Alt Ajanları (`.codex/agents/*.toml`):**
   - `dataset_auditor` (Agents 02/03/04): `MERVE` dalı READ-ONLY kod/JSON denetimi ve split doğrulama script'i.
   - `hybrid_diversity_eng` (Agent 08): RQ2 taste-aware, RQ3 content CF, RQ4 repeat-vs-discovery ve demo round-robin modülleri.
