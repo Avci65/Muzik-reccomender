@@ -1,52 +1,134 @@
-# T-004 — MERVE v2 kod ve sonuç denetimi
+# P0 — MERVE repo denetimi ve açık kararlar
 
-## Kapsam ve kanıt düzeyi
+[bagimsiz dogrulama] T-004 kapsamında yerel MERVE klonu, `SPEC.md` §§3–7 ve yerel `I2RS_v0.2.pdf` (özellikle §III-B, §III-D ve Table I) karşılaştırıldı. Git ağacı, kaynak kod, JSON aritmetiği ve erişilebilen Zenodo kaydı doğrudan denetlendi. Yerel klonda Parquet yoktu. Gerçek olay satırlarının, split üyeliğinin ve akustik değerlerin doğrulanması T-007 ve kaynak veri erişimine bağlı.
 
-- **Bağımsız doğrulama:** Salt okunur klonda `MERVE` HEAD'i `15cb3f15855500fafc413e9d077c345e0c682a4f` olarak doğrulandı. Teslim edilen yedi sayfalık `I2RS_v0.2.pdf` (SHA-256 `e702a0aa46e59449f8475b9bd15046b08c276c5397178c11b69248dabb387eeb`) ve koordinasyon reposundaki `SPEC.md` karşılaştırıldı. Aşağıdaki kod referansları bu commit'e aittir.
-- **Uygulanmış kod** etiketi commit'teki davranışı, **bildirilen test** etiketi rapordaki ve JSON'daki veri çalıştırmalarını, **bağımsız doğrulama** etiketi bu denetimin kaynak karşılaştırmalarını, aritmetik kontrollerini ve sentetik çalıştırmalarını belirtir. **Öneri** etiketli maddeler ekip kararını veya ilerideki doğrulamayı gerektirir.
+- `[uygulanmis kod]` kaynakta okunan davranışı gösterir.
+- `[bildirilen test]` daha önce üretilmiş veri sonucu veya rapor iddiasını gösterir.
+- `[bagimsiz dogrulama]` bu oturumda yapılan kaynak, metadata veya hesap kontrolünü gösterir.
+- `[oneri]` ekip kararı ya da sonraki doğrulama adımını gösterir.
 
-## Dosya envanteri
+## 1. Yerel referans ve tam dosya envanteri
 
-`git ls-tree -r --name-only HEAD` çıktısında 35 dosya var:
+[bagimsiz dogrulama] `_readonly_refs/RecommenderSystem_MERVE` üzerinde yerel `HEAD`, `MERVE` ve yerel `origin/MERVE` referansı `15cb3f15855500fafc413e9d077c345e0c682a4f` noktasındaydı. Commit başlığı *Update README for splits_v2; add density/long-tail script and figures*. Salt okunur `git ls-tree -r --name-only HEAD` aşağıdaki 35 izlenen dosyayı verdi.
 
-| Tür | Dosyalar |
-| --- | --- |
-| Doküman ve ayar (3) | `README.md`, `DATA_SUMMARY.md`, `.gitignore` |
-| v2 boru hattı (2) | `make_splits_v2.py`, `density_and_longtail_v2.py` |
-| Hazırlık ve önceki analiz (10) | `analysis_common.py`, `analyze_lfm.py`, `analyze_m4a_count.py`, `analyze_m4a_ts.py`, `analyze_yambda.py`, `coverage_m4a.py`, `m4a_ts_dates.py`, `make_splits.py`, `prep_m4a.py`, `split_eval.py` |
-| v2 sonuçları (4) | `results_v2_density.json`, `results_v2_music4all_onion.json`, `results_v2_lfm_beyms.json`, `results_v2_yambda.json` |
-| Önceki sonuçlar (12) | `results_final_split_{lfm_beyms,music4all_onion,yambda}.json`, `results_split_{lfm,m4a,yambda}.json`, `results_lfm.json`, `results_m4a_{count,coverage,dates,ts}.json`, `results_yambda.json` |
-| Grafik (4) | `figures/longtail_{comparison,lfmbeyms,music4all,yambda}.png` |
+```text
+.gitignore
+DATA_SUMMARY.md
+README.md
+analysis_common.py
+analyze_lfm.py
+analyze_m4a_count.py
+analyze_m4a_ts.py
+analyze_yambda.py
+coverage_m4a.py
+density_and_longtail_v2.py
+figures/longtail_comparison.png
+figures/longtail_lfmbeyms.png
+figures/longtail_music4all.png
+figures/longtail_yambda.png
+m4a_ts_dates.py
+make_splits.py
+make_splits_v2.py
+prep_m4a.py
+results_final_split_lfm_beyms.json
+results_final_split_music4all_onion.json
+results_final_split_yambda.json
+results_lfm.json
+results_m4a_count.json
+results_m4a_coverage.json
+results_m4a_dates.json
+results_m4a_ts.json
+results_split_lfm.json
+results_split_m4a.json
+results_split_yambda.json
+results_v2_density.json
+results_v2_lfm_beyms.json
+results_v2_music4all_onion.json
+results_v2_yambda.json
+results_yambda.json
+split_eval.py
+```
 
-Bu envanter hazırlık, split ve EDA çıktılarını kapsıyor. ALS eğitimi veya RQ metrik sonuçları bu commit envanterinde yer almıyor. PDF s. 6 da v0.2 aşamasında öneri modeli eğitimi/değerlendirmesi yapılmadığını bildiriyor.
+## 2. Split ve density davranışı
 
-## Split ve istatistik uygulaması
+- [uygulanmis kod] `make_splits_v2.py:17–65` her kullanıcıyı tek aralıkta tutar. Artan kaynak satır indeksleri üzerinde stable `np.lexsort((T[idx], U[idx]))` kullanıcıyı birincil, timestamp'i ikincil anahtar yapar. Aynı kullanıcının eşit zamanlı olaylarında kaynak sırası korunur. Son `n // 5` olay `test`, kalan havuzun son `(n - n_test) // 10` olayı `val`. Eşit timestamp grubu sınırda bölünebilir. Küçük geçmişlerde floor nedeniyle holdout boş olabilir.
+- [uygulanmis kod] `make_splits_v2.py:68–114` her iterasyonda yalnızca aktif maskenin olaylarını `np.bincount` ile sayar. User ve item sayıları en az 5 olana kadar satırları eler ve sabit noktaya ulaşır. Tekrarlı user–item olayları sayılır. `train` için giriş `lab == 0`. `val` ve `test`, her iki kimlik filtrelenmiş `train` içinde bulunduğunda tutulur. Pozitif sayım kontrolü bu aşamada yeterlidir çünkü fit maskesi zaten k-core sabit noktasındadır.
+- [uygulanmis kod] `trainval` ham `lab <= 1` üzerinde ayrı bir k-core çalıştırır. `test_final` ham `lab == 2` olaylarından ve `trainval` üyeliğinden oluşturulur. Bu akış `SPEC.md` §4'ün ham `train + validation` şartını karşılar ve PDF §III-D'deki final fit adımını somutlaştırır. Kodun maskeleri birlikte üretmesi hiperparametre seçimi içermez.
+- [uygulanmis kod] `make_splits.py:13–41,59–80` önce tüm olay havuzunda `split_eval.kcore_mask` çalıştırır, ardından stable `np.lexsort` ve son `n // 5` ile ikiye böler. Sadece cold item test satırları çıkarılır. Gelecekteki olaylar k-core üyeliğini etkileyebildiği için bu legacy akış, v2 train-only protokolüyle uyuşmaz.
+- [uygulanmis kod] `analysis_common.py:11–45` kendisine verilen havuzda iteratif event-based k-core çalıştıran EDA yardımcısıdır. `basic_stats().density` olay sayısını aktif user × item sayısına böler. `unique_pairs()` paketlenmiş kimliklerden ayrı bir çift sayısı üretir. Table I unique-pair sparsity için bu `density` alanı kullanılmamalı.
+- [uygulanmis kod] `density_and_longtail_v2.py:14–43,46–79` `trainval` ve `test_final` için `user_id` / `item_id` sütunlarını batch olarak tarar. String/dictionary item kodlarını dosya boyunca eşler, 64-bit user–item anahtarlarını batch içinde ve sonrasında tekilleştirir. `density_pct = 100 * unique_pairs / (users * items)`, `sparsity_pct = 100 - density_pct`. `test_final` paydası o dosyada görülen kullanıcı ve parçalardan gelir. Table I paydası `trainval` kataloğudur. Long-tail sıralaması `train` üzerindeki olay sayımıdır. Boş girdiler ve negatif kimlikler için koruma eksik. Batch tekilleştirmeden sonra bütün anahtar dizileri birleştirildiği için peak RAM ayrıca ölçülmeli.
 
-| Denetim | Uygulanmış kod ve rapor karşılaştırması |
-| --- | --- |
-| Kronoloji ve eşit zaman | `make_splits_v2.py:31–64` özgün satır indekslerini artan sırayla toplar, stabil `lexsort` ile kullanıcı/zaman sıralar. Eşit zaman damgası özgün girdi sırasını korur ve bir eşit zaman grubu sınırı aşabilir. Test sayısı `n // 5`, val sayısı `(n - n_test) // 10`. PDF III-D'deki yaklaşık %72/%8/%20 ve kullanıcı bazlı kronoloji ile uyumlu. Farklı kullanıcılar arasında global kronoloji sağlanmaz. |
-| Olay bazlı `k=5` | `make_splits_v2.py:68–84,94–100` eğitim maskesinde kullanıcı ve parça için olayları sayar, ikisi de eşiği karşılayana dek filtreyi yineler. Tekrar dinlemeler ayrı olaylardır. PDF III-D ve SPEC §4 ile uyumlu. |
-| Warm temizleme ve final fit | `make_splits_v2.py:87–113` val/test için filtreli train kataloğunu kullanır. `trainval` ham train ve val (`lab <= 1`) üzerinden yeniden `k=5` uygular ve `test_final` bu katalogla temizlenir. PDF III-D birleşim ve yeniden filtrelemeyi bildiriyor. Ham havuz ayrıntısı SPEC §4 ve kodda açık. |
-| Seyreklik ve long-tail | `density_and_longtail_v2.py:14–43` trainval/test_final için benzersiz kullanıcı-parça çiftlerini batch içinde ve batch'ler arasında tekilleştirir. Payda her split'in aktif kullanıcı × parça sayısıdır. `46–64` long-tail eğrilerini filtreli train olay sayısından üretir. Table I seyreklik sütunu trainval'e aittir. |
-| Üretim denetimi boşlukları | `make_splits_v2.py:124–142` Parquet'e yalnızca kullanıcı, parça ve zaman yazar ve satır sayısını kontrol eder. Aynı üçlüye sahip olayların kimliğini ve kaynak tie sırasını çıktıdan tekil olarak kanıtlamak için olay ID'si veya kaynak sırası manifesti gerekir. Ayrıklık her protokol grubunda ayrı kontrol edilmeli: train/val/test ve trainval/test_final. `109` boş fit'te, density `37–42` boş girdide hata verebilir. Paketlenmiş çift anahtarı ayrıca parça ID'sinin negatif olmamasına dayanır. |
+## 3. Music4All-Onion ve LFM-BeyMS veri kontrolleri
 
-**Bağımsız doğrulama:** Mevcut NumPy split fonksiyonları AST ile ayrıştırılarak sentetik olaylarda çalıştırıldı. 13 olaylık örnekte beklenen sıralı olay indeksleri train `4..9`, val boş, test `[12]`, trainval `0..10` ve test_final `[11,12]` olarak eşleşti. Bu örnek eşit zaman sırasını, tekrar olay sayımını ve final katalogla warm üyeliğinin değiştiğini gösterdi. Ayrı 10 olaylık örnekte iteratif eleme `1,4,0` olay çıkardı. İki sentetik batch'te 5 olay ve 3 benzersiz çift, 2 × 2 katalog için %75 yoğunluk ve %25 seyreklik verdi. Ham veri ve üretim Parquet'leri bu çalıştırmalara dahil edilmedi.
+[bildirilen test] Dalın önceki denetim kaydı (`4a6e86cc4133966727989ac729d1dc0e5bd7f40e`) sentetik NumPy yürütmelerinde 13 olay için beklenen split indekslerini, 10 olay için `1,4,0` k-core eleme dizisini ve 5 olay / 3 unique pair için %75 density sonucunu bildirir. Bu oturumda bu sentetik yürütmeler tekrarlanmadı.
 
-## Table I ve LFM warm oranları
+### Music4All timestamp ve read-back
 
-**Bağımsız doğrulama:** PDF s. 5 Table I değerleri, SPEC §3, üç `results_v2_<dataset>.json` ve `results_v2_density.json` ile karşılaştırıldı. `100 × (1 − unique_pairs / (users × items))` formülü JSON değerlerinden yeniden hesaplandı. Aşağıdaki sayılar **bildirilen test** artefaktlarından gelir.
+- [bildirilen test] `results_m4a_dates.json` içinde `total_rows = 252984396`, `rows_1970_01_01 = 1`, `rows_year_1970 = 1`, `examples_1970 = ["1970-01-01 01:00:36"]`, `min_excluding_1970 = "2005-02-14 01:07:46"`. PDF §III-B anomalinin dışlandığını söyler. `DATA_SUMMARY.md:224` manuel silinmediğini ve en eski olay olarak train tarafına atandığını bildirir.
+- [uygulanmis kod] `m4a_ts_dates.py:19–35` 1970'i yalnızca tarih özeti için dışlar. `prep_m4a.py:5–27` bütün satırları `tmp_m4a/{u,i,t}.npy` dizilerine yazar ve toplamı 252.984.396 olarak kontrol eder. `make_splits_v2.py:149–155` dizileri `mmap_mode='r'` ile ve `tmp_m4a/tracks.csv` içindeki `track_id` eşlemesiyle okur. Tarih filtresi uygulamaz. [bagimsiz dogrulama] `results_v2_music4all_onion.json.rows_raw` tarih raporunun toplamıyla aynı. Anomali split girişinde tutulur. Kaynak saatinin timezone-naive epoch saniyesi karşılığı 3636 olduğu için `timestamp == 0` kontrolü bu olayı yakalamaz. Olayın filtrelenmiş `train` veya `trainval` dosyasında bulunup bulunmadığı, user/item k-core sonrası ham satıra bağlanmadan belirlenemez.
+- [uygulanmis kod] `make_splits_v2.py:117–145` `splits_v2/{train,val,test,trainval,test_final}_<ds>.parquet` dosyalarını `zstd` ile yazar. `<ds>` değerleri `music4all_onion`, `lfm_beyms`, `yambda`. Arrow şeması `user_id: int64`, `timestamp: int64`, Music4All için `item_id: dictionary<int32, string>`, diğerleri için `item_id: int64`. Music4All timestamp prep kodunda epoch saniyesine çevrilir. LFM epoch saniyesi, Yambda göreli 5 saniyelik birimdir. Music4All kullanıcı ID'si prep girdisinden gelir. LFM `events.csv` (`user_id`, `track_id`, `timestamp`) ve Yambda `data/yambda/listens.parquet` (`uid`, `item_id`, `timestamp`) için çıktı raw ID'leri geri yazar. `event_id`, `source_row` ve `artist_id` şemada yok.
+- [uygulanmis kod] Writer kapandıktan sonra beş dosyada sadece footer `metadata.num_rows` kontrol edilir ve `bytes` kaydedilir. [bildirilen test] Density JSON, Music4All `trainval` ve `test_final` için iki kimlik sütununun, `train_longtail` için train item sütununun tarandığını bildirir. [bagimsiz dogrulama] Beş dosyada bütün kolonları kapsayan **full read-back** kanıtı yok. Özellikle `val`, `test`, timestamp, eşit timestamp sınırları ve event-level ayrıklık doğrulaması açık.
+- [oneri] T-007 bu beş dosyayı batch olarak okuyup `item_id` değerlerini dictionary indeksinden bağımsız çözmeli. Kronoloji ve olay ayrıklığı için aynı girdiye bağlı immutable source row ordinal veya sidecar mapping gerekli. Üç sütunun birebir aynı olabildiği tekrar olayları multiset olarak ele alınmalı. `trainval` ile `train` ve `test_final` ile `test` arasındaki beklenen örtüşme fit aşamalarına göre değerlendirilmelidir.
 
-| Veri seti | Trainval kullanıcı | Trainval parça | Trainval olay | Test_final olay | Trainval benzersiz çift | Seyreklik |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Music4All-Onion | 116,322 | 56,387 | 202,427,348 | 50,537,415 | 41,706,397 | %99,36 |
-| LFM-BeyMS | 4,148 | 393,374 | 12,316,779 | 2,786,237 | 3,698,454 | %99,77 |
-| Yambda-50M | 9,232 | 311,822 | 36,385,671 | 8,847,758 | 10,510,120 | %99,63 |
+### LFM akustik kapsamı ve warm-start
 
-LFM warm temizleme oranları val `203620/1333331` (%15,27), test `629417/3335815` (%18,87), test_final `549578/3335815` (%16,48). PDF'deki tek ondalıklı yüzdelerle eşleşiyor. Trainval olay sayıları filtreli train ve val toplamını sırasıyla 10.978, 159.336 ve 110.064 olay aşıyor. Bu sayılar yeniden filtrelemeyle uyumlu. Gerçek olay üyeliği, tie sırası ve Parquet satırları için veri düzeyinde doğrulama gerekiyor.
+- [bildirilen test] PDF §III-B, 1.084.922 interaction track içinde 681 track'in 11 acoustic feature alanından bazılarında eksik değer bildirir. `DATA_SUMMARY.md:215` tüm acoustic feature dosyasında en az bir boş değer içeren 3.595 satır bildirir ve bu satırların interaction alt kümesiyle kesişiminin sayılmadığını belirtir.
+- [uygulanmis kod] `analyze_lfm.py:17–30`, `creation/acoustic_features_lfm_id.tsv` dosyasında sadece `track_id` küme kesişimiyle kapsamı hesaplar. [bildirilen test] `results_lfm.json.n_tracks_in_events = 1084922`. `coverage["creation/acoustic_features_lfm_id.tsv"]` altında `rows = 3471884`, `tracks_in_file = 3471884`, `covered = 1084922`, `coverage = 1.0`. [bagimsiz dogrulama] Kod ve JSON'da feature null sayımı veya 681 değerini doğrulayan alan yok. Kapsam track ID eşleşmesini ölçer.
+- [bagimsiz dogrulama] `results_v2_lfm_beyms.json` içindeki `removed_in_cleaning` değerleri ham holdout paydalarıyla yeniden hesaplandığında aşağıdaki oranlar PDF ve `SPEC.md` §4'te bildirilen değerlerle uyuşur. `test_final` paydası da `raw_split.test`.
 
-## Açık bulgular ve T-006
+| Holdout | Elenen / ham olay | Hesaplanan | Bildirilen |
+| --- | ---: | ---: | ---: |
+| `val` | 203620 / 1333331 | %15,2715 | %15,3 |
+| `test` | 629417 / 3335815 | %18,8685 | %18,9 |
+| `test_final` | 549578 / 3335815 | %16,4751 | %16,5 |
 
-- **Music4All epoch kaydı.** PDF s. 3–4 tarihi yazarken tek 1970 olayını tarih aralığının dışında tutuyor. `results_m4a_dates.json:2–12` bir `1970-01-01 01:00:36` olayı ve bu tarih hariç minimum `2005-02-14 01:07:46` bildiriyor. `m4a_ts_dates.py:12–29` tanılama yapıyor. `prep_m4a.py:13–20` ve v2 split kodunda açık bir epoch elemesi yok. PDF ve v2 JSON'un ham olay sayısı 252.984.396. Olayın train/fit Parquet'inde kaldığı ham satır ve split çıktısıyla ayrıca kontrol edilmeli.
-- **LFM 681 kaydı.** PDF s. 4, 1.084.922 parçanın 681'inde kısmi akustik eksiklik bildiriyor. `analyze_lfm.py:17–29` parça kimliklerinin kesişimini, `results_lfm.json:55–61` bütün 1.084.922 kimliğin tabloda temsil edildiğini bildiriyor. Özellik hücreleri bu kodda kontrol edilmiyor. **Öneri:** Ham TSV ve fit kataloğu eşleştirilsin. Kimlik yokluğu, kısmi/tam özellik eksikliği, sonlu olmayan değerler ve yinelenen anahtarlar ayrı sayılsın. 681 iddiası ve fit kataloğundaki etkisi açık.
-- **Deney kapsamı ve parametreler.** PDF III-B her iki ana veri setini bütün RQ'lara dahil ediyor. Önceki kapsam LFM RQ4'ü dışarıda bırakıyordu. **Öneri:** T-006'da ekip LFM RQ4 kapsamını, `τ_u` için Kendall varyantı/tie/fallback'i, `τ_u` ve `H_u` grup eşiklerini, CF/pop normalizasyonunu, RQ3 profil ağırlığı/ölçekleme/eksik özellik fallback'ini, RQ4 `δ` kotası ve birleştirme kuralını kilitlesin. Aday kümeleri, boş ground truth, deterministik eşit skor sırası, seed, eşit val tuning bütçesi ve ızgara da T-005 taslağıyla birlikte karara bağlansın.
-- **Doğrulama bağımlılıkları.** Ham veri ve split Parquet yolları, kaynak sıra/olay ID bilgisi ve güncel v0.3 duyurusu bekleniyor. T-007 bu girdilerle fit kataloğu üyeliğini, ayrıklığı, kronolojiyi ve sayıları denetleyebilir. PDF s. 2 metin bozulması ve LFM konsept/sürüm DOI ayrımı rapor düzenleme listesinde kalır.
+- [oneri] 681 iddiası için event track ID'leriyle join sonrası 11 feature kolonunda `any null`, `all null`, eksik ID, duplicate ID ve geçersiz sayısal değerler sayılmalı. Raw interaction kataloğu, `train` ve `trainval` katalogları için ayrı kapsam kaydı çıkarılmalı.
+
+## 4. Yedi JSON manifesti ve Table I
+
+[bildirilen test] `results_v2_<ds>.json` içindeki `rows_raw`, `raw_split.{train,val,test}`, her split için `rows/users/items/bytes` ve `removed_in_cleaning.{val,test,test_final}` çalıştırma çıktısıdır. Aşağıda ham ve son maskelerin olay sayıları verilmiştir.
+
+| `<ds>` | `rows_raw` | `raw_split` train / val / test | `train.rows` | `val.rows` | `test.rows` | `removed_in_cleaning` val / test / test_final |
+| --- | ---: | --- | ---: | ---: | ---: | --- |
+| `music4all_onion` | 252984396 | 182243948 / 20191268 / 50549180 | 182235112 | 20181258 | 50473961 | 10010 / 75219 / 11765 |
+| `lfm_beyms` | 16687363 | 12018217 / 1333331 / 3335815 | 11027732 | 1129711 | 2706398 | 203620 / 629417 / 549578 |
+| `yambda` | 46467212 | 33463787 / 3713646 / 9289779 | 32707993 | 3567614 | 8754016 | 146032 / 535763 / 442021 |
+
+[bagimsiz dogrulama] Üç v2 split manifestinde ham toplam ve cleanup çıkarımları tutarlı. `trainval.rows - (train.rows + val.rows)` sırasıyla 10978, 159336 ve 110064. Bu sayılar manifestlerdeki final fit büyüklüğünün temiz kümelerin doğrudan toplamından farklı olduğunu gösterir. Satır kimliği doğrulaması açık.
+
+[bagimsiz dogrulama] PDF Table I ve `SPEC.md` §3 sayıları aşağıdaki v2 değerleriyle birebir uyuşur. `results_v2_density.json` ile split manifestlerinin `trainval` ve `test_final` içindeki `rows/users/items` alanları eşleşti. `unique_pairs` üzerinden `density_pct` / `sparsity_pct` yeniden hesaplandı. `train_longtail.rows/items` split manifestindeki `train` ile eşleşti ve `train_longtail.min = 5` üçünde de sağlandı.
+
+| `<ds>` | `trainval.users` | `trainval.items` | `trainval.rows` | `test_final.rows` | `trainval.unique_pairs` | `trainval.sparsity_pct` → Table I | `test_final.unique_pairs` |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| `music4all_onion` | 116322 | 56387 | 202427348 | 50537415 | 41706397 | 99.3641395353 → 99.36% | 16954113 |
+| `lfm_beyms` | 4148 | 393374 | 12316779 | 2786237 | 3698454 | 99.7733395108 → 99.77% | 1275423 |
+| `yambda` | 9232 | 311822 | 36385671 | 8847758 | 10510120 | 99.6349056382 → 99.63% | 4138634 |
+
+[bildirilen test] `results_final_split_<ds>.json` dosyaları legacy `splits/{train,test}_<ds>.parquet` yollarını `train_file` ve `test_file` altında kaydeder. `final_test_rows` legacy cold-item cleanup sonrası sayıdır. Dosyalarda v2 `trainval`, `test_final` veya unique-pair sparsity alanı bulunmaz.
+
+| `<ds>` | `rows_after_k5` | `train_rows` | `test_rows_before_cold` | `cold_item_test_rows_removed` | `final_test_rows` | Legacy eksi Table I, fit / test |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `music4all_onion` | 252978828 | 202429648 | 50549180 | 1345 | 50547835 | +2300 / +10420 |
+| `lfm_beyms` | 15544915 | 12437611 | 3107304 | 84348 | 3022956 | +120832 / +236719 |
+| `yambda` | 45588881 | 36474844 | 9114037 | 62390 | 9051647 | +89173 / +203889 |
+
+[bagimsiz dogrulama] Üç legacy manifestte `rows_before_k5` v2 `rows_raw` ile aynı. `train_rows = pass1_train_rows = train_parquet_rows`, `train_rows + test_rows_before_cold = rows_after_k5`, `final_test_rows = test_parquet_rows = test_rows_before_cold - cold_item_test_rows_removed` tutarlı. Table I için v2 manifest ailesi kullanılmalı.
+
+## 5. LFM-BeyMS Zenodo DOI
+
+- [bagimsiz dogrulama] `README.md:12` ve PDF §III-B / veri kaynakları `10.5281/zenodo.3784764` kullanıyor. `DATA_SUMMARY.md:15,257` bunu concept DOI olarak tanımlıyor ve arşiv indirme yolunda `3784765` kullanıyor. [bildirilen test] `DATA_SUMMARY.md:257` concept ID'nin dosya adresinin 404 verdiğini bildirir.
+- [bagimsiz dogrulama] Zenodo v1 sayfası `10.5281/zenodo.3784765`, `LFM-BeyMS.zip`, CC BY 4.0 ve belgede bildirilen MD5 `009f9e2104ce7566425de55060751b7b` değerini gösteriyor. Bu oturumda `3784764` DOI çözümlemesi ve doğrudan kayıt sayfası üzerinden bağımsız HTTP durumu doğrulanamadı. [Zenodo LFM-BeyMS v1](https://zenodo.org/records/3784765)
+- [oneri] v0.3 kaynakçasında kullanılan veri sürümünü `10.5281/zenodo.3784765` ile sabitleyin ve run manifestine kaynak dosya checksum'ını ekleyin. [Zenodo DOI versioning](https://zenodo.org/help/versioning)
+
+## 6. T-006 protocol freeze kararları
+
+| Durum | Açık karar ve risk | Freeze / doğrulama ölçütü |
+| --- | --- | --- |
+| [oneri] | Music4All 1970 anomalisi ve tarih raporu | Epoch kaydının split girişinde tutulması veya prep öncesi filtrelenmesi kararı alınmalı. Filtre seçilirse çıktı ve Table I yeniden üretilmeli. Tutulursa tarih özeti ile split popülasyonu açıkça belgelenmeli ve final üyelik sayılmalı. |
+| [oneri] | Timestamp ties ve olay kimliği | Source ordinal, girdi hash'i, timestamp birimi ve split sınırı kuralı sabitlenmeli. Aynı zamanlı olayların sınırı geçmesi kilitlenen kurala göre sınanmalı. Per-user zaman sırası, global zaman sırası garantisi vermez. |
+| [oneri] | Split artefact doğrulaması | Beş dosyanın tam kolon read-back'i, raw split'ten ayrı `k=5` replay, warm membership, expected overlap, test ayrıklığı ve unique-pair density, T-007 için kabul ölçütü olarak yazılmalı. Girdi/çıktı yolları, hash'ler, şema ve Python/NumPy/pandas/PyArrow sürümleri kaydedilmeli. |
+| [oneri] | LFM RQ3 feature kapsamı | 681 sayımının popülasyonu ve akustik kolon listesi sabitlenmeli. Eksik değer/vektör fallback'i, ölçekleme, profil `log` / `raw` ağırlığı ve `gamma` aralığı onaylanmalı. |
+| [oneri] | LFM RQ4 ve held-out popülasyonu | PDF §III-B ile önceki kapsam arasındaki RQ4 ayrımını ekip çözmeli. Warm-start kayıplarını paydalarıyla raporlayın. Aday/ground-truth maskeleri, boş ground-truth politikası, `floor(delta * K)`, kota açığı ve birleştirme/tie kuralı kilitlenmeli. |
+| [oneri] | RQ2 fit-only özellikleri ve ortak tuning | Artist join ve fit-only `tau_u` / `H_u` hesaplaması, `tau-b`, tanımsız değer fallback'i, grup eşikleri ve `score_CF` / `pop(i)` ölçekleri kararlaştırılmalı. Seed, score tie-break, ızgara ve eşit arama bütçesi `train/val` ile sabitlenmeli. Final fit `trainval` ve tek final değerlendirme `test_final` üzerinde yürütülmeli. |
+
+[oneri] T-006 için T-004 bulgularını T-005 protokolüyle çapraz inceleyin. T-007 tamamlanana kadar Table I satırlarını önceki çalıştırmanın bildirdiği değerler olarak kullanın.
