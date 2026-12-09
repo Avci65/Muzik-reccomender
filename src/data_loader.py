@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import bz2
 import csv
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
@@ -413,15 +414,26 @@ def _load_fit_source_row_ids(fit_parquet_path: Path, batch_size: int = 250_000) 
     return out
 
 
+_INT_ARTIST_RE = re.compile(r"^-?\d+$")
+
+
 def _normalize_artist_value(val: Any) -> Any:
-    if isinstance(val, (np.integer,)):
+    if pd.isna(val):
+        return None
+    if isinstance(val, (bool, np.bool_)):
+        return str(val)
+    if isinstance(val, (int, np.integer)):
         return int(val)
     if isinstance(val, (float, np.floating)):
         fval = float(val)
         return int(fval) if fval.is_integer() else fval
     if isinstance(val, str):
         stripped = val.strip()
-        return stripped if stripped else None
+        if not stripped:
+            return None
+        if _INT_ARTIST_RE.match(stripped):
+            return int(stripped)
+        return stripped
     return val
 
 
@@ -478,7 +490,9 @@ def load_artist_map(
             _load_fit_source_row_ids(loaded.fit_parquet_path) if use_source_row_id else None
         )
         filtered_frames: list[pd.DataFrame] = []
-        for chunk in pd.read_csv(path, sep=sep, usecols=usecols, chunksize=chunksize):
+        for chunk in pd.read_csv(
+            path, sep=sep, usecols=usecols, dtype={"artist_id": str}, chunksize=chunksize
+        ):
             chunk = chunk.dropna(subset=[item_col, "artist_id"])
             if chunk.empty:
                 continue
@@ -499,7 +513,10 @@ def load_artist_map(
                 continue
             sub = chunk.loc[keep].copy()
             sub["item_id"] = item_keys.loc[keep]
-            filtered_frames.append(sub[["item_id", "artist_id"]])
+            sub["artist_id"] = sub["artist_id"].map(_normalize_artist_value)
+            sub = sub.dropna(subset=["artist_id"])
+            if not sub.empty:
+                filtered_frames.append(sub[["item_id", "artist_id"]])
 
         if filtered_frames:
             fit_events_df = pd.concat(filtered_frames, ignore_index=True)
@@ -523,7 +540,9 @@ def load_artist_map(
                 if use_ts_quotas
                 else (fit_keys & 0xFFFFFFFF).astype(np.int64, copy=False)
             )
-            for chunk in pd.read_csv(path, sep=sep, usecols=usecols, chunksize=chunksize):
+            for chunk in pd.read_csv(
+                path, sep=sep, usecols=usecols, dtype={"artist_id": str}, chunksize=chunksize
+            ):
                 chunk = chunk.dropna(subset=[item_col, "user_id"])
                 if chunk.empty:
                     continue
@@ -609,7 +628,10 @@ def load_artist_map(
                     bucket[art] = bucket.get(art, 0) + votes
 
         idx_to_artist = {
-            item_idx: min(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0]
+            item_idx: min(
+                counts.items(),
+                key=lambda kv: (-kv[1], isinstance(kv[0], str), kv[0]),
+            )[0]
             for item_idx, counts in item_artist_votes.items()
             if counts
         }

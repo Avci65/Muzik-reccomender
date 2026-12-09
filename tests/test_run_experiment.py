@@ -293,55 +293,59 @@ def test_artist_map_quota_blocks_timestamp_tie_heldout_events(tmp_path: Path) ->
     splits_dir = tmp_path / "splits_v2"
     splits_dir.mkdir()
 
-    # Actual fit + val Parquet collision on (user=1000, item=100, timestamp=100),
-    # plus unambiguous fit event (user=1001, item=100, timestamp=101).
+    # Two distinct fit+val Parquet collisions on track 100 at exact timestamps 100 and 105,
+    # plus only ONE unambiguous fit event (user=1001, item=100, timestamp=101).
     _write_int_parquet(
         splits_dir / "train_lfm_beyms.parquet",
-        users=[1000, 1001, 1001],
-        items=[100, 100, 101],
-        timestamps=[100, 101, 102],
+        users=[1000, 1002, 1001, 1001],
+        items=[100, 100, 100, 101],
+        timestamps=[100, 105, 101, 102],
     )
     _write_int_parquet(
         splits_dir / "val_lfm_beyms.parquet",
-        users=[1000, 1001],
-        items=[100, 100],
-        timestamps=[100, 105],
+        users=[1000, 1002, 1001],
+        items=[100, 100, 100],
+        timestamps=[100, 105, 109],
     )
 
     loaded = load_split_pair(splits_dir, "lfm_beyms", stage="val")
 
-    # Held-out conflicting artist 9999 is placed FIRST in events.csv before real fit artist 10!
-    # Order-independent resolution must neutralize the colliding key (0 votes -> 9999 never wins),
-    # and real fit artist 10 from (1001, 100, 101) must win.
+    # Held-out conflicting artist 9999 appears FIRST for BOTH colliding keys!
+    # Naive first-row-wins would give 9999 two votes (>1) and BEAT real artist 10;
+    # order-independent neutralization gives both colliding keys 0 votes so 10 wins.
+    # Chunksize=2 with mixed numeric ("10") + string ("art_str") artists also tests chunk dtype invariance.
     events_ts = tmp_path / "events_tie.csv"
     pd.DataFrame(
         [
-            {"user_id": 1000, "artist_id": 9999, "track_id": 100, "timestamp": 100},
-            {"user_id": 1000, "artist_id": 9999, "track_id": 100, "timestamp": 100},
-            {"user_id": 1000, "artist_id": 10, "track_id": 100, "timestamp": 100},
-            {"user_id": 1001, "artist_id": 10, "track_id": 100, "timestamp": 101},
-            {"user_id": 1001, "artist_id": 20, "track_id": 101, "timestamp": 102},
+            {"user_id": 1000, "artist_id": "9999", "track_id": 100, "timestamp": 100},
+            {"user_id": 1002, "artist_id": "9999", "track_id": 100, "timestamp": 105},
+            {"user_id": 1000, "artist_id": "10", "track_id": 100, "timestamp": 100},
+            {"user_id": 1002, "artist_id": "10", "track_id": 100, "timestamp": 105},
+            {"user_id": 1001, "artist_id": "10", "track_id": 100, "timestamp": 101},
+            {"user_id": 1001, "artist_id": "art_str", "track_id": 101, "timestamp": 102},
         ]
     ).to_csv(events_ts, index=False)
 
-    artist_ids_ts, miss_i, miss_e = load_artist_map(events_ts, loaded)
+    artist_ids_ts, miss_i, miss_e = load_artist_map(events_ts, loaded, chunksize=2)
     assert artist_ids_ts[loaded.item_id_to_idx[100]] == 10
-    assert artist_ids_ts[loaded.item_id_to_idx[101]] == 20
+    assert artist_ids_ts[loaded.item_id_to_idx[101]] == "art_str"
     assert 9999 not in set(x for x in artist_ids_ts if x is not None)
     assert miss_i == 0 and miss_e == 0
 
-    # Also test event table WITHOUT timestamp column with held-out artist 9999 placed FIRST
+    # Also test event table WITHOUT timestamp column with 2 colliding keys for 9999 FIRST
     events_nots = tmp_path / "events_no_ts.csv"
     pd.DataFrame(
         [
-            {"user_id": 1000, "artist_id": 9999, "track_id": 100},
-            {"user_id": 1000, "artist_id": 10, "track_id": 100},
-            {"user_id": 1001, "artist_id": 10, "track_id": 100},
-            {"user_id": 1001, "artist_id": 20, "track_id": 101},
+            {"user_id": 1000, "artist_id": "9999", "track_id": 100},
+            {"user_id": 1002, "artist_id": "9999", "track_id": 100},
+            {"user_id": 1000, "artist_id": "10", "track_id": 100},
+            {"user_id": 1002, "artist_id": "10", "track_id": 100},
+            {"user_id": 1001, "artist_id": "10", "track_id": 100},
+            {"user_id": 1001, "artist_id": "20", "track_id": 101},
         ]
     ).to_csv(events_nots, index=False)
 
-    artist_ids_nots, _, _ = load_artist_map(events_nots, loaded)
+    artist_ids_nots, _, _ = load_artist_map(events_nots, loaded, chunksize=2)
     assert artist_ids_nots[loaded.item_id_to_idx[100]] == 10
     assert 9999 not in set(x for x in artist_ids_nots if x is not None)
 
