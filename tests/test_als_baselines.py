@@ -523,3 +523,70 @@ def test_sparse_item_knn_deterministic_tie_breaking() -> None:
     # Target item 3 has tied neighbors [0, 1, 2] at sim=1.0 -> top-2 must pick [0, 1]
     col3_nbrs = s_csc.indices[s_csc.indptr[3] : s_csc.indptr[4]]
     assert list(col3_nbrs) == [0, 1]
+
+
+def test_pre_coalesce_negative_coo_rejection_and_float32_overflow() -> None:
+    # Cancelling duplicates (+2.0 and -1.0 at (0, 1)) coalesce to +1.0 if not checked first.
+    cancelling_coo = sp.coo_matrix(
+        (
+            np.array([2.0, -1.0, 3.0], dtype=np.float64),
+            (np.array([0, 0, 1], dtype=np.int32), np.array([1, 1, 0], dtype=np.int32)),
+        ),
+        shape=(2, 2),
+    )
+    with pytest.raises(ValueError, match="negative"):
+        build_confidence_csr(cancelling_coo, weighting="log", alpha=10.0)
+    with pytest.raises(ValueError, match="negative"):
+        ImplicitALSModel(factors=2, iterations=2).fit(cancelling_coo)
+    with pytest.raises(ValueError, match="negative"):
+        PopularityBaseline().fit(cancelling_coo)
+    with pytest.raises(ValueError, match="negative"):
+        PersonalFrequencyBaseline().fit(cancelling_coo)
+    with pytest.raises(ValueError, match="negative"):
+        SparseItemKNNBaseline(k=1).fit(cancelling_coo)
+
+    # Raw count 1e40 is finite in float64 but overflows float32 to Inf
+    huge_f64 = sp.csr_matrix([[1e40, 1.0], [1.0, 2.0]], dtype=np.float64)
+    with pytest.raises(ValueError, match="NaN or Inf"):
+        build_confidence_csr(huge_f64, weighting="raw", alpha=1.0)
+
+    # Raw count 1e38 fits in float32, but 1 + alpha * r_ui overflows float32 to Inf
+    overflow_conf = sp.csr_matrix([[1e38, 1.0], [1.0, 2.0]], dtype=np.float32)
+    with pytest.raises(ValueError, match="overflowed float32"):
+        build_confidence_csr(overflow_conf, weighting="raw", alpha=10.0)
+
+
+def test_sparse_item_knn_max_intermediate_bytes_capping() -> None:
+    train_csr, _, _, _ = _make_synthetic_dataset()
+    n_items = train_csr.shape[1]
+
+    # Budget allows ~2 rows per batch (n_items=16 -> 128 bytes/row; 2*128 + 8 = 264 bytes)
+    knn_capped = SparseItemKNNBaseline(
+        k=3,
+        weighting="log1p",
+        similarity="cosine",
+        item_batch_size=512,
+        max_intermediate_bytes=300,
+    ).fit(train_csr)
+    assert knn_capped.effective_item_batch_size == 2
+    assert knn_capped.get_metadata()["hyperparams"]["effective_item_batch_size"] == 2
+
+    knn_uncapped = SparseItemKNNBaseline(
+        k=3,
+        weighting="log1p",
+        similarity="cosine",
+        item_batch_size=512,
+    ).fit(train_csr)
+    assert np.allclose(
+        knn_capped.similarity_matrix.toarray(),
+        knn_uncapped.similarity_matrix.toarray(),
+        atol=1e-7,
+    )
+
+    # Budget smaller than a single worst-case row (n_items * 8 + 8) must fail loudly
+    with pytest.raises(ValueError, match="max_intermediate_bytes"):
+        SparseItemKNNBaseline(
+            k=3,
+            item_batch_size=512,
+            max_intermediate_bytes=n_items * 8,
+        ).fit(train_csr)

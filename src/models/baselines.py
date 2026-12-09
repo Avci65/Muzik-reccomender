@@ -252,6 +252,7 @@ class SparseItemKNNBaseline:
         k1: float = 1.2,
         b: float = 0.75,
         item_batch_size: int = 512,
+        max_intermediate_bytes: int = 536_870_912,
     ) -> None:
         if isinstance(k, bool) or k <= 0:
             raise ValueError(f"k must be positive, got {k!r}")
@@ -267,6 +268,10 @@ class SparseItemKNNBaseline:
             raise ValueError(f"b must be finite and in [0, 1], got {b!r}")
         if isinstance(item_batch_size, bool) or item_batch_size <= 0:
             raise ValueError(f"item_batch_size must be positive, got {item_batch_size!r}")
+        if isinstance(max_intermediate_bytes, bool) or max_intermediate_bytes <= 0:
+            raise ValueError(
+                f"max_intermediate_bytes must be positive, got {max_intermediate_bytes!r}"
+            )
 
         self.k = int(k)
         self.weighting: KNNWeightingType = weighting
@@ -274,6 +279,8 @@ class SparseItemKNNBaseline:
         self.k1 = float(k1)
         self.b = float(b)
         self.item_batch_size = int(item_batch_size)
+        self.max_intermediate_bytes = int(max_intermediate_bytes)
+        self.effective_item_batch_size: int | None = None
 
         self._x_ui: sp.csr_matrix | None = None
         self._s: sp.csr_matrix | None = None
@@ -306,6 +313,8 @@ class SparseItemKNNBaseline:
         else:
             w_data = np.log1p(csr.data.astype(np.float64)).astype(np.float32)
 
+        if not np.all(np.isfinite(w_data)):
+            raise ValueError("Weighted item-KNN entries overflowed float32 to non-finite")
         x_ui = sp.csr_matrix(
             (w_data, csr.indices.copy(), csr.indptr.copy()),
             shape=csr.shape,
@@ -367,14 +376,34 @@ class SparseItemKNNBaseline:
         w_iu = self._build_item_feature_matrix(x_ui)
         w_ui = w_iu.T.tocsr()
 
+        worst_case_bytes_per_row = n_items * 8
+        if worst_case_bytes_per_row + 8 > self.max_intermediate_bytes:
+            raise ValueError(
+                f"Single item similarity row ({worst_case_bytes_per_row + 8} bytes worst-case) "
+                f"exceeds max_intermediate_bytes ({self.max_intermediate_bytes})"
+            )
+        effective_batch_size = min(
+            self.item_batch_size,
+            max(1, (self.max_intermediate_bytes - 8) // worst_case_bytes_per_row),
+        )
+        self.effective_item_batch_size = int(effective_batch_size)
+
         col_indptr = np.zeros(n_items + 1, dtype=np.int64)
         nbr_chunks: list[np.ndarray] = []
         val_chunks: list[np.ndarray] = []
 
-        for start in range(0, n_items, self.item_batch_size):
-            end = min(start + self.item_batch_size, n_items)
+        for start in range(0, n_items, effective_batch_size):
+            end = min(start + effective_batch_size, n_items)
             # Sparse (batch x U) @ (U x I) -> sparse (batch x I), never densified.
             sim_chunk = (w_iu[start:end] @ w_ui).tocsr()
+            chunk_bytes = int(
+                sim_chunk.data.nbytes + sim_chunk.indices.nbytes + sim_chunk.indptr.nbytes
+            )
+            if chunk_bytes > self.max_intermediate_bytes:
+                raise ValueError(
+                    f"Sparse similarity chunk ({chunk_bytes} bytes) exceeds "
+                    f"max_intermediate_bytes ({self.max_intermediate_bytes})"
+                )
             for local_row in range(end - start):
                 target_item = start + local_row
                 p0 = int(sim_chunk.indptr[local_row])
@@ -442,6 +471,8 @@ class SparseItemKNNBaseline:
                 "k1": self.k1,
                 "b": self.b,
                 "item_batch_size": self.item_batch_size,
+                "max_intermediate_bytes": self.max_intermediate_bytes,
+                "effective_item_batch_size": self.effective_item_batch_size,
             },
             "fit_seconds": self.fit_seconds,
             "peak_rss_mb": self.peak_rss_mb,
