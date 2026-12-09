@@ -322,6 +322,20 @@ def _knn_grid(config: dict[str, Any], max_trials: int) -> list[dict[str, Any]]:
     return trials[:max_trials]
 
 
+def _write_guarded_bundle(
+    run_dir: Path,
+    config_snapshot: dict[str, Any],
+    manifest: dict[str, Any],
+    eval_result: dict[str, Any],
+    overwrite: bool,
+) -> Path:
+    if run_dir.exists() and not overwrite:
+        raise FileExistsError(
+            f"Refusing to overwrite existing run directory {run_dir}; pass --overwrite to replace."
+        )
+    return write_run_bundle(run_dir, config_snapshot, manifest, eval_result)
+
+
 def run_val_tuning(
     *,
     config: dict[str, Any],
@@ -332,6 +346,7 @@ def run_val_tuning(
     rqs: Sequence[str],
     max_trials: int | None = None,
     tuning_eval_split: str = "val",
+    overwrite: bool = False,
     lfm_acoustic_tsv: str | Path | None = None,
     m4a_content_dir: str | Path | None = None,
     artist_file: str | Path | None = None,
@@ -359,6 +374,8 @@ def run_val_tuning(
     cli_overrides: dict[str, Any] = {}
     if max_trials is not None and max_trials != budget_default:
         cli_overrides["max_trials"] = effective_max_trials
+    if overwrite:
+        cli_overrides["overwrite"] = True
 
     config_snapshot = dict(config)
     if cli_overrides:
@@ -432,7 +449,7 @@ def run_val_tuning(
                 trial_count=len(als_trials), seed=seed, eval_result=best_w_res, load_sec=load_sec,
                 train_sec=best_w_times[0], eval_sec=best_w_times[1], cli_overrides=cli_overrides,
             )
-            write_run_bundle(runs_root / run_id, config_snapshot, manifest, best_w_res)
+            _write_guarded_bundle(runs_root / run_id, config_snapshot, manifest, best_w_res, overwrite)
 
             if best_als_model is None or best_w_score > best_als_score:
                 best_als_score = best_w_score
@@ -463,7 +480,7 @@ def run_val_tuning(
                 seed=seed, eval_result=res, load_sec=load_sec, train_sec=tr_sec, eval_sec=ev_sec,
                 cli_overrides=cli_overrides,
             )
-            write_run_bundle(runs_root / run_id, config_snapshot, manifest, res)
+            _write_guarded_bundle(runs_root / run_id, config_snapshot, manifest, res, overwrite)
 
         # ItemKNN tuning
         knn_space = dict(config["models"]["baselines"]["item_knn"]["grid"])
@@ -496,7 +513,7 @@ def run_val_tuning(
             trial_count=len(knn_trials), seed=seed, eval_result=best_knn_res, load_sec=load_sec,
             train_sec=best_knn_times[0], eval_sec=best_knn_times[1], cli_overrides=cli_overrides,
         )
-        write_run_bundle(runs_root / run_id, config_snapshot, manifest, best_knn_res)
+        _write_guarded_bundle(runs_root / run_id, config_snapshot, manifest, best_knn_res, overwrite)
 
         _tune_als_variants()
 
@@ -547,16 +564,21 @@ def run_val_tuning(
                 assert best_rq2_res is not None
                 selected["rq2"] = {"lambda1": best_lam, "val_ndcg@10": best_rq2_score, "trial_count": len(lam_grid)}
                 run_id = f"{dataset}_val_rq2_taste_aware_seed{seed}"
+                assert best_als_weighting is not None
                 manifest = _build_manifest(
                     run_id=run_id, config_hash_sha256=config_hash, loaded=loaded, rq="rq2",
                     model_name="taste_aware", backend="cpu",
-                    hyperparams={"lambda1": best_lam, "base_als": selected["best_rq1_als_hyperparams"]},
+                    hyperparams={
+                        "lambda1": best_lam,
+                        "base_als_weighting": best_als_weighting,
+                        "base_als_hyperparams": selected["best_rq1_als_hyperparams"],
+                    },
                     search_space={"lambda1": lam_grid}, trial_count=len(lam_grid), seed=seed,
                     eval_result=best_rq2_res, load_sec=load_sec, train_sec=0.0, eval_sec=best_rq2_ev,
                     missing_artist_items=miss_art_items, missing_artist_events=miss_art_events,
                     cli_overrides=cli_overrides,
                 )
-                write_run_bundle(runs_root / run_id, config_snapshot, manifest, best_rq2_res)
+                _write_guarded_bundle(runs_root / run_id, config_snapshot, manifest, best_rq2_res, overwrite)
 
     # RQ3 tuning
     if "rq3" in rqs:
@@ -606,15 +628,20 @@ def run_val_tuning(
                 assert best_rq3_res is not None
                 selected["rq3"] = {"gamma": best_gamma, "val_ndcg@10": best_rq3_score, "trial_count": len(gamma_grid)}
                 run_id = f"{dataset}_val_rq3_content_hybrid_seed{seed}"
+                assert best_als_weighting is not None
                 manifest = _build_manifest(
                     run_id=run_id, config_hash_sha256=config_hash, loaded=loaded, rq="rq3",
                     model_name="content_hybrid", backend="cpu",
-                    hyperparams={"gamma": best_gamma, "base_als": selected["best_rq1_als_hyperparams"]},
+                    hyperparams={
+                        "gamma": best_gamma,
+                        "base_als_weighting": best_als_weighting,
+                        "base_als_hyperparams": selected["best_rq1_als_hyperparams"],
+                    },
                     search_space={"gamma": gamma_grid}, trial_count=len(gamma_grid), seed=seed,
                     eval_result=best_rq3_res, load_sec=load_sec, train_sec=best_rq3_times[0],
                     eval_sec=best_rq3_times[1], missing_content_items=miss_content, cli_overrides=cli_overrides,
                 )
-                write_run_bundle(runs_root / run_id, config_snapshot, manifest, best_rq3_res)
+                _write_guarded_bundle(runs_root / run_id, config_snapshot, manifest, best_rq3_res, overwrite)
 
     # RQ4 tuning (full_warm, tie-break lowest delta)
     if "rq4" in rqs:
@@ -656,15 +683,20 @@ def run_val_tuning(
                 "val_pareto": val_pareto,
             }
             run_id = f"{dataset}_val_rq4_repeat_discovery_seed{seed}"
+            assert best_als_weighting is not None
             manifest = _build_manifest(
                 run_id=run_id, config_hash_sha256=config_hash, loaded=loaded, rq="rq4",
                 model_name="repeat_discovery", backend="cpu",
-                hyperparams={"delta": best_delta, "base_als": selected["best_rq1_als_hyperparams"]},
+                hyperparams={
+                    "delta": best_delta,
+                    "base_als_weighting": best_als_weighting,
+                    "base_als_hyperparams": selected["best_rq1_als_hyperparams"],
+                },
                 search_space={"delta": delta_grid}, trial_count=len(delta_grid), seed=seed,
                 eval_result=best_rq4_res, load_sec=load_sec, train_sec=0.0, eval_sec=best_rq4_ev,
                 cli_overrides=cli_overrides,
             )
-            write_run_bundle(runs_root / run_id, config_snapshot, manifest, best_rq4_res)
+            _write_guarded_bundle(runs_root / run_id, config_snapshot, manifest, best_rq4_res, overwrite)
 
     sel_path = out_root / "val_selected_params.json"
     with sel_path.open("w", encoding="utf-8") as fh:
@@ -781,11 +813,6 @@ def run_final_5seed(
     ) -> None:
         run_id = f"{dataset}_final_{rq}_{model_label}_seed{seed}"
         run_dir = runs_root / run_id
-        if run_dir.exists() and not overwrite:
-            raise FileExistsError(
-                f"Refusing to overwrite existing single-shot test_final bundle at {run_dir}; "
-                "pass --overwrite to replace."
-            )
         manifest = _build_manifest(
             run_id=run_id, config_hash_sha256=config_hash, loaded=loaded, rq=rq,
             model_name=model_label, backend="cpu", hyperparams=hyperparams,
@@ -796,7 +823,7 @@ def run_final_5seed(
             missing_artist_events=missing_artist_events,
             cli_overrides=cli_overrides,
         )
-        write_run_bundle(run_dir, config_snapshot, manifest, res)
+        _write_guarded_bundle(run_dir, config_snapshot, manifest, res, overwrite)
         key = (rq, model_label)
         grouped_seed_metrics.setdefault(key, []).append(res["metrics"])
         grouped_run_ids.setdefault(key, []).append(run_id)
@@ -910,9 +937,14 @@ def run_final_5seed(
                 loaded.eval_ground_truth, score_batch_fn=reranker.score_batch, subgroups=subgroups
             )
             ev_sec = time.perf_counter() - t_ev
+            assert best_als_w is not None
             _record(
                 "rq2", "taste_aware", seed, res,
-                {"lambda1": lam_star, "base_als": selected["best_rq1_als_hyperparams"]},
+                {
+                    "lambda1": lam_star,
+                    "base_als_weighting": best_als_w,
+                    "base_als_hyperparams": selected["best_rq1_als_hyperparams"],
+                },
                 {"lambda1": lam_grid}, int(selected["rq2"]["trial_count"]), 0.0, ev_sec,
                 missing_artist_items=miss_art_items, missing_artist_events=miss_art_events,
             )
@@ -943,9 +975,14 @@ def run_final_5seed(
                     loaded.eval_ground_truth, score_batch_fn=c_mod.score_batch, valid_content_batch_fn=valid_fn
                 )
                 ev_sec = time.perf_counter() - t_ev
+                assert best_als_w is not None
                 _record(
                     "rq3", label, seed, res,
-                    {"gamma": g_val, "base_als": selected["best_rq1_als_hyperparams"]},
+                    {
+                        "gamma": g_val,
+                        "base_als_weighting": best_als_w,
+                        "base_als_hyperparams": selected["best_rq1_als_hyperparams"],
+                    },
                     {"gamma": gamma_grid} if label == "content_hybrid" else {}, tc,
                     tr_sec, ev_sec, missing_content_items=miss_content,
                 )
@@ -996,12 +1033,14 @@ def run_final_5seed(
                 res_rq4 = eval_warm.evaluate(loaded.eval_ground_truth, recommend_batch_fn=ranker.recommend_batch)
                 ev_sec = time.perf_counter() - t_ev
                 is_star = d_val is not None and abs(d_val - delta_star) < 1e-12
+                assert best_als_w is not None
                 _record(
                     "rq4", label, seed, res_rq4,
                     {
                         "delta": d_val,
                         "is_val_selected_delta_star": is_star,
-                        "base_als": selected["best_rq1_als_hyperparams"],
+                        "base_als_weighting": best_als_w,
+                        "base_als_hyperparams": selected["best_rq1_als_hyperparams"],
                     },
                     {"delta": delta_grid}, int(selected["rq4"]["trial_count"]), 0.0, ev_sec,
                 )
@@ -1118,6 +1157,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             rqs=rqs,
             max_trials=args.max_trials,
             tuning_eval_split=args.tuning_eval_split,
+            overwrite=args.overwrite,
             lfm_acoustic_tsv=args.lfm_acoustic_tsv,
             m4a_content_dir=args.m4a_content_dir,
             artist_file=args.artist_file,

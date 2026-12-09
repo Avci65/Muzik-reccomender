@@ -402,45 +402,27 @@ def build_fit_event_quotas(
     return unique_events, counts.astype(np.int64, copy=False)
 
 
-def _apply_sorted_quota_filter(
-    query_keys: np.ndarray,
-    sorted_fit_keys: np.ndarray,
-    quotas: np.ndarray,
-) -> np.ndarray:
-    """Return boolean mask accepting at most remaining quota occurrences per fit key."""
-    n = len(query_keys)
-    if n == 0 or sorted_fit_keys.size == 0:
-        return np.zeros(n, dtype=bool)
+def _load_fit_source_row_ids(fit_parquet_path: Path, batch_size: int = 250_000) -> set[int]:
+    pf = pq.ParquetFile(fit_parquet_path)
+    out: set[int] = set()
+    for batch in pf.iter_batches(batch_size=batch_size, columns=["source_row_id"]):
+        if not batch.num_rows:
+            continue
+        arr = batch.column(0).to_numpy(zero_copy_only=False).astype(np.int64, copy=False)
+        out.update(arr.tolist())
+    return out
 
-    pos = np.searchsorted(sorted_fit_keys, query_keys)
-    in_bounds = pos < sorted_fit_keys.size
-    safe_pos = np.where(in_bounds, pos, 0)
-    matched = in_bounds & (sorted_fit_keys[safe_pos] == query_keys)
-    if not np.any(matched):
-        return matched
 
-    m_idx = np.flatnonzero(matched)
-    m_pos = pos[m_idx]
-    order = np.argsort(m_pos, kind="mergesort")
-    sorted_pos = m_pos[order]
-
-    is_start = np.r_[True, sorted_pos[1:] != sorted_pos[:-1]]
-    starts = np.flatnonzero(is_start)
-    group_id = np.cumsum(is_start) - 1
-    occ = np.arange(len(sorted_pos), dtype=np.int64) - starts[group_id]
-
-    accept_sorted = occ < quotas[sorted_pos]
-    if not np.any(accept_sorted):
-        return np.zeros(n, dtype=bool)
-
-    consumed = np.bincount(
-        group_id, weights=accept_sorted.astype(np.int64), minlength=len(starts)
-    ).astype(np.int64)
-    quotas[sorted_pos[starts]] -= consumed
-
-    keep_mask = np.zeros(n, dtype=bool)
-    keep_mask[m_idx[order[accept_sorted]]] = True
-    return keep_mask
+def _normalize_artist_value(val: Any) -> Any:
+    if isinstance(val, (np.integer,)):
+        return int(val)
+    if isinstance(val, (float, np.floating)):
+        fval = float(val)
+        return int(fval) if fval.is_integer() else fval
+    if isinstance(val, str):
+        stripped = val.strip()
+        return stripped if stripped else None
+    return val
 
 
 def load_artist_map(
@@ -451,13 +433,16 @@ def load_artist_map(
 ) -> tuple[np.ndarray, int, int]:
     """Load track->artist mapping strictly respecting fit-only boundaries.
 
-    If the source file contains a 'user_id' column (e.g., LFM-BeyMS events.csv),
-    rows are filtered via exact fit-event multiplicity quotas (matching
-    (user_id, item_id, timestamp) when timestamps are available, or (user_id, item_id)
-    when absent) so held-out val/test events can never increment artist votes even
-    under timestamp ties.
-    Returns (item_artist_ids [n_fit_items] object with None for missing,
-             missing_artist_items, missing_artist_events).
+    Precedence for event tables (when 'user_id' is present):
+      1. If 'source_row_id' exists in both the fit Parquet schema and CSV header,
+         filter strictly to exact fit source_row_id values.
+      2. Otherwise, aggregate matched fit keys ((u, i, ts) or (u, i)) across the
+         entire file in an order-independent pass:
+           - Unambiguous single artist on a key: contribute min(valid_rows, fit_quota).
+           - Ambiguous (>1 distinct artist) AND csv_count > fit_quota: exclude key (0 votes)
+             so held-out rows colliding on a key/timestamp can never steal the fit vote.
+           - Ambiguous AND csv_count <= fit_quota: contribute observed counts.
+    Static metadata tables (no 'user_id' column) are filtered strictly to fit items.
     """
     path = Path(artist_file)
     if not path.exists():
@@ -474,83 +459,160 @@ def load_artist_map(
             f"Artist file {path} must contain track/item ID column and 'artist_id'; found {sorted(cols)}"
         )
 
+    fit_schema_cols = set(pq.ParquetFile(loaded.fit_parquet_path).schema_arrow.names)
+    use_source_row_id = ("source_row_id" in cols) and ("source_row_id" in fit_schema_cols)
     has_user_events = "user_id" in cols
     has_ts = "timestamp" in cols
+
     usecols = [item_col, "artist_id"]
-    if has_user_events:
+    if use_source_row_id:
+        usecols.append("source_row_id")
+    elif has_user_events:
         usecols.append("user_id")
-    if has_ts:
-        usecols.append("timestamp")
+        if has_ts:
+            usecols.append("timestamp")
 
-    fit_keys = np.empty(0, dtype=np.uint64)
-    quotas = np.empty(0, dtype=np.int64)
-    use_ts_quotas = False
-    if has_user_events:
-        fit_keys, quotas = build_fit_event_quotas(loaded, with_timestamp=has_ts)
-        use_ts_quotas = fit_keys.dtype == _FIT_EVENT_DTYPE
-
-    filtered_frames: list[pd.DataFrame] = []
-    for chunk in pd.read_csv(path, sep=sep, usecols=usecols, chunksize=chunksize):
-        chunk = chunk.dropna(subset=[item_col, "artist_id"])
-        if chunk.empty:
-            continue
-        if loaded.dataset == "music4all_onion":
-            item_keys = chunk[item_col].astype(str)
-        else:
-            item_keys = pd.to_numeric(chunk[item_col], errors="coerce")
-            chunk = chunk.loc[item_keys.notna()].copy()
-            item_keys = item_keys.loc[item_keys.notna()].astype(np.int64)
-        item_idx_series = item_keys.map(loaded.item_id_to_idx)
-        keep = item_idx_series.notna()
-        if not keep.any():
-            continue
-
-        sub = chunk.loc[keep].copy()
-        sub["item_id"] = item_keys.loc[keep]
-        sub["_item_idx"] = item_idx_series.loc[keep].astype(np.int64)
-
-        if has_user_events:
-            u_vals = pd.to_numeric(sub["user_id"], errors="coerce")
-            sub = sub.loc[u_vals.notna()].copy()
-            if sub.empty:
+    # Mode 1: Exact source_row_id join OR static metadata (no user_id)
+    if use_source_row_id or not has_user_events:
+        fit_source_ids = (
+            _load_fit_source_row_ids(loaded.fit_parquet_path) if use_source_row_id else None
+        )
+        filtered_frames: list[pd.DataFrame] = []
+        for chunk in pd.read_csv(path, sep=sep, usecols=usecols, chunksize=chunksize):
+            chunk = chunk.dropna(subset=[item_col, "artist_id"])
+            if chunk.empty:
                 continue
-            u_int = u_vals.loc[u_vals.notna()].astype(np.int64)
-            u_idx_series = u_int.map(loaded.user_id_to_idx)
-            u_keep = u_idx_series.notna()
-            if not u_keep.any():
-                continue
-            sub = sub.loc[u_keep].copy()
-            u_arr = u_idx_series.loc[u_keep].to_numpy(dtype=np.int64)
-            i_arr = sub["_item_idx"].to_numpy(dtype=np.int64)
-
-            if use_ts_quotas:
-                ts_vals = pd.to_numeric(sub["timestamp"], errors="coerce")
-                ts_keep = ts_vals.notna()
-                if not ts_keep.any():
+            if fit_source_ids is not None:
+                sids = pd.to_numeric(chunk["source_row_id"], errors="coerce")
+                chunk = chunk.loc[sids.notna() & sids.isin(fit_source_ids)]
+                if chunk.empty:
                     continue
-                sub = sub.loc[ts_keep].copy()
-                u_arr = u_arr[ts_keep.to_numpy()]
-                i_arr = i_arr[ts_keep.to_numpy()]
-                t_arr = ts_vals.loc[ts_keep].to_numpy(dtype=np.int64)
-                q_keys = np.empty(len(sub), dtype=_FIT_EVENT_DTYPE)
-                q_keys["u"] = u_arr.astype(np.uint32, copy=False)
-                q_keys["i"] = i_arr.astype(np.uint32, copy=False)
-                q_keys["t"] = t_arr
+            if loaded.dataset == "music4all_onion":
+                item_keys = chunk[item_col].astype(str)
             else:
-                q_keys = (u_arr.astype(np.uint64) << 32) | i_arr.astype(np.uint64)
-
-            quota_mask = _apply_sorted_quota_filter(q_keys, fit_keys, quotas)
-            sub = sub.loc[quota_mask]
-            if sub.empty:
+                item_keys = pd.to_numeric(chunk[item_col], errors="coerce")
+                chunk = chunk.loc[item_keys.notna()].copy()
+                item_keys = item_keys.loc[item_keys.notna()].astype(np.int64)
+            item_idx_series = item_keys.map(loaded.item_id_to_idx)
+            keep = item_idx_series.notna()
+            if not keep.any():
                 continue
+            sub = chunk.loc[keep].copy()
+            sub["item_id"] = item_keys.loc[keep]
+            filtered_frames.append(sub[["item_id", "artist_id"]])
 
-        filtered_frames.append(sub[["item_id", "artist_id"]])
-
-    if filtered_frames:
-        fit_events_df = pd.concat(filtered_frames, ignore_index=True)
-        idx_to_artist = build_fit_item_artist_map(fit_events_df, loaded.item_id_to_idx)
+        if filtered_frames:
+            fit_events_df = pd.concat(filtered_frames, ignore_index=True)
+            idx_to_artist = build_fit_item_artist_map(fit_events_df, loaded.item_id_to_idx)
+        else:
+            idx_to_artist = {}
     else:
-        idx_to_artist = {}
+        # Mode 2: Order-independent matched-fit-key aggregation
+        fit_keys, fit_quotas = build_fit_event_quotas(loaded, with_timestamp=has_ts)
+        use_ts_quotas = fit_keys.dtype == _FIT_EVENT_DTYPE
+        n_fit_keys = len(fit_keys)
+
+        csv_count = np.zeros(n_fit_keys, dtype=np.int64)
+        first_artist = np.full(n_fit_keys, None, dtype=object)
+        first_count = np.zeros(n_fit_keys, dtype=np.int64)
+        ambiguous_keys: dict[int, dict[Any, int]] = {}
+
+        if n_fit_keys > 0:
+            key_item_indices = (
+                fit_keys["i"].astype(np.int64, copy=False)
+                if use_ts_quotas
+                else (fit_keys & 0xFFFFFFFF).astype(np.int64, copy=False)
+            )
+            for chunk in pd.read_csv(path, sep=sep, usecols=usecols, chunksize=chunksize):
+                chunk = chunk.dropna(subset=[item_col, "user_id"])
+                if chunk.empty:
+                    continue
+                if loaded.dataset == "music4all_onion":
+                    item_keys = chunk[item_col].astype(str)
+                else:
+                    item_keys = pd.to_numeric(chunk[item_col], errors="coerce")
+                    chunk = chunk.loc[item_keys.notna()].copy()
+                    item_keys = item_keys.loc[item_keys.notna()].astype(np.int64)
+                item_idx_series = item_keys.map(loaded.item_id_to_idx)
+                u_vals = pd.to_numeric(chunk["user_id"], errors="coerce")
+                u_idx_series = u_vals.map(loaded.user_id_to_idx)
+                keep_ui = item_idx_series.notna() & u_idx_series.notna()
+                if not keep_ui.any():
+                    continue
+
+                sub = chunk.loc[keep_ui].copy()
+                u_arr = u_idx_series.loc[keep_ui].to_numpy(dtype=np.int64)
+                i_arr = item_idx_series.loc[keep_ui].to_numpy(dtype=np.int64)
+
+                if use_ts_quotas:
+                    ts_vals = pd.to_numeric(sub["timestamp"], errors="coerce")
+                    ts_keep = ts_vals.notna()
+                    if not ts_keep.any():
+                        continue
+                    sub = sub.loc[ts_keep]
+                    u_arr = u_arr[ts_keep.to_numpy()]
+                    i_arr = i_arr[ts_keep.to_numpy()]
+                    t_arr = ts_vals.loc[ts_keep].to_numpy(dtype=np.int64)
+                    q_keys = np.empty(len(sub), dtype=_FIT_EVENT_DTYPE)
+                    q_keys["u"] = u_arr.astype(np.uint32, copy=False)
+                    q_keys["i"] = i_arr.astype(np.uint32, copy=False)
+                    q_keys["t"] = t_arr
+                else:
+                    q_keys = (u_arr.astype(np.uint64) << 32) | i_arr.astype(np.uint64)
+
+                pos = np.searchsorted(fit_keys, q_keys)
+                in_bounds = pos < n_fit_keys
+                safe_pos = np.where(in_bounds, pos, 0)
+                matched = in_bounds & (fit_keys[safe_pos] == q_keys)
+                if not np.any(matched):
+                    continue
+
+                matched_pos = pos[matched]
+                csv_count += np.bincount(matched_pos, minlength=n_fit_keys)
+
+                raw_artists = sub["artist_id"].to_numpy()[matched]
+                for p_int, raw_art in zip(matched_pos.tolist(), raw_artists.tolist()):
+                    if pd.isna(raw_art):
+                        continue
+                    art = _normalize_artist_value(raw_art)
+                    if art is None:
+                        continue
+                    if p_int in ambiguous_keys:
+                        ambiguous_keys[p_int][art] = ambiguous_keys[p_int].get(art, 0) + 1
+                    elif first_artist[p_int] is None:
+                        first_artist[p_int] = art
+                        first_count[p_int] = 1
+                    elif first_artist[p_int] == art:
+                        first_count[p_int] += 1
+                    else:
+                        ambiguous_keys[p_int] = {
+                            first_artist[p_int]: int(first_count[p_int]),
+                            art: 1,
+                        }
+
+        item_artist_votes: dict[int, dict[Any, int]] = {}
+        for p_int in np.flatnonzero(csv_count > 0).tolist():
+            quota = int(fit_quotas[p_int])
+            item_idx = int(key_item_indices[p_int])
+            if p_int in ambiguous_keys:
+                if int(csv_count[p_int]) > quota:
+                    # Colliding held-out + fit rows with conflicting artists: exclude key completely.
+                    continue
+                bucket = item_artist_votes.setdefault(item_idx, {})
+                for art, cnt in ambiguous_keys[p_int].items():
+                    bucket[art] = bucket.get(art, 0) + int(cnt)
+            elif first_artist[p_int] is not None:
+                votes = min(int(first_count[p_int]), quota)
+                if votes > 0:
+                    art = first_artist[p_int]
+                    bucket = item_artist_votes.setdefault(item_idx, {})
+                    bucket[art] = bucket.get(art, 0) + votes
+
+        idx_to_artist = {
+            item_idx: min(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0]
+            for item_idx, counts in item_artist_votes.items()
+            if counts
+        }
 
     item_artist_ids = np.full(loaded.n_fit_items, None, dtype=object)
     for item_idx, artist_id in idx_to_artist.items():

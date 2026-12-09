@@ -293,52 +293,57 @@ def test_artist_map_quota_blocks_timestamp_tie_heldout_events(tmp_path: Path) ->
     splits_dir = tmp_path / "splits_v2"
     splits_dir.mkdir()
 
-    # User 1000 listened to track 100 ONCE at timestamp=100 in train; user 1001 listened to track 101 ONCE at ts=100.
+    # Actual fit + val Parquet collision on (user=1000, item=100, timestamp=100),
+    # plus unambiguous fit event (user=1001, item=100, timestamp=101).
     _write_int_parquet(
         splits_dir / "train_lfm_beyms.parquet",
-        users=[1000, 1001],
-        items=[100, 101],
-        timestamps=[100, 100],
+        users=[1000, 1001, 1001],
+        items=[100, 100, 101],
+        timestamps=[100, 101, 102],
     )
     _write_int_parquet(
         splits_dir / "val_lfm_beyms.parquet",
         users=[1000, 1001],
-        items=[101, 100],
-        timestamps=[100, 100],
+        items=[100, 100],
+        timestamps=[100, 105],
     )
 
     loaded = load_split_pair(splits_dir, "lfm_beyms", stage="val")
 
-    # events.csv has 1 fit row (artist 10) AND 2 held-out rows at the EXACT SAME timestamp=100 (artist 9999)!
-    # Exact multiplicity quota=1 must accept only the 1 fit row -> artist 10 wins (not 9999).
+    # Held-out conflicting artist 9999 is placed FIRST in events.csv before real fit artist 10!
+    # Order-independent resolution must neutralize the colliding key (0 votes -> 9999 never wins),
+    # and real fit artist 10 from (1001, 100, 101) must win.
     events_ts = tmp_path / "events_tie.csv"
     pd.DataFrame(
         [
+            {"user_id": 1000, "artist_id": 9999, "track_id": 100, "timestamp": 100},
+            {"user_id": 1000, "artist_id": 9999, "track_id": 100, "timestamp": 100},
             {"user_id": 1000, "artist_id": 10, "track_id": 100, "timestamp": 100},
-            {"user_id": 1000, "artist_id": 9999, "track_id": 100, "timestamp": 100},
-            {"user_id": 1000, "artist_id": 9999, "track_id": 100, "timestamp": 100},
-            {"user_id": 1001, "artist_id": 20, "track_id": 101, "timestamp": 100},
+            {"user_id": 1001, "artist_id": 10, "track_id": 100, "timestamp": 101},
+            {"user_id": 1001, "artist_id": 20, "track_id": 101, "timestamp": 102},
         ]
     ).to_csv(events_ts, index=False)
 
     artist_ids_ts, miss_i, miss_e = load_artist_map(events_ts, loaded)
     assert artist_ids_ts[loaded.item_id_to_idx[100]] == 10
     assert artist_ids_ts[loaded.item_id_to_idx[101]] == 20
+    assert 9999 not in set(x for x in artist_ids_ts if x is not None)
     assert miss_i == 0 and miss_e == 0
 
-    # Also test event table WITHOUT timestamp column: quota=(user, item) fit count=1 blocks extra rows
+    # Also test event table WITHOUT timestamp column with held-out artist 9999 placed FIRST
     events_nots = tmp_path / "events_no_ts.csv"
     pd.DataFrame(
         [
+            {"user_id": 1000, "artist_id": 9999, "track_id": 100},
             {"user_id": 1000, "artist_id": 10, "track_id": 100},
-            {"user_id": 1000, "artist_id": 9999, "track_id": 100},
-            {"user_id": 1000, "artist_id": 9999, "track_id": 100},
+            {"user_id": 1001, "artist_id": 10, "track_id": 100},
             {"user_id": 1001, "artist_id": 20, "track_id": 101},
         ]
     ).to_csv(events_nots, index=False)
 
     artist_ids_nots, _, _ = load_artist_map(events_nots, loaded)
     assert artist_ids_nots[loaded.item_id_to_idx[100]] == 10
+    assert 9999 not in set(x for x in artist_ids_nots if x is not None)
 
 
 def test_provenance_validation_and_single_shot_overwrite_protection(tmp_path: Path) -> None:
@@ -355,6 +360,34 @@ def test_provenance_validation_and_single_shot_overwrite_protection(tmp_path: Pa
             "--output-dir", str(out_dir),
             "--max-trials", "1",
             "--seeds", "42",
+        ]
+    ) == 0
+
+    # val_tune must refuse to overwrite existing validation bundles without --overwrite
+    with pytest.raises(FileExistsError, match="overwrite"):
+        runner_main(
+            [
+                "--config", str(CONFIG_PATH),
+                "--dataset", "lfm_beyms",
+                "--splits-dir", str(splits_dir),
+                "--stage", "val_tune",
+                "--rqs", "rq1",
+                "--output-dir", str(out_dir),
+                "--max-trials", "1",
+            ]
+        )
+
+    # Re-running val_tune with --overwrite succeeds
+    assert runner_main(
+        [
+            "--config", str(CONFIG_PATH),
+            "--dataset", "lfm_beyms",
+            "--splits-dir", str(splits_dir),
+            "--stage", "val_tune",
+            "--rqs", "rq1",
+            "--output-dir", str(out_dir),
+            "--max-trials", "1",
+            "--overwrite",
         ]
     ) == 0
 
@@ -386,41 +419,31 @@ def test_provenance_validation_and_single_shot_overwrite_protection(tmp_path: Pa
         ]
     ) == 0
 
-    # Tampered dataset / config_hash_sha256 in val_selected_params.json must raise ValueError
+    # Tampered dataset / split_pair / config_hash_sha256 in val_selected_params.json must raise ValueError
     sel_path = out_dir / "val_selected_params.json"
     orig = json.loads(sel_path.read_text(encoding="utf-8"))
 
-    bad_ds = dict(orig, dataset="yambda")
-    sel_path.write_text(json.dumps(bad_ds), encoding="utf-8")
-    with pytest.raises(ValueError, match="dataset mismatch"):
-        runner_main(
-            [
-                "--config", str(CONFIG_PATH),
-                "--dataset", "lfm_beyms",
-                "--splits-dir", str(splits_dir),
-                "--stage", "final_5seed",
-                "--rqs", "rq1",
-                "--output-dir", str(out_dir),
-                "--seeds", "42",
-                "--overwrite",
-            ]
-        )
-
-    bad_hash = dict(orig, config_hash_sha256="0" * 64)
-    sel_path.write_text(json.dumps(bad_hash), encoding="utf-8")
-    with pytest.raises(ValueError, match="config_hash_sha256 mismatch"):
-        runner_main(
-            [
-                "--config", str(CONFIG_PATH),
-                "--dataset", "lfm_beyms",
-                "--splits-dir", str(splits_dir),
-                "--stage", "final_5seed",
-                "--rqs", "rq1",
-                "--output-dir", str(out_dir),
-                "--seeds", "42",
-                "--overwrite",
-            ]
-        )
+    for field, bad_val, match_msg in (
+        ("dataset", "yambda", "dataset mismatch"),
+        ("split_pair", "trainval->test_final", "split_pair mismatch"),
+        ("config_hash_sha256", "0" * 64, "config_hash_sha256 mismatch"),
+    ):
+        tampered = dict(orig)
+        tampered[field] = bad_val
+        sel_path.write_text(json.dumps(tampered), encoding="utf-8")
+        with pytest.raises(ValueError, match=match_msg):
+            runner_main(
+                [
+                    "--config", str(CONFIG_PATH),
+                    "--dataset", "lfm_beyms",
+                    "--splits-dir", str(splits_dir),
+                    "--stage", "final_5seed",
+                    "--rqs", "rq1",
+                    "--output-dir", str(out_dir),
+                    "--seeds", "42",
+                    "--overwrite",
+                ]
+            )
 
 
 def test_partial_rqs_rq2_rq4_includes_baselines_and_requires_best_als(tmp_path: Path) -> None:
@@ -441,8 +464,13 @@ def test_partial_rqs_rq2_rq4_includes_baselines_and_requires_best_als(tmp_path: 
         ]
     ) == 0
 
+    # (a) Verify val_tune actually ran RQ1 ALS trials and selected best val ndcg@10
+    for w in ("binary", "raw", "log"):
+        assert (out_dir / "runs" / f"lfm_beyms_val_rq1_als_{w}_seed42" / "manifest.json").exists()
     sel = json.loads((out_dir / "val_selected_params.json").read_text(encoding="utf-8"))
-    assert "best_rq1_als_weighting" in sel and "best_rq1_als_hyperparams" in sel
+    assert "als" in sel and set(sel["als"].keys()) == {"binary", "raw", "log"}
+    best_w = sel["best_rq1_als_weighting"]
+    assert sel["als"][best_w]["val_ndcg@10"] == max(v["val_ndcg@10"] for v in sel["als"].values())
 
     summary = json.loads((out_dir / "summary_mean_std.json").read_text(encoding="utf-8"))
     by_rq = {}
@@ -454,9 +482,44 @@ def test_partial_rqs_rq2_rq4_includes_baselines_and_requires_best_als(tmp_path: 
         by_rq["rq4"]
     )
 
+    # (b) Override selected ALS in val_selected_params.json to non-default ('raw', factors=128, alpha=40.0)
+    # and assert it propagates into final RQ2/RQ4 manifest.json hyperparams
+    modified = dict(sel)
+    modified["best_rq1_als_weighting"] = "raw"
+    modified["best_rq1_als_hyperparams"] = {
+        "factors": 128,
+        "regularization": 0.01,
+        "alpha": 40.0,
+        "weighting": "raw",
+        "iterations": 15,
+    }
+    (out_dir / "val_selected_params.json").write_text(json.dumps(modified), encoding="utf-8")
+    assert runner_main(
+        [
+            "--config", str(CONFIG_PATH),
+            "--dataset", "lfm_beyms",
+            "--splits-dir", str(splits_dir),
+            "--stage", "final_5seed",
+            "--rqs", "rq2,rq4",
+            "--output-dir", str(out_dir),
+            "--seeds", "42",
+            "--overwrite",
+            "--artist-file", str(events_path),
+        ]
+    ) == 0
+
+    for rid in (
+        "lfm_beyms_final_rq2_taste_aware_seed42",
+        "lfm_beyms_final_rq4_repeat_discovery_unconstrained_seed42",
+    ):
+        mf = json.loads((out_dir / "runs" / rid / "manifest.json").read_text(encoding="utf-8"))
+        assert mf["hyperparams"]["base_als_weighting"] == "raw"
+        assert mf["hyperparams"]["base_als_hyperparams"]["factors"] == 128
+        assert mf["hyperparams"]["base_als_hyperparams"]["alpha"] == 40.0
+
     # Removing best_rq1_als_* from val_selected_params.json must raise ValueError in final_5seed
-    del sel["best_rq1_als_weighting"]
-    (out_dir / "val_selected_params.json").write_text(json.dumps(sel), encoding="utf-8")
+    del modified["best_rq1_als_weighting"]
+    (out_dir / "val_selected_params.json").write_text(json.dumps(modified), encoding="utf-8")
     with pytest.raises(ValueError, match="best_rq1_als_weighting"):
         runner_main(
             [
