@@ -14,6 +14,9 @@ Her yeni oturumda kod yazmaya veya öneri üretmeye geçmeden önce sırasıyla 
 3. [TASKS.md](TASKS.md) — P0–P2 görev tablosu, sahiplik ve güncel durumlar
 4. [HANDOFF.md](HANDOFF.md) — Son devir kayıtları, doğrulanan test sonuçları, açık notlar
 5. [docs/EXPERIMENT_PROTOCOL_v03.md](docs/EXPERIMENT_PROTOCOL_v03.md) ve [configs/experiment_v03.yaml](configs/experiment_v03.yaml) — Kilitli deney protokolü (`FROZEN_T006_20261209`)
+6. [docs/PROFESSOR_FEEDBACK_ACTION_PLAN.md](docs/PROFESSOR_FEEDBACK_ACTION_PLAN.md) — Hoca geri bildirimleri aksiyon planı (Contributions, Feature Table, Denklem-Kod denetimi, Knowledge Base, Multi-Engine Demo, evrensel Taste-Aware)
+
+> **Yerel Veri Çıktı Klasörü (`docs/reports/`):** Merve tarafından üretilecek hafif doğrulama ve özellik envanteri çıktıları (`verify_*.json`, `dataset_feature_inventory.json`) buraya eklenir; ham veri setleri asla eklenmez.
 
 Son değişiklikleri hızlı görmek için:
 ```bash
