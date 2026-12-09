@@ -1,8 +1,10 @@
 # I2RS Group A - v0.3 Experiment Protocol Configuration
-# Status: DRAFT_AWAITING_T006_FREEZE (no tuning or final test evaluation permitted until T-006 sign-off)
+# Status: FROZEN_T006_20261209 (approved by User Project Lead; cross-checked PASS)
 
-protocol_version: "0.3-draft"
-status: "DRAFT_AWAITING_T006_FREEZE"
+protocol_version: "0.3-frozen"
+status: "FROZEN_T006_20261209"
+frozen_at: "2026-12-09"
+frozen_by: "User (Project Lead) + Antigravity + Codex (PASS)"
 target_milestone: "v0.3 (2026-12-15)"
 
 reproducibility:

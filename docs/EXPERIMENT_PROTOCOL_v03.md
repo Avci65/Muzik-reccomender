@@ -1,8 +1,8 @@
 # v0.3 Deney Protokolü ve Metodolojik Spesifikasyon (`EXPERIMENT_PROTOCOL_v03.md`)
 
-> - **Durum:** `DRAFT_AWAITING_T006_FREEZE` (`[öneri]`)
+> - **Durum:** **`FROZEN_T006_20261209`** (Kullanıcı onayıyla kilitlendi; `codex_cross_checker`: `PASS`)
 > - **İlişkili Yapılandırma:** [`configs/experiment_v03.yaml`](../configs/experiment_v03.yaml)
-> - **Kaynak Spesifikasyon:** [`SPEC.md`](../SPEC.md) · **Görev:** `T-005` -> `T-006` (Kilitlenme Öncesi Revize Taslak)
+> - **Kaynak Spesifikasyon:** [`SPEC.md`](../SPEC.md) · **Görev:** `T-006` Kilitli Protokol (`2026-12-09`)
 
 Bu belge, I2RS Group A projesinin (*Beyond Listening Counts: A Multi-Dataset Study of Taste-Aware Hybrid Music Recommendation*) **v0.3** deney aşaması için tüm açık metodolojik kararları, matematiksel tanımları, normalizasyon ve fallback kurallarını, eşit tuning bütçesini, 15 Aralık 2026 **v0.3 ders duyurusu zorunlu koşullarını**, `codex_cross_checker` denetim düzeltmelerini ve hesaplama fizibilite planını dondurulmaya (`freeze`) hazır biçimde tanımlar.
 
@@ -303,17 +303,17 @@ v0.3 ön sonuçlarının ardından final **v1.0** aşamasında planlanan derinle
 
 ---
 
-## 11. Kullanıcı / Ekip Onayı Bekleyen Kararlar (`T-006` Checklist)
+## 11. Kilitli `T-006` Kararları (`FROZEN — 2026-12-09`)
 
-`T-007`..`T-011` uygulama kodları dondurulmadan önce ekip/kullanıcı tarafından onaylanması gereken 8 karar:
+Aşağıdaki 8 karar Kullanıcı (Proje Lideri) onayıyla kilitlenmiştir; `T-007`..`T-011` uygulamaları bu sözleşmeye birebir uyar (`test_final` öncesi protokol değiştirilemez):
 
-| # | Karar Maddesi | Önerilen Varsayılan (`experiment_v03.yaml`) | Alternatif / Açık Risk |
+| # | Karar Maddesi | Kilitli Sözleşme (`FROZEN — experiment_v03.yaml`) | Not / Koşul |
 | :---: | :--- | :--- | :--- |
-| **1** | **LFM-BeyMS RQ4 kapsamı** (`datasets.lfm_beyms.rqs.rq4`) | `true` (v0.2 Section III-B ile uyumlu; düşük ek maliyet) | `false` (önceki kapsam dışı notuna dönüş) |
-| **2** | **Music4All-Onion `artist_id` kaynağı** (RQ2 için) | Zenodo `15394646` statik meta dosyasının (`id_information.tsv.bz2`) yerel varlığı/indirilmesi doğrulanmalı | Sanatçı dosyası yoksa M4A RQ2 bloklanır |
-| **3** | **RQ2 `tau_u` tanımı, çoklu-sanatçı ve fallback** | Fit evreni $\mathcal{A}_{\text{fit}}$ üzerinde `Kendall tau-b`, `NaN -> 0.0`; fit mod `artist_id` | Yalnızca dinlenen $\mathcal{A}_u$ üzerinde `tau-b` |
-| **4** | **RQ2 `score_CF` ve `pop(i)` normalizasyonu** | `score_CF`: kullanıcı-bazlı `min-max`; `pop(i)`: global `log1p(tekil dinleyici)` `min-max`; payda `<1e-12 -> 0.0` | `score_CF` z-skor veya `0.5` sabit fallback |
-| **5** | **RQ2 `H_u` / `tau_u` alt grup eşikleri** | Fit-only üçtebirlik yüzdelikler (`tertiles`: %33,3 / %66,7; `train` ve `trainval` ayrı) | Sabit mutlak eşikler |
-| **6** | **RQ3 blok ön işleme ve $\gamma=1.0$ sıralaması** | Yoğun: fit-only `StandardScaler` (`missing_ratio < 0.5`); TF-IDF: L2 norm; $\gamma=1.0$: iki katmanlı (`valid_first`, eksik `-inf`) | M4A `essentia`/`lyrics` ekleme |
-| **7** | **RQ4 bağımsız per-$K$ liste, $\delta^*$ ve birleştirme** | $K=10, 20$ ayrı inşa; `val` en yüksek `NDCG@10` (eşitlikte en küçük $\delta$); `score_CF` azalan birleştirme | `repeat_first` birleştirme sırası |
-| **8** | **Bütçe, 5 tohum ve ek materyal (`runs/`)** | Eşit `12` deneme (`val`, `seed=42`) + `test_final` **`5` tohum** (`[42, 123, 2026, 7, 999]`, `mean ± std`) + `runs/<run_id>/` | `factors=32` eklenerek 18 denemeye çıkarılması |
+| **1** | **LFM-BeyMS RQ4 kapsamı** (`datasets.lfm_beyms.rqs.rq4`) | `true` (v0.2 Section III-B ile uyumlu) | Revizyon logunda belgelenecek |
+| **2** | **Music4All-Onion `artist_id` kaynağı** (RQ2 için) | Zenodo `15394646` statik meta (`id_information.tsv.bz2`) | İlgili veri erişildiğinde T-007'de doğrulanır |
+| **3** | **RQ2 `tau_u` tanımı, çoklu-sanatçı ve fallback** | Fit evreni $\mathcal{A}_{\text{fit}}$ üzerinde `Kendall tau-b`, `NaN -> 0.0`; fit mod `artist_id` | Yalnızca aktif fit olayları |
+| **4** | **RQ2 `score_CF` ve `pop(i)` normalizasyonu** | `score_CF`: kullanıcı-bazlı `min-max`; `pop(i)`: global `log1p(tekil dinleyici)` `min-max`; payda `<1e-12 -> 0.0` | Sıfır payda korumalı |
+| **5** | **RQ2 `H_u` / `tau_u` alt grup eşikleri** | Fit-only üçtebirlik yüzdelikler (`tertiles`: %33,3 / %66,7; `train` ve `trainval` ayrı) | Sızıntısız alt grup kırılımı |
+| **6** | **RQ3 blok ön işleme ve $\gamma=1.0$ sıralaması** | Yoğun: fit-only `StandardScaler` (`missing_ratio < 0.5`); TF-IDF: L2 norm; $\gamma=1.0$: `is_eligible` sonrası iki katmanlı (`valid_first`, eksik `-inf`) | `T-007` ile LFM eksik oranı doğrulanır |
+| **7** | **RQ4 bağımsız per-$K$ liste, $\delta^*$ ve birleştirme** | $K=10, 20$ ayrı inşa; `val` en yüksek `NDCG@10` (eşitlikte en küçük $\delta$); `score_CF` azalan birleştirme | `test_final` ön-kayıtlı Pareto noktaları |
+| **8** | **Bütçe, 5 tohum ve ek materyal (`runs/`)** | Eşit `12` deneme (`val`, `seed=42`) + `test_final` fiilen **`5` tohum** (`[42, 123, 2026, 7, 999]`, `mean ± std`) + `runs/<run_id>/` | Tüm modellerde 5 gerçek koşu + manifest |
