@@ -88,9 +88,10 @@ Her kullanıcı $u \in \mathcal{U}_{\text{fit}}$ için:
 - **Kısa Liste (Short-List) Kuralı:**
   - Eğer $|\mathcal{C}_u| < K$ ise mevcut tüm $|\mathcal{C}_u|$ öğe döndürülür (yapay doldurma/padding yapılmaz); `IDCG@K` her zaman $\min(|\mathcal{G}_u|, K)$ üzerinden hesaplanır.
 - **Deterministik Tie-Breaking:**
-  - Genel sıralama anahtarı: tahmin skoru **azalan** (`score` descending), eşitlikte kanonik **`item_id` artan** (`canonical_item_id` ascending).
-  - RQ3 `gamma = 1.0` (saf içerik baseline'ı) için geçerli içerik önceliğini garanti eden iki katmanlı anahtar uygulanır (bkz. §6.2).
-  - Yığınlı `argpartition` kullanıldığında $K$. sınır skoruna eşit tüm öğeler sınır kümesine dahil edilip `(item_id_idx, -score)` ile deterministik sıralanarak tam $O(I)$ hızda sıfır belirsizlik sağlanır.
+  - Top-K seçicisi **önce** uygun olmayan öğeleri (`is_eligible == False`, örn. RQ1–RQ3'te $\mathcal{I}_u^{\text{fit}}$ geçmişi) kesin olarak maskeler/dışlar; aday havuzu dışındaki hiçbir öğe sınır/tie-break yarışına sokulmaz.
+  - Genel sıralama anahtarı (uygun adaylar $\mathcal{C}_u$ içinde): tahmin skoru **azalan** (`score` descending), eşitlikte kanonik **`item_id` artan** (`canonical_item_id` ascending).
+  - RQ3 `gamma = 1.0` (saf içerik baseline'ı) için uygun adaylar içinde geçerli içerik önceliğini garanti eden iki katmanlı anahtar uygulanır (bkz. §6.2).
+  - Yığınlı `argpartition` kullanıldığında yalnızca uygun adaylar arasından $K$. sınır skoruna eşit tüm öğeler sınır kümesine dahil edilip `(item_id_idx, -score)` ile deterministik sıralanarak tam $O(I)$ hızda sıfır belirsizlik sağlanır.
 
 ---
 
@@ -150,7 +151,7 @@ $$c_{ui} = 1.0 + \alpha \cdot f(r_{ui})$$
 1. Gözlenen her $(u, i)$ ($r_{ui} > 0$) için CSR matrisine doğrudan tam güven değeri yazılır:
    $$C_{ui}^{\text{CSR}} = 1.0 + \alpha \cdot f(r_{ui}) \quad (\text{dtype}=\texttt{float32})$$
 2. Gözlenmeyen çiftler CSR matrisine **eklenmez** (`implicit` solver'da $c_{ui}=1.0, p_{ui}=0$ kalır).
-3. `AlternatingLeastSquares(factors=..., regularization=..., alpha=1.0, iterations=15, random_state=seed)` çağrılır ve `model.fit(C_csr)` çalıştırılır (`model.alpha` kesinlikle `1.0` sabitlenir; böylece ne `+1` kaybı ne de $\alpha^2$ çift-ölçeklemesi oluşur).
+3. `implicit.cpu.als.AlternatingLeastSquares(factors=..., regularization=..., alpha=1.0, iterations=15, use_gpu=False, random_state=seed)` (veya genel factory çağrılıyorsa açıkça `use_gpu=False` zorlanarak) çağrılır ve `model.fit(C_csr)` çalıştırılır (`model.alpha` kesinlikle `1.0` sabitlenir; böylece ne `+1` kaybı ne de $\alpha^2$ çift-ölçeklemesi oluşur ve CUDA olan makinelerde sessiz GPU geçişi engellenir).
 4. Kullanılan `implicit` sürümü (`0.7.2`) ve `backend` (`cpu` / `gpu`) run manifest'e kaydedilir.
 5. `tests/test_als.py` içinde sentetik küçük matris üzerinde, `binary`, `raw` ve `log` varyantlarının her biri için solver'ın gözlenen çiftlerde tam olarak $c_{ui} = 1.0 + \alpha \cdot f(r_{ui})$ ve gözlenmeyen çiftlerde $c_{ui} = 1.0$ kullandığını doğrulayan **zorunlu birim testi** yazılacaktır.
 
@@ -218,9 +219,11 @@ Yoğun akustik özellik blokları ile seyrek TF-IDF blokları ayrı ön işleme 
   $$\text{score}_{\text{hybrid}}(u, i) = (1 - \gamma) \cdot \widetilde{\text{score}}_{\text{CF}}(u, i) + \gamma \cdot \widetilde{\text{score}}_{\text{content}}(u, i), \qquad \gamma \in \{0.0, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9, 1.0\}$$
   - **Hibrit Mod ($0 < \gamma < 1$) Eksik/Sıfır Vektör Fallback:** `not user_has_content[u]` veya `not has_content[i]` durumunda çift doğrudan CF skoruna düşer: $\text{score}_{\text{hybrid}}(u, i) = \widetilde{\text{score}}_{\text{CF}}(u, i)$.
   - **Content-Only Baseline ($\gamma = 1.0$) İki Katmanlı Sıralama Anahtarı (`codex_cross_checker` düzeltmesi):**
-    - Eksik içerikli adaylara `0.0` skoru verildiğinde min-max skoru `0.0` olan geçerli içerikli bir adayla eşitlik oluşup `item_id` tie-break ile eksik adayın öne geçme hatasını önlemek için, $\gamma = 1.0$ modunda eksik içerikli adaylara **`-inf` (`-np.inf`)** atanır — eşdeğer olarak iki katmanlı sıralama anahtarı kullanılır:
-      `key(u, i) = (is_valid_content[u, i] desc, norm_score_content(u, i) desc, canonical_item_id asc)`.
-    - Böylece `is_valid_content == True` olan her aday (`0.0` dahil) daima eksik içerikli adayların önünde sıralanır ve CF sızıntısı sıfırdır.
+    - Eksik içerikli adaylara `0.0` skoru verildiğinde min-max skoru `0.0` olan geçerli içerikli bir adayla eşitlik oluşup `item_id` tie-break ile eksik adayın öne geçme hatasını — ayrıca fit geçmişindeki maskelenmiş öğelerle eksik içerikli uygun adayların aynı `-inf` skorunu paylaşma riskini — önlemek için:
+      1. Top-K seçicisi **önce** fit geçmişindeki uygun olmayan öğeleri (`is_eligible == False`) tamamen dışlar.
+      2. Yalnızca uygun adaylar ($\mathcal{C}_u^{\text{disc}}$) içinde $\gamma = 1.0$ modunda eksik içerikli adaylara **`-inf` (`-np.inf`)** atanır ve iki katmanlı anahtar uygulanır:
+         `key(u, i) = (is_eligible[u, i] == True, is_valid_content[u, i] desc, norm_score_content(u, i) desc, canonical_item_id asc)`.
+    - Böylece `fit` geçmişinden hiçbir öğe listeye sızamaz; `is_valid_content == True` olan her uygun aday (`0.0` dahil) daima eksik içerikli uygun adayların önünde sıralanır ve CF sızıntısı sıfırdır.
 
 ---
 
@@ -254,7 +257,7 @@ Yoğun akustik özellik blokları ile seyrek TF-IDF blokları ayrı ön işleme 
 - **Doğrulama Tuning (`train -> val`):** Tüm parametrik modellerde yalnızca `validation` seti üzerinde **eşit `max_trials = 12` arama bütçesi** ve sabit `tuning_seed = 42` kullanılır. Arama uzayı, deneme sayısı ve seçim metriği (`NDCG@10`) her manifeste yazılır.
 - **Final Değerlendirme (`trainval -> test_final`) — En Az 5 Tohum:**
   - `val` üzerinde seçilen en iyi konfigürasyonlar **5 sabit tohum `[42, 123, 2026, 7, 999]`** ile `trainval` üzerinde eğitilir ve `test_final` üzerinde tek seferde ölçülür.
-  - Tüm final tablo ve grafiklerde (hata çubukları / gölgeli aralıklar) **5 tohum üzerinden `mean ± std`** raporlanır. (Deterministik `Popularity`, `ItemKNN`, `Personal Frequency` modellerinde tek koşu `± 0.0` olarak belirtilir; RQ2–RQ4 modelleri 5 base ALS tohumu üzerinden `mean ± std` miras alır).
+  - Tüm final tablo ve grafiklerde (hata çubukları / gölgeli aralıklar) **deterministik baseline'lar dahil her konfigürasyon** fiilen 5 tohum (`[42, 123, 2026, 7, 999]`) ile çalıştırılır (her biri için 5 ayrı run manifesti kaydedilir) ve **`mean ± std`** raporlanır; deterministik modellerde `std = 0.0` fiilî 5 koşudan doğrulanmış olarak çıkar.
 - **Eşit Arama Uzayı (`max_trials = 12`):**
   - `ALS-Binary`, `ALS-Raw`, `ALS-Log`: `factors` $\in \{64, 128\}$ (2) $\times$ `regularization` $\in \{0.01, 0.1\}$ (2) $\times$ `alpha` $\in \{1.0, 10.0, 40.0\}$ (3) = **12 deneme**, `iterations = 15`.
   - `ItemKNN`: `k` $\in \{20, 50, 100\}$ (3) $\times$ `weighting` $\in \{\text{binary}, \text{log1p}\}$ (2) $\times$ `similarity` $\in \{\text{cosine}, \text{bm25}\}$ (2) = **12 deneme**.
