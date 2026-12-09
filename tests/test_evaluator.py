@@ -477,10 +477,12 @@ def test_strict_byte_cap_and_integer_only_callback_validation() -> None:
             score_batch_fn=lambda u: np.zeros((len(u), n_items), dtype=np.float64),
         )
 
-    # (b) Float and boolean indices in recommend_batch_fn must raise ValueError (never truncate)
+    # (b) Float, boolean, and timedelta64 indices in recommend_batch_fn must raise ValueError (never truncate/cast)
     for bad_rec in (
         np.array([-0.5, 3.0]),
         np.array([True, False]),
+        np.array([3], dtype="timedelta64[D]"),
+        np.array([2**63 + 1], dtype=np.uint64),
         [-0.5, 3],
         [True, 3],
     ):

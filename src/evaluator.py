@@ -479,13 +479,11 @@ class BatchedFullCatalogEvaluator:
                                 raise ValueError(
                                     f"Invalid recommendation list for user {u} at k={k}: shape {raw_recs.shape}"
                                 )
-                            if raw_recs.size > 0 and (
-                                not np.issubdtype(raw_recs.dtype, np.integer)
-                                or np.issubdtype(raw_recs.dtype, np.bool_)
-                            ):
+                            if raw_recs.size > 0 and raw_recs.dtype.kind not in ("i", "u"):
                                 if raw_recs.dtype == object:
                                     if not all(
-                                        isinstance(x, (int, np.integer)) and not isinstance(x, bool)
+                                        isinstance(x, (int, np.integer))
+                                        and not isinstance(x, (bool, np.bool_, np.timedelta64, np.datetime64))
                                         for x in raw_recs
                                     ):
                                         raise ValueError(
@@ -495,11 +493,16 @@ class BatchedFullCatalogEvaluator:
                                     raise ValueError(
                                         f"Non-integer dtype {raw_recs.dtype} in recommendation list for user {u} at k={k}"
                                     )
+                            if raw_recs.size > 0 and raw_recs.dtype.kind == "u" and np.any(raw_recs >= self.n_fit_items):
+                                raise ValueError(
+                                    f"Out-of-bounds recommendation index in list for user {u} at k={k}"
+                                )
                             recs_k = raw_recs.astype(np.int64, copy=False)
                         else:
                             raw_list = list(raw_recs)
                             if not all(
-                                isinstance(x, (int, np.integer)) and not isinstance(x, bool)
+                                isinstance(x, (int, np.integer))
+                                and not isinstance(x, (bool, np.bool_, np.timedelta64, np.datetime64))
                                 for x in raw_list
                             ):
                                 raise ValueError(
