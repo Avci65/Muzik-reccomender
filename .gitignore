@@ -20,5 +20,5 @@ runs/
 *.npz
 *.pt
 *.pdf
-data/
-models/
+/data/
+/models/
