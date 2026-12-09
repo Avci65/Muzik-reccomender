@@ -354,26 +354,93 @@ def load_music4all_dense_tsv_bz2(
     return features, present
 
 
-def _compute_fit_max_timestamps(loaded: LoadedSplitPair, batch_size: int = 250_000) -> dict[int, int]:
-    """Read per-user maximum timestamp strictly from the active fit Parquet split."""
+_FIT_EVENT_DTYPE = np.dtype([("u", np.uint32), ("i", np.uint32), ("t", np.int64)])
+
+
+def build_fit_event_quotas(
+    loaded: LoadedSplitPair,
+    with_timestamp: bool,
+    batch_size: int = 250_000,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Build sorted fit-event keys and exact multiplicity quotas from the active fit split."""
+    if not with_timestamp:
+        coo = loaded.fit_play_counts.tocoo()
+        keys = (coo.row.astype(np.uint64) << 32) | coo.col.astype(np.uint64)
+        order = np.argsort(keys)
+        return keys[order], np.rint(coo.data[order]).astype(np.int64)
+
     pf = pq.ParquetFile(loaded.fit_parquet_path)
     if "timestamp" not in pf.schema_arrow.names:
-        return {}
-    max_ts: dict[int, int] = {}
-    for batch in pf.iter_batches(batch_size=batch_size, columns=["user_id", "timestamp"]):
+        return build_fit_event_quotas(loaded, with_timestamp=False, batch_size=batch_size)
+
+    is_string_item = loaded.dataset == "music4all_onion"
+    item_index = pd.Index(loaded.canonical_item_ids, dtype=object) if is_string_item else None
+    chunks: list[np.ndarray] = []
+
+    for batch in pf.iter_batches(batch_size=batch_size, columns=["user_id", "item_id", "timestamp"]):
         if not batch.num_rows:
             continue
-        u_arr = batch.column(0).to_numpy(zero_copy_only=False).astype(np.int64, copy=False)
-        t_arr = batch.column(1).to_numpy(zero_copy_only=False).astype(np.int64, copy=False)
-        df = pd.DataFrame({"user_id": u_arr, "timestamp": t_arr})
-        grouped = df.groupby("user_id", sort=False)["timestamp"].max()
-        for uid, ts_val in grouped.items():
-            uid_i = int(uid)
-            ts_i = int(ts_val)
-            prev = max_ts.get(uid_i)
-            if prev is None or ts_i > prev:
-                max_ts[uid_i] = ts_i
-    return max_ts
+        u_arr = _decode_user_column(batch.column(0))
+        i_arr = _decode_item_column(batch.column(1), is_string_item=is_string_item)
+        t_arr = batch.column(2).to_numpy(zero_copy_only=False).astype(np.int64, copy=False)
+        u_idx = _map_sorted_int64(u_arr, loaded.canonical_user_ids)
+        if is_string_item:
+            assert item_index is not None
+            i_idx = item_index.get_indexer(i_arr).astype(np.int64, copy=False)
+        else:
+            i_idx = _map_sorted_int64(i_arr, loaded.canonical_item_ids)
+        rec = np.empty(batch.num_rows, dtype=_FIT_EVENT_DTYPE)
+        rec["u"] = u_idx.astype(np.uint32, copy=False)
+        rec["i"] = i_idx.astype(np.uint32, copy=False)
+        rec["t"] = t_arr
+        chunks.append(rec)
+
+    if not chunks:
+        return np.empty(0, dtype=_FIT_EVENT_DTYPE), np.empty(0, dtype=np.int64)
+    all_rec = np.concatenate(chunks) if len(chunks) > 1 else chunks[0]
+    unique_events, counts = np.unique(all_rec, return_counts=True)
+    return unique_events, counts.astype(np.int64, copy=False)
+
+
+def _apply_sorted_quota_filter(
+    query_keys: np.ndarray,
+    sorted_fit_keys: np.ndarray,
+    quotas: np.ndarray,
+) -> np.ndarray:
+    """Return boolean mask accepting at most remaining quota occurrences per fit key."""
+    n = len(query_keys)
+    if n == 0 or sorted_fit_keys.size == 0:
+        return np.zeros(n, dtype=bool)
+
+    pos = np.searchsorted(sorted_fit_keys, query_keys)
+    in_bounds = pos < sorted_fit_keys.size
+    safe_pos = np.where(in_bounds, pos, 0)
+    matched = in_bounds & (sorted_fit_keys[safe_pos] == query_keys)
+    if not np.any(matched):
+        return matched
+
+    m_idx = np.flatnonzero(matched)
+    m_pos = pos[m_idx]
+    order = np.argsort(m_pos, kind="mergesort")
+    sorted_pos = m_pos[order]
+
+    is_start = np.r_[True, sorted_pos[1:] != sorted_pos[:-1]]
+    starts = np.flatnonzero(is_start)
+    group_id = np.cumsum(is_start) - 1
+    occ = np.arange(len(sorted_pos), dtype=np.int64) - starts[group_id]
+
+    accept_sorted = occ < quotas[sorted_pos]
+    if not np.any(accept_sorted):
+        return np.zeros(n, dtype=bool)
+
+    consumed = np.bincount(
+        group_id, weights=accept_sorted.astype(np.int64), minlength=len(starts)
+    ).astype(np.int64)
+    quotas[sorted_pos[starts]] -= consumed
+
+    keep_mask = np.zeros(n, dtype=bool)
+    keep_mask[m_idx[order[accept_sorted]]] = True
+    return keep_mask
 
 
 def load_artist_map(
@@ -385,8 +452,10 @@ def load_artist_map(
     """Load track->artist mapping strictly respecting fit-only boundaries.
 
     If the source file contains a 'user_id' column (e.g., LFM-BeyMS events.csv),
-    rows are filtered strictly to fit users, fit (user, item) pairs, and timestamps
-    <= the user's max fit timestamp (never held-out val/test events).
+    rows are filtered via exact fit-event multiplicity quotas (matching
+    (user_id, item_id, timestamp) when timestamps are available, or (user_id, item_id)
+    when absent) so held-out val/test events can never increment artist votes even
+    under timestamp ties.
     Returns (item_artist_ids [n_fit_items] object with None for missing,
              missing_artist_items, missing_artist_events).
     """
@@ -413,8 +482,12 @@ def load_artist_map(
     if has_ts:
         usecols.append("timestamp")
 
-    fit_max_ts = _compute_fit_max_timestamps(loaded) if (has_user_events and has_ts) else {}
-    fit_csr = loaded.fit_play_counts
+    fit_keys = np.empty(0, dtype=np.uint64)
+    quotas = np.empty(0, dtype=np.int64)
+    use_ts_quotas = False
+    if has_user_events:
+        fit_keys, quotas = build_fit_event_quotas(loaded, with_timestamp=has_ts)
+        use_ts_quotas = fit_keys.dtype == _FIT_EVENT_DTYPE
 
     filtered_frames: list[pd.DataFrame] = []
     for chunk in pd.read_csv(path, sep=sep, usecols=usecols, chunksize=chunksize):
@@ -447,17 +520,27 @@ def load_artist_map(
             if not u_keep.any():
                 continue
             sub = sub.loc[u_keep].copy()
-            sub["_user_idx"] = u_idx_series.loc[u_keep].astype(np.int64)
-            if fit_max_ts:
-                max_t = u_int.loc[u_keep].map(fit_max_ts)
-                sub = sub.loc[sub["timestamp"].astype(np.int64) <= max_t.astype(np.int64)]
-                if sub.empty:
-                    continue
-            # Also verify (user_idx, item_idx) exists in active fit_play_counts
-            u_arr = sub["_user_idx"].to_numpy(dtype=np.int64)
+            u_arr = u_idx_series.loc[u_keep].to_numpy(dtype=np.int64)
             i_arr = sub["_item_idx"].to_numpy(dtype=np.int64)
-            in_fit = np.asarray(fit_csr[u_arr, i_arr]).ravel() > 0
-            sub = sub.loc[in_fit]
+
+            if use_ts_quotas:
+                ts_vals = pd.to_numeric(sub["timestamp"], errors="coerce")
+                ts_keep = ts_vals.notna()
+                if not ts_keep.any():
+                    continue
+                sub = sub.loc[ts_keep].copy()
+                u_arr = u_arr[ts_keep.to_numpy()]
+                i_arr = i_arr[ts_keep.to_numpy()]
+                t_arr = ts_vals.loc[ts_keep].to_numpy(dtype=np.int64)
+                q_keys = np.empty(len(sub), dtype=_FIT_EVENT_DTYPE)
+                q_keys["u"] = u_arr.astype(np.uint32, copy=False)
+                q_keys["i"] = i_arr.astype(np.uint32, copy=False)
+                q_keys["t"] = t_arr
+            else:
+                q_keys = (u_arr.astype(np.uint64) << 32) | i_arr.astype(np.uint64)
+
+            quota_mask = _apply_sorted_quota_filter(q_keys, fit_keys, quotas)
+            sub = sub.loc[quota_mask]
             if sub.empty:
                 continue
 

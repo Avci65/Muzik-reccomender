@@ -370,9 +370,11 @@ def run_val_tuning(
     selected: dict[str, Any] = {
         "dataset": dataset,
         "split_pair": "train->val",
+        "config_hash_sha256": config_hash,
         "selection_metric": sel_metric,
         "tuning_seed": seed,
         "max_trials": effective_max_trials,
+        "cli_overrides": cli_overrides,
         "skipped_rqs": {},
     }
 
@@ -395,6 +397,52 @@ def run_val_tuning(
         res = eval_disc.evaluate(loaded.eval_ground_truth, score_batch_fn=model.score_batch)
         ev_sec = time.perf_counter() - t_ev
         return model, res, tr_sec, ev_sec
+
+    def _tune_als_variants() -> tuple[ImplicitALSModel, str]:
+        nonlocal best_als_model, best_als_weighting, best_als_score
+        als_space = dict(config["models"]["rq1_implicit_als"]["grid"])
+        als_trials = _als_grid(config, effective_max_trials)
+        selected["als"] = {}
+        for weighting in ("binary", "raw", "log"):
+            best_w_hp: dict[str, Any] | None = None
+            best_w_model: ImplicitALSModel | None = None
+            best_w_res: dict[str, Any] | None = None
+            best_w_score = -1.0
+            best_w_times = (0.0, 0.0)
+            for hp in als_trials:
+                model, res, tr_sec, ev_sec = _fit_and_eval_als(weighting, hp)
+                sc = float(res["metrics"][sel_metric])
+                if best_w_hp is None or sc > best_w_score:
+                    best_w_score = sc
+                    best_w_hp = hp
+                    best_w_model = model
+                    best_w_res = res
+                    best_w_times = (tr_sec, ev_sec)
+            assert best_w_hp is not None and best_w_model is not None and best_w_res is not None
+            selected["als"][weighting] = {
+                "hyperparams": {**best_w_hp, "weighting": weighting, "iterations": iterations},
+                "val_ndcg@10": best_w_score,
+                "trial_count": len(als_trials),
+            }
+            run_id = f"{dataset}_val_rq1_als_{weighting}_seed{seed}"
+            manifest = _build_manifest(
+                run_id=run_id, config_hash_sha256=config_hash, loaded=loaded, rq="rq1",
+                model_name=f"als_{weighting}", backend="cpu",
+                hyperparams=selected["als"][weighting]["hyperparams"], search_space=als_space,
+                trial_count=len(als_trials), seed=seed, eval_result=best_w_res, load_sec=load_sec,
+                train_sec=best_w_times[0], eval_sec=best_w_times[1], cli_overrides=cli_overrides,
+            )
+            write_run_bundle(runs_root / run_id, config_snapshot, manifest, best_w_res)
+
+            if best_als_model is None or best_w_score > best_als_score:
+                best_als_score = best_w_score
+                best_als_model = best_w_model
+                best_als_weighting = weighting
+
+        assert best_als_model is not None and best_als_weighting is not None
+        selected["best_rq1_als_weighting"] = best_als_weighting
+        selected["best_rq1_als_hyperparams"] = selected["als"][best_als_weighting]["hyperparams"]
+        return best_als_model, best_als_weighting
 
     if "rq1" in rqs and _is_rq_enabled(ds_cfg, "rq1"):
         # Baselines (0 tuning trials)
@@ -450,57 +498,11 @@ def run_val_tuning(
         )
         write_run_bundle(runs_root / run_id, config_snapshot, manifest, best_knn_res)
 
-        # ALS variants tuning
-        als_space = dict(config["models"]["rq1_implicit_als"]["grid"])
-        als_trials = _als_grid(config, effective_max_trials)
-        selected["als"] = {}
-        for weighting in ("binary", "raw", "log"):
-            best_w_hp: dict[str, Any] | None = None
-            best_w_model: ImplicitALSModel | None = None
-            best_w_res: dict[str, Any] | None = None
-            best_w_score = -1.0
-            best_w_times = (0.0, 0.0)
-            for hp in als_trials:
-                model, res, tr_sec, ev_sec = _fit_and_eval_als(weighting, hp)
-                sc = float(res["metrics"][sel_metric])
-                if best_w_hp is None or sc > best_w_score:
-                    best_w_score = sc
-                    best_w_hp = hp
-                    best_w_model = model
-                    best_w_res = res
-                    best_w_times = (tr_sec, ev_sec)
-            assert best_w_hp is not None and best_w_model is not None and best_w_res is not None
-            selected["als"][weighting] = {
-                "hyperparams": {**best_w_hp, "weighting": weighting, "iterations": iterations},
-                "val_ndcg@10": best_w_score,
-                "trial_count": len(als_trials),
-            }
-            run_id = f"{dataset}_val_rq1_als_{weighting}_seed{seed}"
-            manifest = _build_manifest(
-                run_id=run_id, config_hash_sha256=config_hash, loaded=loaded, rq="rq1",
-                model_name=f"als_{weighting}", backend="cpu",
-                hyperparams=selected["als"][weighting]["hyperparams"], search_space=als_space,
-                trial_count=len(als_trials), seed=seed, eval_result=best_w_res, load_sec=load_sec,
-                train_sec=best_w_times[0], eval_sec=best_w_times[1], cli_overrides=cli_overrides,
-            )
-            write_run_bundle(runs_root / run_id, config_snapshot, manifest, best_w_res)
+        _tune_als_variants()
 
-            if best_als_model is None or best_w_score > best_als_score:
-                best_als_score = best_w_score
-                best_als_model = best_w_model
-                best_als_weighting = weighting
-
-        assert best_als_weighting is not None
-        selected["best_rq1_als_weighting"] = best_als_weighting
-        selected["best_rq1_als_hyperparams"] = selected["als"][best_als_weighting]["hyperparams"]
-
-    # Ensure base ALS exists if RQ2/RQ3/RQ4 requested without RQ1
-    if best_als_model is None and any(r in rqs for r in ("rq2", "rq3", "rq4")):
-        default_hp = _als_grid(config, 1)[0]
-        best_als_weighting = "log"
-        best_als_model, _, _, _ = _fit_and_eval_als("log", default_hp)
-        selected["best_rq1_als_weighting"] = "log"
-        selected["best_rq1_als_hyperparams"] = {**default_hp, "weighting": "log", "iterations": iterations}
+    # If RQ2/RQ3/RQ4 are requested without RQ1, run RQ1 ALS selection on val so base CF is tuned cleanly.
+    if best_als_model is None and any(r in rqs and _is_rq_enabled(ds_cfg, r) for r in ("rq2", "rq3", "rq4")):
+        _tune_als_variants()
 
     # RQ2 tuning
     if "rq2" in rqs:
@@ -679,6 +681,7 @@ def run_final_5seed(
     output_dir: str | Path,
     rqs: Sequence[str],
     seeds: Sequence[int] | None = None,
+    overwrite: bool = False,
     lfm_acoustic_tsv: str | Path | None = None,
     m4a_content_dir: str | Path | None = None,
     artist_file: str | Path | None = None,
@@ -692,17 +695,43 @@ def run_final_5seed(
         )
     selected = json.loads(sel_path.read_text(encoding="utf-8"))
 
+    if selected.get("dataset") != dataset:
+        raise ValueError(
+            f"val_selected_params.json dataset mismatch: expected {dataset!r}, got {selected.get('dataset')!r}"
+        )
+    if selected.get("split_pair") != "train->val":
+        raise ValueError(
+            f"val_selected_params.json split_pair mismatch: expected 'train->val', got {selected.get('split_pair')!r}"
+        )
+    if selected.get("config_hash_sha256") != config_hash:
+        raise ValueError(
+            f"val_selected_params.json config_hash_sha256 mismatch: expected {config_hash!r}, "
+            f"got {selected.get('config_hash_sha256')!r}"
+        )
+
     default_seeds = [int(s) for s in config["reproducibility"]["final_seeds"]]
     eval_seeds = [int(s) for s in seeds] if seeds is not None else default_seeds
-    cli_overrides: dict[str, Any] = {}
+    cli_overrides: dict[str, Any] = dict(selected.get("cli_overrides") or {})
     if seeds is not None and eval_seeds != default_seeds:
         cli_overrides["final_seeds"] = eval_seeds
     if selected.get("max_trials") != config["models"]["equal_tuning_budget"]["max_trials_per_parametric_family"]:
         cli_overrides["max_trials"] = selected.get("max_trials")
+    if overwrite:
+        cli_overrides["overwrite"] = True
 
     config_snapshot = dict(config)
     if cli_overrides:
         config_snapshot["cli_overrides"] = cli_overrides
+
+    ds_cfg = config["datasets"][dataset]
+    needs_base_als = any(r in rqs and _is_rq_enabled(ds_cfg, r) for r in ("rq2", "rq3", "rq4"))
+    if needs_base_als and (
+        "best_rq1_als_weighting" not in selected or "best_rq1_als_hyperparams" not in selected
+    ):
+        raise ValueError(
+            "val_selected_params.json is missing required 'best_rq1_als_weighting'/'best_rq1_als_hyperparams' "
+            "for RQ2/RQ3/RQ4 evaluation."
+        )
 
     t_load0 = time.perf_counter()
     loaded = load_split_pair(splits_dir, dataset, stage="final")
@@ -711,7 +740,6 @@ def run_final_5seed(
     eval_disc = _make_evaluator(loaded, config, mode="discovery")
     eval_warm = _make_evaluator(loaded, config, mode="full_warm")
     runs_root = out_root / "runs"
-    ds_cfg = config["datasets"][dataset]
 
     # Recompute fit-only RQ2/RQ3 artifacts strictly from trainval!
     artist_info = None
@@ -752,6 +780,12 @@ def run_final_5seed(
         missing_artist_events: int = 0,
     ) -> None:
         run_id = f"{dataset}_final_{rq}_{model_label}_seed{seed}"
+        run_dir = runs_root / run_id
+        if run_dir.exists() and not overwrite:
+            raise FileExistsError(
+                f"Refusing to overwrite existing single-shot test_final bundle at {run_dir}; "
+                "pass --overwrite to replace."
+            )
         manifest = _build_manifest(
             run_id=run_id, config_hash_sha256=config_hash, loaded=loaded, rq=rq,
             model_name=model_label, backend="cpu", hyperparams=hyperparams,
@@ -762,7 +796,7 @@ def run_final_5seed(
             missing_artist_events=missing_artist_events,
             cli_overrides=cli_overrides,
         )
-        write_run_bundle(runs_root / run_id, config_snapshot, manifest, res)
+        write_run_bundle(run_dir, config_snapshot, manifest, res)
         key = (rq, model_label)
         grouped_seed_metrics.setdefault(key, []).append(res["metrics"])
         grouped_run_ids.setdefault(key, []).append(run_id)
@@ -771,7 +805,7 @@ def run_final_5seed(
         if res.get("subgroups"):
             grouped_subgroup_seeds.setdefault(key, []).append(res["subgroups"])
 
-    best_als_w = selected.get("best_rq1_als_weighting", "log")
+    best_als_w = selected.get("best_rq1_als_weighting")
     als_space = dict(config["models"]["rq1_implicit_als"]["grid"])
     knn_space = dict(config["models"]["baselines"]["item_knn"]["grid"])
 
@@ -830,7 +864,8 @@ def run_final_5seed(
                 _record("rq1", f"als_{weighting}", seed, res, hp, als_space, int(als_info["trial_count"]), tr_sec, ev_sec)
                 seed_als_models[weighting] = als_m
 
-        if best_als_w not in seed_als_models and any(r in rqs for r in ("rq2", "rq3", "rq4")):
+        if needs_base_als and best_als_w not in seed_als_models:
+            assert best_als_w is not None
             hp = selected["best_rq1_als_hyperparams"]
             seed_als_models[best_als_w] = ImplicitALSModel(
                 factors=hp["factors"],
@@ -841,12 +876,26 @@ def run_final_5seed(
                 seed=seed,
             ).fit(loaded.fit_play_counts)
 
-        base_als = seed_als_models.get(best_als_w)
+        base_als = seed_als_models.get(best_als_w) if best_als_w is not None else None
 
-        # RQ2 final
+        # RQ2 final (includes popularity baseline per scope: ["rq1", "rq2", "rq4"])
         if "rq2" in rqs and artist_info is not None and "rq2" in selected:
             assert base_als is not None
             tau_u, _, subgroups, miss_art_items, miss_art_events = artist_info
+
+            t_tr = time.perf_counter()
+            pop_rq2 = PopularityBaseline().fit(loaded.fit_play_counts)
+            tr_sec = time.perf_counter() - t_tr
+            t_ev = time.perf_counter()
+            res_pop_rq2 = eval_disc.evaluate(
+                loaded.eval_ground_truth, score_batch_fn=pop_rq2.score_batch, subgroups=subgroups
+            )
+            ev_sec = time.perf_counter() - t_ev
+            _record(
+                "rq2", "popularity", seed, res_pop_rq2, {}, {}, 0, tr_sec, ev_sec,
+                missing_artist_items=miss_art_items, missing_artist_events=miss_art_events,
+            )
+
             lam_star = float(selected["rq2"]["lambda1"])
             lam_grid = [float(x) for x in config["models"]["rq2_taste_aware"]["grid"]["lambda1"]]
             reranker = TasteAwareReranker(
@@ -901,9 +950,25 @@ def run_final_5seed(
                     tr_sec, ev_sec, missing_content_items=miss_content,
                 )
 
-        # RQ4 final (full_warm)
+        # RQ4 final (full_warm; includes random & popularity baselines per scope alongside personal_frequency)
         if "rq4" in rqs and _is_rq_enabled(ds_cfg, "rq4") and "rq4" in selected:
             assert base_als is not None
+            t_tr = time.perf_counter()
+            rnd_rq4 = RandomBaseline(loaded.n_fit_items, seed=seed).fit(loaded.fit_play_counts)
+            tr_sec = time.perf_counter() - t_tr
+            t_ev = time.perf_counter()
+            res_rnd_rq4 = eval_warm.evaluate(loaded.eval_ground_truth, score_batch_fn=rnd_rq4.score_batch)
+            ev_sec = time.perf_counter() - t_ev
+            _record("rq4", "random", seed, res_rnd_rq4, {}, {}, 0, tr_sec, ev_sec)
+
+            t_tr = time.perf_counter()
+            pop_rq4 = PopularityBaseline().fit(loaded.fit_play_counts)
+            tr_sec = time.perf_counter() - t_tr
+            t_ev = time.perf_counter()
+            res_pop_rq4 = eval_warm.evaluate(loaded.eval_ground_truth, score_batch_fn=pop_rq4.score_batch)
+            ev_sec = time.perf_counter() - t_ev
+            _record("rq4", "popularity", seed, res_pop_rq4, {}, {}, 0, tr_sec, ev_sec)
+
             t_tr = time.perf_counter()
             pf = PersonalFrequencyBaseline().fit(loaded.fit_play_counts)
             tr_sec = time.perf_counter() - t_tr
@@ -1033,6 +1098,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--max-trials", type=int, default=None)
     parser.add_argument("--seeds", default=None, help="Comma-separated final seeds override")
     parser.add_argument("--tuning-eval-split", default="val", help="Must be 'val'; test/test_final rejected")
+    parser.add_argument("--overwrite", action="store_true", help="Allow overwriting existing final run directories")
     parser.add_argument("--lfm-acoustic-tsv", default=None)
     parser.add_argument("--m4a-content-dir", default=None)
     parser.add_argument("--artist-file", default=None)
@@ -1065,6 +1131,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             output_dir=args.output_dir,
             rqs=rqs,
             seeds=seeds,
+            overwrite=args.overwrite,
             lfm_acoustic_tsv=args.lfm_acoustic_tsv,
             m4a_content_dir=args.m4a_content_dir,
             artist_file=args.artist_file,
