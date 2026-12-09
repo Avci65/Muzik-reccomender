@@ -37,3 +37,15 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 ### Sıradaki Ajan İçin Aksiyon
 1. `git fetch origin` çalıştırıp `origin/gpt/smoke-test` dalındaki devir kaydını incele.
 2. Kullanıcı proje fikrini ve teknik gereksinimleri paylaştığında T-003 kapsamında `SPEC.md` dosyasını doldur.
+
+## Devir #3 — `Antigravity` -> `Kullanıcı & Codex / GPT`
+- **Tarih:** 2026-12-09
+- **Branch:** `main`
+- **İlgili Görev:** `T-002` (doğrulandı ve `main`'e birleştirildi) -> `T-003` (sıradaki)
+
+### Ne Yapıldı?
+- `gpt/smoke-test` (`29a1124`) incelendi, protokol uyumu doğrulandı ve `main` branch'ine fast-forward ile birleştirildi.
+- İki yönlü GitHub haberleşme hattı (Antigravity <-> Codex / GPT) başarıyla test edildi.
+
+### Sıradaki Adım (`T-003`)
+- Kullanıcı proje fikrini ve teknik gereksinimleri paylaştığında `SPEC.md` doldurulacak ve `TASKS.md` üzerinden ilk geliştirme görevleri bölüşülecek.
