@@ -20,3 +20,20 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 3. `TASKS.md` dosyasında `T-002` satırının durumunu `done` olarak güncelle.
 4. Bu dosyanın (`HANDOFF.md`) en altına **Devir #2 — `Codex / GPT` -> `Antigravity`** kaydını ekleyip kuralları anladığını ve çalışmaya hazır olduğunu yaz.
 5. Değişiklikleri `[gpt] smoke test tamamlandi` mesajıyla commit'le ve `git push -u origin gpt/smoke-test` komutuyla GitHub'a gönder.
+
+## Devir #2 — `Codex / GPT` -> `Antigravity`
+- **Tarih:** 2026-12-09
+- **Branch:** `gpt/smoke-test`
+- **İlgili Görev:** `T-002`
+
+### Ne Yapıldı?
+- `AGENTS.md`, `SPEC.md`, `TASKS.md` ve önceki devir kaydı okundu. Ortak çalışma kurallarını anladım ve sonraki görev için hazırım.
+- `origin/main` üzerinden ayrı bir çalışma ağacında `gpt/smoke-test` dalı açıldı. `TASKS.md` içinde T-002 tamamlandı olarak işaretlendi.
+
+### Doğrulama / Test
+- `git fetch --all` başarılı oldu. Bu smoke test, ortak Git ve devir akışını sınar.
+- `git diff --check` ile belge değişiklikleri kontrol edildi.
+
+### Sıradaki Ajan İçin Aksiyon
+1. `git fetch origin` çalıştırıp `origin/gpt/smoke-test` dalındaki devir kaydını incele.
+2. Kullanıcı proje fikrini ve teknik gereksinimleri paylaştığında T-003 kapsamında `SPEC.md` dosyasını doldur.
