@@ -260,9 +260,14 @@ class BatchedFullCatalogEvaluator:
         self.max_score_buffer_bytes = int(max_score_buffer_bytes)
         self.score_dtype = np.dtype(score_dtype)
         bytes_per_row = self.n_fit_items * self.score_dtype.itemsize
+        if bytes_per_row > self.max_score_buffer_bytes:
+            raise ValueError(
+                f"Single score row ({bytes_per_row} bytes) exceeds max_score_buffer_bytes "
+                f"({self.max_score_buffer_bytes})"
+            )
         self.effective_batch_size = min(
             self.batch_size,
-            max(1, self.max_score_buffer_bytes // bytes_per_row),
+            self.max_score_buffer_bytes // bytes_per_row,
         )
         self.mode = mode
 
@@ -419,6 +424,11 @@ class BatchedFullCatalogEvaluator:
                     raise ValueError(
                         f"score_batch_fn returned shape {batch_scores.shape}, expected {expected_shape}"
                     )
+                if batch_scores.nbytes > self.max_score_buffer_bytes:
+                    raise ValueError(
+                        f"score_batch_fn returned buffer of {batch_scores.nbytes} bytes exceeding "
+                        f"max_score_buffer_bytes ({self.max_score_buffer_bytes})"
+                    )
                 if valid_content_batch_fn is not None:
                     batch_valid = np.asarray(valid_content_batch_fn(batch_users), dtype=bool)
                     if batch_valid.shape != expected_shape:
@@ -463,7 +473,40 @@ class BatchedFullCatalogEvaluator:
                         )
                     for row_idx, u_np in enumerate(batch_users):
                         u = int(u_np)
-                        recs_k = np.asarray(batch_recs[row_idx], dtype=np.int64)
+                        raw_recs = batch_recs[row_idx]
+                        if isinstance(raw_recs, np.ndarray):
+                            if raw_recs.ndim != 1:
+                                raise ValueError(
+                                    f"Invalid recommendation list for user {u} at k={k}: shape {raw_recs.shape}"
+                                )
+                            if raw_recs.size > 0 and (
+                                not np.issubdtype(raw_recs.dtype, np.integer)
+                                or np.issubdtype(raw_recs.dtype, np.bool_)
+                            ):
+                                if raw_recs.dtype == object:
+                                    if not all(
+                                        isinstance(x, (int, np.integer)) and not isinstance(x, bool)
+                                        for x in raw_recs
+                                    ):
+                                        raise ValueError(
+                                            f"Non-integer item index in recommendation list for user {u} at k={k}"
+                                        )
+                                else:
+                                    raise ValueError(
+                                        f"Non-integer dtype {raw_recs.dtype} in recommendation list for user {u} at k={k}"
+                                    )
+                            recs_k = raw_recs.astype(np.int64, copy=False)
+                        else:
+                            raw_list = list(raw_recs)
+                            if not all(
+                                isinstance(x, (int, np.integer)) and not isinstance(x, bool)
+                                for x in raw_list
+                            ):
+                                raise ValueError(
+                                    f"Non-integer item index in recommendation list for user {u} at k={k}"
+                                )
+                            recs_k = np.asarray(raw_list, dtype=np.int64)
+
                         if recs_k.ndim != 1 or len(recs_k) > k:
                             raise ValueError(
                                 f"Invalid recommendation list for user {u} at k={k}: shape {recs_k.shape}"
