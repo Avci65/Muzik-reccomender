@@ -22,6 +22,15 @@ WeightingType = Literal["binary", "raw", "log"]
 _VALID_WEIGHTINGS: tuple[str, ...] = ("binary", "raw", "log")
 
 
+def _check_array_nonneg_finite(arr: np.ndarray, name: str, stage: str) -> None:
+    if arr.size == 0:
+        return
+    if not np.all(np.isfinite(arr)):
+        raise ValueError(f"{name} contains NaN or Inf values ({stage})")
+    if np.any(arr < 0):
+        raise ValueError(f"{name} contains negative play counts ({stage})")
+
+
 def validate_nonneg_csr(play_counts_csr: sp.spmatrix, name: str = "play_counts_csr") -> sp.csr_matrix:
     """Return a clean float32 CSR copy after validating finite non-negative entries."""
     if not sp.issparse(play_counts_csr):
@@ -29,38 +38,34 @@ def validate_nonneg_csr(play_counts_csr: sp.spmatrix, name: str = "play_counts_c
     if play_counts_csr.ndim != 2:
         raise ValueError(f"{name} must be 2D, got shape {play_counts_csr.shape}")
 
+    # Validate raw entries BEFORE .tocsr()/.sum_duplicates() so cancelling duplicates (+2, -1)
+    # in COO or other sparse formats cannot silently coalesce before rejection.
+    if isinstance(play_counts_csr, sp.dok_matrix):
+        raw_vals = np.fromiter(play_counts_csr.values(), dtype=np.float64)
+        _check_array_nonneg_finite(raw_vals, name, "raw entries")
+    elif isinstance(play_counts_csr, sp.lil_matrix):
+        for row_vals in play_counts_csr.data:
+            if row_vals:
+                _check_array_nonneg_finite(np.asarray(row_vals, dtype=np.float64), name, "raw entries")
+    elif hasattr(play_counts_csr, "data"):
+        _check_array_nonneg_finite(np.asarray(play_counts_csr.data), name, "raw entries")
+
     csr = play_counts_csr.tocsr(copy=True)
-    if csr.data.size > 0:
-        if not np.all(np.isfinite(csr.data)):
-            raise ValueError(f"{name} contains NaN or Inf values")
-        if np.any(csr.data < 0):
-            raise ValueError(f"{name} contains negative play counts")
+    _check_array_nonneg_finite(csr.data, name, "after CSR conversion")
 
     csr.sum_duplicates()
-    if csr.data.size > 0:
-        if not np.all(np.isfinite(csr.data)):
-            raise ValueError(f"{name} contains NaN or Inf values after summing duplicates")
-        if np.any(csr.data < 0):
-            raise ValueError(f"{name} contains negative play counts after summing duplicates")
+    _check_array_nonneg_finite(csr.data, name, "after summing duplicates")
 
     csr.eliminate_zeros()
     csr.sort_indices()
     if csr.dtype != np.float32:
         csr = csr.astype(np.float32)
+        _check_array_nonneg_finite(csr.data, name, "after float32 cast")
     return csr
 
 
 def get_peak_rss_mb() -> float | None:
     """Best-effort process peak resident set size in MiB without requiring psutil."""
-    try:
-        import psutil  # type: ignore[import-not-found]
-
-        mem_info = psutil.Process(os.getpid()).memory_info()
-        peak_bytes = getattr(mem_info, "peak_wset", None) or mem_info.rss
-        return float(round(peak_bytes / (1024.0 * 1024.0), 3))
-    except Exception:
-        pass
-
     if sys.platform == "win32":
         try:
             class _ProcessMemoryCounters(ctypes.Structure):
@@ -91,14 +96,23 @@ def get_peak_rss_mb() -> float | None:
             if psapi.GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb):
                 return float(round(pmc.PeakWorkingSetSize / (1024.0 * 1024.0), 3))
         except Exception:
-            return None
+            pass
+    else:
+        try:
+            import resource
+
+            usage = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            divisor = 1024.0 * 1024.0 if sys.platform == "darwin" else 1024.0
+            return float(round(usage / divisor, 3))
+        except Exception:
+            pass
 
     try:
-        import resource
+        import psutil  # type: ignore[import-not-found]
 
-        usage = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        divisor = 1024.0 * 1024.0 if sys.platform == "darwin" else 1024.0
-        return float(round(usage / divisor, 3))
+        mem_info = psutil.Process(os.getpid()).memory_info()
+        peak_bytes = getattr(mem_info, "peak_wset", None) or mem_info.rss
+        return float(round(peak_bytes / (1024.0 * 1024.0), 3))
     except Exception:
         return None
 
@@ -179,6 +193,8 @@ def build_confidence_csr(
         f_vals = np.log1p(r_vals)
 
     conf_data = (1.0 + float(alpha) * f_vals).astype(np.float32)
+    if not np.all(np.isfinite(conf_data)):
+        raise ValueError("Confidence matrix values overflowed float32 to non-finite (NaN or Inf)")
     out = sp.csr_matrix(
         (conf_data, csr.indices.copy(), csr.indptr.copy()),
         shape=csr.shape,
