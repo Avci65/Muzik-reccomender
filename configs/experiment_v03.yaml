@@ -7,7 +7,7 @@ target_milestone: "v0.3 (2026-12-15)"
 
 reproducibility:
   tuning_seed: 42
-  final_seeds: [42, 123, 2026]
+  final_seeds: [42, 123, 2026, 7, 999] # >= 5 seeds required by Dec 15 v0.3 announcement; report mean +/- std
   deterministic_tie_break:
     primary: "score_desc"
     secondary: "canonical_item_id_asc"
@@ -15,88 +15,9 @@ reproducibility:
   single_shot_test_final: true
   forbid_test_tuning: true
 
-datasets:
+splits_protocol:
   splits_dir: "splits_v2"
   forbid_legacy_splits: ["splits", "results_split_*.json", "results_final_split_*.json"]
-  items:
-    music4all_onion:
-      split_suffix: "music4all_onion"
-      item_id_dtype: "string"
-      timestamp_unit: "epoch_seconds_naive"
-      rq_scope:
-        rq1: true
-        rq2: true
-        rq3: true
-        rq4: true
-        demo: true
-      content_source:
-        dir: "data/music4all_onion"
-        primary_families:
-          - "id_musicnn.tsv.bz2"
-          - "id_mfcc_stats.tsv.bz2"
-          - "id_genres_tf-idf.tsv.bz2"
-        optional_ablation_families:
-          - "id_essentia.tsv.bz2"
-          - "id_gems.tsv.bz2"
-          - "id_chroma_bow.tsv.bz2"
-          - "id_vad_bow.tsv.bz2"
-          - "id_lyrics_sentiment_functionals.tsv.bz2"
-          - "id_lyrics_tf-idf.tsv.bz2"
-        excluded_due_to_coverage:
-          - "id_tags_tf-idf.tsv.bz2" # reported 80.67% coverage
-      artist_source:
-        status: "T006_VERIFY_M4A_ARTIST_FILE"
-        note: "splits_v2 parquet contains only user_id, item_id, timestamp; track_id->artist_id table required for RQ2."
-
-    lfm_beyms:
-      split_suffix: "lfm_beyms"
-      item_id_dtype: "int64"
-      timestamp_unit: "unix_seconds_utc"
-      rq_scope:
-        rq1: true
-        rq2: true
-        rq3: "conditional_on_usable_acoustic_features"
-        rq4: true # T-006 decision flag: true recommended to resolve v0.2 Sec III-B vs prior exclusion conflict
-        demo: false
-      t006_flags:
-        include_lfm_beyms_rq4: true
-      content_source:
-        file: "data/lfm_beyms/extracted/LFM-BeyMS/creation/acoustic_features_lfm_id.tsv"
-        sep: "\t"
-        id_col: "track_id"
-        features:
-          - "danceability"
-          - "energy"
-          - "key"
-          - "loudness"
-          - "mode"
-          - "speechiness"
-          - "acousticness"
-          - "instrumentalness"
-          - "liveness"
-          - "valence"
-          - "tempo"
-      artist_source:
-        file: "data/lfm_beyms/extracted/LFM-BeyMS/dataset/events.csv"
-        track_col: "track_id"
-        artist_col: "artist_id"
-      subgroup_comparison_only:
-        beyms_file: "data/lfm_beyms/extracted/LFM-BeyMS/dataset/beyms.csv"
-        ms_file: "data/lfm_beyms/extracted/LFM-BeyMS/dataset/ms.csv"
-        use_in_training_or_ranking: false
-
-    yambda:
-      split_suffix: "yambda"
-      item_id_dtype: "int64"
-      timestamp_unit: "relative_5s_ticks"
-      rq_scope:
-        rq1: true
-        rq2: false
-        rq3: false
-        rq4: true
-        demo: false
-
-splits_protocol:
   tuning_fit: "train"
   tuning_eval: "val"
   final_fit: "trainval"
@@ -104,12 +25,111 @@ splits_protocol:
   selection_metric: "ndcg@10"
   deduplicate_events: false
   event_aggregation_for_cf: "sum_play_events_per_unique_pair"
+  fit_only_recompute_policy:
+    recompute_per_stage: ["train->val", "trainval->test_final"]
+    recomputed_artifacts:
+      - "user_and_item_contiguous_indices_from_fit_rows_only"
+      - "artist_universe_and_stats_tau_u_h_u"
+      - "tertile_thresholds_q33_q67"
+      - "item_popularity_pop_i_and_p_fit_i"
+      - "content_imputation_means_and_standard_scalers"
+    forbid_arrow_global_dictionary_as_catalogue: true
+
+datasets:
+  music4all_onion:
+    split_suffix: "music4all_onion"
+    item_id_dtype: "string"
+    arrow_catalogue_rule: "decode_fit_rows_only_never_arrow_dictionary_values"
+    timestamp_unit: "epoch_seconds_naive"
+    rqs:
+      rq1: true
+      rq2: true
+      rq3: true
+      rq4: true
+      demo: true
+    content_source:
+      dir: "data/music4all_onion"
+      dense_blocks:
+        - "id_musicnn.tsv.bz2"
+        - "id_mfcc_stats.tsv.bz2"
+      sparse_tfidf_blocks:
+        - "id_genres_tf-idf.tsv.bz2"
+      optional_ablation_families:
+        - "id_essentia.tsv.bz2"
+        - "id_gems.tsv.bz2"
+        - "id_chroma_bow.tsv.bz2"
+        - "id_vad_bow.tsv.bz2"
+        - "id_lyrics_sentiment_functionals.tsv.bz2"
+        - "id_lyrics_tf-idf.tsv.bz2"
+      excluded_due_to_coverage:
+        - "id_tags_tf-idf.tsv.bz2" # reported 80.67% coverage
+    artist_source:
+      status: "T006_VERIFY_M4A_ARTIST_FILE"
+      fit_only_boundary: "must_use_static_track_artist_metadata_or_active_fit_events_only"
+      note: "splits_v2 parquet contains only user_id, item_id, timestamp; track_id->artist_id table required for RQ2."
+
+  lfm_beyms:
+    split_suffix: "lfm_beyms"
+    item_id_dtype: "int64"
+    timestamp_unit: "unix_seconds_utc"
+    rqs:
+      rq1: true
+      rq2: true
+      rq3: "conditional_on_usable_acoustic_features"
+      rq4: true # Single authoritative T-006 flag (resolves v0.2 Sec III-B vs prior exclusion conflict)
+      demo: false
+    content_source:
+      file: "data/lfm_beyms/extracted/LFM-BeyMS/creation/acoustic_features_lfm_id.tsv"
+      sep: "\t"
+      id_col: "track_id"
+      dense_features:
+        - "danceability"
+        - "energy"
+        - "key"
+        - "loudness"
+        - "mode"
+        - "speechiness"
+        - "acousticness"
+        - "instrumentalness"
+        - "liveness"
+        - "valence"
+        - "tempo"
+    artist_source:
+      file: "data/lfm_beyms/extracted/LFM-BeyMS/dataset/events.csv"
+      track_col: "track_id"
+      artist_col: "artist_id"
+      fit_only_boundary: "derive_track_to_artist_from_active_fit_events_only_never_val_or_test"
+      multi_artist_policy: "most_frequent_artist_in_fit_tie_lowest_artist_id"
+      missing_artist_policy: "exclude_events_and_log_missing_artist_counts"
+    subgroup_comparison_only:
+      beyms_file: "data/lfm_beyms/extracted/LFM-BeyMS/dataset/beyms.csv"
+      ms_file: "data/lfm_beyms/extracted/LFM-BeyMS/dataset/ms.csv"
+      use_in_training_or_ranking: false
+
+  yambda:
+    split_suffix: "yambda"
+    item_id_dtype: "int64"
+    timestamp_unit: "relative_5s_ticks"
+    rqs:
+      rq1: true
+      rq2: false
+      rq3: false
+      rq4: true
+      demo: false
 
 evaluation:
   cutoffs: [10, 20]
+  ranking_mode: "full_catalog_batched"
+  averaging: "macro_average_over_active_eval_users"
+  report_user_counts: true # Must record N_users (active_eval_users), fit_users, eval_raw_users, excluded_empty_gt_users
+  report_variation: "mean_plus_minus_std_across_5_final_seeds"
   primary_metrics: ["recall@10", "recall@20", "ndcg@10", "ndcg@20"]
+  beyond_accuracy_metrics:
+    uniform_all_models: ["avg_norm_pop@10", "avg_norm_pop@20", "catalog_coverage@10", "catalog_coverage@20", "self_info_novelty@10", "self_info_novelty@20"]
+    rq4_specific: ["discovery_proportion@10", "discovery_proportion@20"]
   empty_ground_truth_policy: "exclude_and_log"
   short_list_policy: "return_available_without_padding_idcg_min_gt_k"
+  zero_denominator_norm_fallback: 0.0
   candidate_pools:
     rq1_rq2_rq3:
       mode: "discovery"
@@ -119,20 +139,17 @@ evaluation:
       mode: "full_warm"
       mask_fit_history: false
       ground_truth_filter: "all_warm_eval_items"
-  rq2_metrics:
-    popularity_alignment: "avg_norm_pop@k"
-    subgroups: ["low", "medium", "high"]
-    subgroup_quantiles: [0.3333333333333333, 0.6666666666666667]
-    diagnostic: ["catalog_coverage@k"]
-  rq4_metrics:
-    primary_novelty: "discovery_proportion@k"
-    secondary_novelty: "self_info_novelty@k"
+  rq2_subgroups:
+    axes: ["h_u", "tau_u"]
+    labels: ["low", "medium", "high"]
+    quantiles: [0.3333333333333333, 0.6666666666666667]
+    computed_on: "active_fit_users_only"
 
 models:
   equal_tuning_budget:
     max_trials_per_parametric_family: 12
     tuning_seeds: 1
-    final_eval_seeds: 3
+    final_eval_seeds: 5
 
   baselines:
     random:
@@ -157,11 +174,14 @@ models:
 
   rq1_implicit_als:
     library: "implicit.als.AlternatingLeastSquares"
+    pinned_version: "0.7.2"
+    backend: "cpu" # cpu | gpu; recorded explicitly in run manifest
     iterations: 15
     dtype: "float32"
-    double_confidence_guard:
-      formula: "c_ui = 1 + alpha * f(r_ui)"
-      pass_to_implicit: "f(r_ui)_csr_with_model_alpha"
+    confidence_spec:
+      formula: "c_ui = 1.0 + alpha * f(r_ui)"
+      csr_observed_values: "1.0 + alpha * f(r_ui)"
+      model_alpha_arg: 1.0 # implicit v0.7.2 multiplies CSR entries by model.alpha without +1; unobserved remain absent (c_ui=1, p_ui=0)
       verify_synthetic_unit_test: true
     weightings:
       binary: "1[r_ui > 0]"
@@ -189,8 +209,8 @@ models:
       subgroup_method: "fit_only_tertiles"
     normalization:
       score_cf: "per_user_minmax_over_candidates"
-      constant_score_fallback: 0.0
       pop_i: "global_fit_log1p_unique_listeners_minmax"
+      zero_denominator_fallback: 0.0
     grid:
       lambda1: [0.0, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0]
 
@@ -198,33 +218,55 @@ models:
     base_cf: "best_val_rq1_als"
     formula: "score_hybrid(u, i) = (1 - gamma) * norm_score_cf(u, i) + gamma * norm_score_content(u, i)"
     feature_preprocessing:
-      standardize_on_fit_items_only: true
-      zero_std_guard: 1.0e-12
-      block_l2_normalize_before_concat: true
+      dense_audio_blocks:
+        standardize_method: "fit_only_standard_scaler"
+        zero_std_guard: 1.0e-12
+        partial_nan_max_ratio_exclusive: 0.5 # valid iff missing_ratio < 0.5
+        partial_nan_impute: "fit_only_column_mean"
+        block_l2_normalize: true
+      sparse_tfidf_blocks:
+        standardize_method: "none_preserve_sparsity"
+        row_l2_normalize: true
+        block_l2_normalize: true
       final_item_l2_normalize: true
-      partial_nan_max_fraction: 0.5
-      partial_nan_impute: "fit_only_column_mean"
+      zero_norm_guard: 1.0e-12
     user_profile:
       aggregation_weight: "ln(1 + r_ui)"
       l2_normalize: true
     normalization:
       score_cf: "per_user_minmax_over_candidates"
       score_content: "per_user_minmax_over_valid_content_candidates"
+      zero_denominator_fallback: 0.0
     missing_or_zero_vector_fallback:
       hybrid_pair_fallback: "use_norm_score_cf"
-      content_only_gamma_1_fallback: 0.0
+      content_only_gamma_1_ranking: "two_tier_valid_content_first_missing_sentinel_neg_inf"
     grid:
       gamma: [0.0, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9, 1.0]
 
   rq4_repeat_vs_discovery:
     base_cf: "best_val_rq1_als"
+    independent_list_per_k: true # Construct K=10 and K=20 independently; never slice top-10 from top-20
     repeat_quota_formula: "floor(delta * K)"
     shortfall_fallback: "backfill_from_other_pool"
     within_pool_order: "score_cf_desc_then_item_id_asc"
     merged_list_order: "score_cf_desc_then_item_id_asc" # T-006 alternative: repeat_first
+    val_selection_rule:
+      primary: "max_val_ndcg@10"
+      tie_break: "lowest_delta_for_higher_novelty"
+    pareto_reporting:
+      val_sweep_full_grid: true
+      test_final_preregistered_points: ["delta_star_from_val", 0.0, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0, "unconstrained"]
+      forbid_post_hoc_test_selection: true
     grid:
       delta: [0.0, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0]
     include_unconstrained_cf: true
+
+demo:
+  enabled_datasets: ["music4all_onion"]
+  method: "fixed_round_robin_mixed_hybrid"
+  round_robin_order: ["cf", "taste", "content", "repeat_discovery"]
+  skip_duplicates: true
+  exclude_from_offline_metrics: true
 
 compute:
   require_sparse_csr: true
@@ -236,11 +278,12 @@ compute:
     - "stage_0_synthetic_unit_tests"
     - "stage_1_documented_pilot"
     - "stage_2_val_tuning_single_seed"
-    - "stage_3_trainval_test_final_3_seeds"
+    - "stage_3_trainval_test_final_5_seeds"
 
-manifest:
-  output_dir: "artifacts/manifests"
-  required_fields:
+supplementary_runs:
+  output_dir: "runs"
+  per_run_layout: "runs/<run_id>/{config.yaml,manifest.json,metrics.json}"
+  required_manifest_fields:
     - "run_id"
     - "timestamp_utc"
     - "git_commit"
@@ -250,7 +293,10 @@ manifest:
     - "split_pair"
     - "rq"
     - "model_name"
+    - "backend"
     - "hyperparams"
+    - "search_space"
+    - "trial_count"
     - "seed"
     - "python_version"
     - "package_versions"
@@ -259,3 +305,9 @@ manifest:
     - "timing_sec"
     - "peak_rss_mb"
     - "metrics"
+
+report_constraints:
+  sections_iv_v_max_pages: 3
+  total_report_max_pages: 8
+  require_sections_i_iii_revision_log: true
+  require_v1_roadmap: true

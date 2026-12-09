@@ -2,13 +2,13 @@
 
 > - **Durum:** `DRAFT_AWAITING_T006_FREEZE` (`[öneri]`)
 > - **İlişkili Yapılandırma:** [`configs/experiment_v03.yaml`](../configs/experiment_v03.yaml)
-> - **Kaynak Spesifikasyon:** [`SPEC.md`](../SPEC.md) · **Görev:** `T-005` -> `T-006` (Kilitlenme Öncesi Taslak)
+> - **Kaynak Spesifikasyon:** [`SPEC.md`](../SPEC.md) · **Görev:** `T-005` -> `T-006` (Kilitlenme Öncesi Revize Taslak)
 
-Bu belge, I2RS Group A projesinin (*Beyond Listening Counts: A Multi-Dataset Study of Taste-Aware Hybrid Music Recommendation*) **v0.3** deney aşaması için tüm açık metodolojik kararları, matematiksel tanımları, normalizasyon ve fallback kurallarını, eşit tuning bütçesini ve hesaplama fizibilite planını dondurulmaya (`freeze`) hazır biçimde tanımlar.
+Bu belge, I2RS Group A projesinin (*Beyond Listening Counts: A Multi-Dataset Study of Taste-Aware Hybrid Music Recommendation*) **v0.3** deney aşaması için tüm açık metodolojik kararları, matematiksel tanımları, normalizasyon ve fallback kurallarını, eşit tuning bütçesini, 15 Aralık 2026 **v0.3 ders duyurusu zorunlu koşullarını**, `codex_cross_checker` denetim düzeltmelerini ve hesaplama fizibilite planını dondurulmaya (`freeze`) hazır biçimde tanımlar.
 
 Tüm ifadelerde aşağıdaki dört durum etiketi açıkça ayrılmıştır:
 - `[öneri]` — `T-006` ekip/kullanıcı onayı bekleyen protokol tasarımı veya parametre seçimi.
-- `[uygulanmış kod]` — Harici salt-okunur referans repoda (`_readonly_refs/RecommenderSystem_MERVE`) doğrudan incelenmiş mevcut kod davranışı.
+- `[uygulanmış kod]` — Harici salt-okunur referans repoda (`_readonly_refs/RecommenderSystem_MERVE`) veya upstream `implicit` v0.7.2 kaynağında doğrudan incelenmiş mevcut kod davranışı.
 - `[bildirilen test]` — `I2RS_v0.2.pdf`, `DATA_SUMMARY.md` ve `results_*.json` dosyalarından aktarılan, bu oturumda ham veri üzerinde yeniden çalıştırılmamış istatistikler.
 - `[bağımsız doğrulama]` — Bu oturumda doğrudan dosya/JSON/kod incelemesi ile doğrulanmış şema ve tutarlılık bulguları (henüz `src/` altında çalıştırılmış model veya metrik kodu yoktur).
 
@@ -17,31 +17,33 @@ Tüm ifadelerde aşağıdaki dört durum etiketi açıkça ayrılmıştır:
 ## 1. Kapsam, Veri Setleri ve Geçerli `v2` Split Şeması
 
 ### 1.1 Veri Seti × Araştırma Sorusu Kapsam Matrisi
-`SPEC.md` temel alınarak ve `T-006` için LFM-BeyMS RQ4 çelişkisine açık bayrak eklenerek önerilen kapsam (`[öneri]`):
+`SPEC.md` temel alınarak ve `T-006` için LFM-BeyMS RQ4 çelişkisi tek yetkili YAML bayrağıyla (`datasets.lfm_beyms.rqs.rq4`) netleştirilerek önerilen kapsam (`[öneri]`):
 
 | Veri Seti | RQ1 (Frequency ALS) | RQ2 (Taste-Aware) | RQ3 (Content CF) | RQ4 (Repeat vs Discovery) | Demo (Mixed Hybrid) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Music4All-Onion** | Evet | Evet | Evet | Evet | Evet |
-| **LFM-BeyMS** | Evet | Evet | Koşullu (11 akustik özellik) | **Evet (`[öneri]` — T-006 onayı gerekir)** | Hayır |
+| **LFM-BeyMS** | Evet | Evet | Koşullu (11 akustik özellik) | **Evet (`[öneri]` — `datasets.lfm_beyms.rqs.rq4`)** | Hayır |
 | **Yambda-50M (`listens`)** | Evet | Hayır | Hayır | Evet | Hayır |
 
-> **T-006 Scope Kararı (`include_lfm_beyms_rq4`):** `I2RS_v0.2.pdf` Section III-B her iki ana veri setinin tüm RQ'ları kapsadığını belirtirken önceki notlarda LFM-BeyMS RQ4 kapsam dışı bırakılmıştı. `make_splits_v2.py` LFM-BeyMS için tekrar dinlemeleri tekilleştirmeden koruduğundan (`[uygulanmış kod]`) ve LFM-BeyMS görece küçük (4.148 kullanıcı) olduğundan, **`include_lfm_beyms_rq4: true`** varsayılan olarak önerilmektedir (`[öneri]`).
+> **T-006 Scope Kararı (`datasets.lfm_beyms.rqs.rq4`):** `I2RS_v0.2.pdf` Section III-B her iki ana veri setinin tüm RQ'ları kapsadığını belirtirken önceki notlarda LFM-BeyMS RQ4 kapsam dışı bırakılmıştı. `make_splits_v2.py` LFM-BeyMS için tekrar dinlemeleri tekilleştirmeden koruduğundan (`[uygulanmış kod]`) ve LFM-BeyMS görece küçük (4.148 kullanıcı) olduğundan, tek yetkili bayrak **`datasets.lfm_beyms.rqs.rq4: true`** varsayılan olarak önerilmektedir (`[öneri]`).
 
-### 1.2 Geçerli Split Dosyaları ve Şema (`[uygulanmış kod]` & `[bağımsız doğrulama]`)
+### 1.2 Geçerli Split Dosyaları, Arrow Sözlük Kuralı ve Fit-Only Yeniden Hesaplama (`[uygulanmış kod]` & `[bağımsız doğrulama]`)
 Salt-okunur `make_splits_v2.py` ve `results_v2_*.json` incelemesiyle doğrulanmış geçerli girdi sözleşmesi:
 - **Klasör ve dosya adlandırması:** `splits_v2/{train,val,test,trainval,test_final}_{music4all_onion,lfm_beyms,yambda}.parquet`
 - **Yasaklı eski dosyalar:** `make_splits.py`, `split_eval.py`, `splits/*`, `results_split_*.json` ve `results_final_split_*.json` **kesinlikle kullanılmaz** (split öncesi `k=5` nedeniyle test sızıntısı içerir — `DATA_SUMMARY.md` §3).
-- **Parquet şeması:**
+- **Parquet şeması ve Arrow `dictionary` decode kuralı:**
   - `user_id`: `int64` (ham kullanıcı kimliği; ardışık `0..U-1` değildir).
-  - `item_id`: `music4all_onion` için `dictionary<int32, string>` (`track_id`), `lfm_beyms` ve `yambda` için `int64`.
+  - `item_id`: `music4all_onion` için Arrow `dictionary<int32, string>` (`track_id`), `lfm_beyms` ve `yambda` için `int64`.
+  - **Zorunlu Katalog Kuralı (`[öneri]`):** `music4all_onion` için fit kataloğu ($\mathcal{I}_{\text{fit}}$) kesinlikle Arrow sözlüğünün global değer tablosundan (`dictionary.to_pylist()`) değil, **aktif fit satırlarında gerçekten geçen decode edilmiş `item_id` değerlerinden** oluşturulur.
   - `timestamp`: `int64` (`music4all_onion`: naive epoch saniye; `lfm_beyms`: Unix UTC saniye; `yambda`: göreli 5 saniyelik birim).
 - **Olay bazlı yapı:** Satırlar tekil dinleme olaylarıdır (**deduplication yapılmaz**), her kullanıcı içinde `(timestamp, orijinal dosya sırası)` düzeninde sıralıdır.
-- **Bölme ve Sızıntısızlık Kuralları:**
-  1. **Hiperparametre Seçimi:** Yalnızca `train` üzerinde eğit, `val` üzerinde değerlendir (`selection_metric = NDCG@10`).
-  2. **Final Eğitim ve Değerlendirme:** En iyi hiperparametrelerle `trainval` (ham `train + val` üzerinde yeniden `k=5` filtrelenmiş küme) üzerinde eğit ve **`test_final` üzerinde yalnızca bir kez (`single-shot`)** ölç.
-  3. `test` ve `test_final` üzerinde kesinlikle hiperparametre seçimi, normalizasyon istatistiği hesabı veya erken durdurma (`early stopping`) yapılmaz.
+- **Fit-Only Yeniden Hesaplama ve Sızıntısızlık Kuralları:**
+  1. **Hiperparametre Seçimi (`train -> val`):** Yalnızca `train` üzerinde eğit, `val` üzerinde değerlendir (`selection_metric = NDCG@10`).
+  2. **Final Eğitim ve Değerlendirme (`trainval -> test_final`):** En iyi hiperparametrelerle `trainval` (ham `train + val` üzerinde yeniden `k=5` filtrelenmiş küme) üzerinde eğit ve **`test_final` üzerinde yalnızca bir kez (`single-shot`)** ölç.
+  3. **Sıfırdan Yeniden Üretim Zorunluluğu (`[öneri]`):** Kullanıcı/öğe ardışık indeksleri, sanatçı evreni ve istatistikleri ($\tau_u$, $H_u$), üçtebirlik alt grup eşikleri ($Q_{33.3}, Q_{66.7}$), popülerlik istatistikleri ($\text{pop}(i), p_{\text{fit}}(i)$) ve içerik ölçekleyicileri (`StandardScaler`, ortalama doldurma değerleri) **`train -> val` için yalnızca `train`'den**, **`trainval -> test_final` için ise `trainval`'dan sıfırdan yeniden hesaplanır**.
+  4. `test` ve `test_final` üzerinde kesinlikle hiperparametre seçimi, normalizasyon istatistiği hesabı veya erken durdurma (`early stopping`) yapılmaz.
 
-### 1.3 Bildirilen `splits_v2` İstatistikleri (`[bildirilen test]`)
+### 1.3 Bildirilen `splits_v2` İstatistikleri (`[bildirilen test]`) ve `T-007` Doğrulama Kapısı
 `results_v2_*.json` ve `results_v2_density.json` dosyalarından aktarılan değerler:
 
 | Veri Seti | `train` (Satır / User / Item) | `val` (Satır / User / Item) | `trainval` (Satır / User / Item / Tekil Çift) | `test_final` (Satır / User / Item / Tekil Çift) |
@@ -50,12 +52,14 @@ Salt-okunur `make_splits_v2.py` ve `results_v2_*.json` incelemesiyle doğrulanm�
 | **LFM-BeyMS** | 11.027.732 / 4.148 / 368.576 | 1.129.711 / 4.144 / 220.534 | 12.316.779 / 4.148 / 393.374 / 3.698.454 | 2.786.237 / 4.147 / 298.004 / 1.275.423 |
 | **Yambda-50M** | 32.707.993 / 9.230 / 294.637 | 3.567.614 / 9.182 / 206.258 | 36.385.671 / 9.232 / 311.822 / 10.510.120 | 8.847.758 / 9.211 / 252.088 / 4.138.634 |
 
+- **`T-007` Fiziksel Parquet ve Akustik Kapı Gereksinimi (`[öneri]`):** Yerel `splits_v2/*.parquet` dosyaları mevcut çalışma ağacında bulunmadığından, `T-007` split denetleyicisi çalıştırıldığında şu maddeler fiziksel olarak doğrulanacaktır: (i) 5 Parquet dosyasının okunabilirliği ve şema/satır sayısı tutarlılığı, (ii) timestamp eşitliği ve kaynak sıra politikası, (iii) Music4All 1970-01-01 kaydının yalnızca `train`/`trainval` üyeliği, (iv) LFM-BeyMS akustik dosyasında ham, `train` ve `trainval` katalogları için `null`, geçersiz değer, yinelenen ID ve eşleşmeyen ID sayılarının ayrı raporlanması (PDF'deki `681` vs tam TSV'deki `3.595` satır farkının kapatılması).
+
 ---
 
 ## 2. Değerlendirme Protokolü: Aday Havuzları, İlgililik ve Sıralama Kuralları (`[öneri]`)
 
 ### 2.1 Kanonik İç İndeksleme
-- Aktif eğitim bölmesi (`train` veya `trainval`) içindeki tekil `user_id` değerleri artan sırada $[0, |\mathcal{U}_{\text{fit}}|-1]$ ve tekil `item_id` değerleri kanonik artan sırada ($[0, |\mathcal{I}_{\text{fit}}|-1]$; `music4all_onion` için alfabetik string, diğerleri için sayısal `int64`) eşlenir.
+- Aktif eğitim bölmesi (`train` veya `trainval`) satırlarında geçen tekil `user_id` değerleri artan sırada $[0, |\mathcal{U}_{\text{fit}}|-1]$ ve decode edilmiş tekil `item_id` değerleri kanonik artan sırada ($[0, |\mathcal{I}_{\text{fit}}|-1]$; `music4all_onion` için alfabetik string, diğerleri için sayısal `int64`) eşlenir.
 - Bu eşleme sayesinde iç indeks sırası (`0..I_fit-1`), deterministik tie-break kuralı olan **`item_id` artan sırası** ile birebir örtüşür.
 
 ### 2.2 Aday Kümeleri ($\mathcal{C}_u$) ve İlgililik ($\mathcal{G}_u$) Kuralları
@@ -80,19 +84,24 @@ Her kullanıcı $u \in \mathcal{U}_{\text{fit}}$ için:
 ### 2.3 Boş Ground-Truth Kullanıcı Politikası, Kısa Listeler ve Tie-Break
 - **Boş Ground-Truth ($|\mathcal{G}_u| = 0$) Politikası:**
   - Bir kullanıcı `val`/`test_final` dosyasında hiç satıra sahip olmayabilir (örn. Music4All `val`'da 116.322 fit kullanıcının 2.792'si yoktur) veya RQ1–RQ3'te `eval` satırlarının tamamı zaten $\mathcal{I}_u^{\text{fit}}$ içinde yer aldığı için $\mathcal{G}_u^{\text{disc}} = \emptyset$ olabilir.
-  - Bu kullanıcılar (`|G_u| == 0`) Recall/NDCG paydası tanımsız olduğundan değerlendirme ortalaması ($\mathcal{U}_{\text{eval}} = \{u \in \mathcal{U}_{\text{fit}} : |\mathcal{G}_u| > 0\}$) **dışında tutulur**; ancak `fit_users`, `eval_raw_users`, `eval_active_users` ve `excluded_empty_gt_users` sayıları her run manifest ve sonuç JSON'unda zorunlu olarak raporlanır.
+  - Bu kullanıcılar (`|G_u| == 0`) Recall/NDCG paydası tanımsız olduğundan değerlendirme ortalaması ($\mathcal{U}_{\text{eval}} = \{u \in \mathcal{U}_{\text{fit}} : |\mathcal{G}_u| > 0\}$) **dışında tutulur**; ancak `fit_users`, `eval_raw_users`, `N_users` (`eval_active_users = |U_eval|`) ve `excluded_empty_gt_users` sayıları her raporlanan metriğin yanında ve run manifest dosyasında zorunlu olarak bildirilir.
 - **Kısa Liste (Short-List) Kuralı:**
   - Eğer $|\mathcal{C}_u| < K$ ise mevcut tüm $|\mathcal{C}_u|$ öğe döndürülür (yapay doldurma/padding yapılmaz); `IDCG@K` her zaman $\min(|\mathcal{G}_u|, K)$ üzerinden hesaplanır.
 - **Deterministik Tie-Breaking:**
-  - Birincil anahtar: Tahmin skoru **azalan** (`score` descending).
-  - İkincil anahtar (eşitlik durumu): Kanonik **`item_id` artan** (`canonical_item_id` ascending).
+  - Genel sıralama anahtarı: tahmin skoru **azalan** (`score` descending), eşitlikte kanonik **`item_id` artan** (`canonical_item_id` ascending).
+  - RQ3 `gamma = 1.0` (saf içerik baseline'ı) için geçerli içerik önceliğini garanti eden iki katmanlı anahtar uygulanır (bkz. §6.2).
   - Yığınlı `argpartition` kullanıldığında $K$. sınır skoruna eşit tüm öğeler sınır kümesine dahil edilip `(item_id_idx, -score)` ile deterministik sıralanarak tam $O(I)$ hızda sıfır belirsizlik sağlanır.
 
 ---
 
-## 3. Çevrimdışı Metrikler (`src/metrics.py` Spesifikasyonu, `[öneri]`)
+## 3. Çevrimdışı Metrikler: Doğruluk ve Zorunlu Beyond-Accuracy Özellikleri (`[öneri]`)
 
-Kesim noktaları $K \in \{10, 20\}$ olarak sabitlenmiştir; doğrulama (`val`) model seçimi birincil metriği **`NDCG@10`** değeridir.
+Kesim noktaları $K \in \{10, 20\}$ olarak sabitlenmiştir; doğrulama (`val`) model seçimi birincil metriği **`NDCG@10`** değeridir. 15 Aralık 2026 v0.3 duyurusu gereği, raporlanan **her metrik ortalaması** için:
+- kesim noktası (`K=10`, `K=20`),
+- sıralama rejimi (`full_catalog_batched`),
+- ortalama yöntemi ($\mathcal{U}_{\text{eval}}$ üzerinde `macro-average`),
+- kesin kullanıcı sayısı (**`N_users = |U_eval|`**),
+- final değerlendirmede 5 tohum üzerinden **`mean ± std`** (hem tablolarda hem grafiklerde hata çubuğu / varyasyon olarak) zorunlu olarak raporlanır.
 
 ### 3.1 Doğruluk Metrikleri (RQ1–RQ4)
 Kullanıcı $u \in \mathcal{U}_{\text{eval}}$ için öneri listesi $\hat{L}_u^{(K)} = (\hat{i}_1, \dots, \hat{i}_{m})$, $m = \min(K, |\mathcal{C}_u|)$ olmak üzere:
@@ -101,21 +110,22 @@ $$\text{Recall@}K(u) = \frac{|\hat{L}_u^{(K)} \cap \mathcal{G}_u|}{|\mathcal{G}_
 
 $$\text{DCG@}K(u) = \sum_{j=1}^{m} \frac{\mathbb{I}[\hat{i}_j \in \mathcal{G}_u]}{\log_2(j + 1)}, \qquad \text{IDCG@}K(u) = \sum_{j=1}^{\min(|\mathcal{G}_u|, K)} \frac{1}{\log_2(j + 1)}, \qquad \text{NDCG@}K(u) = \frac{\text{DCG@}K(u)}{\text{IDCG@}K(u)}$$
 
-Tüm raporlanan değerler $\mathcal{U}_{\text{eval}}$ üzerindeki kullanıcı makro-ortalamasıdır (`macro-average`).
+### 3.2 Standart Beyond-Accuracy Özellikleri (Tüm Modellerde Tekdüze Zorunlu)
+15 Aralık 2026 v0.3 duyurusunun *"en az iki beyond-accuracy özelliği"* şartını aşacak biçimde, **tüm modeller ve tüm araştırma soruları (RQ1–RQ4) için tekdüze olarak şu 3 standart beyond-accuracy metriği** hesaplanır:
 
-### 3.2 RQ2 Popülerlik Uyumu ve Alt Grup Metrikleri
-- **Ortalama Normalize Popülerlik (`AvgNormPop@K`):**
-  $$\text{AvgNormPop@}K = \frac{1}{|\mathcal{U}_{\text{eval}}|} \sum_{u \in \mathcal{U}_{\text{eval}}} \frac{1}{|\hat{L}_u^{(K)}|} \sum_{i \in \hat{L}_u^{(K)}} \text{pop}(i)$$
-  Burada $\text{pop}(i) \in [0, 1]$, Bölüm 5.2'de tanımlanan yalnızca fit-verisi tabanlı log tekil-dinleyici popülerliğidir.
-- **Alt Grup Kırılımı:** $H_u$ ve $\tau_u$ üçtebirlik dilimlerine (`Low`, `Medium`, `High`) göre ayrı ayrı `Recall@10/20`, `NDCG@10/20` ve `AvgNormPop@10/20`.
-- **Tanısal Katalog Kapsama (`CatalogCoverage@K`):** $\left|\bigcup_{u \in \mathcal{U}_{\text{eval}}} \hat{L}_u^{(K)}\right| / |\mathcal{I}_{\text{fit}}|$ (ek raporlama).
+1. **Ortalama Normalize Popülerlik (`AvgNormPop@K` — Popularity Bias / Alignment):**
+   $$\text{AvgNormPop@}K = \frac{1}{|\mathcal{U}_{\text{eval}}|} \sum_{u \in \mathcal{U}_{\text{eval}}} \frac{1}{|\hat{L}_u^{(K)}|} \sum_{i \in \hat{L}_u^{(K)}} \text{pop}(i)$$
+   Burada $\text{pop}(i) \in [0, 1]$, Bölüm 5.2'de tanımlanan fit-only log tekil-dinleyici popülerliğidir.
+2. **Katalog Kapsama (`CatalogCoverage@K` — Aggregate Diversity):**
+   $$\text{CatalogCoverage@}K = \frac{\left|\bigcup_{u \in \mathcal{U}_{\text{eval}}} \hat{L}_u^{(K)}\right|}{|\mathcal{I}_{\text{fit}}|}$$
+3. **Popülerlik Tabanlı Öz-Bilgi Yeniliği (`SelfInfoNovelty@K` — Unexpectedness / Novelty):**
+   $$\text{SelfInfoNovelty@}K = \frac{1}{|\mathcal{U}_{\text{eval}}|} \sum_{u \in \mathcal{U}_{\text{eval}}} \frac{1}{|\hat{L}_u^{(K)}|} \sum_{i \in \hat{L}_u^{(K)}} -\log_2\big(p_{\text{fit}}(i)\big), \qquad p_{\text{fit}}(i) = \frac{\max(1, n_i^{\text{users}})}{|\mathcal{U}_{\text{fit}}|}$$
+   Burada $n_i^{\text{users}}$, aktif fit bölmesinde öğe $i$'yi en az bir kez dinleyen tekil kullanıcı sayısıdır.
 
-### 3.3 RQ4 Yenilik (Novelty) Metrikleri
-- **Keşif Oranı (`DiscoveryProp@K`, birincil RQ4 yenilik metriği):**
+### 3.3 RQ'ya Özgü Ek Metrikler
+- **RQ2 Alt Grup Kırılımı:** $H_u$ ve $\tau_u$ üçtebirlik dilimlerine (`Low`, `Medium`, `High`) göre ayrı ayrı `Recall@10/20`, `NDCG@10/20` ve 3 beyond-accuracy metriği (her alt grubun kendi `N_users` sayısı ile).
+- **RQ4 Keşif Oranı (`DiscoveryProp@K`, birincil RQ4 yenilik metriği):**
   $$\text{DiscoveryProp@}K = \frac{1}{|\mathcal{U}_{\text{eval}}|} \sum_{u \in \mathcal{U}_{\text{eval}}} \frac{|\hat{L}_u^{(K)} \cap \mathcal{D}_u|}{|\hat{L}_u^{(K)}|} = 1 - \text{RepeatProp@}K$$
-- **Popülerlik Tabanlı Öz-Bilgi Yeniliği (`SelfInfoNovelty@K`, ikincil ek metrik):**
-  $$\text{SelfInfoNovelty@}K = \frac{1}{|\mathcal{U}_{\text{eval}}|} \sum_{u \in \mathcal{U}_{\text{eval}}} \frac{1}{|\hat{L}_u^{(K)}|} \sum_{i \in \hat{L}_u^{(K)}} -\log_2\big(p_{\text{fit}}(i)\big), \qquad p_{\text{fit}}(i) = \frac{\max(1, n_i^{\text{users}})}{|\mathcal{U}_{\text{fit}}|}$$
-  Burada $n_i^{\text{users}}$, aktif fit bölmesinde öğe $i$'yi en az bir kez dinleyen tekil kullanıcı sayısıdır.
 
 ---
 
@@ -124,29 +134,30 @@ Tüm raporlanan değerler $\mathcal{U}_{\text{eval}}$ üzerindeki kullanıcı ma
 ### 4.1 Seyrek Etkileşim Matrisi ve Güven Ağırlığı (`Confidence`)
 Aktif fit bölmesindeki olay satırları tekil $(u, i)$ çiftlerine toplanarak ham dinleme sayısı $r_{ui} \in \mathbb{Z}_{\ge 1}$ elde edilir ve `float32` seyrek CSR matrisi $R_{\text{fit}} \in \mathbb{R}^{|\mathcal{U}_{\text{fit}}| \times |\mathcal{I}_{\text{fit}}|}$ oluşturulur.
 
-Tercih ve güven tanımları ($p_{ui} = \mathbb{I}[r_{ui} > 0]$):
-$$c_{ui} = 1 + \alpha \cdot f(r_{ui})$$
+Tercih ve güven tanımları ($p_{ui} = \mathbb{I}[r_{ui} > 0]$; gözlenmeyen çiftlerde $p_{ui}=0, c_{ui}=1$):
+$$c_{ui} = 1.0 + \alpha \cdot f(r_{ui})$$
 
 | Varyant | $f(r_{ui})$ | Açık Güven Formülü $c_{ui}$ |
 | :--- | :--- | :--- |
-| **`binary`** | $\mathbb{I}[r_{ui} > 0] = 1$ | $1 + \alpha$ |
-| **`raw`** | $r_{ui}$ | $1 + \alpha \cdot r_{ui}$ |
-| **`log`** | $\ln(1 + r_{ui})$ (`np.log1p`) | $1 + \alpha \cdot \ln(1 + r_{ui})$ |
+| **`binary`** | $\mathbb{I}[r_{ui} > 0] = 1$ | $1.0 + \alpha$ |
+| **`raw`** | $r_{ui}$ | $1.0 + \alpha \cdot r_{ui}$ |
+| **`log`** | $\ln(1 + r_{ui})$ (`np.log1p`) | $1.0 + \alpha \cdot \ln(1 + r_{ui})$ |
 
-### 4.2 `implicit` Kütüphanesi Çift-Ölçekleme (Double-Scaling) Kontrolü
-Python `implicit.als.AlternatingLeastSquares` kütüphanesi, verilen seyrek matris girdisine içsel olarak $1$ ekleyip $c_{ui} = 1 + \alpha_{\text{model}} \cdot X_{ui}$ (veya `alpha=1.0` iken $1 + X_{ui}$) hesaplar; ayrıca kullanıcı-öğe girişinde `alpha` çarpımı uygularsa çift ölçekleme riski doğar:
-- Eğer matris olarak $\alpha \cdot f(r_{ui})$ verilip aynı anda `AlternatingLeastSquares(..., alpha=alpha)` ayarlanırsa efektif güven $1 + \alpha^2 f(r_{ui})$ olur (**HATA**).
-- Eğer matris olarak $1 + \alpha \cdot f(r_{ui})$ verilirse efektif güven $2 + \alpha \cdot f(r_{ui})$ olur (**HATA**).
+### 4.2 `implicit` v0.7.2 Güven Matrisi Düzeltmesi (`[uygulanmış kod]` & `[öneri]`)
+`codex_cross_checker` doğrulamasına göre upstream `implicit` v0.7.2 CPU `fit` implementasyonu (`implicit/cpu/als.py`, `_als.pyx`), verilen CSR matris değerlerini model `alpha` katsayısıyla çarpar ve **gözlenen $(u, i)$ girişlerine `+1` eklemez**; solver bu çarpılmış değeri doğrudan $c_{ui}$ olarak kullanır (gözlenmeyen çiftler CSR dışında kaldığı için örtük olarak $c_{ui}=1.0, p_{ui}=0$ kabul edilir).
 
 **Zorunlu Protokol Kuralı:**
-1. Dönüştürülmüş frekans matrisi $F_{ui} = f(r_{ui})$ oluşturulur (`1` eklenmez, $\alpha$ ile çarpılmaz).
-2. `AlternatingLeastSquares(factors=..., regularization=..., alpha=alpha, iterations=15, random_state=seed)` çağrılır ve `model.fit(F_ui)` verilir (veya eşdeğer olarak `alpha=1.0` sabitlenip `alpha * F_ui` verilir — ikisi arasında yalnızca **tek bir kod yolu** `F_ui + alpha=alpha` standartlaştırılır).
-3. `tests/test_als.py` içinde sentetik küçük matris üzerinde, `implicit`'in gerçek kullandığı güven katsayısının $1 + \alpha \cdot f(r_{ui})$ ile birebir eşleştiği (`atol=1e-6`) **zorunlu birim testi** olarak doğrulanacaktır.
+1. Gözlenen her $(u, i)$ ($r_{ui} > 0$) için CSR matrisine doğrudan tam güven değeri yazılır:
+   $$C_{ui}^{\text{CSR}} = 1.0 + \alpha \cdot f(r_{ui}) \quad (\text{dtype}=\texttt{float32})$$
+2. Gözlenmeyen çiftler CSR matrisine **eklenmez** (`implicit` solver'da $c_{ui}=1.0, p_{ui}=0$ kalır).
+3. `AlternatingLeastSquares(factors=..., regularization=..., alpha=1.0, iterations=15, random_state=seed)` çağrılır ve `model.fit(C_csr)` çalıştırılır (`model.alpha` kesinlikle `1.0` sabitlenir; böylece ne `+1` kaybı ne de $\alpha^2$ çift-ölçeklemesi oluşur).
+4. Kullanılan `implicit` sürümü (`0.7.2`) ve `backend` (`cpu` / `gpu`) run manifest'e kaydedilir.
+5. `tests/test_als.py` içinde sentetik küçük matris üzerinde, `binary`, `raw` ve `log` varyantlarının her biri için solver'ın gözlenen çiftlerde tam olarak $c_{ui} = 1.0 + \alpha \cdot f(r_{ui})$ ve gözlenmeyen çiftlerde $c_{ui} = 1.0$ kullandığını doğrulayan **zorunlu birim testi** yazılacaktır.
 
 ### 4.3 Baseline Modeller
-1. **`Random`:** Her kullanıcı $u$ için `np.random.default_rng([seed, u])` üreteciyle aday havuzu $\mathcal{C}_u$ üzerinde deterministik rastgele skorlama (yoğun $U \times I$ matris oluşturulmaz; yalnızca RQ1 ve RQ4).
-2. **`Popularity`:** Aktif fit bölmesindeki toplam global dinleme sayısına göre sıralama ($s(i) = \sum_{u \in \mathcal{U}_{\text{fit}}} r_{ui}$, eşitlikte kanonik `item_id` artan). `SPEC.md` §5 ile uyumludur.
-3. **`ItemKNN`:** Seyrek CSR $R_{\text{fit}}$ üzerinden öğe-öğe benzerliği (`cosine` veya `bm25`; ağırlıklandırma `binary` veya `log1p`, komşuluk $k \in \{20, 50, 100\}$). Puanlama yığınlı (`batch`) seyrek-yoğun veya seyrek-seyrek çarpımla yapılır; asla tam yoğun $I \times I$ matris tutulmaz.
+1. **`Random`:** Her kullanıcı $u$ için `np.random.default_rng([seed, u])` üreteciyle aday havuzu $\mathcal{C}_u$ üzerinde deterministik rastgele skorlama (yoğun $U \times I$ matris oluşturulmaz; yalnızca RQ1 ve RQ4; 5 final tohumunda koşulur).
+2. **`Popularity`:** Aktif fit bölmesindeki toplam global dinleme sayısına göre sıralama ($s(i) = \sum_{u \in \mathcal{U}_{\text{fit}}} r_{ui}$, eşitlikte kanonik `item_id` artan; deterministik).
+3. **`ItemKNN`:** Seyrek CSR $R_{\text{fit}}$ üzerinden öğe-öğe benzerliği (`cosine` veya `bm25`; ağırlıklandırma `binary` veya `log1p`, komşuluk $k \in \{20, 50, 100\}$). Puanlama yığınlı (`batch`) seyrek çarpımla yapılır; asla tam yoğun $I \times I$ matris tutulmaz (deterministik).
 4. **`ALS-Binary`:** RQ1 `binary` varyantı ile ortaktır.
 5. **`Personal Frequency`:** $s(u, i) = r_{ui}$ (fit dinleme sayısı). **Yalnızca RQ4'te** çalıştırılır; çünkü RQ1–RQ3'te $\mathcal{I}_u^{\text{fit}}$ maskeli olduğu için aday havuzundaki tüm öğelerde $r_{ui}=0$ olur ve skorlama tie-break'e dejenere olur.
 
@@ -154,33 +165,31 @@ Python `implicit.als.AlternatingLeastSquares` kütüphanesi, verilen seyrek matr
 
 ## 5. RQ2: Taste-Aware Ranking (`[öneri]`)
 
-### 5.1 Sanatçı Evreni, $\tau_u$ (Mainstreaminess) ve $H_u$ (Diversity)
-- **Sanatçı Eşlemesi ve Evreni:**
-  - Yalnızca aktif fit bölmesindeki (`train` veya `trainval`) dinleme olayları kullanılır; bu olaylardaki parçalara karşılık gelen tekil sanatçılar fit sanatçı evrenini ($\mathcal{A}_{\text{fit}}$) oluşturur.
-  - `splits_v2/*.parquet` dosyaları `artist_id` sütunu **içermediği için** (`[bağımsız doğrulama]`) statik `track_id -> artist_id` sözlüğü kullanılır:
-    - `LFM-BeyMS`: `data/lfm_beyms/extracted/LFM-BeyMS/dataset/events.csv` içindeki `(track_id, artist_id)` sütunları.
-    - `Music4All-Onion`: `results_m4a_coverage.json` envanterinde indirilmiş dosyalar arasında sanatçı kimliği içeren bir tablo görülmediği için `T-006` aşamasında Zenodo (`10.5281/zenodo.15394646`) içindeki sanatçı/meta veri dosyasının (ör. `id_information.tsv.bz2`) yerel varlığı veya indirilme gereksinimi doğrulanmalıdır.
+### 5.1 Fit-Only Sanatçı Evreni, $\tau_u$ (Mainstreaminess) ve $H_u$ (Diversity)
+- **Fit-Only Sanatçı Eşleme Kuralı:**
+  - Sanatçı eşlemesi ve $\mathcal{A}_{\text{fit}}$ evreni **kesinlikle held-out `val`/`test` olaylarına dayanmadan** yalnızca statik parça meta verisinden veya aktif fit olaylarından (`train` veya `trainval`) türetilir:
+    - `LFM-BeyMS`: `track_id -> artist_id` sözlüğü **yalnızca aktif fit bölmesine ait olaylardan** (veya `events.csv`'nin aktif fit satırlarına filtrelenmiş halinden) çıkarılır. Eğer bir `track_id` fit olaylarında birden fazla `artist_id` ile eşleşirse en sık görülen `artist_id` (eşitlikte en küçük `artist_id`) seçilir (`multi_artist_policy`). Sanatçı eşlemesi olmayan parçaların olayları $\tau_u$ ve $H_u$ hesabından dışlanır ve `missing_artist_items` / `missing_artist_events` manifeste kaydedilir.
+    - `Music4All-Onion`: `results_m4a_coverage.json` envanterinde sanatçı sütunu içeren tablo görülmediği için `T-006` aşamasında Zenodo (`10.5281/zenodo.15394646`) statik parça-sanatçı meta dosyasının (ör. `id_information.tsv.bz2`) yerel varlığı veya indirilmesi doğrulanmalıdır.
 - **Kendall's $\tau_u$ Tanımı ve Fallback:**
   - Kullanıcı $u$'nun fit sanatçı dinleme vektörü $\mathbf{c}_u \in \mathbb{Z}_{\ge 0}^{|\mathcal{A}_{\text{fit}}|}$ ve global fit sanatçı dinleme vektörü $\mathbf{C}_{\text{global}} = \sum_{u \in \mathcal{U}_{\text{fit}}} \mathbf{c}_u$ tanımlanır (dinlenmemiş fit sanatçılar $c_{u,a} = 0$ alır).
-  - **Ölçüt:** Eşitlikleri (`ties`, özellikle $c_{u,a}=0$ bloğu) düzgün normalize etmek için **Kendall's $\tau_b$** (`scipy.stats.kendalltau(..., variant='b')`) kullanılır. (Performans için tüm $|\mathcal{A}_{\text{fit}}|$ boyutlu yoğun dizi açmadan, sıfır-bağ bloğu analitik olarak hesaba katılarak $O(|\mathcal{A}_u| \log |\mathcal{A}_u|)$ sürede tam eşdeğer $\tau_b$ hesaplanabilir; sentetik testle doğrulanacaktır).
-  - **Tanımsız $\tau_u$ Fallback:** Eğer kullanıcının $\mathbf{c}_u$ vektöründe varyans sıfırsa (ör. $|\mathcal{A}_u| \le 1$ veya tüm $\mathcal{A}_{\text{fit}}$ üzerinde eşit dinleme) ve $\tau_b$ tanımsız (`NaN`) çıkarsa $\tau_u = 0.0$ atanır. Geçerli değerler $[-1.0, 1.0]$ aralığında tutulur.
+  - Eşitlikleri (`ties`, özellikle $c_{u,a}=0$ bloğu) düzgün normalize etmek için **Kendall's $\tau_b$** (`scipy.stats.kendalltau(..., variant='b')` ile eşdeğer $O(|\mathcal{A}_u| \log |\mathcal{A}_u|)$ seyrek-bağ hesaplaması; sentetik testle doğrulanır) kullanılır.
+  - **Tanımsız $\tau_u$ Fallback:** $\mathbf{c}_u$ varyansı sıfırsa (`NaN`) $\tau_u = 0.0$ atanır; geçerli değerler $[-1.0, 1.0]$ aralığında kırpılır.
 - **Shannon Entropisi ($H_u$) ve Alt Grup Eşikleri:**
-  - $p_{u,a} = c_{u,a} / \sum_{a' \in \mathcal{A}_u} c_{u,a'}$ olmak üzere $H_u = -\sum_{a \in \mathcal{A}_u} p_{u,a} \ln(p_{u,a})$ (doğal logaritma).
-  - $H_u$ **sıralama formülüne girmez**; yalnızca kullanıcıları alt gruplara ayırmak içindir.
-  - **Alt grup eşikleri:** Aktif fit kullanıcıları üzerindeki **üçtebirlik yüzdelikler (`fit-only tertiles`: $Q_{33.3}$, $Q_{66.7}$)** ile `Low` ($< Q_{33.3}$), `Medium` ($[Q_{33.3}, Q_{66.7})$), `High` ($\ge Q_{66.7}$) grupları oluşturulur. (Her veri setinde dengeli ~%33'lük grup büyüklüğü sağlar).
+  - $p_{u,a} = c_{u,a} / \sum_{a' \in \mathcal{A}_u} c_{u,a'}$ olmak üzere $H_u = -\sum_{a \in \mathcal{A}_u} p_{u,a} \ln(p_{u,a})$.
+  - $H_u$ sıralama formülüne **girmez**; yalnızca kullanıcıları alt gruplara ayırmak içindir.
+  - **Fit-only üçtebirlik yüzdelikler (`tertiles`: $Q_{33.3}$, $Q_{66.7}$):** Her fit aşamasında (`train` ve `trainval` için ayrı ayrı) aktif fit kullanıcıları üzerinden yeniden hesaplanır (`Low`, `Medium`, `High`).
 - **LFM-BeyMS `beyms.csv` / `ms.csv` Karşılaştırma Notu:**
-  - Veri setiyle gelen `beyms.csv` (2.074 kullanıcı) ve `ms.csv` (2.074 kullanıcı) etiketleri tam LFM-1b geçmişinden miras alındığı için (`SPEC.md` §4.5) eğitim, tuning veya birincil sıralamada **asla kullanılmaz**. Final `test_final` raporunda, yalnızca Section V tartışmasına bağlam sağlamak amacıyla, fit-tabanlı $\tau_u / H_u$ tertillerinin `BeyMS` vs `MS` etiketleriyle tanımlayıcı uyumu ikincil bir tanısal tablo olarak eklenebilir.
+  - `beyms.csv` (2.074) ve `ms.csv` (2.074) etiketleri tam LFM-1b geçmişinden miras alındığı için (`SPEC.md` §4.5) eğitim, tuning veya birincil sıralamada **asla kullanılmaz**; yalnızca `test_final` raporunda ikincil tanımlayıcı uyum tablosu olarak sunulabilir.
 
 ### 5.2 Skor Normalizasyonu ve Sıralama Formülü
-RQ1'de `val` üzerinde en yüksek `NDCG@10` değerini veren Implicit ALS modeli taban CF puanlayıcısı olarak alınır ($\text{score}_{\text{CF}}(u, i) = \mathbf{x}_u^\top \mathbf{y}_i$):
+RQ1'de `val` üzerinde en yüksek `NDCG@10` değerini veren Implicit ALS modeli (5 final tohumunun her biri üzerinden ayrı ayrı değerlendirilerek `mean ± std` üretilir) taban CF puanlayıcısıdır ($\text{score}_{\text{CF}}(u, i) = \mathbf{x}_u^\top \mathbf{y}_i$):
 
 1. **$\text{score}_{\text{CF}}(u, i)$ Normalizasyonu:** Kullanıcı $u$'nun aday havuzu $\mathcal{C}_u$ üzerinde **kullanıcı-bazlı min-max normalizasyon**:
    $$\widetilde{\text{score}}_{\text{CF}}(u, i) = \frac{\text{score}_{\text{CF}}(u, i) - \min_{j \in \mathcal{C}_u} \text{score}_{\text{CF}}(u, j)}{\max_{j \in \mathcal{C}_u} \text{score}_{\text{CF}}(u, j) - \min_{j \in \mathcal{C}_u} \text{score}_{\text{CF}}(u, j)}$$
-   Eğer $\max - \min < 10^{-12}$ ise $\widetilde{\text{score}}_{\text{CF}}(u, i) = 0.0$ atanır.
-   *Gerekçe:* Farklı kullanıcılar ve veri setleri arasındaki ALS iç çarpım ölçek farklarını $[0, 1]$ aralığına sabitler; z-skorun aksine uç değerlerde sınırsız büyümez ve $\text{pop}(i) \in [0, 1]$ ile aynı ölçekte doğrusal olarak birleşir.
+   **Sıfır-Payda Koruması:** Eğer $\max - \min < 10^{-12}$ (veya $|\mathcal{C}_u| \le 1$) ise $\widetilde{\text{score}}_{\text{CF}}(u, i) = 0.0$ atanır.
 2. **$\text{pop}(i)$ Normalizasyonu:** Yalnızca aktif fit bölmesindeki tekil dinleyici sayısı $n_i^{\text{users}}$ üzerinden **global log-tekil-dinleyici min-max normalizasyonu**:
    $$\text{pop}(i) = \frac{\ln(1 + n_i^{\text{users}}) - \min_{j \in \mathcal{I}_{\text{fit}}} \ln(1 + n_j^{\text{users}})}{\max_{j \in \mathcal{I}_{\text{fit}}} \ln(1 + n_j^{\text{users}}) - \min_{j \in \mathcal{I}_{\text{fit}}} \ln(1 + n_j^{\text{users}})} \in [0, 1]$$
-   *Gerekçe:* Tekil dinleyici kullanımı ağır tekrar dinlemelerin global popülerliği çarpıtmasını önler; $\ln(1+\cdot)$ dönüşümü aşırı uzun kuyruk çarpıklığını yumuşatarak orta-kuyruk ve baş öğeler arasında anlamlı ayrım korur.
+   **Sıfır-Payda Koruması:** Eğer $\max - \min < 10^{-12}$ (veya $|\mathcal{I}_{\text{fit}}| \le 1$) ise tüm öğeler için $\text{pop}(i) = 0.0$ atanır.
 3. **Taste-Aware Sıralama Formülü:**
    $$\text{score}_{\text{taste}}(u, i) = \widetilde{\text{score}}_{\text{CF}}(u, i) - \lambda_1 \cdot (1 - \tau_u) \cdot \text{pop}(i), \qquad \lambda_1 \in \{0.0, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0\}$$
 
@@ -188,91 +197,120 @@ RQ1'de `val` üzerinde en yüksek `NDCG@10` değerini veren Implicit ALS modeli 
 
 ## 6. RQ3: Content-Enhanced CF (`[öneri]`)
 
-### 6.1 Veri Setine Göre İçerik Özellikleri ve Ön İşleme
-- **Music4All-Onion (`[bildirilen test]` kapsamasına dayalı `[öneri]`):**
-  - `results_m4a_coverage.json` incelemesine göre `id_tags_tf-idf` yalnızca %80,67 kapsamaya sahip olduğundan birincil deney dışı bırakılır.
-  - Birincil içerik vektörü %100–%99,998 kapsamaya sahip tamamlayıcı ailelerden kurulur: `id_musicnn` (50 boyut, %99,998), `id_mfcc_stats` (104 boyut, %100) ve `id_genres_tf-idf` (685 boyut, %100). Her özellik ailesi ayrı ayrı fit-only standardize edilip (yoğun akustik bloklar) veya TF-IDF L2-normalize edilip blok bazında L2-normalize edildikten sonra birleştirilir ve son parça vektörü $\mathbf{v}_i$ tekrar L2-normalize edilir (`block-wise L2 normalization` sayesinde yüksek boyutlu TF-IDF vektörleri 50 boyutlu MusicNN sinyalini bastırmaz).
-- **LFM-BeyMS (`[bildirilen test]` kapsamasına dayalı `[öneri]`):**
-  - `creation/acoustic_features_lfm_id.tsv` içindeki 11 Spotify akustik özelliği: `danceability`, `energy`, `key`, `loudness`, `mode`, `speechiness`, `acousticness`, `instrumentalness`, `liveness`, `valence`, `tempo`.
-  - Dosyanın tamamında (3.471.884 satır) 3.595 satırda kısmi eksik alan bulunduğu bildirilmiştir (`DATA_SUMMARY.md` §4; PDF'deki 681 sayısıyla farkı `T-004`/`T-007` denetiminde çalışma alt kümesi üzerinde doğrulanacaktır).
-- **Fit-Only Ölçekleme ve Eksik/Sıfır Vektör Kuralı:**
-  1. Ortalama ve standart sapma **yalnızca aktif fit kataloğundaki ($\mathcal{I}_{\text{fit}}$)** geçerli öğeler üzerinden hesaplanır (`std < 1e-12` için `1.0` koruması).
-  2. Bir öğenin özelliklerinin $<\%50$'si eksik (`NaN`) ise fit-only sütun ortalaması (ölçekleme sonrası `0.0`) ile doldurulur; $\ge \%50$'si eksikse, eşleme yoksa veya L2 normu $< 10^{-12}$ ise öğe `has_content[i] = False` olarak işaretlenir.
+### 6.1 Blok-Ayrışımlı Fit-Only Ön İşleme
+Yoğun akustik özellik blokları ile seyrek TF-IDF blokları ayrı ön işleme hatlarından geçirilir:
+1. **Yoğun Akustik Bloklar** (`LFM-BeyMS`: 11 Spotify akustik özellik; `Music4All-Onion`: `id_musicnn` [50d] ve `id_mfcc_stats` [104d]):
+   - Ortalama ve standart sapma **yalnızca aktif fit kataloğundaki ($\mathcal{I}_{\text{fit}}$)** geçerli öğeler üzerinde fit-only `StandardScaler` ile hesaplanır (`std < 1e-12` için `1.0` koruması).
+   - Bir öğenin bloktaki eksik özellik oranı **`< 0.5`** (`missing_ratio < 0.5`) ise fit-only sütun ortalaması (ölçekleme sonrası `0.0`) ile doldurulur; **`>= 0.5`** ise veya eşleme yoksa öğe `has_content[i] = False` işaretlenir.
+   - Her yoğun blok ayrı ayrı **blok-bazlı L2 normalize** edilir.
+2. **Seyrek TF-IDF Blokları** (`Music4All-Onion`: `id_genres_tf-idf` [685d]; `id_tags_tf-idf` %80,67 kapsaması nedeniyle dışlanır):
+   - Seyrekliği korumak için `StandardScaler` uygulanmaz; satır-bazlı L2 normalizasyon (ve blok-bazlı L2 normalizasyon) uygulanır.
+3. **Birleştirme ve Nihai Vektör:** Bloklar birleştirildikten sonra nihai parça vektörü $\mathbf{v}_i$ tekrar L2-normalize edilir (`||v_i||_2 < 1e-12` ise `has_content[i] = False`). Tüm istatistikler `train -> val` ve `trainval -> test_final` için sıfırdan yeniden hesaplanır.
 
-### 6.2 Kullanıcı İçerik Profili, Hibrit Formül ve Fallback
-- **Kullanıcı Profili ($\mathbf{p}_u$):** Kullanıcının fit geçmişinde `has_content[i] == True` olan parçalar üzerinden **log dinleme sayısı ağırlıklı** ortalama:
+### 6.2 Kullanıcı İçerik Profili, Hibrit Formül ve İki Katmanlı Sıralama Anahtarı
+- **Kullanıcı Profili ($\mathbf{p}_u$):** Fit geçmişinde `has_content[i] == True` olan parçalar üzerinden **log dinleme sayısı ağırlıklı** ortalama:
   $$\tilde{\mathbf{p}}_u = \sum_{i \in \mathcal{I}_u^{\text{fit}}, \, \text{valid}(i)} \ln(1 + r_{ui}) \, \mathbf{v}_i, \qquad \mathbf{p}_u = \frac{\tilde{\mathbf{p}}_u}{\|\tilde{\mathbf{p}}_u\|_2}$$
   Eğer kullanıcının hiç geçerli içerik parçası yoksa veya $\|\tilde{\mathbf{p}}_u\|_2 < 10^{-12}$ ise `user_has_content[u] = False` işaretlenir.
-- **İçerik Skoru ve Normalizasyon:**
-  - Geçerli çiftler için $\text{sim}_{\text{content}}(u, i) = \mathbf{p}_u^\top \mathbf{v}_i \in [-1, 1]$ hesaplanır ve kullanıcı $u$'nun geçerli adayları üzerinde `[0, 1]` aralığına min-max normalize edilerek $\widetilde{\text{score}}_{\text{content}}(u, i)$ elde edilir.
+- **İçerik Skoru ve Sıfır-Payda Koruması:**
+  - Geçerli çiftler (`user_has_content[u] and has_content[i]`) için $\text{sim}_{\text{content}}(u, i) = \mathbf{p}_u^\top \mathbf{v}_i \in [-1, 1]$ hesaplanır ve kullanıcı $u$'nun **geçerli içerik adayları** üzerinde `[0, 1]` aralığına min-max normalize edilerek $\widetilde{\text{score}}_{\text{content}}(u, i)$ elde edilir.
+  - **Sıfır-Payda Koruması:** Eğer geçerli aday sayısı $\le 1$ veya $\max - \min < 10^{-12}$ ise geçerli adaylar için $\widetilde{\text{score}}_{\text{content}}(u, i) = 0.0$ atanır (diğer normlarla tutarlı).
 - **Hibrit Sıralama Formülü ve Fallback Kuralları:**
   $$\text{score}_{\text{hybrid}}(u, i) = (1 - \gamma) \cdot \widetilde{\text{score}}_{\text{CF}}(u, i) + \gamma \cdot \widetilde{\text{score}}_{\text{content}}(u, i), \qquad \gamma \in \{0.0, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9, 1.0\}$$
   - **Hibrit Mod ($0 < \gamma < 1$) Eksik/Sıfır Vektör Fallback:** `not user_has_content[u]` veya `not has_content[i]` durumunda çift doğrudan CF skoruna düşer: $\text{score}_{\text{hybrid}}(u, i) = \widetilde{\text{score}}_{\text{CF}}(u, i)$.
-  - **Content-Only Baseline ($\gamma = 1.0$):** Saf içerik baseline'ının CF bilgisi sızdırmaması için, eksik içerik vektörlü çiftlere CF fallback **uygulanmaz**; bunun yerine taban skor `0.0` (geçerli `[0, 1]` adaylarının altında, deterministik `item_id` sırasıyla) verilir.
+  - **Content-Only Baseline ($\gamma = 1.0$) İki Katmanlı Sıralama Anahtarı (`codex_cross_checker` düzeltmesi):**
+    - Eksik içerikli adaylara `0.0` skoru verildiğinde min-max skoru `0.0` olan geçerli içerikli bir adayla eşitlik oluşup `item_id` tie-break ile eksik adayın öne geçme hatasını önlemek için, $\gamma = 1.0$ modunda eksik içerikli adaylara **`-inf` (`-np.inf`)** atanır — eşdeğer olarak iki katmanlı sıralama anahtarı kullanılır:
+      `key(u, i) = (is_valid_content[u, i] desc, norm_score_content(u, i) desc, canonical_item_id asc)`.
+    - Böylece `is_valid_content == True` olan her aday (`0.0` dahil) daima eksik içerikli adayların önünde sıralanır ve CF sızıntısı sıfırdır.
 
 ---
 
-## 7. RQ4: Repeat-vs-Discovery (`[öneri]`)
+## 7. RQ4: Repeat-vs-Discovery ve Demo Politikası (`[öneri]`)
 
+### 7.1 RQ4 Bağımsız $K$ İnşası ve Pareto Split Disiplini
 - **Aday Havuzları:** Tekrar havuzu $\mathcal{R}_u = \mathcal{I}_u^{\text{fit}}$ ve keşif havuzu $\mathcal{D}_u = \mathcal{I}_{\text{fit}} \setminus \mathcal{I}_u^{\text{fit}}$.
-- **Taban Puanlayıcı:** RQ1'in doğrulanan en iyi Implicit ALS modeli (`score_CF(u, i)`). (Ek referans olarak `Personal Frequency` ve kısıtsız `ALS-Unconstrained` tam katalog sıralaması da raporlanır).
-- **Tekrar Kotası ve Eksiklik (Shortfall) Fallback:**
-  1. Hedef tekrar sayısı: $m_{\text{rep}} = \lfloor \delta \cdot K \rfloor$, hedef keşif sayısı: $m_{\text{disc}} = K - m_{\text{rep}}$.
+- **Bağımsız Per-K Listeler (`codex_cross_checker` düzeltmesi):**
+  - `K = 10` listesi ($\hat{L}_u^{(10)}$, kota $m_{\text{rep}}^{(10)} = \lfloor \delta \cdot 10 \rfloor$) ve `K = 20` listesi ($\hat{L}_u^{(20)}$, kota $m_{\text{rep}}^{(20)} = \lfloor \delta \cdot 20 \rfloor$) **birbirinden tamamen bağımsız olarak inşa edilir**; kesinlikle top-20 listesinden ilk 10 öğe dilimlenerek (`[:10]`) top-10 üretilmez.
+- **Kota, Shortfall Fallback ve Liste İçi Sıralama:**
+  1. Her $K \in \{10, 20\}$ için $m_{\text{rep}} = \lfloor \delta \cdot K \rfloor$ ve $m_{\text{disc}} = K - m_{\text{rep}}$.
   2. $\mathcal{R}_u$ içinden en yüksek `score_CF` değerine sahip $\tilde{m}_{\text{rep}} = \min(m_{\text{rep}}, |\mathcal{R}_u|)$ öğe seçilir (eşitlikte `item_id` artan).
-  3. Eğer $|\mathcal{R}_u| < m_{\text{rep}}$ ise kalan $(K - \tilde{m}_{\text{rep}})$ kontenjan $\mathcal{D}_u$ içinden en yüksek `score_CF` ile tamamlanır (tersi durumda da kalan $\mathcal{R}_u$ öğeleriyle tamamlanır).
-- **Seçilen $K$ Öğenin Liste İçi Sıralaması (`T-006` Onay Maddesi):**
-  - **Önerilen varsayılan (`score_cf_desc_then_item_id_asc`):** İki havuzdan kota ile seçilen toplam $K$ öğe kendi aralarında `score_CF(u, i)` azalan (eşitlikte `item_id` artan) sıraya dizilir.
-  - *Gerekçe:* `Recall@K` ve `DiscoveryProp@K` sıra-bağımsızdır; `NDCG@K` ise kullanıcının gerçek model güven sırasını yansıtmalıdır. (Alternatif olarak tüm tekrar öğelerini en üste koyan `repeat_first` seçeneği `T-006`'da değerlendirilebilir).
-- **$\delta$ Izgarası:** $\delta \in \{0.0, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0\}$ + `unconstrained`. Sonuçlarda hem `val NDCG@10` ile seçilen $\delta^*$ noktası hem de tam doğruluk–yenilik Pareto eğrisi raporlanır.
+  3. Eksiklik (`shortfall`) durumunda kalan $(K - \tilde{m}_{\text{rep}})$ kontenjan $\mathcal{D}_u$ içinden (tersi durumda kalan $\mathcal{R}_u$ içinden) en yüksek `score_CF` ile tamamlanır.
+  4. Seçilen $K$ öğe kendi aralarında `score_CF(u, i)` azalan (eşitlikte `item_id` artan) sıraya dizilir (`T-006` alternatifi: `repeat_first`).
+- **Deterministik $\delta^*$ Seçimi ve Pareto Eğrisi Split Disiplini:**
+  - **Tam `val` taraması:** $\delta \in \{0.0, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0\}$ + `unconstrained` noktalarının tamamı `val` üzerinde ölçülüp Pareto eğrisi raporlanır.
+  - **Dondurulmuş $\delta^*$ seçimi:** `val` üzerinde en yüksek `NDCG@10` değerini veren $\delta^*$ seçilir; eşit `val NDCG@10` durumunda **daha yüksek yenilik (`DiscoveryProp`) lehine en küçük $\delta$** (`lowest_delta`) deterministik olarak seçilir.
+  - **`test_final` ön-kayıtlı raporlama:** `test_final` üzerinde tek seferde (`single-shot`) hem seçilen $\delta^*$ noktası hem de önceden kayıtlı sabit Pareto ızgarası (`[0.0, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0]` + `unconstrained`) çalıştırılır; **ancak `test_final` sonuçlarına bakılarak sonradan $\delta$ seçimi yapılmaz** (yalnızca doğruluk–yenilik sınırını çizmek içindir).
+
+### 7.2 Mixed Hybrid Demo Spesifikasyonu (`Music4All-Onion` Yalnızca)
+- `SPEC.md` §5 ile uyumlu olarak demo yalnızca **`music4all_onion`** için tanımlanır (`datasets.music4all_onion.rqs.demo: true`).
+- Dört bileşen (`cf`, `taste`, `content`, `repeat_discovery`) öneri listeleri sabit **`CF -> taste -> content -> repeat/discovery`** `round-robin` sırasıyla $K$ öğeye kadar birleştirilir.
+- Bir önceki bileşenlerden eklenmiş öğeler atlanır (`skip_duplicates: true`) ve sonraki adayla devam edilir.
+- Farklı aday havuzları kullandığı için Mixed Hybrid demo çıktısı **çevrimdışı değerlendirme metriklerinin dışında tutulur** (`exclude_from_offline_metrics: true`).
 
 ---
 
-## 8. Eşit Hiperparametre Bütçesi, Tohumlar ve Deney Akışı (`[öneri]`)
+## 8. Eşit Hiperparametre Bütçesi, 5-Tohum Politikası ve Deney Akışı (`[öneri]`)
 
-### 8.1 Tohum ve Bütçe Eşitliği
-- **Tuning (`train -> val`):** Tek sabit tohum `seed = 42` ile hızlı ve adil karşılaştırma.
-- **Final Değerlendirme (`trainval -> test_final`):** `val` üzerinde seçilen en iyi konfigürasyonlar **3 sabit tohum `[42, 123, 2026]`** ile yeniden eğitilir ve `test_final` üzerinde tek seferde ölçülüp `ortalama ± std` raporlanır. (Deterministik modellerde yalnızca tek değerlendirme yeterlidir; RQ2–RQ4 için base ALS tohumları üzerinden 3 tekrar miras alınır).
-- **Eşit Arama Bütçesi (`max_trials = 12`):**
-  - `ALS-Binary`, `ALS-Raw`, `ALS-Log`: Her biri için birebir aynı **12 deneme**: `factors` $\in \{64, 128\}$ (2) $\times$ `regularization` $\in \{0.01, 0.1\}$ (2) $\times$ `alpha` $\in \{1.0, 10.0, 40.0\}$ (3), `iterations = 15`.
-  - `ItemKNN`: Tam **12 deneme**: `k` $\in \{20, 50, 100\}$ (3) $\times$ `weighting` $\in \{\text{binary}, \text{log1p}\}$ (2) $\times$ `similarity` $\in \{\text{cosine}, \text{bm25}\}$ (2).
-  - `Random`, `Popularity`, `Personal Frequency`: `0` tuning denemesi (parametresiz).
+### 8.1 Tohum ve Bütçe Eşitliği (15 Aralık v0.3 Duyurusu Uyumlu)
+- **Doğrulama Tuning (`train -> val`):** Tüm parametrik modellerde yalnızca `validation` seti üzerinde **eşit `max_trials = 12` arama bütçesi** ve sabit `tuning_seed = 42` kullanılır. Arama uzayı, deneme sayısı ve seçim metriği (`NDCG@10`) her manifeste yazılır.
+- **Final Değerlendirme (`trainval -> test_final`) — En Az 5 Tohum:**
+  - `val` üzerinde seçilen en iyi konfigürasyonlar **5 sabit tohum `[42, 123, 2026, 7, 999]`** ile `trainval` üzerinde eğitilir ve `test_final` üzerinde tek seferde ölçülür.
+  - Tüm final tablo ve grafiklerde (hata çubukları / gölgeli aralıklar) **5 tohum üzerinden `mean ± std`** raporlanır. (Deterministik `Popularity`, `ItemKNN`, `Personal Frequency` modellerinde tek koşu `± 0.0` olarak belirtilir; RQ2–RQ4 modelleri 5 base ALS tohumu üzerinden `mean ± std` miras alır).
+- **Eşit Arama Uzayı (`max_trials = 12`):**
+  - `ALS-Binary`, `ALS-Raw`, `ALS-Log`: `factors` $\in \{64, 128\}$ (2) $\times$ `regularization` $\in \{0.01, 0.1\}$ (2) $\times$ `alpha` $\in \{1.0, 10.0, 40.0\}$ (3) = **12 deneme**, `iterations = 15`.
+  - `ItemKNN`: `k` $\in \{20, 50, 100\}$ (3) $\times$ `weighting` $\in \{\text{binary}, \text{log1p}\}$ (2) $\times$ `similarity` $\in \{\text{cosine}, \text{bm25}\}$ (2) = **12 deneme**.
+  - `Random`, `Popularity`, `Personal Frequency`: `0` tuning denemesi.
   - `RQ2 (lambda1: 7 nokta)`, `RQ3 (gamma: 8 nokta)`, `RQ4 (delta: 7 nokta + unconstrained)`: Taban ALS sabitken tek boyutlu yeniden sıralama/harmanlama taraması.
 
 ---
 
-## 9. Hesaplama Fizibilite Planı ve Çalıştırma Kaydı (`Run Manifest`, `[öneri]`)
+## 9. Hesaplama Fizibilite Planı ve Ek Materyal (`runs/<run_id>/`, `[öneri]`)
 
-### 9.1 Bellek ve İşlem Bütçesi
-- **Yoğun (`dense`) Matris Yasağı:** `Music4All-Onion` için tam yoğun $116.322 \times 56.387$ `float32` matrisi $\approx 26,2\text{ GB}$, `LFM-BeyMS` için $4.148 \times 393.374 \approx 6,5\text{ GB}$ RAM tüketir; **asla oluşturulmaz**.
-- **Seyrek CSR Boyutu:** Tekil çiftler üzerinden kurulan `float32` CSR matrisleri (`trainval`): Music4All-Onion $\approx 334\text{ MB}$, Yambda $\approx 84\text{ MB}$, LFM-BeyMS $\approx 30\text{ MB}$.
-- **Yığınlı Tam Katalog Puanlama (`Batched Full Ranking`):**
-  - Varsayılan kullanıcı yığın boyutu `eval_batch_size = 256` (veya maksimum yığın bellek tavanı `512 MB` ile dinamik sınırlı).
-  - En büyük öğe sayısına sahip `LFM-BeyMS` (`393.374` öğe) üzerinde bile $256 \times 393.374 \times 4\text{ B} \approx 403\text{ MB}$ tepe skor tamponu oluşur.
-  - Geçmiş maskeleme CSR `indptr/indices` üzerinden yerinde (`-np.inf`) uygulanır; `np.argpartition` + sınır eşitlik düzeltmesi ile tam katalogdan top-20 çıkarılır.
+### 9.1 Bellek ve Yığınlı İşlem Bütçesi
+- **Yoğun (`dense`) Matris Yasağı:** `Music4All-Onion` ($26,2\text{ GB}$ `float32`) veya `LFM-BeyMS` ($6,5\text{ GB}$) yoğun kullanıcı-öğe matrisi asla oluşturulmaz; yalnızca tekil çiftlerden kurulan `float32` seyrek CSR matrisleri kullanılır (`trainval` boyutları: M4A $\approx 334\text{ MB}$, Yambda $\approx 84\text{ MB}$, LFM $\approx 30\text{ MB}$).
+- **Yığınlı Tam Katalog Puanlama:** `eval_batch_size = 256` (maksimum $512\text{ MB}$ tampon tavanı; LFM 393K öğede tepe $\approx 403\text{ MB}$), CSR üzerinden yerinde `-np.inf` geçmiş maskeleme ve `argpartition` + sınır eşitlik düzeltmesi.
 
-### 9.2 Aşamalı Çalıştırma Planı
-1. **Aşama 0 — Sentetik Birim Testleri (`tests/`):** Küçük sentetik matrislerde (`10x20`) maskeleme, metrikler, deterministik tie-break, `implicit` güven matrisi eşliği, RQ2/RQ3/RQ4 fallback kuralları.
-2. **Aşama 1 — Belgelenmiş Pilot Koşusu:** `lfm_beyms` (küçük veri seti) ve `music4all_onion` 1.000 kullanıcılı alt örneğinde `train -> val` uçtan uca süre/RAM doğrulaması.
-3. **Aşama 2 — Kilitli `train -> val` Tuning:** Onaylı `experiment_v03.yaml` ile tüm veri setlerinde model seçimi.
-4. **Aşama 3 — Tek Seferlik `trainval -> test_final` Final Değerlendirme:** 3 tohumlu nihai sonuçlar ve `run_manifest` arşivleme.
+### 9.2 Aşamalı Çalıştırma ve Zorunlu Ek Materyal (`runs/<run_id>/`)
+1. **Aşama 0 — Sentetik Birim Testleri (`tests/`):** Maskeleme, metrikler, tie-break, `implicit` v0.7.2 güven matrisi (`c_ui = 1 + alpha * f(r)` ve gözlenmeyen `c_ui=1`), RQ2/RQ3/RQ4 fallback'leri.
+2. **Aşama 1 — Belgelenmiş Pilot:** `lfm_beyms` ve `music4all_onion` 1.000 kullanıcılı alt örnek pilotu.
+3. **Aşama 2 — Kilitli `train -> val` Tuning** (`seed = 42`).
+4. **Aşama 3 — Tek Seferlik `trainval -> test_final` Final Değerlendirme** (5 tohum: `[42, 123, 2026, 7, 999]`).
 
-### 9.3 Zorunlu `Run Manifest` Şeması (`artifacts/manifests/<run_id>.json`)
-Her deney koşusu otomatik olarak şu alanları kaydeder:
-`run_id`, `timestamp_utc`, `git_commit`, `git_dirty`, `config_hash_sha256`, `dataset`, `split_pair`, `rq`, `model_name`, `hyperparams`, `seed`, `python_version`, `package_versions` (`numpy`, `scipy`, `pandas`, `pyarrow`, `implicit`, `scikit-learn`), `hardware` (`cpu_count`, `ram_total_gb`, `gpu_info`), `counts` (`fit_users`, `fit_items`, `fit_events`, `fit_unique_pairs`, `eval_raw_users`, `eval_active_users`, `excluded_empty_gt_users`, `missing_content_items`, `missing_artist_items`), `timing_sec` (`load_sec`, `train_sec`, `eval_sec`, `total_sec`), `peak_rss_mb`, `metrics`.
+**Ek Materyal (`Supplementary Material`) Zorunluluğu:** Raporda sunulan her sayının izlenebilir olması için kod sürümü, yapılandırma ve çalıştırma kayıtları **`runs/<run_id>/`** klasörüne arşivlenir:
+- `runs/<run_id>/config.yaml` (çalıştırılan tam YAML kopyası)
+- `runs/<run_id>/manifest.json` (`run_id`, `timestamp_utc`, `git_commit`, `git_dirty`, `config_hash_sha256`, `dataset`, `split_pair`, `rq`, `model_name`, `backend`, `hyperparams`, `search_space`, `trial_count`, `seed`, `python_version`, `package_versions` [`implicit==0.7.2`, `numpy`, `scipy`, `pandas`, `pyarrow`, `scikit-learn`], `hardware`, `counts` [`fit_users`, `fit_items`, `fit_events`, `fit_unique_pairs`, `eval_raw_users`, `N_users` / `eval_active_users`, `excluded_empty_gt_users`, `missing_content_items`, `missing_artist_items`], `timing_sec`, `peak_rss_mb`, `metrics`)
+- `runs/<run_id>/metrics.json` (kesim noktaları, ortalama yöntemi, `N_users`, tüm doğruluk ve 3+ beyond-accuracy metrikleri).
 
 ---
 
-## 10. Kullanıcı / Ekip Onayı Bekleyen Kararlar (`T-006` Checklist)
+## 10. v0.3 Rapor Kısıtları, Revizyon Kaydı ve v1.0 Yol Haritası
+
+### 10.1 v0.3 IEEE Rapor Kısıtları ve Revizyon Kaydı (`Revision Log`)
+15 Aralık 2026 v0.3 teslimi için bağlayıcı rapor kuralları:
+- **Sayfa Bütçesi:** `Sections IV + V <= 3 sayfa`, toplam rapor **`<= 8 sayfa`**.
+- **Zorunlu Revizyon Kaydı (`Revision Log`):** v0.2'den (8 Aralık 2026) bu yana Sections I–III üzerinde yapılan her düzeltme açıkça listelenir:
+  1. `I2RS_v0.2.pdf` s.2 Section II.C metin bozulmasının (`Music4All-Oniowe ... itemsn`) temizlenmesi.
+  2. `LFM-BeyMS` Zenodo DOI ayrımının (`10.5281/zenodo.3784764` kavram vs `3784765` dosya sürüm DOI'si) netleştirilmesi.
+  3. `LFM-BeyMS` akustik eksik değer sayısının (`681` etkileşim kataloğu vs `3.595` tam TSV satırı) `T-007` çıktısıyla uzlaştırılması.
+  4. `LFM-BeyMS` RQ4 kapsam çelişkisinin (`Section III-B` vs önceki not) `T-006` kararıyla sabitlenmesi.
+
+### 10.2 v1.0 Yol Haritası (`v1.0 Roadmap`)
+v0.3 ön sonuçlarının ardından final **v1.0** aşamasında planlanan derinleştirme adımları (`[öneri]`):
+- **Bileşen Ablasyonları:** Music4All `id_essentia` / `id_lyrics` ekleme ablasyonu, RQ2 `tau_u` fit-evren vs dinlenen-altküme duyarlılığı, RQ4 `score_CF` sıralama vs `repeat_first` kıyaslaması ve `Personal Frequency` tekrar sıralayıcı ablasyonu.
+- **Eşleştirilmiş İstatistiksel Anlamlılık Testleri (`Paired Statistical Significance`):** Kullanıcı bazında eşleştirilmiş bootstrap (`paired bootstrap resampling`) veya `Wilcoxon signed-rank` testi + çoklu karşılaştırma düzeltmesi (`Holm-Bonferroni`), 5 tohum `mean ± std` varyans analiziyle birlikte raporlanacaktır.
+
+---
+
+## 11. Kullanıcı / Ekip Onayı Bekleyen Kararlar (`T-006` Checklist)
 
 `T-007`..`T-011` uygulama kodları dondurulmadan önce ekip/kullanıcı tarafından onaylanması gereken 8 karar:
 
 | # | Karar Maddesi | Önerilen Varsayılan (`experiment_v03.yaml`) | Alternatif / Açık Risk |
 | :---: | :--- | :--- | :--- |
-| **1** | **LFM-BeyMS RQ4 kapsamı** (`include_lfm_beyms_rq4`) | `true` (v0.2 Section III-B ile uyumlu; düşük ek maliyet) | `false` (önceki kapsam dışı notuna dönüş) |
-| **2** | **Music4All-Onion `artist_id` kaynağı** (RQ2 için) | Zenodo `15394646` track-artist meta dosyasının yerel konumu doğrulanmalı (`splits_v2`'de `artist_id` yok) | Sanatçı dosyası yoksa M4A RQ2 bloklanır |
-| **3** | **RQ2 `tau_u` tanımı ve fallback** | Fit sanatçı evreni $\mathcal{A}_{\text{fit}}$ üzerinde `Kendall tau-b`, `NaN -> 0.0` | Yalnızca dinlenen $\mathcal{A}_u$ üzerinde `tau-b` |
-| **4** | **RQ2 `score_CF` ve `pop(i)` normalizasyonu** | `score_CF`: kullanıcı-bazlı `min-max`; `pop(i)`: global `log1p(tekil dinleyici)` `min-max` | `score_CF` z-skor veya `pop(i)` toplam play count |
-| **5** | **RQ2 `H_u` / `tau_u` alt grup eşikleri** | Fit-only üçtebirlik yüzdelikler (`tertiles`: %33,3 / %66,7) | Sabit mutlak eşikler veya LFM `beyms`/`ms` karşılaştırmasının kapsamı |
-| **6** | **RQ3 özellik seçimi ve fallback** | M4A: `musicnn + mfcc_stats + genres_tf-idf` (blok L2); LFM: 11 akustik; `hybrid -> CF`, `gamma=1.0 -> 0.0` | M4A `essentia`/`lyrics` ekleme; LFM kısmi eksik satır eşik ayarı |
-| **7** | **RQ4 `delta` liste içi birleştirme sırası** | Kota sonrası seçilen $K$ öğede `score_CF` azalan sıra | Tüm tekrar öğelerini en üste (`repeat_first`) koyma |
-| **8** | **Hiperparametre ızgaraları ve bütçe** | Eşit `12` deneme (`train->val`, seed `42`) + `test_final`'da `3` tohum (`[42, 123, 2026]`) | `factors=32` eklenerek 18 denemeye çıkarılması |
+| **1** | **LFM-BeyMS RQ4 kapsamı** (`datasets.lfm_beyms.rqs.rq4`) | `true` (v0.2 Section III-B ile uyumlu; düşük ek maliyet) | `false` (önceki kapsam dışı notuna dönüş) |
+| **2** | **Music4All-Onion `artist_id` kaynağı** (RQ2 için) | Zenodo `15394646` statik meta dosyasının (`id_information.tsv.bz2`) yerel varlığı/indirilmesi doğrulanmalı | Sanatçı dosyası yoksa M4A RQ2 bloklanır |
+| **3** | **RQ2 `tau_u` tanımı, çoklu-sanatçı ve fallback** | Fit evreni $\mathcal{A}_{\text{fit}}$ üzerinde `Kendall tau-b`, `NaN -> 0.0`; fit mod `artist_id` | Yalnızca dinlenen $\mathcal{A}_u$ üzerinde `tau-b` |
+| **4** | **RQ2 `score_CF` ve `pop(i)` normalizasyonu** | `score_CF`: kullanıcı-bazlı `min-max`; `pop(i)`: global `log1p(tekil dinleyici)` `min-max`; payda `<1e-12 -> 0.0` | `score_CF` z-skor veya `0.5` sabit fallback |
+| **5** | **RQ2 `H_u` / `tau_u` alt grup eşikleri** | Fit-only üçtebirlik yüzdelikler (`tertiles`: %33,3 / %66,7; `train` ve `trainval` ayrı) | Sabit mutlak eşikler |
+| **6** | **RQ3 blok ön işleme ve $\gamma=1.0$ sıralaması** | Yoğun: fit-only `StandardScaler` (`missing_ratio < 0.5`); TF-IDF: L2 norm; $\gamma=1.0$: iki katmanlı (`valid_first`, eksik `-inf`) | M4A `essentia`/`lyrics` ekleme |
+| **7** | **RQ4 bağımsız per-$K$ liste, $\delta^*$ ve birleştirme** | $K=10, 20$ ayrı inşa; `val` en yüksek `NDCG@10` (eşitlikte en küçük $\delta$); `score_CF` azalan birleştirme | `repeat_first` birleştirme sırası |
+| **8** | **Bütçe, 5 tohum ve ek materyal (`runs/`)** | Eşit `12` deneme (`val`, `seed=42`) + `test_final` **`5` tohum** (`[42, 123, 2026, 7, 999]`, `mean ± std`) + `runs/<run_id>/` | `factors=32` eklenerek 18 denemeye çıkarılması |
