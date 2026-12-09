@@ -160,11 +160,13 @@ def aggregate_seed_metrics(
 
     means: dict[str, float] = {}
     stds: dict[str, float] = {}
-    ddof = 1 if n_seeds > 1 else 0
     for key in keys:
         vals = np.asarray([float(entry[key]) for entry in per_seed_metrics], dtype=np.float64)
         means[key] = float(np.mean(vals))
-        stds[key] = float(np.std(vals, ddof=ddof)) if n_seeds > 1 else 0.0
+        if n_seeds == 1 or (np.all(np.isfinite(vals)) and np.all(vals == vals[0])):
+            stds[key] = 0.0
+        else:
+            stds[key] = float(np.std(vals, ddof=1))
 
     return {
         "mean": means,

@@ -22,6 +22,22 @@ from src.metrics import (
 )
 
 
+def _top_k_ids_ascending(
+    tier_positions: np.ndarray,
+    elig_ids: np.ndarray,
+    k_tier: int,
+) -> np.ndarray:
+    """Select top-k_tier positions purely by canonical_item_ids ascending (all tied)."""
+    n_tier = len(tier_positions)
+    if k_tier <= 0 or n_tier == 0:
+        return np.empty(0, dtype=np.int64)
+    tier_ids = elig_ids[tier_positions]
+    if n_tier <= k_tier:
+        return tier_positions[np.argsort(tier_ids, kind="mergesort")]
+    cand = np.argpartition(tier_ids, k_tier - 1)[:k_tier]
+    return tier_positions[cand[np.argsort(tier_ids[cand], kind="mergesort")]]
+
+
 def _top_k_within_tier(
     tier_positions: np.ndarray,
     elig_scores: np.ndarray,
@@ -81,10 +97,14 @@ def select_top_k_deterministic(
 
     When valid_content_mask is provided, eligible items are ordered in two tiers:
     valid_content_mask == True strictly precedes valid_content_mask == False;
-    within each tier items are ordered by score descending, then canonical_item_ids
-    ascending. Short lists (n_eligible < k) are returned without padding.
+    within the valid tier items are ordered by score descending then canonical_item_ids
+    ascending, while all missing-content eligible items have their score ignored
+    (equivalent to -np.inf) and tie-break strictly by canonical_item_ids ascending.
+    Short lists (n_eligible < k) are returned without padding.
     """
-    scores_arr = np.asarray(scores, dtype=np.float64)
+    scores_arr = np.asarray(scores)
+    if not np.issubdtype(scores_arr.dtype, np.floating):
+        scores_arr = scores_arr.astype(np.float64)
     elig_mask_arr = np.asarray(eligible_mask, dtype=bool)
     canon_arr = np.asarray(canonical_item_ids)
 
@@ -118,12 +138,12 @@ def select_top_k_deterministic(
         return np.empty(0, dtype=np.int64)
 
     elig_scores = scores_arr[eligible_indices]
-    if np.isnan(elig_scores).any():
-        raise ValueError("Eligible scores contain NaN values")
     elig_ids = canon_arr[eligible_indices]
     effective_k = min(k, n_eligible)
 
     if valid_arr is None:
+        if np.isnan(elig_scores).any():
+            raise ValueError("Eligible scores contain NaN values")
         all_pos = np.arange(n_eligible, dtype=np.int64)
         chosen_pos = _top_k_within_tier(all_pos, elig_scores, elig_ids, effective_k)
         return eligible_indices[chosen_pos].astype(np.int64, copy=False)
@@ -132,12 +152,16 @@ def select_top_k_deterministic(
     valid_pos = np.flatnonzero(elig_valid)
     invalid_pos = np.flatnonzero(~elig_valid)
 
+    if len(valid_pos) > 0 and np.isnan(elig_scores[valid_pos]).any():
+        raise ValueError("Eligible valid-content scores contain NaN values")
+
     if len(valid_pos) >= effective_k:
         chosen_pos = _top_k_within_tier(valid_pos, elig_scores, elig_ids, effective_k)
     else:
         top_valid = _top_k_within_tier(valid_pos, elig_scores, elig_ids, len(valid_pos))
         rem = effective_k - len(valid_pos)
-        top_invalid = _top_k_within_tier(invalid_pos, elig_scores, elig_ids, rem)
+        # Missing-content eligible items have scores ignored (-inf sentinel) -> canonical ID ascending
+        top_invalid = _top_k_ids_ascending(invalid_pos, elig_ids, rem)
         chosen_pos = np.concatenate([top_valid, top_invalid])
 
     return eligible_indices[chosen_pos].astype(np.int64, copy=False)
@@ -151,10 +175,11 @@ def _normalize_user_item_collection(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Convert CSR matrix, mapping, or sequence of per-user items into CSR (indptr, indices)."""
     if sp.issparse(data):
-        csr = data.tocsr()
+        csr = data.tocsr(copy=True)
         if csr.shape != (n_users, n_items):
             raise ValueError(f"{name} shape {csr.shape} != ({n_users}, {n_items})")
         csr.sum_duplicates()
+        csr.eliminate_zeros()
         csr.sort_indices()
         return csr.indptr.astype(np.int64, copy=False), csr.indices.astype(np.int64, copy=False)
 
@@ -196,6 +221,8 @@ class BatchedFullCatalogEvaluator:
         cutoffs: Sequence[int] = (10, 20),
         batch_size: int = 256,
         mode: str = "discovery",
+        max_score_buffer_bytes: int = 536_870_912,
+        score_dtype: np.dtype | type = np.float32,
     ) -> None:
         if n_fit_users <= 0:
             raise ValueError(f"n_fit_users must be positive, got {n_fit_users}")
@@ -203,6 +230,10 @@ class BatchedFullCatalogEvaluator:
             raise ValueError(f"n_fit_items must be positive, got {n_fit_items}")
         if batch_size <= 0:
             raise ValueError(f"batch_size must be positive, got {batch_size}")
+        if max_score_buffer_bytes <= 0:
+            raise ValueError(
+                f"max_score_buffer_bytes must be positive, got {max_score_buffer_bytes}"
+            )
         if mode not in ("discovery", "full_warm"):
             raise ValueError(f"mode must be 'discovery' or 'full_warm', got {mode!r}")
 
@@ -226,6 +257,13 @@ class BatchedFullCatalogEvaluator:
         self.canonical_item_ids = canon_arr
         self.cutoffs = cutoffs_tuple
         self.batch_size = int(batch_size)
+        self.max_score_buffer_bytes = int(max_score_buffer_bytes)
+        self.score_dtype = np.dtype(score_dtype)
+        bytes_per_row = self.n_fit_items * self.score_dtype.itemsize
+        self.effective_batch_size = min(
+            self.batch_size,
+            max(1, self.max_score_buffer_bytes // bytes_per_row),
+        )
         self.mode = mode
 
         self._fit_indptr, self._fit_indices = _normalize_user_item_collection(
@@ -370,10 +408,12 @@ class BatchedFullCatalogEvaluator:
         active_arr = np.asarray(active_users, dtype=np.int64)
         eligible_mask = np.ones(self.n_fit_items, dtype=bool)
 
-        for start in range(0, len(active_arr), self.batch_size):
-            batch_users = active_arr[start : start + self.batch_size]
+        for start in range(0, len(active_arr), self.effective_batch_size):
+            batch_users = active_arr[start : start + self.effective_batch_size]
             if score_batch_fn is not None:
-                batch_scores = np.asarray(score_batch_fn(batch_users), dtype=np.float64)
+                batch_scores = np.asarray(score_batch_fn(batch_users))
+                if not np.issubdtype(batch_scores.dtype, np.floating):
+                    batch_scores = batch_scores.astype(np.float64)
                 expected_shape = (len(batch_users), self.n_fit_items)
                 if batch_scores.shape != expected_shape:
                     raise ValueError(
@@ -428,6 +468,15 @@ class BatchedFullCatalogEvaluator:
                             raise ValueError(
                                 f"Invalid recommendation list for user {u} at k={k}: shape {recs_k.shape}"
                             )
+                        if recs_k.size > 0:
+                            if np.any(recs_k < 0) or np.any(recs_k >= self.n_fit_items):
+                                raise ValueError(
+                                    f"Out-of-range item index in recommendation list for user {u} at k={k}"
+                                )
+                            if len(np.unique(recs_k)) != len(recs_k):
+                                raise ValueError(
+                                    f"Duplicate item index in recommendation list for user {u} at k={k}"
+                                )
                         if self.mode == "discovery":
                             leaked = [int(x) for x in recs_k if int(x) in fit_sets[u]]
                             if leaked:
@@ -480,6 +529,14 @@ def write_run_bundle(
     metrics: dict[str, Any],
 ) -> Path:
     """Write supplementary run artifacts {config.yaml, manifest.json, metrics.json}."""
+    if not manifest:
+        raise ValueError("manifest must be non-empty")
+    for key in ("run_id", "dataset", "split_pair", "rq", "model_name", "git_commit"):
+        if key in manifest:
+            val = manifest[key]
+            if val is None or (isinstance(val, str) and not val.strip()):
+                raise ValueError(f"manifest field {key!r} must be non-empty")
+
     target = Path(run_dir)
     target.mkdir(parents=True, exist_ok=True)
 
@@ -487,9 +544,9 @@ def write_run_bundle(
         yaml.safe_dump(config, fh, sort_keys=False, allow_unicode=True)
 
     with (target / "manifest.json").open("w", encoding="utf-8") as fh:
-        json.dump(manifest, fh, indent=2, ensure_ascii=False)
+        json.dump(manifest, fh, indent=2, ensure_ascii=False, allow_nan=False)
 
     with (target / "metrics.json").open("w", encoding="utf-8") as fh:
-        json.dump(metrics, fh, indent=2, ensure_ascii=False)
+        json.dump(metrics, fh, indent=2, ensure_ascii=False, allow_nan=False)
 
     return target
