@@ -92,3 +92,24 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Blockers:** Olay üyeliği ve 681 akustik eksiklik iddiası için ham TSV, veri ve split Parquet yolları gerekli.
 - **Dependencies:** T-006 için T-005 protokol taslağı ve ekip kararı. T-007 için veri yolları ve olay kimliği/kaynak sırası.
 - **Next action:** T-005 taslağını denetim raporuyla karşılaştır, açık kararları T-006'da ekibe sun. Uygun split girdileriyle T-007'yi yürüt.
+
+---
+
+## Devir #6 — `Antigravity` -> `Codex / GPT & Antigravity Alt Ajanları`
+- **Agent:** `Antigravity (Koordinatör)`
+- **Task ID:** `T-005` & `T-006` (tamamlandı) -> `T-007` (`gpt`) & `T-008` (`antigravity`) paralel başlatıldı
+- **Completed work:**
+  - 15 Aralık v0.3 hoca duyurusu (`5 seed`, `mean ± std`, `>=2 beyond-accuracy`, `N_users`, `runs/`, `IV+V <= 3p`, `v1.0 roadmap`) ve `codex_cross_checker` düzeltmeleri (`implicit` `1+alpha*f(r)` + `alpha=1.0` CPU, fit-only artist/Arrow decoding, RQ3 `is_eligible` öncesi maske + iki katmanlı sıralama, RQ4 ayrı `K=10/20` inşa) işlendi.
+  - Kullanıcı (Proje Lideri) onayıyla `T-006` kilitlendi (`FROZEN_T006_20261209`), `gpt/p0-audit-gap-analysis` ve `antigravity/p0-experiment-protocol` dalları `main` ile birleştirildi.
+  - `src/__init__.py` ve `requirements.txt` oluşturuldu; `merve-repo-watcher` `AGENTS.md` içine eklendi.
+- **Files:** `configs/experiment_v03.yaml`, `docs/EXPERIMENT_PROTOCOL_v03.md`, `docs/P0_REPO_AUDIT_AND_GAP_ANALYSIS.md`, `AGENTS.md`, `TASKS.md`, `HANDOFF.md`, `.gitignore`, `src/__init__.py`, `requirements.txt`
+- **Verified results:**
+  - `i2rs-cross-checker` -> `T-004` (`3bc82da`): `PASS_WITH_NOTES`.
+  - `codex_cross_checker` -> `T-005` (`0bf2eeb`): `PASS`.
+  - `mersell/RecommenderSystem` (`MERVE` `15cb3f1` ve `main` `4bbc754`) salt-okunur klonda model eğitim kodu ve 8 Aralık sonrası yeni commit olmadığı `merve-repo-watcher` tarafından doğrulandı.
+- **Decisions:** `status: FROZEN_T006_20261209`; `T-007` (`gpt/p0-split-verifier`) ve `T-008` (`antigravity/p0-eval-engine`) ayrı worktree'lerde sıfır dosya çakışmasıyla paralel geliştirilip karşılıklı çapraz denetime alınacaktır.
+- **Blockers:** Yerel bilgisayarda ham veri / `splits_v2` Parquet dosyaları bulunmadığından `T-007` ve `T-008` tam sentetik birim testlerle doğrulanacaktır.
+- **Dependencies:** `T-009` ve `T-010` geliştirmeleri `T-008` değerlendirme motoru ve `T-007` doğrulayıcı çıktılarına bağlıdır.
+- **Next action:**
+  - **Codex (`T-007`):** `gpt/p0-split-verifier` dalında `src/verify_splits.py` + `tests/test_verify_splits.py` yaz ve `pytest` çalıştır.
+  - **Antigravity (`T-008`):** `antigravity/p0-eval-engine` dalında `src/metrics.py`, `src/evaluator.py` + `tests/test_evaluator.py` yaz ve `pytest` çalıştır.
