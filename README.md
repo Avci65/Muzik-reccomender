@@ -10,7 +10,9 @@
 - [HANDOFF.md](HANDOFF.md) — Ajanlar arası tur sonu 9 alanlı devir kayıtları
 - [docs/EXPERIMENT_PROTOCOL_v03.md](docs/EXPERIMENT_PROTOCOL_v03.md) — Kilitli v0.3 deney protokolü
 - [docs/P0_REPO_AUDIT_AND_GAP_ANALYSIS.md](docs/P0_REPO_AUDIT_AND_GAP_ANALYSIS.md) — v0.2 → v0.3 boşluk analizi ve repo denetimi
+- [docs/PROFESSOR_FEEDBACK_ACTION_PLAN.md](docs/PROFESSOR_FEEDBACK_ACTION_PLAN.md) — Hoca geri bildirimleri aksiyon planı ve mimari yükseltmeler
 - [configs/experiment_v03.yaml](configs/experiment_v03.yaml) — Kilitli deney konfigürasyonu (`FROZEN_T006_20261209`)
+- `docs/reports/` — Hafif doğrulama (`verify_*.json`) ve özellik envanteri (`dataset_feature_inventory.json`) çıktı klasörü
 
 ## Proje Değişim Özeti ve Güncel Durum (P0–P1)
 
