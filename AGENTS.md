@@ -63,3 +63,15 @@ Her tamamlanan görev veya çalışma turu sonunda ajan mutlaka:
    - **Dependencies:**
    - **Next action:**
 4. Değişiklikleri kurala uygun commit mesajıyla commit'ler ve `git push` ile GitHub'a gönderir.
+
+## Alt Ajan Mimarisi (Antigravity + Codex)
+Tek koordinatör akışında her iki motorun kendi uzman alt ajanları bulunur ve `main`'e birleştirme öncesi zorunlu karşılıklı çapraz denetim uygulanır:
+- **Antigravity Alt Ajanları:**
+  - `i2rs-eval-protocol` (Agent 05): Deney protokolü, metrikler ve tam katalog yığınlı değerlendirme motoru.
+  - `i2rs-als-baselines` (Agent 07): Seyrek CSR Implicit ALS ve baseline modelleri.
+  - `i2rs-cross-checker` (Agent 06 + QA): Salt-okunur bağımsız denetçi (Codex çıktıları ve referans kod karşılaştırması).
+- **Codex CLI Özel Alt Ajanları (`.codex/agents/*.toml`):**
+  - `dataset_auditor` (Agents 02/03/04): `MERVE` dalı READ-ONLY kod/JSON denetimi ve split doğrulama script'i.
+  - `hybrid_diversity_eng` (Agent 08): RQ2 taste-aware, RQ3 content CF, RQ4 repeat-vs-discovery ve demo round-robin modülleri.
+  - `codex_cross_checker`: Antigravity protokol, config ve model/metrik kodlarının salt-okunur çapraz denetimi.
+- **Karşılıklı Çapraz Denetim Kapısı:** Her geliştirme turunda Antigravity çıktıları `codex_cross_checker` tarafından, Codex çıktıları `i2rs-cross-checker` tarafından bağımsız olarak doğrulanır; `main` dalına birleştirme öncesi bulgular çözülür.
