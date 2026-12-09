@@ -2,8 +2,22 @@
 
 Durum değerleri: `todo` | `in-progress` | `done` | `blocked`
 
+## Kurulum ve Smoke Test (Tamamlandı)
 | ID | Görev | Sorumlu | Durum | Branch / Notlar |
 | :--- | :--- | :--- | :--- | :--- |
-| `T-001` | Repo kurulumu ve ortak haberleşme protokolünün oluşturulması | `antigravity` | `done` | `main` |
-| `T-002` | Smoke test: protokolü okuyup `gpt/smoke-test` branch'inde yanıt bırakmak ve push etmek | `gpt` | `done` | `gpt/smoke-test` |
-| `T-003` | Proje fikrini ve teknik gereksinimleri `SPEC.md` dosyasına yazmak | `kullanıcı + ortak` | `todo` | `T-002 sonrası` |
+| `T-001` | Repo kurulumu ve ortak haberleşme protokolünün oluşturulması | `antigravity` | `done` | `main` (`c6c9d84`) |
+| `T-002` | Smoke test: protokolü okuyup `gpt/smoke-test` branch'inde yanıt bırakmak ve push etmek | `gpt` | `done` | `gpt/smoke-test` (`29a1124`) |
+| `T-003` | `I2RS_Project_Continuation.md` ve `I2RS_v0.2.pdf` analizi; `AGENTS.md`, `SPEC.md`, `TASKS.md` ve P0-P2 planının çıkarılması | `antigravity` | `done` | `main` |
+
+## v0.3 Geliştirme ve Doğrulama Planı (Hedef: 15 Aralık 2026)
+| ID | Öncelik | Görev | Sorumlu | Durum | Branch / Bağımlılık |
+| :--- | :---: | :--- | :--- | :---: | :--- |
+| `T-004` | `P0` | `mersell/RecommenderSystem` (`MERVE` branch) **READ-ONLY** denetimi: commit/dosya envanteri, `v2` split kodları ve `results_v2_*.json` ile `I2RS_v0.2.pdf` tutarsızlıklarının kontrolü (`docs/P0_REPO_AUDIT_AND_GAP_ANALYSIS.md`) | `gpt` | `todo` | `gpt/p0-audit-gap-analysis` |
+| `T-005` | `P0` | v0.3 deney protokolü ve kilitlenmemiş parametre taslağı (`docs/EXPERIMENT_PROTOCOL_v03.md`, `configs/experiment_v03.yaml`): normalizasyon, fallback, aday kümeleri, metrikler, eşit tuning bütçesi, hesaplama fizibilite planı | `antigravity` | `todo` | `antigravity/p0-experiment-protocol` |
+| `T-006` | `P0` | Çapraz P0 incelemesi ve açık kararların ekip/kullanıcı tarafından kilitlenmesi (LFM RQ4 kapsamı, `τ_u`/`H_u`, RQ3/RQ4 formül ayrıntıları, hiperparametre ızgarası) | `kullanıcı + ortak` | `todo` | `T-004`, `T-005` sonrası |
+| `T-007` | `P0` | Salt-okunur split & veri denetleyicisi (`src/verify_splits.py` + `tests/test_verify_splits.py`): ayrık olay ID'leri, kronoloji/tie, `train-only k=5`, `warm` uygunluk, benzersiz çift sayısı, `trainval` yeniden filtreleme | `gpt` | `todo` | `T-006` sonrası (`gpt/p0-split-verifier`) |
+| `T-008` | `P0` | Yığınlı tam katalog değerlendirme motoru (`src/metrics.py`, `src/evaluator.py` + `tests/test_evaluator.py`): `Recall@10/20`, `NDCG@10/20`, RQ2 popülerlik uyumu, RQ4 keşif oranı, geçmiş maskeleme | `antigravity` | `todo` | `T-006` sonrası (`antigravity/p0-eval-engine`) |
+| `T-009` | `P1` | Seyrek CSR Implicit ALS (`binary`/`raw`/`log`) ve baseline'lar (`Random`, `Popularity`, `ItemKNN`, `Personal Frequency`) + sentetik testler ve bellek/süre logu | `antigravity` | `todo` | `T-008` sonrası (`antigravity/p1-als-baselines`) |
+| `T-010` | `P1` | RQ2 Taste-Aware (`τ_u`, `H_u`), RQ3 Content-Enhanced CF (eksik özellik fallback'li) ve RQ4 Repeat-vs-Discovery (`δ`) modülleri + birim testler | `gpt` | `todo` | `T-008` sonrası (`gpt/p1-taste-content-repeat`) |
+| `T-011` | `P1` | Kilitli protokole göre `train`/`val` tuning, `trainval` yeniden eğitimi ve tek seferlik `test_final` değerlendirmesi; doğrulanmış tablolar ve run manifest çıktıları | `ortak` | `todo` | `T-007`..`T-010` + kullanıcı onayı |
+| `T-012` | `P2` | v0.3 IEEE raporu teknik desteği (v0.2 PDF hatalarının düzeltilmesi, DOI/kaynak doğrulaması, tablo/grafikler, AI ve revizyon logu; bilimsel yorumlar öğrencilere ait) | `kullanıcı + ortak` | `todo` | `T-011` sonrası |
