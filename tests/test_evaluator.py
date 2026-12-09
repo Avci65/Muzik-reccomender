@@ -439,3 +439,53 @@ def test_memory_cap_batch_capping_float32_and_callback_sparse_json_guards(tmp_pa
         write_run_bundle(tmp_path / "bad_nan", {}, {"run_id": "x"}, {"ndcg@10": float("nan")})
     with pytest.raises(ValueError):
         write_run_bundle(tmp_path / "bad_empty", {}, {"run_id": "  "}, {"ndcg@10": 0.1})
+
+
+def test_strict_byte_cap_and_integer_only_callback_validation() -> None:
+    n_users, n_items = 3, 10
+    canon = np.arange(n_items, dtype=np.int64)
+    fit_hist = [{0}, {1}, {2}]
+    listeners = np.ones(n_items, dtype=np.int64)
+
+    # (a) Single row exceeds max_score_buffer_bytes (10 * 4 = 40 > 32) -> ValueError in __init__
+    with pytest.raises(ValueError, match="max_score_buffer_bytes"):
+        BatchedFullCatalogEvaluator(
+            n_fit_users=n_users,
+            n_fit_items=n_items,
+            canonical_item_ids=canon,
+            fit_history=fit_hist,
+            item_unique_listeners=listeners,
+            cutoffs=(2,),
+            batch_size=4,
+            max_score_buffer_bytes=32,
+        )
+
+    # Wider dtype (float64) returned by score_batch_fn blows past cap (2 * 10 * 8 = 160 > 80) -> ValueError
+    ev = BatchedFullCatalogEvaluator(
+        n_fit_users=n_users,
+        n_fit_items=n_items,
+        canonical_item_ids=canon,
+        fit_history=fit_hist,
+        item_unique_listeners=listeners,
+        cutoffs=(2,),
+        batch_size=2,
+        max_score_buffer_bytes=80,
+    )
+    with pytest.raises(ValueError, match="max_score_buffer_bytes"):
+        ev.evaluate(
+            [{3}, {4}, {5}],
+            score_batch_fn=lambda u: np.zeros((len(u), n_items), dtype=np.float64),
+        )
+
+    # (b) Float and boolean indices in recommend_batch_fn must raise ValueError (never truncate)
+    for bad_rec in (
+        np.array([-0.5, 3.0]),
+        np.array([True, False]),
+        [-0.5, 3],
+        [True, 3],
+    ):
+        with pytest.raises(ValueError):
+            ev.evaluate(
+                [{3}, set(), set()],
+                recommend_batch_fn=lambda u, k, b=bad_rec: [b for _ in u],
+            )
