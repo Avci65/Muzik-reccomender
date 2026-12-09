@@ -1,11 +1,12 @@
 # Ortak Çalışma Protokolü (AGENTS.md)
 
-Bu dosya, **Kullanıcı**, **Antigravity** ve **Codex / GPT** arasında GitHub reposu üzerinden yürütülen ortak geliştirme sürecinin temel kurallarını tanımlar.
+Bu dosya, **Kullanıcı**, ekip üyeleri ve GitHub reposu üzerinden çalışan tüm AI ajanları (**Antigravity**, **Codex / GPT**, **Claude Code**, **Cursor**, **Gemini CLI** vb.) için ortak geliştirme sürecinin temel kurallarını tanımlar.
 
 ## Roller
 - **Kullanıcı (Proje Lideri):** Hedefleri belirler, mimari ve akademik kararları onaylar ve turları yönlendirir.
 - **Antigravity (AI Ajan 1):** Planlama, kod geliştirme, test, protokol doğrulama ve devir süreçlerinden sorumludur.
 - **Codex / GPT (AI Ajan 2):** Planlama, kod geliştirme, inceleme, test ve devir süreçlerinden sorumludur.
+- **Ekip Üyeleri ve Diğer AI Ajanları (Claude Code, Cursor, Gemini CLI vb.):** Aynı akademik kurallar, branch politikası ve 9 alanlı devir protokolüne uyarak geliştirme, inceleme ve deney desteği sağlar.
 
 ## Akademik ve Proje Kuralları (I2RS Group A)
 Bu kurallar bağlayıcıdır:
@@ -13,7 +14,7 @@ Bu kurallar bağlayıcıdır:
    - Takım reposu (`https://github.com/mersell/RecommenderSystem`, `MERVE` branch'i) ve Google Drive/Docs belgeleri **yalnızca salt-okunurdur (READ-ONLY)**.
    - Bu kaynaklara asla commit, push, yorum, PR, issue veya dosya/belge değişikliği yapılmaz.
 2. **Veri ve Gizlilik Disiplini:**
-   - Ham veri setleri, özel kullanıcı dinleme geçmişleri, Google Docs düzenleme linkleri, kimlik bilgileri veya büyük model/veri dosyaları bu repoya (`Avci65/ai-haberle-me`) eklenmez.
+   - Ham veri setleri, özel kullanıcı dinleme geçmişleri, Google Docs düzenleme linkleri, kimlik bilgileri veya büyük model/veri dosyaları bu repoya (`Avci65/Muzik-reccomender`) eklenmez.
 3. **Bilimsel Dürüstlük ve Kaynak Doğrulama:**
    - Deney sonucu, veri istatistiği veya literatür/DOI referansı uydurulmaz.
    - Tüm belgelerde ve devir notlarında şu dört durum açıkça ayrılır:
@@ -29,7 +30,7 @@ Bu kurallar bağlayıcıdır:
 ## Oturum Başlangıç Rutini (Zorunlu)
 Her ajan çalışmaya başlamadan önce sırasıyla şunları yapmalıdır:
 1. Repoyu güncelle: `git fetch --all` ve aktif branch üzerinde `git pull` (veya `origin/main` üzerinden temiz branch/worktree aç).
-2. Sırasıyla `AGENTS.md`, `SPEC.md`, `TASKS.md` ve `HANDOFF.md` dosyalarını oku.
+2. Sırasıyla `AGENTS.md` (Claude Code için giriş noktası olan `CLAUDE.md` dahil), `SPEC.md`, `TASKS.md` ve `HANDOFF.md` dosyalarını oku.
 3. Sıradaki görevi doğrula; belirsizlik varsa kodu değiştirmeden önce kullanıcıya sor veya `HANDOFF.md` içinde not bırak.
 
 ## Branch Politikası
@@ -37,6 +38,8 @@ Her ajan çalışmaya başlamadan önce sırasıyla şunları yapmalıdır:
 - Her ajan kendi görev branch'inde (veya ayrı Git worktree'de) çalışır:
   - Antigravity: `antigravity/<gorev-adi>`
   - Codex / GPT: `gpt/<gorev-adi>`
+  - Claude Code: `claude/<gorev-adi>`
+  - Diğer ekip ajanları: `<ajan-adi>/<gorev-adi>`
 - Değişiklikler inceleme / test sonrası `main` ile birleştirilir.
 
 ## Dosya Sahipliği ve Çakışma Önleme
@@ -47,6 +50,8 @@ Her ajan çalışmaya başlamadan önce sırasıyla şunları yapmalıdır:
 Tüm commit mesajları hangi ajan tarafından atıldığını göstermek için önek taşır:
 - `[antigravity] <kısa açıklama>`
 - `[gpt] <kısa açıklama>`
+- `[claude] <kısa açıklama>`
+- `[<ajan-adi>] <kısa açıklama>`
 
 ## Tur Sonu Devir Kuralı (9 Alanlı HANDOFF Formatı)
 Her tamamlanan görev veya çalışma turu sonunda ajan mutlaka:
