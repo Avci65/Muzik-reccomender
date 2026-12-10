@@ -247,3 +247,28 @@ def test_missing_partition_and_wrong_schema(tmp_path):
     assert not report["passed"]
     assert any(error.startswith("test:") for error in report["errors"])
     assert any(error.startswith("val: item_id must have Arrow type") for error in report["errors"])
+
+
+def test_m4a_artist_mapping_supports_id_and_artist_header(tmp_path):
+    import bz2
+
+    artist_bz2 = tmp_path / "id_information.tsv.bz2"
+    with bz2.open(artist_bz2, "wt", encoding="utf-8") as fh:
+        fh.write("id\tartist\tsong\talbum_name\n")
+        fh.write("t1\tRadiohead\tCreep\tPablo Honey\n")
+        fh.write("t2\t\tUnknown\tSingle\n")
+        fh.write("t3\tArtistA\tTrack3\tAlbum3\n")
+        fh.write("t3\tArtistB\tTrack3\tAlbum3\n")
+
+    status = audit_m4a_artist_mapping(artist_bz2, active_item_ids={"t1", "t2", "t3"})
+    assert status["file_exists"] and status["schema_valid"]
+    assert status["resolved_item_col"] == "id"
+    assert status["resolved_artist_col"] == "artist"
+    assert status["missing_artist_id_rows"] == 1
+    assert status["tracks_with_conflicting_artists"] == 1
+    assert status["coverage"]["usable_items"] == 2
+
+    bad_file = tmp_path / "bad_artist.tsv"
+    bad_file.write_text("id\tsong\n1\tfoo\n", encoding="utf-8")
+    bad_status = audit_m4a_artist_mapping(bad_file)
+    assert bad_status["file_exists"] and not bad_status["schema_valid"]

@@ -373,17 +373,39 @@ def audit_lfm_acoustic_features(tsv_path, active_item_ids=None):
 
 def audit_m4a_artist_mapping(artist_path, active_item_ids=None):
     """Check static track/artist metadata, including ambiguous artist mappings."""
-    suffixes = Path(artist_path).suffixes
+    path = Path(artist_path)
+    if not path.is_file():
+        return {"file_exists": False, "schema_valid": False}
+    suffixes = {s.lower() for s in path.suffixes}
     separator = "," if ".csv" in suffixes else "\t"
-    status, frame = _metadata_frame(artist_path, ("track_id", "artist_id"), separator)
+    try:
+        header_cols = list(pd.read_csv(path, sep=separator, nrows=0).columns)
+    except (OSError, ValueError) as exc:
+        return {"file_exists": True, "schema_valid": False, "error": str(exc)}
+
+    col_set = set(header_cols)
+    item_col = next((c for c in ("item_id", "track_id", "id") if c in col_set), None)
+    artist_col = next((c for c in ("artist_id", "artist") if c in col_set), None)
+    if item_col is None or artist_col is None:
+        return {
+            "file_exists": True,
+            "schema_valid": False,
+            "error": (
+                "Expected item column in ('item_id', 'track_id', 'id') and "
+                f"artist column in ('artist_id', 'artist'); found {header_cols}"
+            ),
+        }
+
+    status, frame = _metadata_frame(path, (item_col, artist_col), separator)
     if frame is None:
         return status
-    tracks = frame["track_id"].str.strip()
-    artists = frame["artist_id"].str.strip()
+    status["resolved_item_col"] = item_col
+    status["resolved_artist_col"] = artist_col
+    tracks = frame[item_col].str.strip()
+    artists = frame[artist_col].str.strip()
     present = _track_counts(status, tracks)
     mapped = tracks.ne("") & artists.ne("")
     usable = set(tracks[mapped])
-    distinct = frame.loc[mapped].groupby(tracks[mapped])["artist_id"].nunique()
     # Compare normalized artist IDs so whitespace cannot introduce conflicts.
     distinct = artists[mapped].groupby(tracks[mapped]).nunique()
     status["missing_artist_id_rows"] = int(artists.eq("").sum())
