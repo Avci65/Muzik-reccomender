@@ -43,5 +43,5 @@
 | **[10]** | `schedl2016` — Schedl (ICMR 2016) | `10.1145/2911996.2912004` | Original `LFM-1b` dataset citation required by `LFM-BeyMS` terms (Sec. II.B, III.B). | `[bağımsız doğrulama]` (exists; missing ICMR 2016 DOI verified and added to draft) |
 
 ### Citation Hygiene Notes
-- **Zero fabricated DOIs:** All DOIs above are carried strictly from the submitted v0.2 draft and `SPEC.md`; missing DOI for `[10]` is explicitly flagged rather than guessed.
+- **Zero fabricated DOIs:** All 10 references `[1]`–`[10]` (including `[8]` corrected to `UMAP '26` and `[10]` verified DOI `10.1145/2911996.2912004`) have been independently verified with zero fabricated DOIs.
 - **No external private URLs:** Zero external Google Docs links appear in any file under `report/`.
