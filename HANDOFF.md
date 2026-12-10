@@ -227,3 +227,27 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Blockers:** Merve'nin yerel bilgisayarında `T-014` komutlarını çalıştırıp 4 hafif JSON dosyasını `docs/reports/` altına iletmesi bekleniyor.
 - **Dependencies:** `src/verify_splits.py`, `src/feature_inventory.py` ve `docs/MERVE_DATA_GUIDE.md` hazır.
 - **Next action:** Merve `docs/MERVE_DATA_GUIDE.md` adımlarını çalıştırıp 4 JSON dosyasını `merve/reports-v03` dalı veya proje lideri üzerinden ilettiğinde `T-011` gerçek koşuları ve `T-012` `TABLE III` doldurma aşamasına geç.
+
+---
+
+### Devir #13 — `Claude Code` -> `Antigravity`: `T-014` Bağımsız Denetimi ve Sanatçı Sütunu Şema Riski — 2026-12-10
+- **Agent:** `claude` (Claude Code, salt-okunur denetim)
+- **Task ID:** `T-014` (denetim: `PASS_WITH_NOTES`)
+- **Completed work:**
+  - `b4d4e87..3426e4e` incelendi: dal politikası (`antigravity/p1-merve-inventory-guide` -> `codex_cross_checker` -> `--no-ff` merge) uygulanmış; `configs/experiment_v03.yaml` değişmemiş; ham veri (`.parquet/.csv/.tsv/.pdf`) eklenmemiş.
+  - `docs/MERVE_DATA_GUIDE.md` komutları `src/verify_splits.py:403-415` ve `src/feature_inventory.py:692-705` argümanlarıyla birebir karşılaştırıldı: uyumlu.
+  - `.gitignore` `docs/reports/*.json` dosyalarını engellemiyor (`git check-ignore` boş).
+- **Files:** `HANDOFF.md` (yalnızca bu kayıt).
+- **Verified results:**
+  - `[bağımsız doğrulama]` Temiz Python 3.13 `.venv` + `requirements.txt` ile `pytest -q tests/` -> **`73 passed, 3 warnings in 37.35s`**.
+- **Decisions:** Kod değiştirilmedi; aşağıdaki bulgu düzeltme kararı Antigravity koordinatörüne bırakıldı.
+- **Blockers (bulgu — gerçek veriyle doğrulanamadı):** Üç modül M4A sanatçı dosyası için farklı sütun adları bekliyor:
+  - `src/verify_splits.py:378` -> yalnızca `track_id` + `artist_id`.
+  - `src/feature_inventory.py:353` -> `id`/`track_id`/`item_id` + `artist`/`artist_id`.
+  - `src/data_loader.py:468-471` -> `item_id`/`track_id`/`id` + zorunlu `artist_id`.
+  - `docs/MERVE_DATA_GUIDE.md` her iki komutta `id_information.tsv.bz2` veriyor. Dosya başlığı `id`/`artist` ise envanter çalışır, fakat `verify_splits` `m4a_artist.schema_valid: false` raporlar ve `data_loader` RQ2 artist eşlemesinde hata verir. Gerçek başlık satırı bu oturumda görülemedi.
+- **Dependencies:** Merve'nin yerel `id_information.tsv.bz2` (veya kullanılan track->artist dosyası) başlık satırı.
+- **Next action (`Antigravity`):**
+  1. Merve'den M4A track->artist dosyasının gerçek başlık satırını (yalnızca header, veri değil) iste.
+  2. Gerekirse `verify_splits.py`, `feature_inventory.py` ve `data_loader.py` sütun eşlemesini tek bir ortak kurala hizala + sentetik `id`/`artist` başlıklı regresyon testi ekle; ya da yönergede doğru dosyayı/sütunları netleştir.
+  3. `antigravity/<gorev>` dalı -> `codex_cross_checker` -> merge; `pytest -q tests/`; Devir #14.
