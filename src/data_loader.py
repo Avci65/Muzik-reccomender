@@ -465,10 +465,12 @@ def load_artist_map(
 
     header_df = pd.read_csv(path, sep=sep, nrows=0)
     cols = set(header_df.columns)
-    item_col = "item_id" if "item_id" in cols else ("track_id" if "track_id" in cols else "id")
-    if item_col not in cols or "artist_id" not in cols:
+    item_col = next((c for c in ("item_id", "track_id", "id") if c in cols), None)
+    artist_col = next((c for c in ("artist_id", "artist") if c in cols), None)
+    if item_col is None or artist_col is None:
         raise ValueError(
-            f"Artist file {path} must contain track/item ID column and 'artist_id'; found {sorted(cols)}"
+            f"Artist file {path} must contain item column in ('item_id', 'track_id', 'id') "
+            f"and artist column in ('artist_id', 'artist'); found {sorted(cols)}"
         )
 
     fit_schema_cols = set(pq.ParquetFile(loaded.fit_parquet_path).schema_arrow.names)
@@ -476,7 +478,7 @@ def load_artist_map(
     has_user_events = "user_id" in cols
     has_ts = "timestamp" in cols
 
-    usecols = [item_col, "artist_id"]
+    usecols = [item_col, artist_col]
     if use_source_row_id:
         usecols.append("source_row_id")
     elif has_user_events:
@@ -491,9 +493,9 @@ def load_artist_map(
         )
         filtered_frames: list[pd.DataFrame] = []
         for chunk in pd.read_csv(
-            path, sep=sep, usecols=usecols, dtype={"artist_id": str}, chunksize=chunksize
+            path, sep=sep, usecols=usecols, dtype={artist_col: str}, chunksize=chunksize
         ):
-            chunk = chunk.dropna(subset=[item_col, "artist_id"])
+            chunk = chunk.dropna(subset=[item_col, artist_col])
             if chunk.empty:
                 continue
             if fit_source_ids is not None:
@@ -513,7 +515,7 @@ def load_artist_map(
                 continue
             sub = chunk.loc[keep].copy()
             sub["item_id"] = item_keys.loc[keep]
-            sub["artist_id"] = sub["artist_id"].map(_normalize_artist_value)
+            sub["artist_id"] = sub[artist_col].map(_normalize_artist_value)
             sub = sub.dropna(subset=["artist_id"])
             if not sub.empty:
                 filtered_frames.append(sub[["item_id", "artist_id"]])
@@ -541,7 +543,7 @@ def load_artist_map(
                 else (fit_keys & 0xFFFFFFFF).astype(np.int64, copy=False)
             )
             for chunk in pd.read_csv(
-                path, sep=sep, usecols=usecols, dtype={"artist_id": str}, chunksize=chunksize
+                path, sep=sep, usecols=usecols, dtype={artist_col: str}, chunksize=chunksize
             ):
                 chunk = chunk.dropna(subset=[item_col, "user_id"])
                 if chunk.empty:
@@ -589,7 +591,7 @@ def load_artist_map(
                 matched_pos = pos[matched]
                 csv_count += np.bincount(matched_pos, minlength=n_fit_keys)
 
-                raw_artists = sub["artist_id"].to_numpy()[matched]
+                raw_artists = sub[artist_col].to_numpy()[matched]
                 for p_int, raw_art in zip(matched_pos.tolist(), raw_artists.tolist()):
                     if pd.isna(raw_art):
                         continue
