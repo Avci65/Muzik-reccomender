@@ -169,3 +169,23 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Blockers:** Gerçek veri koşuları için Merve'nin yerel veri setlerinden üreteceği `docs/reports/verify_*.json` ve `docs/reports/dataset_feature_inventory.json` çıktıları bekleniyor.
 - **Dependencies:** `src/verify_splits.py`, `src/data_loader.py`, `src/run_experiment.py`, `src/knowledge_base.py`, `src/models/` ve `configs/experiment_v03.yaml` `main` üzerinde uçtan uca hazır.
 - **Next action:** Merve'nin `docs/reports/` çıktıları geldiğinde split doğrulama ve özellik envanterini incele, ardından `python -m src.run_experiment --config configs/experiment_v03.yaml --dataset <dataset> --splits-dir <yerel_splits_v2> --stage all --rqs rq1,rq2,rq3,rq4 --output-dir runs` ile gerçek 5-seed deneylerini çalıştır ve `T-012` rapor hazırlığına geç.
+
+---
+
+### Devir #10 — `i2rs-ieee-report` Ajanı ve v0.3 IEEE Rapor Paketi (`report/`) — 2026-12-10
+- **Agent:** `antigravity` (`i2rs-ieee-report`)
+- **Task ID:** `T-012` (`in-progress`)
+- **Completed work:**
+  - Yalnızca IEEE formatlı raporlar üzerinde çalışan uzman `i2rs-ieee-report` alt ajanı tanımlandı ve `AGENTS.md`'ye eklendi (`1f01095`).
+  - Ekip Google Docs taslağı salt-okunur okunarak (Google Docs belgesinde hiçbir değişiklik yapılmadan ve URL repoya yazılmadan) `antigravity/p2-ieee-report-v03` (`27aad5e`) üzerinde `report/` paketi oluşturuldu ve `main`'e (`--no-ff`) birleştirildi:
+    - `report/v03_IEEE_REPORT_DRAFT.tex` (`414` satır, `\documentclass[conference]{IEEEtran}`): 4 maddelik Contributions, Related Work karşılaştırma tablosu, v0.2 Section II.C metin düzeltmesi, Birleşik Feature Table iskeleti, RQ-etiketli TikZ akış/Multi-Engine diyagramı, tutarlı `\texttt{}` monospace kullanımı, 11 numaralı denklem, dondurulmuş v0.3 Section IV kurulumu + `[PENDING_RUN]` yer tutucuları ve Section V öğrenci tartışma iskeleti.
+    - `report/v03_REVISION_LOG.md`: v0.2 → v0.3 tüm Section I–III revizyon kaydı.
+    - `report/EQUATION_AND_CITATION_AUDIT.md`: 11/11 denklem→kod izlenebilirlik matrisi (0 kullanılmayan denklem) + `[1]`–`[10]` kaynak cümle/DOI doğrulama listesi.
+- **Files:** `AGENTS.md`, `report/v03_IEEE_REPORT_DRAFT.tex`, `report/v03_REVISION_LOG.md`, `report/EQUATION_AND_CITATION_AUDIT.md`, `TASKS.md`, `HANDOFF.md`
+- **Verified results:**
+  - `[bağımsız doğrulama]` `git diff 1f01095..27aad5e --name-only` yalnızca `report/` içindeki 3 dosyayı gösterdi; `Select-String` ile `docs.google.com` sızıntısı **0** doğrulandı.
+  - `[bağımsız doğrulama]` 11/11 numaralı denklem `src/` içindeki uygulanmış fonksiyonlara eşlendi (`0` kullanılmayan denklem).
+- **Decisions:** Gerçek deney sayıları, özellik kapsam yüzdeleri ve öğrenci tartışma yorumları kesinlikle uydurulmadı; açıkça `[PENDING_MERVE_INVENTORY]`, `[PENDING_MERVE_VERIFY]`, `[PENDING_RUN]`, `[STUDENT_INTERPRETATION_PENDING]` ve `[TO_VERIFY_SOURCE_SENTENCE]` etiketleriyle işaretlendi.
+- **Blockers:** Merve'nin `docs/reports/` doğrulama/envanter JSON'ları ve `src/run_experiment.py` gerçek 5-seed sonuçları bekleniyor.
+- **Dependencies:** `configs/experiment_v03.yaml`, `docs/PROFESSOR_FEEDBACK_ACTION_PLAN.md`, `src/verify_splits.py` ve `src/run_experiment.py` hazır.
+- **Next action:** Merve'nin `docs/reports/` çıktıları geldiğinde `TABLE III` + Section III.B'yi gerçek sayılarla doldur, 5-seed deney sonuçlarını `TABLE IV`–`V`'e aktar ve `[1]`–`[10]` atıflarının kaynak cümle/DOI doğrulamasını tamamla.
