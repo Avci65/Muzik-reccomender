@@ -25,7 +25,7 @@
 | **P1 (Modeller & Baseline'lar)** | `T-009` – `T-010` | `src/models/{als,baselines,taste,content,repeat_discovery}.py` + testler | `done` (`54` test) |
 | **P1 (Taste / KB / Multi-Engine)** | `T-013` | `src/models/taste_extensions.py`, `src/knowledge_base.py`, `src/models/multi_engine.py` + `tests/test_kb_and_multi_engine.py` | `done` (`65` test) |
 | **P1 (Deney Koşucusu)** | `T-011` | `src/data_loader.py`, `src/run_experiment.py` (5-seed, 12-deneme bütçesi, 21-alanlı manifest) + `tests/test_run_experiment.py` | `in-progress` (kod `main`'de, **`71` test** geçti; gerçek veri koşuları Merve'nin `splits_v2` verilerini bekliyor) |
-| **P1 (Yerel Veri Doğrulama & Envanter)** | `T-014` | `src/feature_inventory.py`, `docs/MERVE_DATA_GUIDE.md` → Merve tarafından `docs/reports/` altına 4 hafif JSON üretimi | `todo` (`merve`; `T-011` & `T-012` ön koşulu, **`73` test**) |
+| **P1 (Yerel Veri Doğrulama & Envanter)** | `T-014` | `src/feature_inventory.py`, `docs/MERVE_DATA_GUIDE.md` → Merve tarafından `docs/reports/` altına 4 hafif JSON üretimi | `todo` (`merve`; `T-011` & `T-012` ön koşulu, **`75` test**) |
 | **P2 (IEEE v0.3 Raporu)** | `T-012` | `report/v03_IEEE_REPORT_DRAFT.tex`, `report/v03_REVISION_LOG.md`, `report/EQUATION_AND_CITATION_AUDIT.md` (11/11 denklem, 10/10 atıf, LaTeX düzeltmeleri) | `in-progress` (`[PENDING_MERVE_*]` & `[PENDING_RUN]` alanları gerçek verileri bekliyor) |
 
 ## Klasör ve Dosya Haritası
@@ -34,7 +34,7 @@
 - `report/` — IEEE v0.3 LaTeX taslağı (`v03_IEEE_REPORT_DRAFT.tex`), revizyon kaydı (`v03_REVISION_LOG.md`) ve denklem/atıf denetimi (`EQUATION_AND_CITATION_AUDIT.md`)
 - `src/` — Split doğrulama (`verify_splits.py`), özellik envanteri (`feature_inventory.py`), Parquet veri yükleyici (`data_loader.py`), metrikler (`metrics.py`), değerlendirici (`evaluator.py`), 5-seed deney koşucusu (`run_experiment.py`), yerel Müzik Bilgi Tabanı (`knowledge_base.py`)
 - `src/models/` — Implicit ALS (`als.py`), baseline'lar (`baselines.py`), RQ2 (`taste.py`, `taste_extensions.py`), RQ3 (`content.py`), RQ4 (`repeat_discovery.py`), birleşik demo motoru (`multi_engine.py`)
-- `tests/` — Birim ve sentetik E2E doğrulama testleri (**`73` test**)
+- `tests/` — Birim ve sentetik E2E doğrulama testleri (**`75` test**)
 - `.codex/agents/` — Codex CLI özel alt ajan tanımları
 
 ## Ekip Üyeleri ve AI Ajanları İçin Hızlı Başlangıç

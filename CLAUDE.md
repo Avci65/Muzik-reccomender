@@ -33,7 +33,7 @@ git log --oneline -n 15
    - Dondurulmuş `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`) dosyası açık kullanıcı onayı ve revizyon kaydı olmadan değiştirilmez.
 4. **Veri ve Gizlilik:** Ham veri setleri, `.parquet`/`.csv`/`.tsv`, `.venv/`, `runs/`, `/data/`, `/models/`, kimlik bilgileri veya PDF dosyaları repoya eklenmez (`.gitignore` kurallarına uy).
 
-## 4. Güncel Durum ve Değişim Özeti (`main` — 73/73 Test Geçti)
+## 4. Güncel Durum ve Değişim Özeti (`main` — 75/75 Test Geçti)
 - **Phase P0 (`T-004`–`T-008`) — Tamamlandı:**
   - Repo ve boşluk denetimi: `docs/P0_REPO_AUDIT_AND_GAP_ANALYSIS.md`
   - Kilitli v0.3 deney protokolü (5 seed, 12 deneme bütçesi, tam katalog metrikler): `docs/EXPERIMENT_PROTOCOL_v03.md`, `configs/experiment_v03.yaml`
@@ -50,7 +50,7 @@ git log --oneline -n 15
   - `src/data_loader.py` & `src/run_experiment.py`: Arrow sözlük sızıntı korumalı split yükleyici, sıradan bağımsız artist eşleme, `forbid_test_tuning`, 12-denemelik `train→val` tuning, 5-seed `trainval→test_final` ve 21-alanlı `runs/<run_id>/` manifest + `N_users` özet tablo üreticisi `main`'e birleştirildi (`6/6` E2E test geçti). Geriye yalnızca Merve'nin yerel `splits_v2` verileriyle gerçek koşular kaldı.
 - **Phase P2 IEEE Raporu (`T-012`) — Taslak, Atıf ve LaTeX Düzeltmeleri Tamamlandı (`in-progress`):**
   - `report/v03_IEEE_REPORT_DRAFT.tex`, `report/v03_REVISION_LOG.md`, `report/EQUATION_AND_CITATION_AUDIT.md`: 11/11 denklem→kod eşlendi, 10/10 atıf doğrulandı (`[8]` `UMAP '26`, `[10]` DOI `10.1145/2911996.2912004`), LaTeX derleme/sütun taşması düzeltmeleri birleştirildi; `[PENDING_MERVE_INVENTORY]`, `[PENDING_MERVE_VERIFY]` ve `[PENDING_RUN]` alanları gerçek veri/koşu çıktılarını bekliyor.
-- **Testler:** `tests/` altında **73** birim ve sentetik E2E testi (`test_verify_splits.py`, `test_evaluator.py`, `test_als_baselines.py`, `test_taste_content_repeat.py`, `test_kb_and_multi_engine.py`, `test_run_experiment.py`, `test_feature_inventory.py`).
+- **Testler:** `tests/` altında **75** birim ve sentetik E2E testi (`test_verify_splits.py`, `test_evaluator.py`, `test_als_baselines.py`, `test_taste_content_repeat.py`, `test_kb_and_multi_engine.py`, `test_run_experiment.py`, `test_feature_inventory.py`).
 - **Sıradaki Adım:** Merve'nin `docs/reports/` altına bırakacağı `verify_*.json` ve `dataset_feature_inventory.json` çıktıları + gerçek 5-seed `src.run_experiment` koşularıyla `report/v03_IEEE_REPORT_DRAFT.tex` tablolarını doldurmak.
 
 ## 5. Ekip Arkadaşlarının Claude Code Çalışma Akışı
