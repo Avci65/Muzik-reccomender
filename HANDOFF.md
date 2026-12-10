@@ -150,3 +150,22 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Blockers:** Yok (`T-011` gerçek veri çalıştırması için `splits_v2/` veya `Yambda-50M` 369 MB seçimi kullanıcı onayında).
 - **Dependencies:** `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`), `src/verify_splits.py`, `src/metrics.py`, `src/evaluator.py` ve `src/models/` sözleşmeleri `main` üzerinde hazır.
 - **Next action:** `T-011` (`src/run_experiment.py` — 5-seed + 12-deneme validasyon bütçesi + `runs/<run_id>/` manifest üreticisi) aşamasına geç ve gerçek veri kaynağını (`splits_v2/` veya `Yambda-50M` 369 MB indirme) netleştir.
+
+---
+
+### Devir #9 — `T-011` Experiment Runner ve `T-013` Taste/KB/Multi-Engine Tamamlandı (`main` 71/71 Test) — 2026-12-10
+- **Agent:** `antigravity` & `gpt`
+- **Task ID:** `T-011` (runner + sentetik E2E `done`; gerçek veri koşuları bekliyor), `T-013` (`done`)
+- **Completed work:**
+  - Hoca geri bildirimleri yol haritası (`docs/PROFESSOR_FEEDBACK_ACTION_PLAN.md`) ve hafif çıktı bırakma klasörü (`docs/reports/`) `main`'e (`8bd5253`) eklendi.
+  - `T-013` (`gpt/p1-kb-taste-multi-engine`, `d87d889`): Evrensel sanatçı-bağımsız taste profili + `EntropyModulatedTasteReranker` (`src/models/taste_extensions.py`), yerel metadata tabanlı `MusicKnowledgeBase` (`src/knowledge_base.py`) ve 3 veri setinin kalibrasyon kaynaklarını birleştiren `MultiDatasetHybridEngine` (`src/models/multi_engine.py`) + 11 test (`tests/test_kb_and_multi_engine.py`) geliştirilip `main`'e (`--no-ff`) birleştirildi.
+  - `T-011` (`antigravity/p1-experiment-runner`, `fc95755`): Arrow sözlük sızıntı korumalı ve sıradan bağımsız artist kota kontrollü `src/data_loader.py` + 12-deneme `train->val` tuning, `forbid_test_tuning`, `overwrite` korumalı 5-seed `trainval->test_final` ve 21-alanlı `runs/<run_id>/` manifest üreticisi `src/run_experiment.py` + 6 E2E/regresyon testi (`tests/test_run_experiment.py`) geliştirilip `main`'e (`--no-ff`) birleştirildi.
+- **Files:** `docs/PROFESSOR_FEEDBACK_ACTION_PLAN.md`, `docs/reports/.gitkeep`, `src/models/taste_extensions.py`, `src/knowledge_base.py`, `src/models/multi_engine.py`, `tests/test_kb_and_multi_engine.py`, `src/data_loader.py`, `src/run_experiment.py`, `tests/test_run_experiment.py`, `TASKS.md`, `HANDOFF.md`, `CLAUDE.md`, `README.md`
+- **Verified results:**
+  - `[bağımsız doğrulama]` `i2rs-cross-checker` on `T-013` (`d87d889`): `PASS_WITH_NOTES` (0 engelleyici bulgu; koordinatör tam paket koşumu `65 passed, 3 warnings in 7.12s`).
+  - `[bağımsız doğrulama]` `codex_cross_checker` on `T-011` (`fc95755`): `PASS_WITH_NOTES` (3 önceki bulgu ve 2 son düzeltme doğrulandı; `tests/test_run_experiment.py`: `6 passed, 1 warning in 51.17s`).
+  - `[bağımsız doğrulama]` `main` birleştirme sonrası tüm test paketi (`.venv\Scripts\python.exe -m pytest -q tests/`): **`71 passed, 3 warnings in 67.12s`**.
+- **Decisions:** Dondurulmuş `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`) ve `src/models/taste.py` değiştirilmedi; tüm hoca yükseltmeleri (evrensel taste, `H_u` modülasyonu, `MusicKnowledgeBase`, `MultiDatasetHybridEngine`) geriye uyumlu ek modüller olarak entegre edildi.
+- **Blockers:** Gerçek veri koşuları için Merve'nin yerel veri setlerinden üreteceği `docs/reports/verify_*.json` ve `docs/reports/dataset_feature_inventory.json` çıktıları bekleniyor.
+- **Dependencies:** `src/verify_splits.py`, `src/data_loader.py`, `src/run_experiment.py`, `src/knowledge_base.py`, `src/models/` ve `configs/experiment_v03.yaml` `main` üzerinde uçtan uca hazır.
+- **Next action:** Merve'nin `docs/reports/` çıktıları geldiğinde split doğrulama ve özellik envanterini incele, ardından `python -m src.run_experiment --config configs/experiment_v03.yaml --dataset <dataset> --splits-dir <yerel_splits_v2> --stage all --rqs rq1,rq2,rq3,rq4 --output-dir runs` ile gerçek 5-seed deneylerini çalıştır ve `T-012` rapor hazırlığına geç.
