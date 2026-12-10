@@ -36,12 +36,12 @@ Amaç: Üç ayrı demo yapmak yerine, **her veri setinin güçlü olduğu özell
 
 ---
 
-## 3. Merve Yerel Veri Çıktı Bırakma Sözleşmesi (`docs/reports/`)
+## 3. Merve Yerel Veri Çıktı Bırakma Sözleşmesi (`docs/reports/` · `T-014`)
 
-Ham veri setleri (`.parquet`, `.csv`, `.tsv`) asla GitHub'a yüklenmez. Merve yerel veri setleri üzerinde doğrulama ve envanter scriptlerini çalıştırdığında yalnızca hafif JSON/CSV özetlerini **`docs/reports/`** klasörüne bırakır:
+Ham veri setleri (`.parquet`, `.csv`, `.tsv`, `.bz2`) asla GitHub'a yüklenmez. Merve'nin yerel veri setleri üzerinde çalıştıracağı tüm kopyalanabilir `src/verify_splits.py` ve `src/feature_inventory.py` komutları ile Git/PR gönderim akışı **[`docs/MERVE_DATA_GUIDE.md`](MERVE_DATA_GUIDE.md)** dosyasında adım adım belgelenmiştir. Yalnızca şu 4 hafif JSON dosyası **`docs/reports/`** klasörüne eklenir:
 
 - `docs/reports/verify_music4all_onion.json`
 - `docs/reports/verify_lfm_beyms.json`
 - `docs/reports/verify_yambda.json`
-- `docs/reports/dataset_feature_inventory.json`
+- `docs/reports/dataset_feature_inventory.json` (`TABLE III` şemasıyla birebir uyumlu)
 - Ardından `T-011` (`src/run_experiment.py`) çalıştırıldığında oluşan özet tablolar (`runs/<run_id>/` yerelde kalır, hafif özet tablolar `docs/reports/` altına alınır).

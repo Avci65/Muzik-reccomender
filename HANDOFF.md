@@ -207,3 +207,23 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Blockers:** Merve'nin yerel `splits_v2` verilerinden üreteceği `docs/reports/verify_*.json`, `docs/reports/dataset_feature_inventory.json` ve `src/run_experiment.py` 5-seed sonuçları bekleniyor (`SPEC.md` §6.3 ve §6.4 açık).
 - **Dependencies:** `report/v03_IEEE_REPORT_DRAFT.tex`, `src/verify_splits.py` ve `src/run_experiment.py` hazır.
 - **Next action:** Merve'nin `docs/reports/` çıktıları geldiğinde `SPEC.md` §6.3–§6.4 ve `TABLE III` alanlarını kapat, ardından 5-seed deney sonuçlarını `TABLE IV`–`V`'e aktar ve final PDF / Word+Claude biçim geçişini tamamla.
+
+---
+
+### Devir #12 — Merve Yerel Veri Yönergesi, Özellik Envanteri Üreticisi ve `T-014` Ataması — 2026-12-10
+- **Agent:** `antigravity`
+- **Task ID:** `T-014` (altyapı & yönerge `antigravity/p1-merve-inventory-guide` üzerinde hazır; yerel veri koşusu `merve` bekliyor)
+- **Completed work:**
+  - `src/feature_inventory.py`: Akış tabanlı (Arrow satır-bazlı sözlük çözümlemeli) birleşik özellik envanteri üreticisi yazıldı. `report/v03_IEEE_REPORT_DRAFT.tex` `TABLE III` sütunlarıyla (`dataset`, `feature_group`, `data_type_dim`, `coverage_pct`, `missingness`, `target_role`) birebir uyumlu ve `raw` / `train` / `trainval` kataloglarını ayrı raporlayan, varsayılan `"x"` (exclusive create, `--overwrite` opsiyonlu) JSON şeması sabitlendi.
+  - `tests/test_feature_inventory.py`: 3 veri seti kapsam/eksik oranı, Arrow sözlük sızıntı koruması (`ghost_test_only`), `<50%` vs `>=50%` NaN kullanılabilirlik kuralı, `"x"` vs `--overwrite` ve boş argüman reddi birim testleri eklendi.
+  - `docs/MERVE_DATA_GUIDE.md`: Üç veri seti için kopyalanabilir `src/verify_splits.py` (`--output-json` `"x"` modu uyarısıyla) ve `src/feature_inventory.py` komutları ile `merve/reports-v03` PR veya proje liderine iletim akışı belgelendi; `docs/PROFESSOR_FEEDBACK_ACTION_PLAN.md` §3 bağlandı.
+  - `TASKS.md` içine `T-014` (sorumlu `merve`, 4 JSON çıktısı, `T-011` ve `T-012` ön koşulu) eklendi; `CLAUDE.md:13` ve `README.md:8` `SPEC.md` açıklamaları güncellendi.
+- **Files:** `src/feature_inventory.py`, `tests/test_feature_inventory.py`, `docs/MERVE_DATA_GUIDE.md`, `docs/PROFESSOR_FEEDBACK_ACTION_PLAN.md`, `TASKS.md`, `CLAUDE.md`, `README.md`, `HANDOFF.md`
+- **Verified results:**
+  - `[bağımsız doğrulama]` `tests/test_feature_inventory.py`: `2 passed in 4.63s`.
+  - `[bağımsız doğrulama]` Tam test paketi (`.venv\Scripts\python.exe -m pytest -q tests/`): **`73 passed, 3 warnings in 48.10s`**.
+  - `[bağımsız doğrulama]` `codex_cross_checker` on `antigravity/p1-merve-inventory-guide` (`5522039`): **`PASS_WITH_NOTES`** (`raw=None`, `events.csv` scope, `beyms`/`ms`, `configs/experiment_v03.yaml` değiştirilmedi).
+- **Decisions:** `antigravity/p1-merve-inventory-guide` ayrı görev dalında geliştirildi; hiçbir sayı uydurulmadı; `dataset_feature_inventory.json` şeması `TABLE III` ile birebir hizalandı.
+- **Blockers:** Merve'nin yerel bilgisayarında `T-014` komutlarını çalıştırıp 4 hafif JSON dosyasını `docs/reports/` altına iletmesi bekleniyor.
+- **Dependencies:** `src/verify_splits.py`, `src/feature_inventory.py` ve `docs/MERVE_DATA_GUIDE.md` hazır.
+- **Next action:** Merve `docs/MERVE_DATA_GUIDE.md` adımlarını çalıştırıp 4 JSON dosyasını `merve/reports-v03` dalı veya proje lideri üzerinden ilettiğinde `T-011` gerçek koşuları ve `T-012` `TABLE III` doldurma aşamasına geç.
