@@ -14,22 +14,25 @@
 - [configs/experiment_v03.yaml](configs/experiment_v03.yaml) — Kilitli deney konfigürasyonu (`FROZEN_T006_20261209`)
 - `docs/reports/` — Hafif doğrulama (`verify_*.json`) ve özellik envanteri (`dataset_feature_inventory.json`) çıktı klasörü
 
-## Proje Değişim Özeti ve Güncel Durum (P0–P1)
+## Proje Değişim Özeti ve Güncel Durum (P0–P2)
 
 | Faz | Görevler | Özet Değişiklik ve Eklenen Dosyalar | Doğrulama / Durum |
 |---|---|---|---|
 | **Kurulum** | `T-001` – `T-003` | Ortak çalışma kuralları, 9 alanlı devir şablonu, `.codex/agents/*.toml` ve alt ajan mimarisi | `done` |
-| **P0 (Protokol & Denetim)** | `T-004` – `T-006` | `docs/P0_REPO_AUDIT_AND_GAP_ANALYSIS.md`, `docs/EXPERIMENT_PROTOCOL_v03.md`, `configs/experiment_v03.yaml` (5 seed, 12 deneme bütçesi) | `done` (`main`) |
+| **P0 (Protokol & Denetim)** | `T-004` – `T-006` | `docs/P0_REPO_AUDIT_AND_GAP_ANALYSIS.md`, `docs/EXPERIMENT_PROTOCOL_v03.md`, `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`) | `done` (`main`) |
 | **P0 (Doğrulama & Metrikler)** | `T-007` – `T-008` | `src/verify_splits.py`, `src/metrics.py`, `src/evaluator.py` + `tests/test_verify_splits.py`, `tests/test_evaluator.py` | `done` (`29` test) |
-| **P1 (Modeller & Baseline'lar)** | `T-009` – `T-010` | `src/models/als.py`, `src/models/baselines.py`, `src/models/taste.py`, `src/models/content.py`, `src/models/repeat_discovery.py` + testler | `done` (`main` toplam `54` test) |
-| **P1–P2 (Sıradaki)** | `T-011` – `T-014` | `src/run_experiment.py` (5-seed koşucu, `runs/<run_id>/`), gerçek veri koşuları, ablasyon ve v0.3/v1.0 çıktıları | `todo` / sırada (`T-011`) |
+| **P1 (Modeller & Baseline'lar)** | `T-009` – `T-010` | `src/models/{als,baselines,taste,content,repeat_discovery}.py` + testler | `done` (`54` test) |
+| **P1 (Taste / KB / Multi-Engine)** | `T-013` | `src/models/taste_extensions.py`, `src/knowledge_base.py`, `src/models/multi_engine.py` + `tests/test_kb_and_multi_engine.py` | `done` (`65` test) |
+| **P1 (Deney Koşucusu)** | `T-011` | `src/data_loader.py`, `src/run_experiment.py` (5-seed, 12-deneme bütçesi, 21-alanlı manifest) + `tests/test_run_experiment.py` | `in-progress` (kod `main`'de, **`71` test** geçti; gerçek veri koşuları Merve'nin `splits_v2` verilerini bekliyor) |
+| **P2 (IEEE v0.3 Raporu)** | `T-012` | `report/v03_IEEE_REPORT_DRAFT.tex`, `report/v03_REVISION_LOG.md`, `report/EQUATION_AND_CITATION_AUDIT.md` (11/11 denklem, 10/10 atıf, LaTeX düzeltmeleri) | `in-progress` (`[PENDING_MERVE_*]` & `[PENDING_RUN]` alanları gerçek verileri bekliyor) |
 
 ## Klasör ve Dosya Haritası
 - `configs/` — Kilitli v0.3 deney konfigürasyonu (`experiment_v03.yaml`)
-- `docs/` — Repo/v0.2 denetim raporu ve v0.3 deney protokolü
-- `src/` — Split doğrulama (`verify_splits.py`), metrikler (`metrics.py`), değerlendirici (`evaluator.py`)
-- `src/models/` — Implicit ALS (`als.py`), baseline'lar (`baselines.py`), RQ2 (`taste.py`), RQ3 (`content.py`), RQ4 (`repeat_discovery.py`)
-- `tests/` — Birim ve sentetik doğrulama testleri (`54` test)
+- `docs/` — Repo/v0.2 denetim raporu, v0.3 deney protokolü, hoca geri bildirim planı (`PROFESSOR_FEEDBACK_ACTION_PLAN.md`) ve hafif veri raporları (`docs/reports/`)
+- `report/` — IEEE v0.3 LaTeX taslağı (`v03_IEEE_REPORT_DRAFT.tex`), revizyon kaydı (`v03_REVISION_LOG.md`) ve denklem/atıf denetimi (`EQUATION_AND_CITATION_AUDIT.md`)
+- `src/` — Split doğrulama (`verify_splits.py`), Parquet veri yükleyici (`data_loader.py`), metrikler (`metrics.py`), değerlendirici (`evaluator.py`), 5-seed deney koşucusu (`run_experiment.py`), yerel Müzik Bilgi Tabanı (`knowledge_base.py`)
+- `src/models/` — Implicit ALS (`als.py`), baseline'lar (`baselines.py`), RQ2 (`taste.py`, `taste_extensions.py`), RQ3 (`content.py`), RQ4 (`repeat_discovery.py`), birleşik demo motoru (`multi_engine.py`)
+- `tests/` — Birim ve sentetik E2E doğrulama testleri (**`71` test**)
 - `.codex/agents/` — Codex CLI özel alt ajan tanımları
 
 ## Ekip Üyeleri ve AI Ajanları İçin Hızlı Başlangıç

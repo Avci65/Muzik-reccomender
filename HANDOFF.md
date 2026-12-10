@@ -189,3 +189,21 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Blockers:** Merve'nin `docs/reports/` doğrulama/envanter JSON'ları ve `src/run_experiment.py` gerçek 5-seed sonuçları bekleniyor.
 - **Dependencies:** `configs/experiment_v03.yaml`, `docs/PROFESSOR_FEEDBACK_ACTION_PLAN.md`, `src/verify_splits.py` ve `src/run_experiment.py` hazır.
 - **Next action:** Merve'nin `docs/reports/` çıktıları geldiğinde `TABLE III` + Section III.B'yi gerçek sayılarla doldur, 5-seed deney sonuçlarını `TABLE IV`–`V`'e aktar ve `[1]`–`[10]` atıflarının kaynak cümle/DOI doğrulamasını tamamla.
+
+---
+
+### Devir #11 — 10/10 Atıf Doğrulaması, IEEE LaTeX Düzeltmeleri ve Doküman Senkronizasyonu — 2026-12-10
+- **Agent:** `antigravity` (`i2rs-ieee-report`) + ekip Claude Code denetim geri bildirimi
+- **Task ID:** `T-012` (`in-progress`)
+- **Completed work:**
+  - `0276902`: `[1]`–`[10]` arası tüm atıflar web kaynaklarından doğrulandı (10/10 gerçek makale); `[8]` Tamm et al. yanlış konferans adı (`RecSys '26` → `UMAP '26`), `[10]` Schedl (2016) eksik DOI (`10.1145/2911996.2912004`) ve `[2]` sayfa aralığı (`pp. 234–244`) `report/v03_IEEE_REPORT_DRAFT.tex` içinde düzeltildi.
+  - `341e7ca` / `4bc5c0f`: `i2rs-ieee-report` bağımsız QA denetiminde yakalanan 4 LaTeX/IEEE sorunu çözüldü (`TABLE I` `$\checkmark$`, `TABLE III`–`V` `tabularx` `X` sütunları, 3.5-inç sütun için kırılan denklemler + 11/11 `\eqref` atıfları, `TABLE II` `\resizebox{\columnwidth}{!}`, `\usepackage[htt]{hyphenat}` ve `EQUATION_AND_CITATION_AUDIT.md` L46 güncellemesi).
+  - Ekip Claude Code'un 5 maddelik doküman senkronizasyon geri bildirimi işlendi: `CLAUDE.md`, `README.md`, `SPEC.md`, `TASKS.md`, `HANDOFF.md` ve `AGENTS.md` güncel `main` durumu (`71` test, `T-011`/`T-012`/`T-013`, kapanan `SPEC.md` §6.1/§6.2/§6.5/§6.6 maddeleri ve Antigravity alt ajan notu) ile tam senkronize edildi.
+- **Files:** `report/v03_IEEE_REPORT_DRAFT.tex`, `report/EQUATION_AND_CITATION_AUDIT.md`, `report/v03_REVISION_LOG.md`, `CLAUDE.md`, `README.md`, `SPEC.md`, `TASKS.md`, `HANDOFF.md`, `AGENTS.md`
+- **Verified results:**
+  - `[bağımsız doğrulama]` `i2rs-ieee-report` QA (`341e7ca`): `10/10` atıf birebir (`MISSING_BIB=0`, `ORPHAN_BIB=0`), `11/11` denklem `\eqref` (`MISSING_EQ=0`, `UNREF_EQ=0`), `BARE_CHECKMARK=0`, `TABULARX_NO_X=0`, `LEAKS=0`.
+  - `[bağımsız doğrulama]` `git diff --check` hatasız; `71/71` test kodu değişmeden korundu.
+- **Decisions:** Antigravity alt ajanları oturum içi koordinatör yapılandırmasında tutulmaya devam ediyor; görünürlük için `AGENTS.md` içine görev sınırlarını özetleyen açık not eklendi.
+- **Blockers:** Merve'nin yerel `splits_v2` verilerinden üreteceği `docs/reports/verify_*.json`, `docs/reports/dataset_feature_inventory.json` ve `src/run_experiment.py` 5-seed sonuçları bekleniyor (`SPEC.md` §6.3 ve §6.4 açık).
+- **Dependencies:** `report/v03_IEEE_REPORT_DRAFT.tex`, `src/verify_splits.py` ve `src/run_experiment.py` hazır.
+- **Next action:** Merve'nin `docs/reports/` çıktıları geldiğinde `SPEC.md` §6.3–§6.4 ve `TABLE III` alanlarını kapat, ardından 5-seed deney sonuçlarını `TABLE IV`–`V`'e aktar ve final PDF / Word+Claude biçim geçişini tamamla.
