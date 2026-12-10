@@ -8,6 +8,7 @@
 \usepackage{multirow}
 \usepackage{array}
 \usepackage{graphicx}
+\usepackage[htt]{hyphenat}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit}
 \usepackage{cite}
@@ -86,15 +87,15 @@ Table~\ref{tab:related_work} summarizes prior studies against our unified compar
 \toprule
 \textbf{Study} & \textbf{Dataset(s)} & \textbf{Freq.} & \textbf{Taste/Pop.} & \textbf{Content/KB} & \textbf{Repeat} & \textbf{Key Metrics} & \textbf{Difference in Our Study} \\
 \midrule
-Hu et al.~\cite{hu2008} & TV implicit logs & \checkmark & -- & -- & -- & MPR & Compares \texttt{binary}/\texttt{raw}/\texttt{log} ALS in music (RQ1) \\
-S\'{a}nchez-Moreno~\cite{sanchez2016} & Last.fm & \checkmark & -- & -- & -- & RMSE, Prec. & Full-catalog Top-$K$ ranking + beyond-accuracy (RQ1) \\
-Schedl \& Hauger~\cite{schedl2015} & Last.fm ($\approx$200M) & -- & \checkmark & -- & -- & Prec., Recall & Adds fit-only $\tau_b$, $H_u$ modulation \& universal taste (RQ2) \\
-Kowald et al.~\cite{kowald2021} & LFM-BeyMS (LFM-1b) & -- & \checkmark & Acoustic & -- & MAE, RMSE & Top-$K$ ranking, fit-only tertiles, multi-dataset RQ2--RQ4 \\
+Hu et al.~\cite{hu2008} & TV implicit logs & $\checkmark$ & -- & -- & -- & MPR & Compares \texttt{binary}/\texttt{raw}/\texttt{log} ALS in music (RQ1) \\
+S\'{a}nchez-Moreno~\cite{sanchez2016} & Last.fm & $\checkmark$ & -- & -- & -- & RMSE, Prec. & Full-catalog Top-$K$ ranking + beyond-accuracy (RQ1) \\
+Schedl \& Hauger~\cite{schedl2015} & Last.fm ($\approx$200M) & -- & $\checkmark$ & -- & -- & Prec., Recall & Adds fit-only $\tau_b$, $H_u$ modulation \& universal taste (RQ2) \\
+Kowald et al.~\cite{kowald2021} & LFM-BeyMS (LFM-1b) & -- & $\checkmark$ & Acoustic & -- & MAE, RMSE & Top-$K$ ranking, fit-only tertiles, multi-dataset RQ2--RQ4 \\
 Moscati et al.~\cite{moscati2022} & Music4All-Onion & -- & -- & Multi-layer & -- & NDCG, Nov. & Adds LFM-BeyMS acoustic replication + local KB (RQ3) \\
 Tamm et al.~\cite{tamm2026} & Yambda-50M, M4A & -- & -- & Artist cold & -- & NDCG, Recall & Focuses on warm-item hybrids + repeat/taste (RQ1--RQ4) \\
 Tran et al.~\cite{tran2024} & Last.fm, Deezer & -- & -- & -- & Session & Recall, NDCG & Non-sequential $\delta$-quota Pareto trade-off (RQ4) \\
 \midrule
-\textbf{This Study} & \textbf{M4A, LFM-BeyMS, Yambda-50M} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark (+KB)} & \textbf{\checkmark} & \textbf{Rec., NDCG, Pop., Cov., Nov.} & \textbf{Unified 5-seed frozen protocol, universal taste, local KB \& Multi-Engine} \\
+\textbf{This Study} & \textbf{M4A, LFM-BeyMS, Yambda-50M} & $\checkmark$ & $\checkmark$ & $\checkmark$ \textbf{(+KB)} & $\checkmark$ & \textbf{Rec., NDCG, Pop., Cov., Nov.} & \textbf{Unified 5-seed frozen protocol, universal taste, local KB \& Multi-Engine} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -127,6 +128,7 @@ Because \texttt{Music4All-Onion} and \texttt{LFM-BeyMS} derive from Last.fm craw
 \label{tab:dataset_stats}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}l r r r r r@{}}
 \toprule
 \textbf{Dataset} & \textbf{Users} & \textbf{Items} & \textbf{\texttt{trainval} Rows} & \textbf{\texttt{test\_final} Rows} & \textbf{Sparsity} \\
@@ -135,7 +137,8 @@ Because \texttt{Music4All-Onion} and \texttt{LFM-BeyMS} derive from Last.fm craw
 \texttt{LFM-BeyMS} & 4,148 & 393,374 & 12,316,779 & 2,786,237 & 99.77\% \\
 \texttt{Yambda-50M} & 9,232 & 311,822 & 36,385,671 & 8,847,758 & 99.63\% \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{table*}[t]
@@ -144,7 +147,7 @@ Because \texttt{Music4All-Onion} and \texttt{LFM-BeyMS} derive from Last.fm craw
 \label{tab:feature_inventory}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{}l l l c c l@{}}
+\begin{tabularx}{\textwidth}{@{}l l l c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Dataset} & \textbf{File / Feature Group} & \textbf{Data Type / Dim.} & \textbf{Coverage (\%)} & \textbf{Missingness} & \textbf{Target Role (RQ / KB)} \\
 \midrule
@@ -218,71 +221,88 @@ Fig.~\ref{fig:pipeline} illustrates the end-to-end architecture with explicit \t
 c_{ui} = 1 + \alpha f(r_{ui}), \quad p_{ui} = \mathbb{I}[r_{ui}>0], \quad f(r) \in \{\mathbb{I}[r>0],\; r,\; \ln(1+r)\}.
 \label{eq:confidence}
 \end{equation}
-User factors $\mathbf{x}_u$ and item factors $\mathbf{y}_i$ are fitted via \texttt{implicit.cpu.als.AlternatingLeastSquares} (with solver \texttt{alpha=1.0} so Eq.~\eqref{eq:confidence} is preserved exactly without double-scaling):
+User factors $\mathbf{x}_u$ and item factors $\mathbf{y}_i$ are fitted via \texttt{implicit.cpu.als.AlternatingLeastSquares} (with solver \texttt{alpha=1.0} so Eq.~\eqref{eq:confidence} is preserved exactly without double-scaling), yielding CF scores in Eq.~\eqref{eq:als}:
 \begin{equation}
-\min_{\mathbf{X},\mathbf{Y}} \sum_{u,i} c_{ui}(p_{ui} - \mathbf{x}_u^\top \mathbf{y}_i)^2 + \lambda\Bigl(\sum_u \|\mathbf{x}_u\|_2^2 + \sum_i \|\mathbf{y}_i\|_2^2\Bigr), \quad \text{score}_{\text{CF}}(u,i) = \mathbf{x}_u^\top \mathbf{y}_i.
+\begin{aligned}
+\min_{\mathbf{X},\mathbf{Y}} &\sum_{u,i} c_{ui}(p_{ui} - \mathbf{x}_u^\top \mathbf{y}_i)^2 + \lambda\Bigl(\sum_u \|\mathbf{x}_u\|_2^2 + \sum_i \|\mathbf{y}_i\|_2^2\Bigr), \\
+&\text{score}_{\text{CF}}(u,i) = \mathbf{x}_u^\top \mathbf{y}_i.
+\end{aligned}
 \label{eq:als}
 \end{equation}
 
-\textbf{(ii) Artist-Based and Universal Taste-Aware Ranking (RQ2):} From active fit events only, we compute Kendall's $\tau_b$ mainstreaminess ($\tau_u \in [-1,1]$, fallback $0.0$ if variance is zero) over the fit artist universe $\mathcal{A}_{\text{fit}}$ and Shannon entropy diversity (\texttt{src/models/taste.py}):
+\textbf{(ii) Artist-Based and Universal Taste-Aware Ranking (RQ2):} From active fit events only, we compute Kendall's $\tau_b$ mainstreaminess ($\tau_u \in [-1,1]$, fallback $0.0$ if variance is zero) over the fit artist universe $\mathcal{A}_{\text{fit}}$ and Shannon entropy diversity in Eq.~\eqref{eq:entropy} (\texttt{src/models/taste.py}):
 \begin{equation}
 H_u = -\sum_{a \in \mathcal{A}_u} p_{u,a}\ln(p_{u,a}), \qquad p_{u,a} = \frac{c_{u,a}}{\sum_{a' \in \mathcal{A}_u} c_{u,a'}}.
 \label{eq:entropy}
 \end{equation}
-Base CF scores and fit-only log unique-listener popularity are min-max normalized (zero-denominator guard $<10^{-12} \mapsto 0.0$):
+Base CF scores and fit-only log unique-listener popularity are min-max normalized via Eq.~\eqref{eq:norm} (zero-denominator guard $<10^{-12} \mapsto 0.0$):
 \begin{equation}
-\widetilde{\text{score}}_{\text{CF}}(u,i) = \frac{\text{score}_{\text{CF}}(u,i) - \min_{j \in \mathcal{C}_u}\text{score}_{\text{CF}}(u,j)}{\max_{j \in \mathcal{C}_u}\text{score}_{\text{CF}}(u,j) - \min_{j \in \mathcal{C}_u}\text{score}_{\text{CF}}(u,j)}, \quad
-\text{pop}(i) = \frac{\ln(1+n_i^{\text{users}}) - \min_j \ln(1+n_j^{\text{users}})}{\max_j \ln(1+n_j^{\text{users}}) - \min_j \ln(1+n_j^{\text{users}})}.
+\begin{aligned}
+\widetilde{\text{score}}_{\text{CF}}(u,i) &= \frac{\text{score}_{\text{CF}}(u,i) - \min_{j \in \mathcal{C}_u}\text{score}_{\text{CF}}(u,j)}{\max_{j \in \mathcal{C}_u}\text{score}_{\text{CF}}(u,j) - \min_{j \in \mathcal{C}_u}\text{score}_{\text{CF}}(u,j)}, \\
+\text{pop}(i) &= \frac{\ln(1+n_i^{\text{users}}) - \min_j \ln(1+n_j^{\text{users}})}{\max_j \ln(1+n_j^{\text{users}}) - \min_j \ln(1+n_j^{\text{users}})}.
+\end{aligned}
 \label{eq:norm}
 \end{equation}
-The core RQ2 reranker ($\beta=0$, \texttt{TasteAwareReranker}) and entropy-modulated ablation ($\beta>0$, \texttt{EntropyModulatedTasteReranker} with $\widehat{H}_u = H_u/\max_v H_v$) share:
+The core RQ2 reranker ($\beta=0$, \texttt{TasteAwareReranker}) and entropy-modulated ablation ($\beta>0$, \texttt{EntropyModulatedTasteReranker} with $\widehat{H}_u = H_u/\max_v H_v$) share Eq.~\eqref{eq:taste}:
 \begin{equation}
 \text{score}_{\text{taste}}(u,i) = \widetilde{\text{score}}_{\text{CF}}(u,i) - \lambda_1 (1 - \tau_u)(1 + \beta \widehat{H}_u)\,\text{pop}(i).
 \label{eq:taste}
 \end{equation}
-In core v0.3 ($\beta=0$), $H_u$ stratifies users into fit-only tertiles (\texttt{Low}/\texttt{Medium}/\texttt{High}); setting $\beta>0$ tests direct entropy modulation. For datasets without artist IDs (e.g., \texttt{Yambda-50M}), \texttt{compute\_universal\_taste\_profile} (\texttt{src/models/taste\_extensions.py}) computes interaction-only descriptors including item entropy, mean popularity percentile, tail ratio (below quantile $q_{0.80}$), and repeat intensity:
+In core v0.3 ($\beta=0$), $H_u$ stratifies users into fit-only tertiles (\texttt{Low}/\texttt{Medium}/\texttt{High}); setting $\beta>0$ tests direct entropy modulation. For datasets without artist IDs (e.g., \texttt{Yambda-50M}), \texttt{compute\_universal\_taste\_profile} (\texttt{src/models/taste\_extensions.py}) computes interaction-only descriptors including item entropy, mean popularity percentile, tail ratio (below quantile $q_{0.80}$), and repeat intensity as in Eq.~\eqref{eq:universal_taste}:
 \begin{equation}
-\text{tail\_ratio}_u = \frac{\sum_{i \in \mathcal{I}_u^{\text{fit}}} r_{ui}\mathbb{I}[n_i \le q_{0.80}]}{\sum_{i \in \mathcal{I}_u^{\text{fit}}} r_{ui}}, \qquad
-\text{repeat\_intensity}_u = 1 - \frac{|\mathcal{I}_u^{\text{fit}}|}{\sum_{i \in \mathcal{I}_u^{\text{fit}}} r_{ui}}.
+\begin{aligned}
+\text{tail\_ratio}_u &= \frac{\sum_{i \in \mathcal{I}_u^{\text{fit}}} r_{ui}\mathbb{I}[n_i \le q_{0.80}]}{\sum_{i \in \mathcal{I}_u^{\text{fit}}} r_{ui}}, \\
+\text{repeat\_intensity}_u &= 1 - \frac{|\mathcal{I}_u^{\text{fit}}|}{\sum_{i \in \mathcal{I}_u^{\text{fit}}} r_{ui}}.
+\end{aligned}
 \label{eq:universal_taste}
 \end{equation}
 
-\textbf{(iii) Content-Enhanced CF (RQ3):} Dense blocks (\texttt{LFM-BeyMS}: 11 acoustic features; \texttt{Music4All-Onion}: \texttt{id\_musicnn} 50d, \texttt{id\_mfcc\_stats} 104d) use fit-only \texttt{StandardScaler} (valid iff missing ratio $<0.5$, imputed by fit mean) and block L2 normalization; sparse TF-IDF (\texttt{id\_genres\_tf-idf} 685d) uses row/block L2 normalization without centering (\texttt{src/models/content.py}). Concatenated unit vectors $\mathbf{v}_i$ form log-weighted user profiles $\mathbf{p}_u$ and hybrid scores:
+\textbf{(iii) Content-Enhanced CF (RQ3):} Dense blocks (\texttt{LFM-BeyMS}: 11 acoustic features; \texttt{Music4All-Onion}: \texttt{id\_musicnn} 50d, \texttt{id\_mfcc\_stats} 104d) use fit-only \texttt{StandardScaler} (valid iff missing ratio $<0.5$, imputed by fit mean) and block L2 normalization; sparse TF-IDF (\texttt{id\_genres\_tf-idf} 685d) uses row/block L2 normalization without centering (\texttt{src/models/content.py}). Concatenated unit vectors $\mathbf{v}_i$ form log-weighted user profiles $\mathbf{p}_u$ and hybrid scores in Eq.~\eqref{eq:content}:
 \begin{equation}
-\mathbf{p}_u = \frac{\sum_{i \in \mathcal{I}_u^{\text{fit}},\,\text{valid}(i)} \ln(1+r_{ui})\mathbf{v}_i}{\Bigl\|\sum_{i \in \mathcal{I}_u^{\text{fit}},\,\text{valid}(i)} \ln(1+r_{ui})\mathbf{v}_i\Bigr\|_2}, \qquad
-\text{score}_{\text{hybrid}}(u,i) = (1-\gamma)\widetilde{\text{score}}_{\text{CF}}(u,i) + \gamma \widetilde{\text{score}}_{\text{content}}(u,i).
+\begin{aligned}
+\mathbf{p}_u &= \frac{\sum_{i \in \mathcal{I}_u^{\text{fit}},\,\text{valid}(i)} \ln(1+r_{ui})\mathbf{v}_i}{\Bigl\|\sum_{i \in \mathcal{I}_u^{\text{fit}},\,\text{valid}(i)} \ln(1+r_{ui})\mathbf{v}_i\Bigr\|_2}, \\
+\text{score}_{\text{hybrid}}(u,i) &= (1-\gamma)\widetilde{\text{score}}_{\text{CF}}(u,i) + \gamma \widetilde{\text{score}}_{\text{content}}(u,i).
+\end{aligned}
 \label{eq:content}
 \end{equation}
 Missing content falls back to $\widetilde{\text{score}}_{\text{CF}}$ for $0<\gamma<1$; pure content ($\gamma=1.0$) applies a two-tier key over eligible candidates (valid content first, missing sentinel $-\infty$).
 
-\textbf{(iv) Repeat-vs-Discovery (RQ4):} In \texttt{src/models/repeat\_discovery.py}, lists for $K=10$ and $K=20$ are built independently (never sliced from Top-20) via repeat quota $\delta \in [0,1]$:
+\textbf{(iv) Repeat-vs-Discovery (RQ4):} In \texttt{src/models/repeat\_discovery.py}, lists for $K=10$ and $K=20$ are built independently (never sliced from Top-20) via repeat quota $\delta \in [0,1]$ in Eq.~\eqref{eq:repeat}:
 \begin{equation}
-m_{\text{rep}}^{(K)} = \lfloor \delta K \rfloor, \quad \tilde{m}_{\text{rep}}^{(K)} = \min(m_{\text{rep}}^{(K)}, |\mathcal{R}_u|), \quad \tilde{m}_{\text{disc}}^{(K)} = \min(K - \tilde{m}_{\text{rep}}^{(K)}, |\mathcal{D}_u|),
+\begin{aligned}
+m_{\text{rep}}^{(K)} &= \lfloor \delta K \rfloor, \qquad \tilde{m}_{\text{rep}}^{(K)} = \min(m_{\text{rep}}^{(K)}, |\mathcal{R}_u|), \\
+\tilde{m}_{\text{disc}}^{(K)} &= \min(K - \tilde{m}_{\text{rep}}^{(K)}, |\mathcal{D}_u|),
+\end{aligned}
 \label{eq:repeat}
 \end{equation}
 backfilling any shortfall from the complementary pool and sorting the selected $K$ items by descending $\text{score}_{\text{CF}}$ (ties broken by ascending canonical \texttt{item\_id}).
 
-\textbf{(v) Knowledge Base and Unified Multi-Dataset Demo Engine:} To replace separate per-dataset demos, \texttt{MusicKnowledgeBase} (\texttt{src/knowledge\_base.py}) indexes local CC~BY~4.0 metadata (genres, tags, artist ID, popularity tier, and acoustic-derived mood/tempo bands) and enforces \texttt{KBConstraints} with deterministic constraint relaxation (\texttt{allowed\_popularity\_tiers} $\to$ \texttt{valence\_range} $\to$ \texttt{energy\_range} $\to$ \texttt{tempo\_range} $\to$ \texttt{moods} $\to$ \texttt{genres}; \texttt{exclude\_artists} is never relaxed). \texttt{MultiDatasetHybridEngine} (\texttt{src/models/multi\_engine.py}) combines calibrated coefficients $(\lambda_1,\gamma,\delta,\beta)$ supplied via \texttt{DatasetCalibrationPrior} objects from all three datasets on a single local catalog without merging user IDs:
+\textbf{(v) Knowledge Base and Unified Multi-Dataset Demo Engine:} To replace separate per-dataset demos, \texttt{MusicKnowledgeBase} (\texttt{src/knowledge\_base.py}) indexes local CC~BY~4.0 metadata (genres, tags, artist ID, popularity tier, and acoustic-derived mood/tempo bands) and enforces \texttt{KBConstraints} with deterministic constraint relaxation (\texttt{allowed\_popularity\_tiers} $\to$ \texttt{valence\_range} $\to$ \texttt{energy\_range} $\to$ \texttt{tempo\_range} $\to$ \texttt{moods} $\to$ \texttt{genres}; \texttt{exclude\_artists} is never relaxed). \texttt{MultiDatasetHybridEngine} (\texttt{src/models/multi\_engine.py}) combines calibrated coefficients $(\lambda_1,\gamma,\delta,\beta)$ supplied via \texttt{DatasetCalibrationPrior} objects from all three datasets on a single local catalog without merging user IDs using Eq.~\eqref{eq:engine}:
 \begin{equation}
-\text{score}_{\text{engine}}(u,i) = (1-\gamma_{\text{eff}})\widetilde{\text{score}}_{\text{CF}}(u,i) + \gamma_{\text{eff}}\widetilde{\text{score}}_{\text{content}}(u,i) - \lambda_1(1-\tilde{\tau}_u)(1+\beta\widehat{H}_u)\,\text{pop}(i),
+\begin{aligned}
+\text{score}_{\text{engine}}(u,i) &= (1-\gamma_{\text{eff}})\widetilde{\text{score}}_{\text{CF}}(u,i) + \gamma_{\text{eff}}\widetilde{\text{score}}_{\text{content}}(u,i) \\
+&\quad - \lambda_1(1-\tilde{\tau}_u)(1+\beta\widehat{H}_u)\,\text{pop}(i),
+\end{aligned}
 \label{eq:engine}
 \end{equation}
 followed by KB filtering, $\delta$-quota selection, and factual explanations. As in v0.2, demo hybrids (\texttt{mixed\_hybrid\_round\_robin} and \texttt{MultiDatasetHybridEngine}) are excluded from offline component metrics.
 
 \subsection{Baselines and Offline Evaluation Metrics}
-We compare against five baselines (\texttt{src/models/baselines.py}): \texttt{Random}, \texttt{Popularity} (global fit play count), \texttt{ItemKNN} (sparse batched cosine/BM25), \texttt{ALS-Binary} (shared with RQ1), and \texttt{Personal Frequency} (RQ4 only). For active users $\mathcal{U}_{\text{eval}} = \{u \in \mathcal{U}_{\text{fit}} : |\mathcal{G}_u|>0\}$ ($m = \min(K, |\mathcal{C}_u|)$), \texttt{src/metrics.py} computes macro-averaged accuracy:
-\begin{equation}
-\text{Recall@}K(u) = \frac{|\hat{L}_u^{(K)} \cap \mathcal{G}_u|}{|\mathcal{G}_u|}, \qquad
-\text{NDCG@}K(u) = \frac{\sum_{j=1}^{m} \mathbb{I}[\hat{i}_j \in \mathcal{G}_u]/\log_2(j+1)}{\sum_{j=1}^{\min(|\mathcal{G}_u|, K)} 1/\log_2(j+1)},
-\label{eq:accuracy}
-\end{equation}
-and three uniform beyond-accuracy metrics plus RQ4 discovery proportion:
+We compare against five baselines (\texttt{src/models/baselines.py}): \texttt{Random}, \texttt{Popularity} (global fit play count), \texttt{ItemKNN} (sparse batched cosine/BM25), \texttt{ALS-Binary} (shared with RQ1), and \texttt{Personal Frequency} (RQ4 only). For active users $\mathcal{U}_{\text{eval}} = \{u \in \mathcal{U}_{\text{fit}} : |\mathcal{G}_u|>0\}$ ($m = \min(K, |\mathcal{C}_u|)$), \texttt{src/metrics.py} computes macro-averaged accuracy in Eq.~\eqref{eq:accuracy}:
 \begin{equation}
 \begin{aligned}
-\text{AvgNormPop@}K(u) &= \frac{1}{m}\sum_{i \in \hat{L}_u^{(K)}} \text{pop}(i), &
+\text{Recall@}K(u) &= \frac{|\hat{L}_u^{(K)} \cap \mathcal{G}_u|}{|\mathcal{G}_u|}, \\
+\text{NDCG@}K(u) &= \frac{\sum_{j=1}^{m} \mathbb{I}[\hat{i}_j \in \mathcal{G}_u]/\log_2(j+1)}{\sum_{j=1}^{\min(|\mathcal{G}_u|, K)} 1/\log_2(j+1)},
+\end{aligned}
+\label{eq:accuracy}
+\end{equation}
+and three uniform beyond-accuracy metrics plus RQ4 discovery proportion in Eq.~\eqref{eq:beyond_acc}:
+\begin{equation}
+\begin{aligned}
+\text{AvgNormPop@}K(u) &= \frac{1}{m}\sum_{i \in \hat{L}_u^{(K)}} \text{pop}(i), \\
 \text{SelfInfo@}K(u) &= \frac{1}{m}\sum_{i \in \hat{L}_u^{(K)}} -\log_2\frac{\max(1, n_i^{\text{users}})}{|\mathcal{U}_{\text{fit}}|}, \\
-\text{Cov@}K &= \frac{\bigl|\bigcup_{u}\hat{L}_u^{(K)}\bigr|}{|\mathcal{I}_{\text{fit}}|}, &
-\text{DiscProp@}K(u) &= \frac{|\hat{L}_u^{(K)} \cap \mathcal{D}_u|}{m}.
+\text{Cov@}K &= \frac{\bigl|\bigcup_{u}\hat{L}_u^{(K)}\bigr|}{|\mathcal{I}_{\text{fit}}|}, \quad
+\text{DiscProp@}K(u) = \frac{|\hat{L}_u^{(K)} \cap \mathcal{D}_u|}{m}.
 \end{aligned}
 \label{eq:beyond_acc}
 \end{equation}
@@ -308,7 +328,7 @@ Tables~\ref{tab:rq1_results} and~\ref{tab:rq234_results} define the exact report
 \label{tab:rq1_results}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{}l l r c c c c c@{}}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X r c c c c c@{}}
 \toprule
 \textbf{Dataset} & \textbf{Model} & \textbf{\texttt{N\_users}} & \textbf{Recall@10} & \textbf{NDCG@10} & \textbf{AvgNormPop@10} & \textbf{Cov@10} & \textbf{SelfInfo@10} \\
 \midrule
@@ -332,7 +352,7 @@ Tables~\ref{tab:rq1_results} and~\ref{tab:rq234_results} define the exact report
 \label{tab:rq234_results}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{}l l l r c c c c@{}}
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X r c c c c@{}}
 \toprule
 \textbf{RQ} & \textbf{Dataset} & \textbf{Variant / Subgroup} & \textbf{\texttt{N\_users}} & \textbf{Recall@10} & \textbf{NDCG@10} & \textbf{AvgNormPop / DiscProp} & \textbf{Cov@10} \\
 \midrule
