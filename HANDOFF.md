@@ -222,7 +222,7 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Verified results:**
   - `[bağımsız doğrulama]` `tests/test_feature_inventory.py`: `2 passed in 4.63s`.
   - `[bağımsız doğrulama]` Tam test paketi (`.venv\Scripts\python.exe -m pytest -q tests/`): **`73 passed, 3 warnings in 48.10s`**.
-  - `[bağımsız doğrulama]` `codex_cross_checker` çapraz denetimi sonrası `main`'e birleştirilecek (`configs/experiment_v03.yaml` değiştirilmedi).
+  - `[bağımsız doğrulama]` `codex_cross_checker` on `antigravity/p1-merve-inventory-guide` (`5522039`): **`PASS_WITH_NOTES`** (`raw=None`, `events.csv` scope, `beyms`/`ms`, `configs/experiment_v03.yaml` değiştirilmedi).
 - **Decisions:** `antigravity/p1-merve-inventory-guide` ayrı görev dalında geliştirildi; hiçbir sayı uydurulmadı; `dataset_feature_inventory.json` şeması `TABLE III` ile birebir hizalandı.
 - **Blockers:** Merve'nin yerel bilgisayarında `T-014` komutlarını çalıştırıp 4 hafif JSON dosyasını `docs/reports/` altına iletmesi bekleniyor.
 - **Dependencies:** `src/verify_splits.py`, `src/feature_inventory.py` ve `docs/MERVE_DATA_GUIDE.md` hazır.
