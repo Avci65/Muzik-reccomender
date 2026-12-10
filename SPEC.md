@@ -1,6 +1,6 @@
 # Proje Spesifikasyonu (SPEC.md)
 
-> **Durum:** `I2RS_v0.2.pdf` (8 Aralık 2026 teslimi) ve `I2RS_Project_Continuation.md` (9 Aralık 2026) temel alınarak oluşturuldu. Aşağıdaki veri/split sayıları **teslim edilen v0.2 raporundan aktarılan bildirilen değerlerdir**; bağımsız kod ve veri doğrulaması `P0` aşamasında (`T-004`, `T-007`) yapılacaktır.
+> **Durum:** `I2RS_v0.2.pdf` (8 Aralık 2026 teslimi) ve `I2RS_Project_Continuation.md` (9 Aralık 2026) temel alınarak oluşturuldu; **P0 (`T-004`–`T-008`) tamamlandı** ve deney protokolü `FROZEN_T006_20261209` (`configs/experiment_v03.yaml`) ile kilitlendi. Aşağıdaki v2 veri/split sayıları teslim edilen v0.2 raporundan aktarılan `bildirilen` değerlerdir; yerel Parquet doğrulaması için yalnızca §6.3 ve §6.4 (`[PENDING_MERVE_VERIFY]`) açıktır.
 
 ## 1. Proje Kimliği ve Hedef
 - **Proje Başlığı:** *Beyond Listening Counts: A Multi-Dataset Study of Taste-Aware Hybrid Music Recommendation*
@@ -19,7 +19,7 @@
 | Dataset | RQ1 | RQ2 | RQ3 | RQ4 | Demo |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Music4All-Onion** | yes | yes | yes | yes | yes |
-| **LFM-BeyMS** | yes | yes | conditional on usable acoustic features | **çatışma: eski kapsam dışı / III-B'de tüm RQ'lar** | no |
+| **LFM-BeyMS** | yes | yes | conditional on usable acoustic features | **yes (`FROZEN_T006_20261209`)** | no |
 | **Yambda-50M** | yes | no | no | yes | no |
 
 - *Not:* İki Last.fm türevi veri seti (`Music4All-Onion` ve `LFM-BeyMS`) aynı platformun farklı örnekleme dönemleridir; tam bağımsız platform örnekleri olarak yorumlanmaz. Kullanıcı kimlikleri veri setleri arasında birleştirilmez. `Yambda-50M` yalnızca dinleme (`listens`) verisi ile sınırlı genelleme testi içindir (completion/reactions çekirdek deney değildir).
@@ -68,19 +68,13 @@
 - **Baseline'lar:** `Random`, `Popularity` (global play count), `ItemKNN`, `ALS-Binary` (RQ1 ile ortak), `Personal Frequency` (kullanıcının kendi dinleme sayısı).
 - **Değerlendirme Metrikleri:** Tam katalog sıralaması (`full ranking`), `Recall@10/20` ve `NDCG@10/20`; RQ1–RQ3 için aday havuzu ve doğruluk yalnızca fit tarihinde görülmemiş sıcak parçaları kapsar, RQ4 için fit tarihinde görülen parçalar da aday ve ilgili (`relevant`) kabul edilir. RQ2 için ortalama normalize popülerlik; RQ4 için görülmemiş öneri oranı (`discovery proportion`).
 
-## 6. Bilinen Tutarsızlıklar ve `P0`'da Kilitlenecek Kararlar
-1. **LFM-BeyMS RQ4 kapsam çelişkisi:** `I2RS_v0.2.pdf` III-B her iki ana veri setinin tüm RQ'ları kapsadığını söylerken, önceki kapsam anlaşması LFM-BeyMS için RQ4'ü dışarıda bırakıyordu -> Ekip onayı gerekli.
-2. **LFM-BeyMS DOI uyuşmazlığı:** PDF'de `10.5281/zenodo.3784764` (konsept DOI), aktarım notunda 404 çözen `10.5281/zenodo.3784765` (sürüm DOI) yer alıyor -> v0.3'te doğrulanıp netleştirilecek.
-3. **LFM akustik eksik değer sayısı:** PDF p.4'te 1,084,922 parçada 681 eksik satır bildiriliyor; önceki özet bunun çalışma alt kümesinde henüz doğrulanmadığını söylüyor -> Kod/veri ile kontrol edilecek.
-4. **Music4All 1970-01-01 anomalisi:** PDF p.3 çıkarıldığını ima ederken aktarım notu manuel silinmediğini belirtiyor -> `MERVE` branch script'lerinde kontrol edilecek (`T-004`).
-5. **v0.2 PDF p.2 metin bozulması:** Section II.C soğuk başlangıç [8] paragrafında play-count EDA metni karışmış (`Music4All-Oniowe ... itemsn`) -> v0.3 rapor düzeltme listesine alındı (`T-012`).
-6. **Kilitlenmemiş deney parametreleri (`T-005` & `T-006`):**
-   - `score_CF` ve `pop(i)` normalizasyon ölçekleri,
-   - `tau` vs `tau-b`, eşitlik ve tanımsız `τ_u` fallback kuralı,
-   - `H_u` ve `τ_u` alt grup eşikleri,
-   - RQ3 profil ağırlıklandırma (`log` vs `raw`), ölçekleme ve eksik içerik fallback'i,
-   - RQ4 `δ` kotası (`floor(δ·K)`), havuz içi sıralama ve birleştirme kuralı,
-   - Boş ground-truth kullanıcı politikası, deterministik tie-break, seed'ler, hiperparametre ızgaraları ve eşit arama bütçesi.
+## 6. Bilinen Tutarsızlıklar ve Durumları (`P0` Sonrası)
+1. **LFM-BeyMS RQ4 kapsam çelişkisi — `[ÇÖZÜLDÜ / KİLİTLENDİ]`:** `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`, `datasets.lfm_beyms.rqs.rq4: true`) ile LFM-BeyMS için RQ4 kapsamı `true` olarak kilitlendi ve `report/v03_REVISION_LOG.md` içine işlendi.
+2. **LFM-BeyMS DOI uyuşmazlığı — `[ÇÖZÜLDÜ]`:** Konsept DOI (`10.5281/zenodo.3784764`) ve sürüm DOI (`10.5281/zenodo.3784765`) ayrımı `report/v03_IEEE_REPORT_DRAFT.tex` Section III.B ve `report/v03_REVISION_LOG.md` içinde netleştirildi.
+3. **LFM akustik eksik değer sayısı — `[AÇIK: PENDING_MERVE_VERIFY]`:** PDF p.4'te 1,084,922 parçada `681` eksik satır bildirilirken `P0` denetiminde `3,595` farkı not edildi -> Merve'nin yerel `src/verify_splits.py` (`docs/reports/verify_lfm_beyms.json`) çıktısıyla kesinleştirilecek.
+4. **Music4All 1970-01-01 anomalisi — `[AÇIK: PENDING_MERVE_VERIFY]`:** PDF p.3 çıkarıldığını ima ederken aktarım notu manuel silinmediğini belirtiyor -> Merve'nin yerel `src/verify_splits.py` (`docs/reports/verify_music4all_onion.json`) çıktısıyla split üyeliği doğrulanacak.
+5. **v0.2 PDF p.2 metin bozulması — `[ÇÖZÜLDÜ]`:** Section II.C soğuk başlangıç `[8]` paragrafındaki karışık metin `report/v03_IEEE_REPORT_DRAFT.tex` içinde düzeltildi (`v03_REVISION_LOG.md` #3).
+6. **Deney parametreleri (`T-005` & `T-006`) — `[KİLİTLENDİ: FROZEN_T006_20261209]`:** `score_CF`/`pop(i)` normalizasyonları, `kendall_tau_b` ve fallback, `H_u`/`τ_u` tertil eşikleri, RQ3 profil/fallback, RQ4 `floor(δ·K)` kotası, boş ground-truth politikası, deterministik tie-break, 5 seed `[42, 123, 2026, 7, 999]` ve 12 denemelik eşit tuning bütçesi `configs/experiment_v03.yaml` içinde kilitlenip `src/` altında uygulandı.
 
 ## 7. Hesaplama ve Tekrarlanabilirlik Kısıtları
 - **Seyrek Matris Zorunluluğu:** `Music4All-Onion` 202M+ `trainval` olayı içerir; her zaman seyrek (`sparse CSR`) yapılar kullanılır, asla yoğun (`dense`) `users × items` matrisi oluşturulmaz.

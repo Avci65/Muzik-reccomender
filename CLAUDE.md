@@ -32,7 +32,7 @@ git log --oneline -n 15
    - Dondurulmuş `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`) dosyası açık kullanıcı onayı ve revizyon kaydı olmadan değiştirilmez.
 4. **Veri ve Gizlilik:** Ham veri setleri, `.parquet`/`.csv`/`.tsv`, `.venv/`, `runs/`, `/data/`, `/models/`, kimlik bilgileri veya PDF dosyaları repoya eklenmez (`.gitignore` kurallarına uy).
 
-## 4. Güncel Durum ve Değişim Özeti (`main` @ `5f3d75e`)
+## 4. Güncel Durum ve Değişim Özeti (`main` — 71/71 Test Geçti)
 - **Phase P0 (`T-004`–`T-008`) — Tamamlandı:**
   - Repo ve boşluk denetimi: `docs/P0_REPO_AUDIT_AND_GAP_ANALYSIS.md`
   - Kilitli v0.3 deney protokolü (5 seed, 12 deneme bütçesi, tam katalog metrikler): `docs/EXPERIMENT_PROTOCOL_v03.md`, `configs/experiment_v03.yaml`
@@ -40,11 +40,17 @@ git log --oneline -n 15
   - Tam katalog yığınlı metrik ve değerlendirme motoru (`Recall@K`, `NDCG@K`, `AvgNormPop@K`, `CatalogCoverage@K`, `SelfInfoNovelty@K`, `DiscoveryProp@K`): `src/metrics.py`, `src/evaluator.py`
 - **Phase P1 Model Çekirdeği (`T-009`, `T-010`) — Tamamlandı:**
   - `src/models/als.py` & `src/models/baselines.py`: Seyrek CSR Implicit ALS (`binary`/`raw`/`log`; `implicit 0.7.3` ile Hu et al. 2008 tam güven matrisi `1 + alpha * f(r_ui)` eşdeğerliği NumPy closed-form testle doğrulandı) ve baseline modeller (`RandomBaseline`, `PopularityBaseline`, `SparseItemKNNBaseline`, `PersonalFrequencyBaseline`)
-  - `src/models/taste.py`: RQ2 Taste-Aware ağırlıklandırma (`τ_u`, `H_u`)
-  - `src/models/content.py`: RQ3 eksik özellik fallback'li Content-Enhanced CF
-  - `src/models/repeat_discovery.py`: RQ4 Repeat-vs-Discovery (`δ`)
-- **Testler:** `tests/` altında 54 birim ve sentetik test (`test_verify_splits.py`, `test_evaluator.py`, `test_als_baselines.py`, `test_taste_content_repeat.py`).
-- **Sıradaki Görev (`T-011`):** `src/run_experiment.py` (5 seed `[42, 123, 2026, 7, 999]`, 12 denemelik eşit validasyon bütçesi, `runs/<run_id>/` manifest üreticisi) ve gerçek veri çalıştırmaları.
+  - `src/models/taste.py`, `src/models/content.py`, `src/models/repeat_discovery.py`: RQ2 Taste-Aware (`τ_u`, `H_u`), RQ3 eksik özellik fallback'li Content-Enhanced CF ve RQ4 Repeat-vs-Discovery (`δ`)
+- **Phase P1 Hoca Yükseltmeleri (`T-013`) — Tamamlandı:**
+  - `src/models/taste_extensions.py`: Sanatçı ID'si gerektirmeden 3 veri setinde çalışan evrensel taste profili (`tail_ratio_u`, `mean_pop_pct_u`, `repeat_intensity_u`, `item_entropy_u`) ve `EntropyModulatedTasteReranker`
+  - `src/knowledge_base.py`: Yerel metadata tabanlı `MusicKnowledgeBase` (mood/tempo kuralları, kısıt filtreleme/gevşetme, olgusal açıklamalar)
+  - `src/models/multi_engine.py`: Sahte çapraz kullanıcı ID birleştirmesi olmadan 3 veri setinin kalibrasyon kaynaklarını birleştiren `MultiDatasetHybridEngine`
+- **Phase P1 Deney Koşucusu (`T-011`) — Kod Tamamlandı, Gerçek Veri Koşuları Bekliyor (`in-progress`):**
+  - `src/data_loader.py` & `src/run_experiment.py`: Arrow sözlük sızıntı korumalı split yükleyici, sıradan bağımsız artist eşleme, `forbid_test_tuning`, 12-denemelik `train→val` tuning, 5-seed `trainval→test_final` ve 21-alanlı `runs/<run_id>/` manifest + `N_users` özet tablo üreticisi `main`'e birleştirildi (`6/6` E2E test geçti). Geriye yalnızca Merve'nin yerel `splits_v2` verileriyle gerçek koşular kaldı.
+- **Phase P2 IEEE Raporu (`T-012`) — Taslak, Atıf ve LaTeX Düzeltmeleri Tamamlandı (`in-progress`):**
+  - `report/v03_IEEE_REPORT_DRAFT.tex`, `report/v03_REVISION_LOG.md`, `report/EQUATION_AND_CITATION_AUDIT.md`: 11/11 denklem→kod eşlendi, 10/10 atıf doğrulandı (`[8]` `UMAP '26`, `[10]` DOI `10.1145/2911996.2912004`), LaTeX derleme/sütun taşması düzeltmeleri birleştirildi; `[PENDING_MERVE_INVENTORY]`, `[PENDING_MERVE_VERIFY]` ve `[PENDING_RUN]` alanları gerçek veri/koşu çıktılarını bekliyor.
+- **Testler:** `tests/` altında **71** birim ve sentetik E2E testi (`test_verify_splits.py`, `test_evaluator.py`, `test_als_baselines.py`, `test_taste_content_repeat.py`, `test_kb_and_multi_engine.py`, `test_run_experiment.py`).
+- **Sıradaki Adım:** Merve'nin `docs/reports/` altına bırakacağı `verify_*.json` ve `dataset_feature_inventory.json` çıktıları + gerçek 5-seed `src.run_experiment` koşularıyla `report/v03_IEEE_REPORT_DRAFT.tex` tablolarını doldurmak.
 
 ## 5. Ekip Arkadaşlarının Claude Code Çalışma Akışı
 - Her zaman güncel `origin/main` üzerinden temiz bir feature branch aç: `claude/<gorev-adi>`. `main` üzerine doğrudan çalışma veya `force push` yapma.

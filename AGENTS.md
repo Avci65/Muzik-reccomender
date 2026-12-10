@@ -71,12 +71,12 @@ Her tamamlanan görev veya çalışma turu sonunda ajan mutlaka:
 
 ## Alt Ajan Mimarisi (Antigravity + Codex)
 Tek koordinatör akışında her iki motorun kendi uzman alt ajanları bulunur ve `main`'e birleştirme öncesi zorunlu karşılıklı çapraz denetim uygulanır:
-- **Antigravity Alt Ajanları:**
-  - `i2rs-eval-protocol` (Agent 05): Deney protokolü, metrikler ve tam katalog yığınlı değerlendirme motoru.
-  - `i2rs-als-baselines` (Agent 07): Seyrek CSR Implicit ALS ve baseline modelleri.
+- **Antigravity Alt Ajanları** *(Not: Antigravity alt ajanları Codex'in `.codex/agents/*.toml` dosyalarından farklı olarak koordinatör oturum yapılandırmasında tanımlıdır; diğer ekip üyeleri ve ajanlar için görev/dosya sınırları aşağıda açıkça belgelenmiştir)*:
+  - `i2rs-eval-protocol` (Agent 05): Deney protokolü (`configs/experiment_v03.yaml`), metrikler (`src/metrics.py`), tam katalog değerlendirici (`src/evaluator.py`), veri yükleyici (`src/data_loader.py`) ve 5-seed deney koşucusu (`src/run_experiment.py`).
+  - `i2rs-als-baselines` (Agent 07): Seyrek CSR Implicit ALS (`src/models/als.py`) ve baseline modelleri (`src/models/baselines.py`).
   - `i2rs-cross-checker` (Agent 06 + QA): Salt-okunur bağımsız denetçi (Codex çıktıları ve referans kod karşılaştırması).
   - `merve-repo-watcher`: Yalnızca `mersell/RecommenderSystem` (`main` + `MERVE`) commit'lerini ve JSON çıktılarını izleyen salt-okunur ajan.
-  - `i2rs-ieee-report`: Yalnızca IEEE formatlı akademik PDF/LaTeX/Word rapor düzeni, sayfa sınırları (`Sections IV+V <= 3p`, toplam `<= 8p`), hoca geri bildirim kontrol listesi, RQ-bağlı flowchart, numaralı denklem→kod denetimi ve atıf/DOI doğrulaması üzerinde çalışan uzman ajan.
+  - `i2rs-ieee-report`: Yalnızca `report/` altındaki IEEE formatlı akademik PDF/LaTeX/Word rapor düzeni, sayfa sınırları (`Sections IV+V <= 3p`, toplam `<= 8p`), hoca geri bildirim kontrol listesi, RQ-bağlı flowchart, numaralı denklem→kod denetimi ve atıf/DOI doğrulaması üzerinde çalışan uzman ajan.
 - **Codex CLI Özel Alt Ajanları (`.codex/agents/*.toml`):**
   - `dataset_auditor` (Agents 02/03/04): `MERVE` dalı READ-ONLY kod/JSON denetimi ve split doğrulama script'i.
   - `hybrid_diversity_eng` (Agent 08): RQ2 taste-aware, RQ3 content CF, RQ4 repeat-vs-discovery ve demo round-robin modülleri.
