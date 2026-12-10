@@ -31,7 +31,7 @@ python -m src.verify_splits `
   --m4a-artist-file "<YEREL_M4A_KLASORU>\id_information.tsv.bz2" `
   --output-json docs/reports/verify_music4all_onion.json
 ```
-*(Varsa ham olay Parquet dosyasını kontrol etmek için `--raw-events-parquet "<HAM_M4A_PARQUET>"` eklenebilir.)*
+*(Varsa ham olay Parquet dosyasını kontrol etmek için `--raw-events-parquet "<HAM_M4A_PARQUET>"` eklenebilir. `verify_splits.py`, `feature_inventory.py` ve `data_loader.py` üçlüsü aynı ortak sütun çözümlemesini kullanır: öğe için `item_id` / `track_id` / `id`, sanatçı için `artist_id` / `artist`; bu nedenle `id_information.tsv.bz2` başlığı `id`/`artist` veya `track_id`/`artist_id` olsa da birebir desteklenir.)*
 
 ### 1.2 LFM-BeyMS (ek dosya: `--lfm-acoustic-tsv`, opsiyonel: `--raw-events-parquet`)
 ```powershell

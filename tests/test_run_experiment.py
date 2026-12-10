@@ -538,3 +538,39 @@ def test_partial_rqs_rq2_rq4_includes_baselines_and_requires_best_als(tmp_path: 
                 "--artist-file", str(events_path),
             ]
         )
+
+
+def test_m4a_load_artist_map_supports_id_and_artist_header(tmp_path: Path) -> None:
+    import bz2
+
+    splits_dir = tmp_path / "splits_v2"
+    splits_dir.mkdir()
+    _write_m4a_dict_parquet(
+        splits_dir / "train_music4all_onion.parquet",
+        users=[1, 1, 2],
+        items=["trk_a", "trk_b", "trk_c"],
+        timestamps=[10, 20, 30],
+        dictionary_values=["trk_a", "trk_b", "trk_c", "unused_test_track"],
+    )
+    _write_m4a_dict_parquet(
+        splits_dir / "val_music4all_onion.parquet",
+        users=[1],
+        items=["trk_c"],
+        timestamps=[40],
+        dictionary_values=["trk_a", "trk_b", "trk_c", "unused_test_track"],
+    )
+
+    info_path = tmp_path / "id_information.tsv.bz2"
+    with bz2.open(info_path, "wt", encoding="utf-8") as fh:
+        fh.write("id\tartist\tsong\talbum_name\n")
+        fh.write("trk_a\tRadiohead\tCreep\tPablo Honey\n")
+        fh.write("trk_b\t  Muse  \tStarlight\tBHAR\n")
+        fh.write("trk_c\t\tNoArtist\tSingle\n")
+
+    loaded = load_split_pair(splits_dir, "music4all_onion", stage="val")
+    artist_ids, miss_items, miss_events = load_artist_map(info_path, loaded)
+    assert artist_ids[loaded.item_id_to_idx["trk_a"]] == "Radiohead"
+    assert artist_ids[loaded.item_id_to_idx["trk_b"]] == "Muse"
+    assert artist_ids[loaded.item_id_to_idx["trk_c"]] is None
+    assert miss_items == 1
+    assert miss_events == 1
