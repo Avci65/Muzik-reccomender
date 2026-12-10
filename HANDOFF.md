@@ -251,3 +251,23 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
   1. Merve'den M4A track->artist dosyasının gerçek başlık satırını (yalnızca header, veri değil) iste.
   2. Gerekirse `verify_splits.py`, `feature_inventory.py` ve `data_loader.py` sütun eşlemesini tek bir ortak kurala hizala + sentetik `id`/`artist` başlıklı regresyon testi ekle; ya da yönergede doğru dosyayı/sütunları netleştir.
   3. `antigravity/<gorev>` dalı -> `codex_cross_checker` -> merge; `pytest -q tests/`; Devir #14.
+
+---
+
+### Devir #14 — M4A Sanatçı Sütun Şeması Hizalaması (`id`/`artist` + `track_id`/`artist_id`) — 2026-12-10
+- **Agent:** `antigravity`
+- **Task ID:** `T-014` / `T-007` / `T-011` (Claude Code Devir #13 bulgusu kapatıldı)
+- **Completed work:**
+  - `origin/claude/t014-review` (`e0ba4a7`, Devir #13) `main` dalına birleştirildi.
+  - `antigravity/p1-m4a-artist-schema-fix` (`f0b1d50`) dalında üç modül (`src/verify_splits.py`, `src/data_loader.py`, `src/feature_inventory.py`) tek ortak sütun çözümleme kuralına hizalandı: öğe sütunu `("item_id", "track_id", "id")`, sanatçı sütunu `("artist_id", "artist")`.
+  - `src/verify_splits.py::audit_m4a_artist_mapping` artık çözümlenen sütunları (`resolved_item_col`, `resolved_artist_col`) JSON raporuna yazıyor; `src/data_loader.py::load_artist_map` her iki modda da `dtype={artist_col: str}` ile okuyup kanonik `"artist_id"` sütununa eşliyor.
+  - `tests/test_verify_splits.py` ve `tests/test_run_experiment.py` içine gerçek Music4All `id_information.tsv.bz2` (`id\tartist\tsong\talbum_name`) başlığını test eden 2 regresyon testi eklendi; `docs/MERVE_DATA_GUIDE.md` güncellendi.
+- **Files:** `src/verify_splits.py`, `src/data_loader.py`, `tests/test_verify_splits.py`, `tests/test_run_experiment.py`, `docs/MERVE_DATA_GUIDE.md`, `CLAUDE.md`, `README.md`, `HANDOFF.md`
+- **Verified results:**
+  - `[bağımsız doğrulama]` `codex_cross_checker` on `antigravity/p1-m4a-artist-schema-fix` (`f0b1d50`): **`PASS`** (`configs/experiment_v03.yaml` değiştirilmedi).
+  - `[bağımsız doğrulama]` Hedeflenen regresyon testleri (`-k "supports_id_and_artist_header"`): `2 passed, 23 deselected in 5.01s`.
+  - `[bağımsız doğrulama]` Birleştirme sonrası tam test paketi (`.venv\Scripts\python.exe -m pytest -q tests/`): **`75 passed, 3 warnings in 44.12s`**.
+- **Decisions:** Üç modülde ortak alias önceliği benimsendiği için Merve'nin yerel `id_information.tsv.bz2` dosyası ister `id`/`artist` ister `track_id`/`artist_id` başlığı taşısın ek müdahale gerekmeden çalışacaktır.
+- **Blockers:** Merve'nin yerel bilgisayarında `docs/MERVE_DATA_GUIDE.md` (`T-014`) adımlarını çalıştırıp 4 hafif JSON dosyasını `docs/reports/` altına iletmesi bekleniyor.
+- **Dependencies:** `src/verify_splits.py`, `src/feature_inventory.py`, `src/data_loader.py` ve `docs/MERVE_DATA_GUIDE.md` tam uyumlu ve hazır.
+- **Next action:** Merve'nin `T-014` çıktıları (`docs/reports/*.json`) geldiğinde `T-011` gerçek 5-seed koşuları ve `T-012` `TABLE III` doldurma aşamasına geç.
