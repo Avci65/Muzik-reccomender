@@ -76,14 +76,18 @@ def test_feature_inventory_all_three_datasets_and_arrow_leak_protection(tmp_path
         fh.write("t2\t\n")  # missing artist
         fh.write("t3\ta2\n")
     with bz2.open(m4a_dir / "id_musicnn.tsv.bz2", "wt", encoding="utf-8") as fh:
-        fh.write("id\tf0\tf1\tf2\n")
-        fh.write("t1\t0.1\t0.2\t0.3\n")
-        fh.write("t2\t0.1\tNaN\t0.3\n")  # 1/3 NaN -> usable (< 0.5)
-        fh.write("t3\tNaN\tNaN\t0.3\n")  # 2/3 NaN -> unusable (>= 0.5)
+        fh.write("id\tf0\tf1\tf2\tf3\n")
+        fh.write("t1\t0.1\t0.2\t0.3\t0.4\n")
+        fh.write("t2\t0.1\tNaN\t0.3\t0.4\n")  # 1/4 (25%) NaN -> usable (< 0.5)
+        fh.write("t3\tNaN\tNaN\t0.3\t0.4\n")  # 2/4 (exact 50%) NaN -> unusable (strict < 0.5)
     with bz2.open(m4a_dir / "id_genres_tf-idf.tsv.bz2", "wt", encoding="utf-8") as fh:
         fh.write("id\trock\tjazz\n")
         fh.write("t1\t0.5\t0.0\n")
         fh.write("t2\t0.0\t0.0\n")  # all-zero sparse -> unusable
+
+    # Optional raw parquet for Yambda (with an extra raw-only item 11)
+    yambda_raw = tmp_path / "yambda_raw.parquet"
+    _write_int_parquet(yambda_raw, users=[1, 2, 3], items=[9, 10, 11], timestamps=[5, 10, 15])
 
     # 2. LFM-BeyMS
     _write_int_parquet(splits / "train_lfm_beyms.parquet", users=[10, 10], items=[100, 101], timestamps=[1, 2])
@@ -103,6 +107,8 @@ def test_feature_inventory_all_three_datasets_and_arrow_leak_protection(tmp_path
             {"user_id": 10, "track_id": 101, "artist_id": 501},
         ]
     ).to_csv(lfm_events, index=False)
+    lfm_beyms_csv = tmp_path / "beyms.csv"
+    pd.DataFrame([{"user_id": 10}]).to_csv(lfm_beyms_csv, index=False)
 
     # 3. Yambda-50M
     _write_int_parquet(splits / "train_yambda.parquet", users=[1, 2], items=[9, 10], timestamps=[5, 10])
@@ -115,7 +121,9 @@ def test_feature_inventory_all_three_datasets_and_arrow_leak_protection(tmp_path
         lfm_splits_dir=splits,
         lfm_acoustic_tsv=lfm_acoustic,
         lfm_events_csv=lfm_events,
+        lfm_beyms_csv=lfm_beyms_csv,
         yambda_splits_dir=splits,
+        yambda_raw_parquet=yambda_raw,
     )
 
     assert inv["schema_version"] == SCHEMA_VERSION
@@ -127,21 +135,43 @@ def test_feature_inventory_all_three_datasets_and_arrow_leak_protection(tmp_path
 
     # Arrow dictionary leak check: ghost_test_only must NEVER inflate train (2) or trainval (3) catalog
     m4a_core = next(r for r in inv["rows"] if r["dataset"] == "music4all_onion" and "user_id" in r["feature_group"])
+    assert m4a_core["coverage_pct"]["raw"] is None
     assert m4a_core["coverage_pct"]["train"]["catalog_items"] == 2
     assert m4a_core["coverage_pct"]["trainval"]["catalog_items"] == 3
 
-    # Music4All musicnn: train has t1(usable) + t2(1/3 NaN usable) => 100% usable;
-    # trainval adds t3(2/3 NaN unusable) => 2/3 usable
+    # Music4All musicnn: raw parquet omitted => coverage_pct["raw"] is None (never artificially 100%)
+    # Exact 50% NaN boundary: t2 (1/4 NaN) usable, t3 (2/4 == 50% NaN) unusable
     m4a_musicnn = next(r for r in inv["rows"] if r["feature_group"] == "id_musicnn")
+    assert m4a_musicnn["coverage_pct"]["raw"] is None
+    assert m4a_musicnn["raw_catalog_source"] == "not_provided"
     assert m4a_musicnn["coverage_pct"]["train"]["usable_items"] == 2
     assert m4a_musicnn["coverage_pct"]["trainval"]["present_items"] == 3
     assert m4a_musicnn["coverage_pct"]["trainval"]["usable_items"] == 2
     assert m4a_musicnn["missingness"]["trainval"]["rows_unusable"] == 1
 
+    # Sparse TF-IDF usability: t1 nonzero usable, t2 all-zero unusable
+    m4a_genres = next(r for r in inv["rows"] if r["feature_group"] == "id_genres_tf-idf")
+    assert m4a_genres["coverage_pct"]["train"]["present_items"] == 2
+    assert m4a_genres["coverage_pct"]["train"]["usable_items"] == 1
+    assert m4a_genres["missingness"]["train"]["rows_unusable"] == 1
+
     # Music4All artist: t1 & t3 usable, t2 blank => train 1/2 (50%), trainval 2/3
     m4a_art = next(r for r in inv["rows"] if r["dataset"] == "music4all_onion" and "artist_id" in r["feature_group"])
     assert m4a_art["coverage_pct"]["train"]["usable_coverage_pct"] == 50.0
     assert m4a_art["missingness"]["train"]["missing_catalog_items"] == 1
+
+    # LFM events artist explicitly labeled full_file_metadata_availability
+    lfm_art = next(r for r in inv["rows"] if r["dataset"] == "lfm_beyms" and "events.csv" in r["feature_group"])
+    assert "full_file_metadata_availability" in lfm_art["measurement_scope"]
+
+    # LFM beyms descriptive subgroup row present
+    lfm_sub = next(r for r in inv["rows"] if r["dataset"] == "lfm_beyms" and "beyms.csv" in r["feature_group"])
+    assert lfm_sub["file_wide_stats"]["total_labeled_users"] == 1
+
+    # Yambda raw parquet supplied => raw catalog has 3 items vs 2 in train
+    yambda_core = next(r for r in inv["rows"] if r["dataset"] == "yambda")
+    assert yambda_core["coverage_pct"]["raw"]["catalog_items"] == 3
+    assert yambda_core["coverage_pct"]["train"]["catalog_items"] == 2
 
     # LFM acoustic: 100 usable, 101 unusable (6/11 NaN), 102 missing in trainval
     lfm_ac = next(r for r in inv["rows"] if r["dataset"] == "lfm_beyms" and "acoustic_features" in r["feature_group"])

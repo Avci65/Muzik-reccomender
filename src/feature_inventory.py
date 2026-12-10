@@ -186,6 +186,8 @@ def _scan_tabular_feature_file(
 
     present_items: set[Any] = set()
     usable_items: set[Any] = set()
+    raw_rows_any_missing = 0
+    raw_rows_unusable = 0
     train_rows_any_missing = 0
     train_rows_unusable = 0
     trainval_rows_any_missing = 0
@@ -255,6 +257,8 @@ def _scan_tabular_feature_file(
 
             if any_missing:
                 rows_with_any_missing += 1
+                if raw_items is not None and item_id in raw_items:
+                    raw_rows_any_missing += 1
                 if item_id in train_items:
                     train_rows_any_missing += 1
                 if item_id in trainval_items:
@@ -264,15 +268,27 @@ def _scan_tabular_feature_file(
                 usable_items.add(item_id)
             else:
                 rows_unusable += 1
+                if raw_items is not None and item_id in raw_items:
+                    raw_rows_unusable += 1
                 if item_id in train_items:
                     train_rows_unusable += 1
                 if item_id in trainval_items:
                     trainval_rows_unusable += 1
 
-    raw_ref_set = raw_items if raw_items is not None else present_items
-    raw_source = "raw_parquet" if raw_items is not None else "feature_file_rows"
+    raw_source = "raw_parquet" if raw_items is not None else "not_provided"
     dtype_label = (
         f"Dense float ({n_features}d)" if kind == "dense" else f"Sparse TF-IDF ({n_features}d)"
+    )
+
+    raw_missingness = (
+        {
+            "missing_catalog_items": len(raw_items - present_items),
+            "missing_catalog_pct": _pct(len(raw_items - present_items), len(raw_items)),
+            "rows_with_any_missing": raw_rows_any_missing,
+            "rows_unusable": raw_rows_unusable,
+        }
+        if raw_items is not None
+        else None
     )
 
     return {
@@ -285,21 +301,24 @@ def _scan_tabular_feature_file(
         "data_type_dim": dtype_label,
         "target_role": target_role,
         "raw_catalog_source": raw_source,
-        "raw_file_rows": raw_total_rows,
-        "duplicate_item_rows": duplicate_item_rows,
+        "file_wide_stats": {
+            "total_rows": raw_total_rows,
+            "unique_items": len(present_items),
+            "usable_items": len(usable_items),
+            "duplicate_item_rows": duplicate_item_rows,
+            "rows_with_any_missing": rows_with_any_missing,
+            "rows_with_any_missing_pct": _pct(rows_with_any_missing, raw_total_rows) or 0.0,
+            "rows_unusable": rows_unusable,
+            "rows_unusable_pct": _pct(rows_unusable, raw_total_rows) or 0.0,
+            "null_cell_rate_pct": _pct(missing_feature_cells, total_feature_cells) or 0.0,
+        },
         "coverage_pct": {
-            "raw": _coverage_block(present_items, usable_items, raw_ref_set, "raw"),
+            "raw": _coverage_block(present_items, usable_items, raw_items, "raw"),
             "train": _coverage_block(present_items, usable_items, train_items, "train"),
             "trainval": _coverage_block(present_items, usable_items, trainval_items, "trainval"),
         },
         "missingness": {
-            "raw": {
-                "rows_with_any_missing": rows_with_any_missing,
-                "rows_with_any_missing_pct": _pct(rows_with_any_missing, raw_total_rows) or 0.0,
-                "rows_unusable": rows_unusable,
-                "rows_unusable_pct": _pct(rows_unusable, raw_total_rows) or 0.0,
-                "null_cell_rate_pct": _pct(missing_feature_cells, total_feature_cells) or 0.0,
-            },
+            "raw": raw_missingness,
             "train": {
                 "missing_catalog_items": len(train_items - present_items),
                 "missing_catalog_pct": _pct(len(train_items - present_items), len(train_items)),
@@ -371,9 +390,22 @@ def _scan_artist_file(
             if aid != "":
                 usable_items.add(iid)
 
-    raw_ref_set = raw_items if raw_items is not None else present_items
-    raw_source = "raw_parquet" if raw_items is not None else "artist_file_rows"
+    raw_source = "raw_parquet" if raw_items is not None else "not_provided"
     dtype_label = "string" if dataset == "music4all_onion" else "int64"
+    is_event_table = "user_id" in cols
+    measurement_scope = (
+        "full_file_metadata_availability (runtime fit-event quota enforced by src/data_loader.py::load_artist_map)"
+        if is_event_table
+        else "static_track_artist_metadata"
+    )
+    raw_missingness = (
+        {
+            "missing_catalog_items": len(raw_items - usable_items),
+            "missing_catalog_pct": _pct(len(raw_items - usable_items), len(raw_items)),
+        }
+        if raw_items is not None
+        else None
+    )
     return {
         "dataset": dataset,
         "feature_group": feature_group,
@@ -383,18 +415,22 @@ def _scan_artist_file(
         "sample_columns": [artist_col],
         "data_type_dim": dtype_label,
         "target_role": target_role,
+        "measurement_scope": measurement_scope,
         "raw_catalog_source": raw_source,
-        "raw_file_rows": total_rows,
+        "file_wide_stats": {
+            "total_rows": total_rows,
+            "unique_items": len(present_items),
+            "usable_items": len(usable_items),
+            "missing_artist_rows": missing_artist_rows,
+            "missing_artist_rows_pct": _pct(missing_artist_rows, total_rows) or 0.0,
+        },
         "coverage_pct": {
-            "raw": _coverage_block(present_items, usable_items, raw_ref_set, "raw"),
+            "raw": _coverage_block(present_items, usable_items, raw_items, "raw"),
             "train": _coverage_block(present_items, usable_items, train_items, "train"),
             "trainval": _coverage_block(present_items, usable_items, trainval_items, "trainval"),
         },
         "missingness": {
-            "raw": {
-                "missing_artist_rows": missing_artist_rows,
-                "missing_artist_rows_pct": _pct(missing_artist_rows, total_rows) or 0.0,
-            },
+            "raw": raw_missingness,
             "train": {
                 "missing_catalog_items": len(train_items - usable_items),
                 "missing_catalog_pct": _pct(len(train_items - usable_items), len(train_items)),
@@ -404,6 +440,42 @@ def _scan_artist_file(
                 "missing_catalog_pct": _pct(len(trainval_items - usable_items), len(trainval_items)),
             },
         },
+    }
+
+
+def _scan_lfm_user_subgroup_files(
+    beyms_csv: Path | None,
+    ms_csv: Path | None,
+    train_users: int,
+    trainval_users: int,
+) -> dict[str, Any]:
+    """Summarize descriptive-only LFM-BeyMS user subgroup files (beyms.csv / ms.csv)."""
+    counts: dict[str, int] = {}
+    files: list[str] = []
+    for label, path in (("beyms", beyms_csv), ("ms", ms_csv)):
+        if path is not None:
+            if not path.exists():
+                raise FileNotFoundError(f"Missing LFM subgroup file: {path}")
+            files.append(path.name)
+            df = pd.read_csv(path, usecols=[0])
+            counts[label] = int(df.iloc[:, 0].dropna().nunique())
+    total_labeled = sum(counts.values())
+    return {
+        "dataset": "lfm_beyms",
+        "feature_group": "beyms.csv / ms.csv (descriptive user labels)",
+        "file_name": ", ".join(files),
+        "n_features": 1,
+        "sample_columns": list(counts.keys()),
+        "data_type_dim": "Categorical (user-level)",
+        "target_role": "Descriptive subgroup analysis only (excluded from training/ranking)",
+        "measurement_scope": "user_level_descriptive_labels",
+        "file_wide_stats": {"labeled_users_by_group": counts, "total_labeled_users": total_labeled},
+        "coverage_pct": {
+            "raw": None,
+            "train": {"catalog": "train_users", "catalog_users": train_users, "labeled_users_file_total": total_labeled},
+            "trainval": {"catalog": "trainval_users", "catalog_users": trainval_users, "labeled_users_file_total": total_labeled},
+        },
+        "missingness": {"raw": None, "train": None, "trainval": None},
     }
 
 
@@ -497,6 +569,8 @@ def build_feature_inventory(
     lfm_splits_dir: Path | None = None,
     lfm_acoustic_tsv: Path | None = None,
     lfm_events_csv: Path | None = None,
+    lfm_beyms_csv: Path | None = None,
+    lfm_ms_csv: Path | None = None,
     lfm_raw_parquet: Path | None = None,
     yambda_splits_dir: Path | None = None,
     yambda_raw_parquet: Path | None = None,
@@ -576,6 +650,15 @@ def build_feature_inventory(
                     expected_columns=LFM_ACOUSTIC_FEATURES,
                 )
             )
+        if lfm_beyms_csv is not None or lfm_ms_csv is not None:
+            rows.append(
+                _scan_lfm_user_subgroup_files(
+                    lfm_beyms_csv,
+                    lfm_ms_csv,
+                    train_cat["unique_users"],
+                    trainval_cat["unique_users"],
+                )
+            )
 
     if yambda_splits_dir is not None:
         datasets_included.append("yambda")
@@ -613,6 +696,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--lfm-splits-dir", type=Path)
     parser.add_argument("--lfm-acoustic-tsv", type=Path)
     parser.add_argument("--lfm-events-csv", type=Path)
+    parser.add_argument("--lfm-beyms-csv", type=Path)
+    parser.add_argument("--lfm-ms-csv", type=Path)
     parser.add_argument("--lfm-raw-parquet", type=Path)
     parser.add_argument("--yambda-splits-dir", type=Path)
     parser.add_argument("--yambda-raw-parquet", type=Path)
@@ -628,6 +713,8 @@ def main(argv: list[str] | None = None) -> int:
         lfm_splits_dir=args.lfm_splits_dir,
         lfm_acoustic_tsv=args.lfm_acoustic_tsv,
         lfm_events_csv=args.lfm_events_csv,
+        lfm_beyms_csv=args.lfm_beyms_csv,
+        lfm_ms_csv=args.lfm_ms_csv,
         lfm_raw_parquet=args.lfm_raw_parquet,
         yambda_splits_dir=args.yambda_splits_dir,
         yambda_raw_parquet=args.yambda_raw_parquet,

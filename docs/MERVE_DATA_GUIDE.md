@@ -64,13 +64,16 @@ python -m src.feature_inventory `
   --lfm-splits-dir "<YEREL_SPLITS_V2_KLASORU>" `
   --lfm-acoustic-tsv "<YEREL_LFM_KLASORU>\creation\acoustic_features_lfm_id.tsv" `
   --lfm-events-csv "<YEREL_LFM_KLASORU>\dataset\events.csv" `
+  --lfm-beyms-csv "<YEREL_LFM_KLASORU>\dataset\beyms.csv" `
+  --lfm-ms-csv "<YEREL_LFM_KLASORU>\dataset\ms.csv" `
   --yambda-splits-dir "<YEREL_SPLITS_V2_KLASORU>" `
   --output-json docs/reports/dataset_feature_inventory.json
 ```
 
 > **Notlar:**
 > - `--output-json` varsayılan olarak `"x"` modunda çalışır (mevcut dosyanın üzerine yazmaz); bilerek yenilemek için `--overwrite` eklenebilir.
-> - İstersen ham katalog kapsama oranı için opsiyonel `--m4a-raw-parquet`, `--lfm-raw-parquet`, `--yambda-raw-parquet` argümanlarını da ekleyebilirsin.
+> - **Ham katalog (`raw`) kapsamı:** `--m4a-raw-parquet`, `--lfm-raw-parquet`, `--yambda-raw-parquet` verilmediğinde `coverage_pct.raw` alanı yapay olarak `%100` gösterilmez, `null` bırakılır (dosya geneli sayılar ayrıca `file_wide_stats` altında raporlanır). Ham etkileşim Parquet'leri mevcutsa bu 3 argüman eklenerek gerçek ham katalog kapsamı da ölçülebilir.
+> - **`LFM-BeyMS` `events.csv` kapsamı:** Envanter JSON'unda `measurement_scope: "full_file_metadata_availability"` olarak etiketlenir; eğitim sırasında sıkı fit-only olay kota eşlemesi `src/data_loader.py::load_artist_map` tarafından uygulanır. LFM tür etiketleri (%15.43 kapsam nedeniyle RQ3 dışı) envanter kapsamı dışındadır; `beyms.csv` / `ms.csv` yalnızca tanımlayıcı kullanıcı alt grup dosyalarıdır.
 > - Script akış tabanlıdır (Parquet batch + satır-satır `.tsv.bz2`/`.csv` taraması); yoğun matris oluşturmaz.
 
 ---
