@@ -76,7 +76,7 @@ python -m src.run_experiment \
 
 ## 3. Çıktıları Repoya Nasıl Göndereceksin?
 
-`.gitignore` içinde `runs/` bilinçli olarak yoksayıldığı için, her veri seti tamamlandığında **yalnızca hafif özet JSON ve Markdown dosyalarını** `docs/reports/runs/<dataset>/` altına kopyalayıp **`merve/runs-v03`** dalından push et (veya proje liderine ilet):
+`.gitignore` içinde `runs/` bilinçli olarak yoksayıldığı için, her veri seti tamamlandığında **yalnızca hafif özet JSON ve Markdown dosyalarını** `docs/reports/t011_summaries/<dataset>/` altına kopyalayıp **`merve/runs-v03`** dalından push et (veya proje liderine ilet):
 
 - **Gönderilecekler (hafif JSON/MD):**
   - `val_selected_params.json`
@@ -87,8 +87,8 @@ python -m src.run_experiment \
 
 ```bash
 git checkout -b merve/runs-v03
-# Yalnızca hafif JSON/MD çıktılarını docs/reports/runs/<dataset>/ altına kopyala
-git add docs/reports/runs/
+# Yalnızca hafif JSON/MD çıktılarını docs/reports/t011_summaries/<dataset>/ altına kopyala
+git add docs/reports/t011_summaries/
 git commit -m "[merve] runs: T-011 <dataset> 5-seed deney ozet ciktilari"
 git push -u origin merve/runs-v03
 ```
