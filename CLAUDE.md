@@ -53,7 +53,7 @@ git log --oneline -n 15
 - **Phase P2 IEEE Raporu (`T-012`) — Taslak, Atıf ve LaTeX Düzeltmeleri Tamamlandı (`in-progress`):**
   - `report/v03_IEEE_REPORT_DRAFT.tex`, `report/v03_REVISION_LOG.md`, `report/EQUATION_AND_CITATION_AUDIT.md`: `TABLE III` ve `SPEC.md` §6.3–§6.4 verileri `docs/reports/` içinde hazır; `[PENDING_RUN]` ve `[STUDENT_INTERPRETATION_PENDING]` alanları `T-011` koşu çıktılarını bekliyor.
 - **Testler:** `tests/` altında **75** birim ve sentetik E2E testi (`75 passed, 3 warnings`).
-- **Sıradaki Adım:** Merve'nin `docs/MERVE_T011_RUN_GUIDE.md` rehberiyle `T-011` 5-seed koşularını çalıştırıp hafif özetleri `docs/reports/runs/<dataset>/` (`merve/runs-v03`) altına göndermesi → ardından `T-012` IEEE rapor tablolarının doldurulması.
+- **Sıradaki Adım:** Merve'nin `docs/MERVE_T011_RUN_GUIDE.md` rehberiyle `T-011` 5-seed koşularını çalıştırıp hafif özetleri `docs/reports/t011_summaries/<dataset>/` (`merve/runs-v03`) altına göndermesi → ardından `T-012` IEEE rapor tablolarının doldurulması.
 
 ## 5. Ekip Arkadaşlarının Claude Code Çalışma Akışı
 - Her zaman güncel `origin/main` üzerinden temiz bir feature branch aç: `claude/<gorev-adi>`. `main` üzerine doğrudan çalışma veya `force push` yapma.
