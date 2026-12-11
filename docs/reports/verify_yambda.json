@@ -1,0 +1,125 @@
+{
+  "dataset": "yambda",
+  "partitions": {
+    "train": {
+      "total_events": 32707993,
+      "users": 9230,
+      "items": 294637,
+      "unique_pairs": 9763191,
+      "repeat_events": 22944802,
+      "min_events_per_user": 5,
+      "min_events_per_item": 5,
+      "chronological_inversions": 0,
+      "density": 0.0035900690417848247,
+      "sparsity": 0.9964099309582152
+    },
+    "val": {
+      "total_events": 3567614,
+      "users": 9182,
+      "items": 206258,
+      "unique_pairs": 2113482,
+      "repeat_events": 1454132,
+      "min_events_per_user": 1,
+      "min_events_per_item": 1,
+      "chronological_inversions": 0,
+      "density": 0.0011159647139375316,
+      "sparsity": 0.9988840352860625
+    },
+    "test": {
+      "total_events": 8754016,
+      "users": 9211,
+      "items": 239681,
+      "unique_pairs": 4093592,
+      "repeat_events": 4660424,
+      "min_events_per_user": 1,
+      "min_events_per_item": 1,
+      "chronological_inversions": 0,
+      "density": 0.001854232397741095,
+      "sparsity": 0.9981457676022589
+    },
+    "trainval": {
+      "total_events": 36385671,
+      "users": 9232,
+      "items": 311822,
+      "unique_pairs": 10510120,
+      "repeat_events": 25875551,
+      "min_events_per_user": 5,
+      "min_events_per_item": 5,
+      "chronological_inversions": 0,
+      "density": 0.0036509436176020388,
+      "sparsity": 0.996349056382398
+    },
+    "test_final": {
+      "total_events": 8847758,
+      "users": 9211,
+      "items": 252088,
+      "unique_pairs": 4138634,
+      "repeat_events": 4709124,
+      "min_events_per_user": 1,
+      "min_events_per_item": 1,
+      "chronological_inversions": 0,
+      "density": 0.001782370831304191,
+      "sparsity": 0.9982176291686958
+    }
+  },
+  "errors": [],
+  "warnings": [
+    "source_row_id absent; event identity and stable ordering of timestamp ties cannot be verified. make_splits_v2.py writes no event_id."
+  ],
+  "event_check": {
+    "source_row_id_missing_in": [
+      "train",
+      "val",
+      "test",
+      "trainval",
+      "test_final"
+    ],
+    "source_id_check_completed": false,
+    "raw_multiset_check_completed": false
+  },
+  "warm_start": {
+    "val": {
+      "fit": "train",
+      "cold_users": 0,
+      "cold_items": 0
+    },
+    "test": {
+      "fit": "train",
+      "cold_users": 0,
+      "cold_items": 0
+    },
+    "test_final": {
+      "fit": "trainval",
+      "cold_users": 0,
+      "cold_items": 0
+    }
+  },
+  "boundaries": {
+    "train_to_val": {
+      "shared_users": 9182,
+      "ties": 1634,
+      "inversions": 0
+    },
+    "val_to_test": {
+      "shared_users": 9174,
+      "ties": 1533,
+      "inversions": 0
+    },
+    "train_to_test": {
+      "shared_users": 9211,
+      "ties": 11,
+      "inversions": 0
+    },
+    "trainval_to_test_final": {
+      "shared_users": 9211,
+      "ties": 1546,
+      "inversions": 0
+    }
+  },
+  "refilter": {
+    "train_plus_val_events": 36275607,
+    "trainval_extra_events": 110064,
+    "test_final_extra_events": 93742
+  },
+  "passed": true
+}
