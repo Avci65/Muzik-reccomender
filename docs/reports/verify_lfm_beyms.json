@@ -1,0 +1,177 @@
+{
+  "dataset": "lfm_beyms",
+  "partitions": {
+    "train": {
+      "total_events": 11027732,
+      "users": 4148,
+      "items": 368576,
+      "unique_pairs": 3386885,
+      "repeat_events": 7640847,
+      "min_events_per_user": 8,
+      "min_events_per_item": 5,
+      "chronological_inversions": 0,
+      "density": 0.0022153107268016873,
+      "sparsity": 0.9977846892731983
+    },
+    "val": {
+      "total_events": 1129711,
+      "users": 4144,
+      "items": 220534,
+      "unique_pairs": 623059,
+      "repeat_events": 506652,
+      "min_events_per_user": 1,
+      "min_events_per_item": 1,
+      "chronological_inversions": 0,
+      "density": 0.0006817636976138613,
+      "sparsity": 0.9993182363023861
+    },
+    "test": {
+      "total_events": 2706398,
+      "users": 4146,
+      "items": 281227,
+      "unique_pairs": 1245219,
+      "repeat_events": 1461179,
+      "min_events_per_user": 1,
+      "min_events_per_item": 1,
+      "chronological_inversions": 0,
+      "density": 0.0010679709188580204,
+      "sparsity": 0.998932029081142
+    },
+    "trainval": {
+      "total_events": 12316779,
+      "users": 4148,
+      "items": 393374,
+      "unique_pairs": 3698454,
+      "repeat_events": 8618325,
+      "min_events_per_user": 8,
+      "min_events_per_item": 5,
+      "chronological_inversions": 0,
+      "density": 0.0022666048924935285,
+      "sparsity": 0.9977333951075065
+    },
+    "test_final": {
+      "total_events": 2786237,
+      "users": 4147,
+      "items": 298004,
+      "unique_pairs": 1275423,
+      "repeat_events": 1510814,
+      "min_events_per_user": 1,
+      "min_events_per_item": 1,
+      "chronological_inversions": 0,
+      "density": 0.0010320437677580304,
+      "sparsity": 0.998967956232242
+    }
+  },
+  "errors": [],
+  "warnings": [
+    "source_row_id absent; event identity and stable ordering of timestamp ties cannot be verified. make_splits_v2.py writes no event_id."
+  ],
+  "event_check": {
+    "source_row_id_missing_in": [
+      "train",
+      "val",
+      "test",
+      "trainval",
+      "test_final"
+    ],
+    "source_id_check_completed": false,
+    "raw_multiset_check_completed": false
+  },
+  "warm_start": {
+    "val": {
+      "fit": "train",
+      "cold_users": 0,
+      "cold_items": 0
+    },
+    "test": {
+      "fit": "train",
+      "cold_users": 0,
+      "cold_items": 0
+    },
+    "test_final": {
+      "fit": "trainval",
+      "cold_users": 0,
+      "cold_items": 0
+    }
+  },
+  "boundaries": {
+    "train_to_val": {
+      "shared_users": 4144,
+      "ties": 0,
+      "inversions": 0
+    },
+    "val_to_test": {
+      "shared_users": 4142,
+      "ties": 0,
+      "inversions": 0
+    },
+    "train_to_test": {
+      "shared_users": 4146,
+      "ties": 0,
+      "inversions": 0
+    },
+    "trainval_to_test_final": {
+      "shared_users": 4147,
+      "ties": 0,
+      "inversions": 0
+    }
+  },
+  "refilter": {
+    "train_plus_val_events": 12157443,
+    "trainval_extra_events": 159336,
+    "test_final_extra_events": 79839
+  },
+  "lfm_acoustic": {
+    "train": {
+      "file_exists": true,
+      "schema_valid": true,
+      "total_rows": 3471884,
+      "unique_track_ids": 3471884,
+      "duplicate_track_ids": 0,
+      "duplicate_rows": 0,
+      "missing_track_id_rows": 0,
+      "rows_with_any_non_finite": 3595,
+      "items_with_any_non_finite": 3595,
+      "rows_failing_missing_ratio_cutoff": 400,
+      "items_with_failing_feature_rows": 400,
+      "items_failing_missing_ratio_cutoff": 400,
+      "coverage": {
+        "active_items": 368576,
+        "matched_items": 368576,
+        "unmatched_items": 0,
+        "usable_items": 368563,
+        "matched_but_unusable_items": 13,
+        "missing_or_unusable_items": 13,
+        "usable_coverage": 0.9999647291196389,
+        "items_with_any_non_finite": 160,
+        "rows_with_any_non_finite": 160
+      }
+    },
+    "trainval": {
+      "file_exists": true,
+      "schema_valid": true,
+      "total_rows": 3471884,
+      "unique_track_ids": 3471884,
+      "duplicate_track_ids": 0,
+      "duplicate_rows": 0,
+      "missing_track_id_rows": 0,
+      "rows_with_any_non_finite": 3595,
+      "items_with_any_non_finite": 3595,
+      "rows_failing_missing_ratio_cutoff": 400,
+      "items_with_failing_feature_rows": 400,
+      "items_failing_missing_ratio_cutoff": 400,
+      "coverage": {
+        "active_items": 393374,
+        "matched_items": 393374,
+        "unmatched_items": 0,
+        "usable_items": 393356,
+        "matched_but_unusable_items": 18,
+        "missing_or_unusable_items": 18,
+        "usable_coverage": 0.9999542420190455,
+        "items_with_any_non_finite": 181,
+        "rows_with_any_non_finite": 181
+      }
+    }
+  },
+  "passed": true
+}

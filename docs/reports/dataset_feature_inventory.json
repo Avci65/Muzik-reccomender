@@ -1,0 +1,695 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-11T18:40:07Z",
+  "table_iii_columns": [
+    "dataset",
+    "feature_group",
+    "data_type_dim",
+    "coverage_pct",
+    "missingness",
+    "target_role"
+  ],
+  "datasets_included": [
+    "music4all_onion",
+    "lfm_beyms",
+    "yambda"
+  ],
+  "rows": [
+    {
+      "dataset": "music4all_onion",
+      "feature_group": "user_id, item_id, timestamp",
+      "file_name": "train_music4all_onion.parquet / trainval_music4all_onion.parquet",
+      "n_features": 3,
+      "sample_columns": [
+        "user_id",
+        "item_id",
+        "timestamp"
+      ],
+      "data_type_dim": "int64, dictionary<values=string, indices=int32, ordered=0>, int64",
+      "target_role": "Core splits (RQ1--RQ4)",
+      "coverage_pct": {
+        "raw": null,
+        "train": {
+          "catalog": "train",
+          "catalog_items": 55870,
+          "present_items": 55870,
+          "usable_items": 55870,
+          "present_coverage_pct": 100.0,
+          "usable_coverage_pct": 100.0,
+          "missing_items": 0,
+          "missing_pct": 0.0
+        },
+        "trainval": {
+          "catalog": "trainval",
+          "catalog_items": 56387,
+          "present_items": 56387,
+          "usable_items": 56387,
+          "present_coverage_pct": 100.0,
+          "usable_coverage_pct": 100.0,
+          "missing_items": 0,
+          "missing_pct": 0.0
+        }
+      },
+      "missingness": {
+        "raw": null,
+        "train": {
+          "total_rows": 182235112,
+          "unique_users": 116322,
+          "unique_items": 55870,
+          "null_counts": {
+            "user_id": 0,
+            "item_id": 0,
+            "timestamp": 0
+          },
+          "null_cell_rate_pct": 0.0
+        },
+        "trainval": {
+          "total_rows": 202427348,
+          "unique_users": 116322,
+          "unique_items": 56387,
+          "null_counts": {
+            "user_id": 0,
+            "item_id": 0,
+            "timestamp": 0
+          },
+          "null_cell_rate_pct": 0.0
+        }
+      }
+    },
+    {
+      "dataset": "music4all_onion",
+      "feature_group": "id_musicnn",
+      "file_name": "id_musicnn.tsv.bz2",
+      "id_column": "id",
+      "n_features": 50,
+      "sample_columns": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14"
+      ],
+      "data_type_dim": "Dense float (50d)",
+      "target_role": "Dense content block (RQ3)",
+      "raw_catalog_source": "not_provided",
+      "file_wide_stats": {
+        "total_rows": 109268,
+        "unique_items": 109268,
+        "usable_items": 109268,
+        "duplicate_item_rows": 0,
+        "rows_with_any_missing": 0,
+        "rows_with_any_missing_pct": 0.0,
+        "rows_unusable": 0,
+        "rows_unusable_pct": 0.0,
+        "null_cell_rate_pct": 0.0
+      },
+      "coverage_pct": {
+        "raw": null,
+        "train": {
+          "catalog": "train",
+          "catalog_items": 55870,
+          "present_items": 55869,
+          "usable_items": 55869,
+          "present_coverage_pct": 99.99821,
+          "usable_coverage_pct": 99.99821,
+          "missing_items": 1,
+          "missing_pct": 0.00179,
+          "missing_or_unusable_items": 1,
+          "missing_or_unusable_pct": 0.00179
+        },
+        "trainval": {
+          "catalog": "trainval",
+          "catalog_items": 56387,
+          "present_items": 56386,
+          "usable_items": 56386,
+          "present_coverage_pct": 99.998227,
+          "usable_coverage_pct": 99.998227,
+          "missing_items": 1,
+          "missing_pct": 0.001773,
+          "missing_or_unusable_items": 1,
+          "missing_or_unusable_pct": 0.001773
+        }
+      },
+      "missingness": {
+        "raw": null,
+        "train": {
+          "missing_catalog_items": 1,
+          "missing_catalog_pct": 0.00179,
+          "rows_with_any_missing": 0,
+          "rows_unusable": 0
+        },
+        "trainval": {
+          "missing_catalog_items": 1,
+          "missing_catalog_pct": 0.001773,
+          "rows_with_any_missing": 0,
+          "rows_unusable": 0
+        }
+      }
+    },
+    {
+      "dataset": "music4all_onion",
+      "feature_group": "id_mfcc_stats",
+      "file_name": "id_mfcc_stats.tsv.bz2",
+      "id_column": "id",
+      "n_features": 104,
+      "sample_columns": [
+        "MFCC000",
+        "MFCC001",
+        "MFCC002",
+        "MFCC003",
+        "MFCC004",
+        "MFCC005",
+        "MFCC006",
+        "MFCC007",
+        "MFCC008",
+        "MFCC009",
+        "MFCC010",
+        "MFCC011",
+        "MFCC012",
+        "cov_0_0",
+        "cov_0_1"
+      ],
+      "data_type_dim": "Dense float (104d)",
+      "target_role": "Dense content block (RQ3)",
+      "raw_catalog_source": "not_provided",
+      "file_wide_stats": {
+        "total_rows": 109269,
+        "unique_items": 109269,
+        "usable_items": 109269,
+        "duplicate_item_rows": 0,
+        "rows_with_any_missing": 0,
+        "rows_with_any_missing_pct": 0.0,
+        "rows_unusable": 0,
+        "rows_unusable_pct": 0.0,
+        "null_cell_rate_pct": 0.0
+      },
+      "coverage_pct": {
+        "raw": null,
+        "train": {
+          "catalog": "train",
+          "catalog_items": 55870,
+          "present_items": 55870,
+          "usable_items": 55870,
+          "present_coverage_pct": 100.0,
+          "usable_coverage_pct": 100.0,
+          "missing_items": 0,
+          "missing_pct": 0.0,
+          "missing_or_unusable_items": 0,
+          "missing_or_unusable_pct": 0.0
+        },
+        "trainval": {
+          "catalog": "trainval",
+          "catalog_items": 56387,
+          "present_items": 56387,
+          "usable_items": 56387,
+          "present_coverage_pct": 100.0,
+          "usable_coverage_pct": 100.0,
+          "missing_items": 0,
+          "missing_pct": 0.0,
+          "missing_or_unusable_items": 0,
+          "missing_or_unusable_pct": 0.0
+        }
+      },
+      "missingness": {
+        "raw": null,
+        "train": {
+          "missing_catalog_items": 0,
+          "missing_catalog_pct": 0.0,
+          "rows_with_any_missing": 0,
+          "rows_unusable": 0
+        },
+        "trainval": {
+          "missing_catalog_items": 0,
+          "missing_catalog_pct": 0.0,
+          "rows_with_any_missing": 0,
+          "rows_unusable": 0
+        }
+      }
+    },
+    {
+      "dataset": "music4all_onion",
+      "feature_group": "id_genres_tf-idf",
+      "file_name": "id_genres_tf-idf.tsv.bz2",
+      "id_column": "id",
+      "n_features": 685,
+      "sample_columns": [
+        "new weird america",
+        "flamenco",
+        "gospel",
+        "folk",
+        "breakbeat",
+        "jazz trumpet",
+        "funeral doom",
+        "underground hip hop",
+        "jazz metal",
+        "british folk",
+        "celtic metal",
+        "polish black metal",
+        "baroque",
+        "singer-songwriter",
+        "progressive post-hardcore"
+      ],
+      "data_type_dim": "Sparse TF-IDF (685d)",
+      "target_role": "Sparse content (RQ3), KB genres",
+      "raw_catalog_source": "not_provided",
+      "file_wide_stats": {
+        "total_rows": 109269,
+        "unique_items": 109269,
+        "usable_items": 109242,
+        "duplicate_item_rows": 0,
+        "rows_with_any_missing": 0,
+        "rows_with_any_missing_pct": 0.0,
+        "rows_unusable": 27,
+        "rows_unusable_pct": 0.02471,
+        "null_cell_rate_pct": 0.0
+      },
+      "coverage_pct": {
+        "raw": null,
+        "train": {
+          "catalog": "train",
+          "catalog_items": 55870,
+          "present_items": 55870,
+          "usable_items": 55856,
+          "present_coverage_pct": 100.0,
+          "usable_coverage_pct": 99.974942,
+          "missing_items": 0,
+          "missing_pct": 0.0,
+          "missing_or_unusable_items": 14,
+          "missing_or_unusable_pct": 0.025058
+        },
+        "trainval": {
+          "catalog": "trainval",
+          "catalog_items": 56387,
+          "present_items": 56387,
+          "usable_items": 56373,
+          "present_coverage_pct": 100.0,
+          "usable_coverage_pct": 99.975172,
+          "missing_items": 0,
+          "missing_pct": 0.0,
+          "missing_or_unusable_items": 14,
+          "missing_or_unusable_pct": 0.024828
+        }
+      },
+      "missingness": {
+        "raw": null,
+        "train": {
+          "missing_catalog_items": 0,
+          "missing_catalog_pct": 0.0,
+          "rows_with_any_missing": 0,
+          "rows_unusable": 14
+        },
+        "trainval": {
+          "missing_catalog_items": 0,
+          "missing_catalog_pct": 0.0,
+          "rows_with_any_missing": 0,
+          "rows_unusable": 14
+        }
+      }
+    },
+    {
+      "dataset": "music4all_onion",
+      "feature_group": "id_tags_tf-idf (excluded RQ3)",
+      "file_name": "id_tags_tf-idf.tsv.bz2",
+      "id_column": "id",
+      "n_features": 178108,
+      "sample_columns": [
+        "good old johnny cash",
+        "define the great line",
+        "in reverie",
+        "purposely ruined and great",
+        "kew gardens",
+        "new pop of 2013",
+        "pledis entertainment",
+        "badass jammers",
+        "partially good",
+        "ancient happiness",
+        "annees univ",
+        "longest song ever",
+        "i know you feel it",
+        "technodelic",
+        "back when indie was indie"
+      ],
+      "data_type_dim": "Sparse TF-IDF (178108d)",
+      "target_role": "Excluded RQ3; optional KB tags",
+      "raw_catalog_source": "not_provided",
+      "file_wide_stats": {
+        "total_rows": 88092,
+        "unique_items": 88092,
+        "usable_items": 88092,
+        "duplicate_item_rows": 0,
+        "rows_with_any_missing": 0,
+        "rows_with_any_missing_pct": 0.0,
+        "rows_unusable": 0,
+        "rows_unusable_pct": 0.0,
+        "null_cell_rate_pct": 0.0
+      },
+      "coverage_pct": {
+        "raw": null,
+        "train": {
+          "catalog": "train",
+          "catalog_items": 55870,
+          "present_items": 45409,
+          "usable_items": 45409,
+          "present_coverage_pct": 81.276177,
+          "usable_coverage_pct": 81.276177,
+          "missing_items": 10461,
+          "missing_pct": 18.723823,
+          "missing_or_unusable_items": 10461,
+          "missing_or_unusable_pct": 18.723823
+        },
+        "trainval": {
+          "catalog": "trainval",
+          "catalog_items": 56387,
+          "present_items": 45548,
+          "usable_items": 45548,
+          "present_coverage_pct": 80.777484,
+          "usable_coverage_pct": 80.777484,
+          "missing_items": 10839,
+          "missing_pct": 19.222516,
+          "missing_or_unusable_items": 10839,
+          "missing_or_unusable_pct": 19.222516
+        }
+      },
+      "missingness": {
+        "raw": null,
+        "train": {
+          "missing_catalog_items": 10461,
+          "missing_catalog_pct": 18.723823,
+          "rows_with_any_missing": 0,
+          "rows_unusable": 0
+        },
+        "trainval": {
+          "missing_catalog_items": 10839,
+          "missing_catalog_pct": 19.222516,
+          "rows_with_any_missing": 0,
+          "rows_unusable": 0
+        }
+      }
+    },
+    {
+      "dataset": "lfm_beyms",
+      "feature_group": "user_id, item_id, timestamp",
+      "file_name": "train_lfm_beyms.parquet / trainval_lfm_beyms.parquet",
+      "n_features": 3,
+      "sample_columns": [
+        "user_id",
+        "item_id",
+        "timestamp"
+      ],
+      "data_type_dim": "int64, int64, int64",
+      "target_role": "Core splits (RQ1--RQ4)",
+      "coverage_pct": {
+        "raw": null,
+        "train": {
+          "catalog": "train",
+          "catalog_items": 368576,
+          "present_items": 368576,
+          "usable_items": 368576,
+          "present_coverage_pct": 100.0,
+          "usable_coverage_pct": 100.0,
+          "missing_items": 0,
+          "missing_pct": 0.0
+        },
+        "trainval": {
+          "catalog": "trainval",
+          "catalog_items": 393374,
+          "present_items": 393374,
+          "usable_items": 393374,
+          "present_coverage_pct": 100.0,
+          "usable_coverage_pct": 100.0,
+          "missing_items": 0,
+          "missing_pct": 0.0
+        }
+      },
+      "missingness": {
+        "raw": null,
+        "train": {
+          "total_rows": 11027732,
+          "unique_users": 4148,
+          "unique_items": 368576,
+          "null_counts": {
+            "user_id": 0,
+            "item_id": 0,
+            "timestamp": 0
+          },
+          "null_cell_rate_pct": 0.0
+        },
+        "trainval": {
+          "total_rows": 12316779,
+          "unique_users": 4148,
+          "unique_items": 393374,
+          "null_counts": {
+            "user_id": 0,
+            "item_id": 0,
+            "timestamp": 0
+          },
+          "null_cell_rate_pct": 0.0
+        }
+      }
+    },
+    {
+      "dataset": "lfm_beyms",
+      "feature_group": "events.csv (track_id->artist_id)",
+      "file_name": "events.csv",
+      "id_column": "track_id",
+      "n_features": 1,
+      "sample_columns": [
+        "artist_id"
+      ],
+      "data_type_dim": "int64",
+      "target_role": "Fit-only tau_u, H_u (RQ2), KB",
+      "measurement_scope": "full_file_metadata_availability (runtime fit-event quota enforced by src/data_loader.py::load_artist_map)",
+      "raw_catalog_source": "not_provided",
+      "file_wide_stats": {
+        "total_rows": 16687363,
+        "unique_items": 1084922,
+        "usable_items": 1084922,
+        "missing_artist_rows": 0,
+        "missing_artist_rows_pct": 0.0
+      },
+      "coverage_pct": {
+        "raw": null,
+        "train": {
+          "catalog": "train",
+          "catalog_items": 368576,
+          "present_items": 368576,
+          "usable_items": 368576,
+          "present_coverage_pct": 100.0,
+          "usable_coverage_pct": 100.0,
+          "missing_items": 0,
+          "missing_pct": 0.0,
+          "missing_or_unusable_items": 0,
+          "missing_or_unusable_pct": 0.0
+        },
+        "trainval": {
+          "catalog": "trainval",
+          "catalog_items": 393374,
+          "present_items": 393374,
+          "usable_items": 393374,
+          "present_coverage_pct": 100.0,
+          "usable_coverage_pct": 100.0,
+          "missing_items": 0,
+          "missing_pct": 0.0,
+          "missing_or_unusable_items": 0,
+          "missing_or_unusable_pct": 0.0
+        }
+      },
+      "missingness": {
+        "raw": null,
+        "train": {
+          "missing_catalog_items": 0,
+          "missing_catalog_pct": 0.0
+        },
+        "trainval": {
+          "missing_catalog_items": 0,
+          "missing_catalog_pct": 0.0
+        }
+      }
+    },
+    {
+      "dataset": "lfm_beyms",
+      "feature_group": "acoustic_features_lfm_id.tsv (11)",
+      "file_name": "acoustic_features_lfm_id.tsv",
+      "id_column": "track_id",
+      "n_features": 11,
+      "sample_columns": [
+        "danceability",
+        "energy",
+        "key",
+        "loudness",
+        "mode",
+        "speechiness",
+        "acousticness",
+        "instrumentalness",
+        "liveness",
+        "valence",
+        "tempo"
+      ],
+      "data_type_dim": "Dense float (11d)",
+      "target_role": "Dense content (RQ3), KB mood/tempo",
+      "raw_catalog_source": "not_provided",
+      "file_wide_stats": {
+        "total_rows": 3471884,
+        "unique_items": 3471884,
+        "usable_items": 3471484,
+        "duplicate_item_rows": 0,
+        "rows_with_any_missing": 3595,
+        "rows_with_any_missing_pct": 0.103546,
+        "rows_unusable": 400,
+        "rows_unusable_pct": 0.011521,
+        "null_cell_rate_pct": 0.030057
+      },
+      "coverage_pct": {
+        "raw": null,
+        "train": {
+          "catalog": "train",
+          "catalog_items": 368576,
+          "present_items": 368576,
+          "usable_items": 368563,
+          "present_coverage_pct": 100.0,
+          "usable_coverage_pct": 99.996473,
+          "missing_items": 0,
+          "missing_pct": 0.0,
+          "missing_or_unusable_items": 13,
+          "missing_or_unusable_pct": 0.003527
+        },
+        "trainval": {
+          "catalog": "trainval",
+          "catalog_items": 393374,
+          "present_items": 393374,
+          "usable_items": 393356,
+          "present_coverage_pct": 100.0,
+          "usable_coverage_pct": 99.995424,
+          "missing_items": 0,
+          "missing_pct": 0.0,
+          "missing_or_unusable_items": 18,
+          "missing_or_unusable_pct": 0.004576
+        }
+      },
+      "missingness": {
+        "raw": null,
+        "train": {
+          "missing_catalog_items": 0,
+          "missing_catalog_pct": 0.0,
+          "rows_with_any_missing": 160,
+          "rows_unusable": 13
+        },
+        "trainval": {
+          "missing_catalog_items": 0,
+          "missing_catalog_pct": 0.0,
+          "rows_with_any_missing": 181,
+          "rows_unusable": 18
+        }
+      }
+    },
+    {
+      "dataset": "lfm_beyms",
+      "feature_group": "beyms.csv / ms.csv (descriptive user labels)",
+      "file_name": "beyms.csv, ms.csv",
+      "n_features": 1,
+      "sample_columns": [
+        "beyms",
+        "ms"
+      ],
+      "data_type_dim": "Categorical (user-level)",
+      "target_role": "Descriptive subgroup analysis only (excluded from training/ranking)",
+      "measurement_scope": "user_level_descriptive_labels",
+      "file_wide_stats": {
+        "labeled_users_by_group": {
+          "beyms": 2074,
+          "ms": 2074
+        },
+        "total_labeled_users": 4148
+      },
+      "coverage_pct": {
+        "raw": null,
+        "train": {
+          "catalog": "train_users",
+          "catalog_users": 4148,
+          "labeled_users_file_total": 4148
+        },
+        "trainval": {
+          "catalog": "trainval_users",
+          "catalog_users": 4148,
+          "labeled_users_file_total": 4148
+        }
+      },
+      "missingness": {
+        "raw": null,
+        "train": null,
+        "trainval": null
+      }
+    },
+    {
+      "dataset": "yambda",
+      "feature_group": "user_id, item_id, timestamp",
+      "file_name": "train_yambda.parquet / trainval_yambda.parquet",
+      "n_features": 3,
+      "sample_columns": [
+        "user_id",
+        "item_id",
+        "timestamp"
+      ],
+      "data_type_dim": "int64, int64, int64",
+      "target_role": "RQ1, RQ4, Universal Taste, Multi-Engine",
+      "coverage_pct": {
+        "raw": null,
+        "train": {
+          "catalog": "train",
+          "catalog_items": 294637,
+          "present_items": 294637,
+          "usable_items": 294637,
+          "present_coverage_pct": 100.0,
+          "usable_coverage_pct": 100.0,
+          "missing_items": 0,
+          "missing_pct": 0.0
+        },
+        "trainval": {
+          "catalog": "trainval",
+          "catalog_items": 311822,
+          "present_items": 311822,
+          "usable_items": 311822,
+          "present_coverage_pct": 100.0,
+          "usable_coverage_pct": 100.0,
+          "missing_items": 0,
+          "missing_pct": 0.0
+        }
+      },
+      "missingness": {
+        "raw": null,
+        "train": {
+          "total_rows": 32707993,
+          "unique_users": 9230,
+          "unique_items": 294637,
+          "null_counts": {
+            "user_id": 0,
+            "item_id": 0,
+            "timestamp": 0
+          },
+          "null_cell_rate_pct": 0.0
+        },
+        "trainval": {
+          "total_rows": 36385671,
+          "unique_users": 9232,
+          "unique_items": 311822,
+          "null_counts": {
+            "user_id": 0,
+            "item_id": 0,
+            "timestamp": 0
+          },
+          "null_cell_rate_pct": 0.0
+        }
+      }
+    }
+  ]
+}

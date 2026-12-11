@@ -1,0 +1,149 @@
+{
+  "dataset": "music4all_onion",
+  "partitions": {
+    "train": {
+      "total_events": 182235112,
+      "users": 116322,
+      "items": 55870,
+      "unique_pairs": 38447714,
+      "repeat_events": 143787398,
+      "min_events_per_user": 5,
+      "min_events_per_item": 5,
+      "chronological_inversions": 0,
+      "density": 0.005916024867517248,
+      "sparsity": 0.9940839751324827,
+      "pre_1971_count": 1,
+      "pre_1971_rows": [
+        {
+          "row_offset": 64781622,
+          "user_id": 20744,
+          "item_id": "hfyWWbpjDcX7vCbx",
+          "timestamp": 3636
+        }
+      ]
+    },
+    "val": {
+      "total_events": 20181258,
+      "users": 113530,
+      "items": 55815,
+      "unique_pairs": 8363140,
+      "repeat_events": 11818118,
+      "min_events_per_user": 1,
+      "min_events_per_item": 1,
+      "chronological_inversions": 0,
+      "density": 0.0013197990154760848,
+      "sparsity": 0.9986802009845239,
+      "pre_1971_count": 0,
+      "pre_1971_rows": []
+    },
+    "test": {
+      "total_events": 50473961,
+      "users": 116322,
+      "items": 55858,
+      "unique_pairs": 16938042,
+      "repeat_events": 33535919,
+      "min_events_per_user": 1,
+      "min_events_per_item": 1,
+      "chronological_inversions": 0,
+      "density": 0.0026068495243734037,
+      "sparsity": 0.9973931504756266,
+      "pre_1971_count": 0,
+      "pre_1971_rows": []
+    },
+    "trainval": {
+      "total_events": 202427348,
+      "users": 116322,
+      "items": 56387,
+      "unique_pairs": 41706397,
+      "repeat_events": 160720951,
+      "min_events_per_user": 5,
+      "min_events_per_item": 5,
+      "chronological_inversions": 0,
+      "density": 0.006358604647475784,
+      "sparsity": 0.9936413953525243,
+      "pre_1971_count": 1,
+      "pre_1971_rows": [
+        {
+          "row_offset": 71969884,
+          "user_id": 20744,
+          "item_id": "hfyWWbpjDcX7vCbx",
+          "timestamp": 3636
+        }
+      ]
+    },
+    "test_final": {
+      "total_events": 50537415,
+      "users": 116322,
+      "items": 56375,
+      "unique_pairs": 16954113,
+      "repeat_events": 33583302,
+      "min_events_per_user": 1,
+      "min_events_per_item": 1,
+      "chronological_inversions": 0,
+      "density": 0.00258539353124485,
+      "sparsity": 0.9974146064687551,
+      "pre_1971_count": 0,
+      "pre_1971_rows": []
+    }
+  },
+  "errors": [],
+  "warnings": [
+    "source_row_id absent; event identity and stable ordering of timestamp ties cannot be verified. make_splits_v2.py writes no event_id."
+  ],
+  "event_check": {
+    "source_row_id_missing_in": [
+      "train",
+      "val",
+      "test",
+      "trainval",
+      "test_final"
+    ],
+    "source_id_check_completed": false,
+    "raw_multiset_check_completed": false
+  },
+  "warm_start": {
+    "val": {
+      "fit": "train",
+      "cold_users": 0,
+      "cold_items": 0
+    },
+    "test": {
+      "fit": "train",
+      "cold_users": 0,
+      "cold_items": 0
+    },
+    "test_final": {
+      "fit": "trainval",
+      "cold_users": 0,
+      "cold_items": 0
+    }
+  },
+  "boundaries": {
+    "train_to_val": {
+      "shared_users": 113530,
+      "ties": 82,
+      "inversions": 0
+    },
+    "val_to_test": {
+      "shared_users": 113530,
+      "ties": 84,
+      "inversions": 0
+    },
+    "train_to_test": {
+      "shared_users": 116322,
+      "ties": 0,
+      "inversions": 0
+    },
+    "trainval_to_test_final": {
+      "shared_users": 116322,
+      "ties": 85,
+      "inversions": 0
+    }
+  },
+  "refilter": {
+    "train_plus_val_events": 202416370,
+    "trainval_extra_events": 10978,
+    "test_final_extra_events": 63454
+  },
+  "passed": true
+}
