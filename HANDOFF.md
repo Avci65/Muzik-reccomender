@@ -271,3 +271,21 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Blockers:** Merve'nin yerel bilgisayarında `docs/MERVE_DATA_GUIDE.md` (`T-014`) adımlarını çalıştırıp 4 hafif JSON dosyasını `docs/reports/` altına iletmesi bekleniyor.
 - **Dependencies:** `src/verify_splits.py`, `src/feature_inventory.py`, `src/data_loader.py` ve `docs/MERVE_DATA_GUIDE.md` tam uyumlu ve hazır.
 - **Next action:** Merve'nin `T-014` çıktıları (`docs/reports/*.json`) geldiğinde `T-011` gerçek 5-seed koşuları ve `T-012` `TABLE III` doldurma aşamasına geç.
+
+---
+
+## Devir #15 — `antigravity` -> `merve` / `codex` / `claude` (`2026-12-11`)
+- **Task:** `T-014` birleştirme (`8f20e26`), `SPEC.md` §6.3–§6.4 kapanışı ve `T-011` gerçek 5-seed koşu rehberi (`docs/MERVE_T011_RUN_GUIDE.md`)
+- **Branch / Commit:** `antigravity/p1-t014-sync-and-t011-guide` (`main` üzerindeki `8f20e26` merge commit'i sonrası belge senkronu)
+- **Completed work:**
+  - `origin/merve/reports-v03` (`7331fe2`) yalnızca 4 hafif JSON (`docs/reports/verify_{music4all_onion,lfm_beyms,yambda}.json`, `dataset_feature_inventory.json`) içerdiği doğrulanıp `codex_cross_checker` (`PASS_WITH_NOTES`) sonrası `main`'e `--no-ff` birleştirildi (`8f20e26`).
+  - `SPEC.md` §6.3 (`3,595` full-file non-finite; `160`/`181` aktif `train`/`trainval`) ve §6.4 (`1` kayıt, `timestamp=3636`, yalnızca `train`/`trainval`) kapatıldı; `TASKS.md` içinde `T-014` `done` yapıldı.
+  - Merve ve ekip ajanlarının güncellemeleri ve sıradaki `T-011` koşularını doğrudan görebilmesi için `docs/MERVE_T011_RUN_GUIDE.md` oluşturuldu (`LFM-BeyMS → Yambda-50M → Music4All-Onion` sırası, tam CLI komutları ve `docs/reports/runs/<dataset>/` gönderim kuralları); `CLAUDE.md` ve `README.md` güncellendi.
+- **Files:** `docs/MERVE_T011_RUN_GUIDE.md`, `SPEC.md`, `TASKS.md`, `CLAUDE.md`, `README.md`, `HANDOFF.md`
+- **Verified results:**
+  - `[bağımsız doğrulama]` `codex_cross_checker` on `origin/merve/reports-v03` (`7331fe2`): **`PASS_WITH_NOTES`** (4/4 geçerli JSON, 3/3 `passed=true`, 0 hata, 10 satır `TABLE III` uyumlu; `source_row_id` yokluğu uyarısı not edildi).
+  - `[bağımsız doğrulama]` `main` (`8f20e26`) tam test paketi: **`75 passed, 3 warnings in 46.35s`**.
+- **Decisions:** `runs/` `.gitignore` içinde olduğu için Merve `T-011` koşularının yalnızca hafif JSON/MD özetlerini (`val_selected_params.json`, `summary_mean_std.json`, `summary_table.md`, `manifest.json`, `metrics.json`) `docs/reports/runs/<dataset>/` altına (`merve/runs-v03`) push edecek; veri seti bazlı kademeli gönderim desteklenir.
+- **Blockers:** Gerçek 5-seed `T-011` koşuları Merve'nin yerel `splits_v2` verileriyle `docs/MERVE_T011_RUN_GUIDE.md` adımlarını çalıştırmasını bekliyor.
+- **Dependencies:** `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`) değiştirilmedi; `docs/reports/` doğrulama ve envanter JSON'ları `main`'de hazır.
+- **Next action:** Merve `docs/MERVE_T011_RUN_GUIDE.md` sırasıyla (`LFM-BeyMS` → `Yambda-50M` → `Music4All-Onion`) `T-011` koşularını başlatıp hafif özetleri `merve/runs-v03` dalına push etsin; ilk veri seti gelince `T-012` IEEE rapor tablolarını doldurmaya geçilecek.
