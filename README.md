@@ -11,7 +11,8 @@
 - [docs/EXPERIMENT_PROTOCOL_v03.md](docs/EXPERIMENT_PROTOCOL_v03.md) — Kilitli v0.3 deney protokolü
 - [docs/P0_REPO_AUDIT_AND_GAP_ANALYSIS.md](docs/P0_REPO_AUDIT_AND_GAP_ANALYSIS.md) — v0.2 → v0.3 boşluk analizi ve repo denetimi
 - [docs/PROFESSOR_FEEDBACK_ACTION_PLAN.md](docs/PROFESSOR_FEEDBACK_ACTION_PLAN.md) — Hoca geri bildirimleri aksiyon planı ve mimari yükseltmeler
-- [docs/MERVE_DATA_GUIDE.md](docs/MERVE_DATA_GUIDE.md) — Merve (`T-014`) için `verify_splits.py` / `feature_inventory.py` komutları ve gönderim rehberi
+- [docs/MERVE_DATA_GUIDE.md](docs/MERVE_DATA_GUIDE.md) — Merve (`T-014`, tamamlandı) için `verify_splits.py` / `feature_inventory.py` komutları
+- [docs/MERVE_T011_RUN_GUIDE.md](docs/MERVE_T011_RUN_GUIDE.md) — Merve için `T-014` güncelleme özeti ve `T-011` gerçek 5-seed deney koşu rehberi (`LFM-BeyMS → Yambda-50M → Music4All-Onion`)
 - [configs/experiment_v03.yaml](configs/experiment_v03.yaml) — Kilitli deney konfigürasyonu (`FROZEN_T006_20261209`)
 - `docs/reports/` — Hafif doğrulama (`verify_*.json`) ve özellik envanteri (`dataset_feature_inventory.json`) çıktı klasörü
 
@@ -24,9 +25,9 @@
 | **P0 (Doğrulama & Metrikler)** | `T-007` – `T-008` | `src/verify_splits.py`, `src/metrics.py`, `src/evaluator.py` + `tests/test_verify_splits.py`, `tests/test_evaluator.py` | `done` (`29` test) |
 | **P1 (Modeller & Baseline'lar)** | `T-009` – `T-010` | `src/models/{als,baselines,taste,content,repeat_discovery}.py` + testler | `done` (`54` test) |
 | **P1 (Taste / KB / Multi-Engine)** | `T-013` | `src/models/taste_extensions.py`, `src/knowledge_base.py`, `src/models/multi_engine.py` + `tests/test_kb_and_multi_engine.py` | `done` (`65` test) |
-| **P1 (Deney Koşucusu)** | `T-011` | `src/data_loader.py`, `src/run_experiment.py` (5-seed, 12-deneme bütçesi, 21-alanlı manifest) + `tests/test_run_experiment.py` | `in-progress` (kod `main`'de, **`71` test** geçti; gerçek veri koşuları Merve'nin `splits_v2` verilerini bekliyor) |
-| **P1 (Yerel Veri Doğrulama & Envanter)** | `T-014` | `src/feature_inventory.py`, `docs/MERVE_DATA_GUIDE.md` → Merve tarafından `docs/reports/` altına 4 hafif JSON üretimi | `todo` (`merve`; `T-011` & `T-012` ön koşulu, **`75` test**) |
-| **P2 (IEEE v0.3 Raporu)** | `T-012` | `report/v03_IEEE_REPORT_DRAFT.tex`, `report/v03_REVISION_LOG.md`, `report/EQUATION_AND_CITATION_AUDIT.md` (11/11 denklem, 10/10 atıf, LaTeX düzeltmeleri) | `in-progress` (`[PENDING_MERVE_*]` & `[PENDING_RUN]` alanları gerçek verileri bekliyor) |
+| **P1 (Deney Koşucusu)** | `T-011` | `src/data_loader.py`, `src/run_experiment.py` + `docs/MERVE_T011_RUN_GUIDE.md` | `in-progress` (kod `main`'de, `75` test; Merve'nin yerel 5-seed koşuları sıradaki adım) |
+| **P1 (Yerel Veri Doğrulama & Envanter)** | `T-014` | `docs/reports/{verify_*.json,dataset_feature_inventory.json}` (`8f20e26`) | `done` (`merve`; 3/3 `passed: true`, §6.3/§6.4 kapandı, `codex_cross_checker: PASS_WITH_NOTES`) |
+| **P2 (IEEE v0.3 Raporu)** | `T-012` | `report/v03_IEEE_REPORT_DRAFT.tex`, `report/v03_REVISION_LOG.md`, `report/EQUATION_AND_CITATION_AUDIT.md` | `in-progress` (`TABLE III` & §6.3–§6.4 verileri hazır; `[PENDING_RUN]` için `T-011` bekleniyor) |
 
 ## Klasör ve Dosya Haritası
 - `configs/` — Kilitli v0.3 deney konfigürasyonu (`experiment_v03.yaml`)
