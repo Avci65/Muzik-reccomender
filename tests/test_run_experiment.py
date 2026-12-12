@@ -574,3 +574,89 @@ def test_m4a_load_artist_map_supports_id_and_artist_header(tmp_path: Path) -> No
     assert artist_ids[loaded.item_id_to_idx["trk_c"]] is None
     assert miss_items == 1
     assert miss_events == 1
+
+
+def test_deterministic_baselines_reused_across_seeds_identically(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Deterministic baselines fit/eval once in final_5seed and reuse identically across seeds."""
+    import src.run_experiment as runner_mod
+
+    splits_dir, artist_csv, acoustic_tsv = _build_synthetic_lfm_fixture(tmp_path)
+    out_dir = tmp_path / "out_det_cache"
+
+    # Run val_tune first without monkeypatching
+    assert runner_main(
+        [
+            "--config", str(CONFIG_PATH),
+            "--dataset", "lfm_beyms",
+            "--splits-dir", str(splits_dir),
+            "--stage", "val_tune",
+            "--rqs", "rq1,rq2,rq4",
+            "--output-dir", str(out_dir),
+            "--max-trials", "1",
+            "--artist-file", str(artist_csv),
+            "--lfm-acoustic-tsv", str(acoustic_tsv),
+        ]
+    ) == 0
+
+    fit_counts = {"pop": 0, "knn": 0, "pf": 0, "rnd": 0, "als": 0}
+    orig_pop_fit = runner_mod.PopularityBaseline.fit
+    orig_knn_fit = runner_mod.SparseItemKNNBaseline.fit
+    orig_pf_fit = runner_mod.PersonalFrequencyBaseline.fit
+    orig_rnd_fit = runner_mod.RandomBaseline.fit
+    orig_als_fit = runner_mod.ImplicitALSModel.fit
+
+    def _wrap(key: str, orig_fn):
+        def _inner(self, *args, **kwargs):
+            fit_counts[key] += 1
+            return orig_fn(self, *args, **kwargs)
+        return _inner
+
+    monkeypatch.setattr(runner_mod.PopularityBaseline, "fit", _wrap("pop", orig_pop_fit))
+    monkeypatch.setattr(runner_mod.SparseItemKNNBaseline, "fit", _wrap("knn", orig_knn_fit))
+    monkeypatch.setattr(runner_mod.PersonalFrequencyBaseline, "fit", _wrap("pf", orig_pf_fit))
+    monkeypatch.setattr(runner_mod.RandomBaseline, "fit", _wrap("rnd", orig_rnd_fit))
+    monkeypatch.setattr(runner_mod.ImplicitALSModel, "fit", _wrap("als", orig_als_fit))
+
+    assert runner_main(
+        [
+            "--config", str(CONFIG_PATH),
+            "--dataset", "lfm_beyms",
+            "--splits-dir", str(splits_dir),
+            "--stage", "final_5seed",
+            "--rqs", "rq1,rq2,rq4",
+            "--output-dir", str(out_dir),
+            "--seeds", "42,123,2026",
+            "--artist-file", str(artist_csv),
+            "--lfm-acoustic-tsv", str(acoustic_tsv),
+        ]
+    ) == 0
+
+    # Deterministic models fit once total; stochastic models fit every seed
+    assert fit_counts["pop"] == 1
+    assert fit_counts["knn"] == 1
+    assert fit_counts["pf"] == 1
+    assert fit_counts["rnd"] == 6   # 3 seeds * (rq1 + rq4)
+    assert fit_counts["als"] == 9   # 3 seeds * (binary + raw + log)
+
+    # All 3 per-seed manifests exist; seeds 123 & 2026 record deterministic reuse
+    runs_root = out_dir / "runs"
+    m42 = json.loads((runs_root / "lfm_beyms_final_rq1_item_knn_seed42" / "manifest.json").read_text(encoding="utf-8"))
+    m123 = json.loads((runs_root / "lfm_beyms_final_rq1_item_knn_seed123" / "manifest.json").read_text(encoding="utf-8"))
+    assert "deterministic_seed_reuse" not in m42
+    assert m123["deterministic_seed_reuse"] is True
+    assert m123["cached_from_seed"] == 42
+
+    summary = json.loads((out_dir / "summary_mean_std.json").read_text(encoding="utf-8"))
+    by_key = {(entry["rq"], entry["model_name"]): entry for entry in summary["results"]}
+    for key in (
+        ("rq1", "item_knn"),
+        ("rq1", "popularity"),
+        ("rq2", "popularity"),
+        ("rq4", "popularity"),
+        ("rq4", "personal_frequency"),
+    ):
+        assert by_key[key]["n_seeds"] == 3
+        assert len(by_key[key]["run_ids"]) == 3
+        assert by_key[key]["std"]["ndcg@10"] == 0.0

@@ -289,3 +289,21 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Blockers:** Gerçek 5-seed `T-011` koşuları Merve'nin yerel `splits_v2` verileriyle `docs/MERVE_T011_RUN_GUIDE.md` adımlarını çalıştırmasını bekliyor.
 - **Dependencies:** `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`) değiştirilmedi; `docs/reports/` doğrulama ve envanter JSON'ları `main`'de hazır.
 - **Next action:** Merve `docs/MERVE_T011_RUN_GUIDE.md` sırasıyla (`LFM-BeyMS` → `Yambda-50M` → `Music4All-Onion`) `T-011` koşularını başlatıp hafif özetleri `merve/runs-v03` dalına push etsin; ilk veri seti gelince `T-012` IEEE rapor tablolarını doldurmaya geçilecek.
+
+---
+
+## Devir #16 — `antigravity` -> `codex` / `merve` (`2026-12-12`)
+- **Task:** `T-011` deterministik baseline 5-seed önbellekleme optimizasyonu (kilitli protokole dokunmadan `ItemKNN`/`Popularity`/`PersonalFrequency` hızlandırması)
+- **Branch / Commit:** `antigravity/p1-deterministic-seed-cache`
+- **Completed work:**
+  - `src/run_experiment.py::run_final_5seed` içinde yalnızca tohumdan bağımsız deterministik baseline'lar (`rq1/popularity`, `rq1/item_knn`, `rq2/popularity`, `rq4/popularity`, `rq4/personal_frequency`) ilk seed'de fit/eval edilip kalan seed'lerde birebir yeniden kullanılacak şekilde önbelleklendi; `PopularityBaseline` fit'i RQ1/RQ2/RQ4 arasında tek seferde paylaşılıyor.
+  - Tüm 5 seed için ayrı `runs/<run_id>/` klasörleri ve 21-alanlı manifestler aynen yazılmaya devam eder; 2.–5. seed manifestlerine `deterministic_seed_reuse: true` ve `cached_from_seed` alanları şeffafça eklenir. Stokastik modeller (`random`, `als_*`, `taste_aware`, `content_*`, `repeat_discovery_*`) her seed'de tam olarak koşmaya devam eder.
+  - `tests/test_run_experiment.py::test_deterministic_baselines_reused_across_seeds_identically` birim testi eklendi (`fit` sayıları + manifest + `std == 0.0` doğrulaması); `docs/MERVE_T011_RUN_GUIDE.md` içine `OPENBLAS_NUM_THREADS=1` ve 2-aşamalı Music4All RAM ipucu eklendi.
+- **Files:** `src/run_experiment.py`, `tests/test_run_experiment.py`, `docs/MERVE_T011_RUN_GUIDE.md`, `HANDOFF.md`
+- **Verified results:**
+  - `[bağımsız doğrulama]` `$env:OPENBLAS_NUM_THREADS="1"` ile tam test paketi: **`76 passed, 2 warnings in 50.70s`**.
+  - `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`) değiştirilmedi.
+- **Decisions:** Matematiksel sonuçlar ve 5-seed protokol çıktısı bit düzeyinde özdeş kaldığı için kilitli protokolden sapma yoktur; özellikle büyük kataloglu `Music4All-Onion` koşusunda `SparseItemKNN` süresi 5× kısalır.
+- **Blockers:** Merve'nin `LFM-BeyMS` + `Yambda-50M` özetlerini `merve/runs-v03` dalına push etmesi ve ardından temiz RAM + `git pull origin main` ile `Music4All-Onion` koşusunu çalıştırması bekleniyor.
+- **Dependencies:** `codex_cross_checker` denetimi sonrası `main`'e `--no-ff` birleştirilecek.
+- **Next action:** Merve `git pull origin main` ile bu hızlandırmayı alıp `Music4All-Onion` koşusunu başlatsın; gelen `LFM-BeyMS` / `Yambda-50M` özetleriyle `T-012` IEEE rapor tablolarını doldurmaya geç.
