@@ -1,0 +1,69 @@
+{
+  "run_id": "yambda_final_rq4_popularity_seed7",
+  "timestamp_utc": "2026-12-12T05:25:39.706714+00:00",
+  "git_commit": "ccc1817caa32adfa1c30bfcd41b0510944d76eed",
+  "git_dirty": false,
+  "config_hash_sha256": "16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65",
+  "dataset": "yambda",
+  "split_pair": "trainval->test_final",
+  "rq": "rq4",
+  "model_name": "popularity",
+  "backend": "cpu",
+  "hyperparams": {},
+  "search_space": {},
+  "trial_count": 0,
+  "seed": 7,
+  "python_version": "3.10.11",
+  "package_versions": {
+    "implicit": "0.7.3",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "pyyaml": "6.0.4",
+    "scikit_learn": "1.7.2"
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "accelerator": "cpu"
+  },
+  "counts": {
+    "fit_users": 9232,
+    "fit_items": 311822,
+    "eval_raw_users": 9211,
+    "n_users": 9211,
+    "active_eval_users": 9211,
+    "excluded_empty_gt_users": 21,
+    "excluded_all_seen_in_discovery_users": 0,
+    "fit_events": 36385671,
+    "fit_unique_pairs": 10510120,
+    "eval_raw_events": 8847758,
+    "eval_dropped_cold_rows": 0,
+    "missing_content_items": 0,
+    "missing_artist_items": 0,
+    "missing_artist_events": 0
+  },
+  "timing_sec": {
+    "load_sec": 12.637921,
+    "train_sec": 0.060063,
+    "eval_sec": 35.834582,
+    "total_sec": 48.532566
+  },
+  "peak_rss_mb": 3793.68,
+  "metrics": {
+    "recall@10": 0.008852115225229377,
+    "ndcg@10": 0.2048095390506459,
+    "avg_norm_pop@10": 0.9797869240939909,
+    "catalog_coverage@10": 3.206957815676893e-05,
+    "self_info_novelty@10": 1.132574291784668,
+    "discovery_proportion@10": 0.5412767343393785,
+    "recall@20": 0.014486551910297699,
+    "ndcg@20": 0.1891164966323103,
+    "avg_norm_pop@20": 0.9654507339364508,
+    "catalog_coverage@20": 6.413915631353786e-05,
+    "self_info_novelty@20": 1.2941571313925337,
+    "discovery_proportion@20": 0.5872272283139702
+  }
+}

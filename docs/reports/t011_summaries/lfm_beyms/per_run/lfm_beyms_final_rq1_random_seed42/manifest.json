@@ -1,0 +1,67 @@
+{
+  "run_id": "lfm_beyms_final_rq1_random_seed42",
+  "timestamp_utc": "2026-12-12T00:36:21.438222+00:00",
+  "git_commit": "ccc1817caa32adfa1c30bfcd41b0510944d76eed",
+  "git_dirty": false,
+  "config_hash_sha256": "16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65",
+  "dataset": "lfm_beyms",
+  "split_pair": "trainval->test_final",
+  "rq": "rq1",
+  "model_name": "random",
+  "backend": "cpu",
+  "hyperparams": {},
+  "search_space": {},
+  "trial_count": 0,
+  "seed": 42,
+  "python_version": "3.10.11",
+  "package_versions": {
+    "implicit": "0.7.3",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "pyyaml": "6.0.4",
+    "scikit_learn": "1.7.2"
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "accelerator": "cpu"
+  },
+  "counts": {
+    "fit_users": 4148,
+    "fit_items": 393374,
+    "eval_raw_users": 4147,
+    "n_users": 4117,
+    "active_eval_users": 4117,
+    "excluded_empty_gt_users": 31,
+    "excluded_all_seen_in_discovery_users": 30,
+    "fit_events": 12316779,
+    "fit_unique_pairs": 3698454,
+    "eval_raw_events": 2786237,
+    "eval_dropped_cold_rows": 0,
+    "missing_content_items": 0,
+    "missing_artist_items": 0,
+    "missing_artist_events": 0
+  },
+  "timing_sec": {
+    "load_sec": 4.649494,
+    "train_sec": 0.01632,
+    "eval_sec": 32.905226,
+    "total_sec": 37.57104
+  },
+  "peak_rss_mb": 2521.621,
+  "metrics": {
+    "recall@10": 4.051337025722816e-05,
+    "ndcg@10": 0.0005912727707377733,
+    "avg_norm_pop@10": 0.20261924431494957,
+    "catalog_coverage@10": 0.09947276637500191,
+    "self_info_novelty@10": 9.69141503494745,
+    "recall@20": 8.40953761286288e-05,
+    "ndcg@20": 0.0005771738371491247,
+    "avg_norm_pop@20": 0.20335576747822248,
+    "catalog_coverage@20": 0.18911773528499595,
+    "self_info_novelty@20": 9.68354514571663
+  }
+}
