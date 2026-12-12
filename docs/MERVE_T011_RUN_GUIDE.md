@@ -32,6 +32,8 @@ git pull origin main
 Aşağıdaki **hızlıdan yavaşa** önerilen sırayla çalıştır. **Her veri seti bittikçe** sonuçları ayrı ayrı gönderebilirsin (ör. önce `lfm_beyms` gelince biz hemen `T-012` rapor tablolarını doldurmaya başlarız, diğerleri arka planda koşarken zaman kazanırız).
 
 > **Not:** `<...>` ile gösterilen yolları kendi bilgisayarındaki gerçek yerel klasör/dosya yollarıyla değiştir. `--stage all` komutu sırasıyla `val_tune` (12 deneme, `train -> val`) ve `final_5seed` (5 seed: `42,123,2026,7,999`, `trainval -> test_final`) aşamalarını çalıştırır.
+>
+> **Hız & RAM İpucu (Protokolü Değiştirmez):** Koşulardan önce PowerShell'de `$env:OPENBLAS_NUM_THREADS="1"; $env:MKL_NUM_THREADS="1"` ayarla (OpenBLAS/OpenMP çakışmasını kapatır). Ayrıca `src/run_experiment.py` artık deterministik baseline'ları (`Popularity`, `SparseItemKNN`, `PersonalFrequency`) 5 seed yerine 1 kez hesaplayıp birebir yeniden kullanır (`std=0.0`, tüm 5-seed manifestleri korunur). `Music4All-Onion` için RAM'i rahatlatmak adına `--stage val_tune` ve `--stage final_5seed` aşamalarını ayrı çalıştırman önerilir; `id_information.tsv.bz2` yoksa `--artist-file` satırını çıkarıp `--rqs rq1,rq3,rq4` kullanabilirsin.
 
 ### Adım 2.1 — `LFM-BeyMS` (~20–45 dk, RQ1–RQ4)
 ```bash
