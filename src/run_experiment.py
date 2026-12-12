@@ -810,6 +810,7 @@ def run_final_5seed(
         missing_content_items: int = 0,
         missing_artist_items: int = 0,
         missing_artist_events: int = 0,
+        deterministic_cached_from_seed: int | None = None,
     ) -> None:
         run_id = f"{dataset}_final_{rq}_{model_label}_seed{seed}"
         run_dir = runs_root / run_id
@@ -823,6 +824,9 @@ def run_final_5seed(
             missing_artist_events=missing_artist_events,
             cli_overrides=cli_overrides,
         )
+        if deterministic_cached_from_seed is not None:
+            manifest["deterministic_seed_reuse"] = True
+            manifest["cached_from_seed"] = int(deterministic_cached_from_seed)
         _write_guarded_bundle(run_dir, config_snapshot, manifest, res, overwrite)
         key = (rq, model_label)
         grouped_seed_metrics.setdefault(key, []).append(res["metrics"])
@@ -835,6 +839,12 @@ def run_final_5seed(
     best_als_w = selected.get("best_rq1_als_weighting")
     als_space = dict(config["models"]["rq1_implicit_als"]["grid"])
     knn_space = dict(config["models"]["baselines"]["item_knn"]["grid"])
+
+    # Strictly deterministic baselines (seed-invariant fit & scoring) are computed
+    # once on the first seed and reused identically across remaining seeds while
+    # preserving all per-seed manifests and 5-seed summary aggregation.
+    det_cache: dict[tuple[str, str], tuple[int, dict[str, Any]]] = {}
+    fitted_pop_model: PopularityBaseline | None = None
 
     for seed in eval_seeds:
         seed_als_models: dict[str, ImplicitALSModel] = {}
@@ -849,27 +859,46 @@ def run_final_5seed(
             ev_sec = time.perf_counter() - t_ev
             _record("rq1", "random", seed, res, {}, {}, 0, tr_sec, ev_sec)
 
-            # Popularity (deterministic -> executed all 5 seeds per protocol)
-            t_tr = time.perf_counter()
-            pop = PopularityBaseline().fit(loaded.fit_play_counts)
-            tr_sec = time.perf_counter() - t_tr
-            t_ev = time.perf_counter()
-            res = eval_disc.evaluate(loaded.eval_ground_truth, score_batch_fn=pop.score_batch)
-            ev_sec = time.perf_counter() - t_ev
-            _record("rq1", "popularity", seed, res, {}, {}, 0, tr_sec, ev_sec)
+            # Popularity (deterministic -> fit/eval once, reuse identically across seeds)
+            pop_rq1_key = ("rq1", "popularity")
+            if pop_rq1_key in det_cache:
+                src_seed, cached_res = det_cache[pop_rq1_key]
+                _record(
+                    "rq1", "popularity", seed, cached_res, {}, {}, 0, 0.0, 0.0,
+                    deterministic_cached_from_seed=src_seed,
+                )
+            else:
+                t_tr = time.perf_counter()
+                if fitted_pop_model is None:
+                    fitted_pop_model = PopularityBaseline().fit(loaded.fit_play_counts)
+                tr_sec = time.perf_counter() - t_tr
+                t_ev = time.perf_counter()
+                res = eval_disc.evaluate(loaded.eval_ground_truth, score_batch_fn=fitted_pop_model.score_batch)
+                ev_sec = time.perf_counter() - t_ev
+                det_cache[pop_rq1_key] = (seed, res)
+                _record("rq1", "popularity", seed, res, {}, {}, 0, tr_sec, ev_sec)
 
-            # ItemKNN (deterministic -> executed all 5 seeds per protocol)
+            # ItemKNN (deterministic -> fit/eval once, reuse identically across seeds)
             knn_info = selected["item_knn"]
             knn_hp = knn_info["hyperparams"]
-            t_tr = time.perf_counter()
-            knn = SparseItemKNNBaseline(
-                k=knn_hp["k"], weighting=knn_hp["weighting"], similarity=knn_hp["similarity"]
-            ).fit(loaded.fit_play_counts)
-            tr_sec = time.perf_counter() - t_tr
-            t_ev = time.perf_counter()
-            res = eval_disc.evaluate(loaded.eval_ground_truth, score_batch_fn=knn.score_batch)
-            ev_sec = time.perf_counter() - t_ev
-            _record("rq1", "item_knn", seed, res, knn_hp, knn_space, int(knn_info["trial_count"]), tr_sec, ev_sec)
+            knn_key = ("rq1", "item_knn")
+            if knn_key in det_cache:
+                src_seed, cached_res = det_cache[knn_key]
+                _record(
+                    "rq1", "item_knn", seed, cached_res, knn_hp, knn_space, int(knn_info["trial_count"]),
+                    0.0, 0.0, deterministic_cached_from_seed=src_seed,
+                )
+            else:
+                t_tr = time.perf_counter()
+                knn = SparseItemKNNBaseline(
+                    k=knn_hp["k"], weighting=knn_hp["weighting"], similarity=knn_hp["similarity"]
+                ).fit(loaded.fit_play_counts)
+                tr_sec = time.perf_counter() - t_tr
+                t_ev = time.perf_counter()
+                res = eval_disc.evaluate(loaded.eval_ground_truth, score_batch_fn=knn.score_batch)
+                ev_sec = time.perf_counter() - t_ev
+                det_cache[knn_key] = (seed, res)
+                _record("rq1", "item_knn", seed, res, knn_hp, knn_space, int(knn_info["trial_count"]), tr_sec, ev_sec)
 
             # ALS binary/raw/log
             for weighting in ("binary", "raw", "log"):
@@ -910,18 +939,29 @@ def run_final_5seed(
             assert base_als is not None
             tau_u, _, subgroups, miss_art_items, miss_art_events = artist_info
 
-            t_tr = time.perf_counter()
-            pop_rq2 = PopularityBaseline().fit(loaded.fit_play_counts)
-            tr_sec = time.perf_counter() - t_tr
-            t_ev = time.perf_counter()
-            res_pop_rq2 = eval_disc.evaluate(
-                loaded.eval_ground_truth, score_batch_fn=pop_rq2.score_batch, subgroups=subgroups
-            )
-            ev_sec = time.perf_counter() - t_ev
-            _record(
-                "rq2", "popularity", seed, res_pop_rq2, {}, {}, 0, tr_sec, ev_sec,
-                missing_artist_items=miss_art_items, missing_artist_events=miss_art_events,
-            )
+            pop_rq2_key = ("rq2", "popularity")
+            if pop_rq2_key in det_cache:
+                src_seed, cached_res = det_cache[pop_rq2_key]
+                _record(
+                    "rq2", "popularity", seed, cached_res, {}, {}, 0, 0.0, 0.0,
+                    missing_artist_items=miss_art_items, missing_artist_events=miss_art_events,
+                    deterministic_cached_from_seed=src_seed,
+                )
+            else:
+                t_tr = time.perf_counter()
+                if fitted_pop_model is None:
+                    fitted_pop_model = PopularityBaseline().fit(loaded.fit_play_counts)
+                tr_sec = time.perf_counter() - t_tr
+                t_ev = time.perf_counter()
+                res_pop_rq2 = eval_disc.evaluate(
+                    loaded.eval_ground_truth, score_batch_fn=fitted_pop_model.score_batch, subgroups=subgroups
+                )
+                ev_sec = time.perf_counter() - t_ev
+                det_cache[pop_rq2_key] = (seed, res_pop_rq2)
+                _record(
+                    "rq2", "popularity", seed, res_pop_rq2, {}, {}, 0, tr_sec, ev_sec,
+                    missing_artist_items=miss_art_items, missing_artist_events=miss_art_events,
+                )
 
             lam_star = float(selected["rq2"]["lambda1"])
             lam_grid = [float(x) for x in config["models"]["rq2_taste_aware"]["grid"]["lambda1"]]
@@ -998,21 +1038,42 @@ def run_final_5seed(
             ev_sec = time.perf_counter() - t_ev
             _record("rq4", "random", seed, res_rnd_rq4, {}, {}, 0, tr_sec, ev_sec)
 
-            t_tr = time.perf_counter()
-            pop_rq4 = PopularityBaseline().fit(loaded.fit_play_counts)
-            tr_sec = time.perf_counter() - t_tr
-            t_ev = time.perf_counter()
-            res_pop_rq4 = eval_warm.evaluate(loaded.eval_ground_truth, score_batch_fn=pop_rq4.score_batch)
-            ev_sec = time.perf_counter() - t_ev
-            _record("rq4", "popularity", seed, res_pop_rq4, {}, {}, 0, tr_sec, ev_sec)
+            pop_rq4_key = ("rq4", "popularity")
+            if pop_rq4_key in det_cache:
+                src_seed, cached_res = det_cache[pop_rq4_key]
+                _record(
+                    "rq4", "popularity", seed, cached_res, {}, {}, 0, 0.0, 0.0,
+                    deterministic_cached_from_seed=src_seed,
+                )
+            else:
+                t_tr = time.perf_counter()
+                if fitted_pop_model is None:
+                    fitted_pop_model = PopularityBaseline().fit(loaded.fit_play_counts)
+                tr_sec = time.perf_counter() - t_tr
+                t_ev = time.perf_counter()
+                res_pop_rq4 = eval_warm.evaluate(
+                    loaded.eval_ground_truth, score_batch_fn=fitted_pop_model.score_batch
+                )
+                ev_sec = time.perf_counter() - t_ev
+                det_cache[pop_rq4_key] = (seed, res_pop_rq4)
+                _record("rq4", "popularity", seed, res_pop_rq4, {}, {}, 0, tr_sec, ev_sec)
 
-            t_tr = time.perf_counter()
-            pf = PersonalFrequencyBaseline().fit(loaded.fit_play_counts)
-            tr_sec = time.perf_counter() - t_tr
-            t_ev = time.perf_counter()
-            res_pf = eval_warm.evaluate(loaded.eval_ground_truth, score_batch_fn=pf.score_batch)
-            ev_sec = time.perf_counter() - t_ev
-            _record("rq4", "personal_frequency", seed, res_pf, {}, {}, 0, tr_sec, ev_sec)
+            pf_key = ("rq4", "personal_frequency")
+            if pf_key in det_cache:
+                src_seed, cached_res = det_cache[pf_key]
+                _record(
+                    "rq4", "personal_frequency", seed, cached_res, {}, {}, 0, 0.0, 0.0,
+                    deterministic_cached_from_seed=src_seed,
+                )
+            else:
+                t_tr = time.perf_counter()
+                pf = PersonalFrequencyBaseline().fit(loaded.fit_play_counts)
+                tr_sec = time.perf_counter() - t_tr
+                t_ev = time.perf_counter()
+                res_pf = eval_warm.evaluate(loaded.eval_ground_truth, score_batch_fn=pf.score_batch)
+                ev_sec = time.perf_counter() - t_ev
+                det_cache[pf_key] = (seed, res_pf)
+                _record("rq4", "personal_frequency", seed, res_pf, {}, {}, 0, tr_sec, ev_sec)
 
             delta_star = float(selected["rq4"]["delta_star"])
             delta_grid = [float(d) for d in config["models"]["rq4_repeat_vs_discovery"]["grid"]["delta"]]
