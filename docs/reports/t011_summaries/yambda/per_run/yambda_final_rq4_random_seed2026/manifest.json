@@ -1,0 +1,69 @@
+{
+  "run_id": "yambda_final_rq4_random_seed2026",
+  "timestamp_utc": "2026-12-12T05:06:55.904064+00:00",
+  "git_commit": "ccc1817caa32adfa1c30bfcd41b0510944d76eed",
+  "git_dirty": false,
+  "config_hash_sha256": "16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65",
+  "dataset": "yambda",
+  "split_pair": "trainval->test_final",
+  "rq": "rq4",
+  "model_name": "random",
+  "backend": "cpu",
+  "hyperparams": {},
+  "search_space": {},
+  "trial_count": 0,
+  "seed": 2026,
+  "python_version": "3.10.11",
+  "package_versions": {
+    "implicit": "0.7.3",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "pyyaml": "6.0.4",
+    "scikit_learn": "1.7.2"
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "accelerator": "cpu"
+  },
+  "counts": {
+    "fit_users": 9232,
+    "fit_items": 311822,
+    "eval_raw_users": 9211,
+    "n_users": 9211,
+    "active_eval_users": 9211,
+    "excluded_empty_gt_users": 21,
+    "excluded_all_seen_in_discovery_users": 0,
+    "fit_events": 36385671,
+    "fit_unique_pairs": 10510120,
+    "eval_raw_events": 8847758,
+    "eval_dropped_cold_rows": 0,
+    "missing_content_items": 0,
+    "missing_artist_items": 0,
+    "missing_artist_events": 0
+  },
+  "timing_sec": {
+    "load_sec": 12.637921,
+    "train_sec": 0.047788,
+    "eval_sec": 42.092055,
+    "total_sec": 54.777764
+  },
+  "peak_rss_mb": 3793.68,
+  "metrics": {
+    "recall@10": 3.3778945964513984e-05,
+    "ndcg@10": 0.0014294522886942123,
+    "avg_norm_pop@10": 0.21143336345011962,
+    "catalog_coverage@10": 0.25571960926425974,
+    "self_info_novelty@10": 10.083138055854828,
+    "discovery_proportion@10": 0.9963956139398491,
+    "recall@20": 7.490316603708156e-05,
+    "ndcg@20": 0.001512198974184507,
+    "avg_norm_pop@20": 0.21122905776765238,
+    "catalog_coverage@20": 0.44588258686045246,
+    "self_info_novelty@20": 10.085603569778508,
+    "discovery_proportion@20": 0.9962816198024071
+  }
+}

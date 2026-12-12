@@ -1,0 +1,89 @@
+{
+  "run_id": "yambda_val_rq4_repeat_discovery_seed42",
+  "timestamp_utc": "2026-12-12T04:19:16.185029+00:00",
+  "git_commit": "ccc1817caa32adfa1c30bfcd41b0510944d76eed",
+  "git_dirty": false,
+  "config_hash_sha256": "16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65",
+  "dataset": "yambda",
+  "split_pair": "train->val",
+  "rq": "rq4",
+  "model_name": "repeat_discovery",
+  "backend": "cpu",
+  "hyperparams": {
+    "delta": 1.0,
+    "base_als_weighting": "binary",
+    "base_als_hyperparams": {
+      "factors": 128,
+      "regularization": 0.1,
+      "alpha": 1.0,
+      "weighting": "binary",
+      "iterations": 15
+    }
+  },
+  "search_space": {
+    "delta": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.5,
+      0.7,
+      1.0
+    ]
+  },
+  "trial_count": 7,
+  "seed": 42,
+  "python_version": "3.10.11",
+  "package_versions": {
+    "implicit": "0.7.3",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "pyyaml": "6.0.4",
+    "scikit_learn": "1.7.2"
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "accelerator": "cpu"
+  },
+  "counts": {
+    "fit_users": 9230,
+    "fit_items": 294637,
+    "eval_raw_users": 9182,
+    "n_users": 9182,
+    "active_eval_users": 9182,
+    "excluded_empty_gt_users": 48,
+    "excluded_all_seen_in_discovery_users": 0,
+    "fit_events": 32707993,
+    "fit_unique_pairs": 9763191,
+    "eval_raw_events": 3567614,
+    "eval_dropped_cold_rows": 0,
+    "missing_content_items": 0,
+    "missing_artist_items": 0,
+    "missing_artist_events": 0
+  },
+  "timing_sec": {
+    "load_sec": 29.332017,
+    "train_sec": 0.0,
+    "eval_sec": 13.868843,
+    "total_sec": 43.20086
+  },
+  "peak_rss_mb": 3024.445,
+  "metrics": {
+    "recall@10": 0.02549763015283169,
+    "ndcg@10": 0.28254026083510864,
+    "avg_norm_pop@10": 0.8279974223947971,
+    "catalog_coverage@10": 0.025343049243645572,
+    "self_info_novelty@10": 2.9062750423234465,
+    "discovery_proportion@10": 0.0021999564365062082,
+    "recall@20": 0.04415529802040063,
+    "ndcg@20": 0.2708026772468284,
+    "avg_norm_pop@20": 0.8167688722383665,
+    "catalog_coverage@20": 0.04034455957669946,
+    "self_info_novelty@20": 3.032533053176288,
+    "discovery_proportion@20": 0.008462208669135263
+  }
+}
