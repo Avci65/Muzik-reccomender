@@ -1,0 +1,90 @@
+{
+  "run_id": "yambda_final_rq4_repeat_discovery_delta_0.2_seed7",
+  "timestamp_utc": "2026-12-12T05:29:20.848869+00:00",
+  "git_commit": "ccc1817caa32adfa1c30bfcd41b0510944d76eed",
+  "git_dirty": false,
+  "config_hash_sha256": "16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65",
+  "dataset": "yambda",
+  "split_pair": "trainval->test_final",
+  "rq": "rq4",
+  "model_name": "repeat_discovery_delta_0.2",
+  "backend": "cpu",
+  "hyperparams": {
+    "delta": 0.2,
+    "is_val_selected_delta_star": false,
+    "base_als_weighting": "binary",
+    "base_als_hyperparams": {
+      "factors": 128,
+      "regularization": 0.1,
+      "alpha": 1.0,
+      "weighting": "binary",
+      "iterations": 15
+    }
+  },
+  "search_space": {
+    "delta": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.5,
+      0.7,
+      1.0
+    ]
+  },
+  "trial_count": 7,
+  "seed": 7,
+  "python_version": "3.10.11",
+  "package_versions": {
+    "implicit": "0.7.3",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "pyyaml": "6.0.4",
+    "scikit_learn": "1.7.2"
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "accelerator": "cpu"
+  },
+  "counts": {
+    "fit_users": 9232,
+    "fit_items": 311822,
+    "eval_raw_users": 9211,
+    "n_users": 9211,
+    "active_eval_users": 9211,
+    "excluded_empty_gt_users": 21,
+    "excluded_all_seen_in_discovery_users": 0,
+    "fit_events": 36385671,
+    "fit_unique_pairs": 10510120,
+    "eval_raw_events": 8847758,
+    "eval_dropped_cold_rows": 0,
+    "missing_content_items": 0,
+    "missing_artist_items": 0,
+    "missing_artist_events": 0
+  },
+  "timing_sec": {
+    "load_sec": 12.637921,
+    "train_sec": 0.0,
+    "eval_sec": 47.363583,
+    "total_sec": 60.001503
+  },
+  "peak_rss_mb": 3793.68,
+  "metrics": {
+    "recall@10": 0.010683836530261396,
+    "ndcg@10": 0.2464720563981355,
+    "avg_norm_pop@10": 0.8163134840409572,
+    "catalog_coverage@10": 0.027932602574545735,
+    "self_info_novelty@10": 2.976118088296169,
+    "discovery_proportion@10": 0.8000542829227149,
+    "recall@20": 0.019481092530641862,
+    "ndcg@20": 0.2377528770328394,
+    "avg_norm_pop@20": 0.8088209413459416,
+    "catalog_coverage@20": 0.03824617890976262,
+    "self_info_novelty@20": 3.0607394802757972,
+    "discovery_proportion@20": 0.800103137553048
+  }
+}

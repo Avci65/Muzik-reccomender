@@ -1,0 +1,34 @@
+{
+  "mode": "full_warm",
+  "cutoffs": [
+    10,
+    20
+  ],
+  "ranking_mode": "full_catalog_batched",
+  "averaging": "macro_average_over_active_eval_users",
+  "n_users": 9211,
+  "counts": {
+    "fit_users": 9232,
+    "fit_items": 311822,
+    "eval_raw_users": 9211,
+    "n_users": 9211,
+    "active_eval_users": 9211,
+    "excluded_empty_gt_users": 21,
+    "excluded_all_seen_in_discovery_users": 0
+  },
+  "metrics": {
+    "recall@10": 0.016205983499517386,
+    "ndcg@10": 0.39924840941608686,
+    "avg_norm_pop@10": 0.834917732024034,
+    "catalog_coverage@10": 0.01887615370307419,
+    "self_info_novelty@10": 2.7661424741949876,
+    "discovery_proportion@10": 0.13734665074367639,
+    "recall@20": 0.02876906993092143,
+    "ndcg@20": 0.37951317910682836,
+    "avg_norm_pop@20": 0.8279277491423102,
+    "catalog_coverage@20": 0.025953909602273093,
+    "self_info_novelty@20": 2.8450302935334784,
+    "discovery_proportion@20": 0.16683313429594646
+  },
+  "subgroups": {}
+}
