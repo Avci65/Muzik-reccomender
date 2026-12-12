@@ -1,0 +1,1087 @@
+{
+  "dataset": "yambda",
+  "split_pair": "trainval->test_final",
+  "seeds": [
+    42,
+    123,
+    2026,
+    7,
+    999
+  ],
+  "config_hash_sha256": "16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65",
+  "skipped_rqs": {},
+  "results": [
+    {
+      "rq": "rq1",
+      "model_name": "random",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9154,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {},
+      "run_ids": [
+        "yambda_final_rq1_random_seed42",
+        "yambda_final_rq1_random_seed123",
+        "yambda_final_rq1_random_seed2026",
+        "yambda_final_rq1_random_seed7",
+        "yambda_final_rq1_random_seed999"
+      ],
+      "mean": {
+        "recall@10": 2.977016895350447e-05,
+        "ndcg@10": 0.0006349684714146784,
+        "avg_norm_pop@10": 0.20943802826443808,
+        "catalog_coverage@10": 0.2546375816972503,
+        "self_info_novelty@10": 10.107166628132763,
+        "recall@20": 6.94325989158062e-05,
+        "ndcg@20": 0.0006446778536744007,
+        "avg_norm_pop@20": 0.20946783234106098,
+        "catalog_coverage@20": 0.44404115168269076,
+        "self_info_novelty@20": 10.106821465977722
+      },
+      "std": {
+        "recall@10": 5.350842720823777e-06,
+        "ndcg@10": 7.931928780759292e-05,
+        "avg_norm_pop@10": 0.00047008068267907993,
+        "catalog_coverage@10": 0.0001904376772676709,
+        "self_info_novelty@10": 0.0057843511036570925,
+        "recall@20": 2.0330463027600088e-05,
+        "ndcg@20": 3.980830633069894e-05,
+        "avg_norm_pop@20": 0.000327366877341465,
+        "catalog_coverage@20": 0.0002700460336395561,
+        "self_info_novelty@20": 0.004039524393600617
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq1",
+      "model_name": "popularity",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9154,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {},
+      "run_ids": [
+        "yambda_final_rq1_popularity_seed42",
+        "yambda_final_rq1_popularity_seed123",
+        "yambda_final_rq1_popularity_seed2026",
+        "yambda_final_rq1_popularity_seed7",
+        "yambda_final_rq1_popularity_seed999"
+      ],
+      "mean": {
+        "recall@10": 0.007040849463052548,
+        "ndcg@10": 0.0775350637032947,
+        "avg_norm_pop@10": 0.9613333312423349,
+        "catalog_coverage@10": 0.0005900802380845483,
+        "self_info_novelty@10": 1.3405691243915667,
+        "recall@20": 0.011110644627553281,
+        "ndcg@20": 0.06776790305559004,
+        "avg_norm_pop@20": 0.9484194601269398,
+        "catalog_coverage@20": 0.0007824977070251618,
+        "self_info_novelty@20": 1.4861266496689602
+      },
+      "std": {
+        "recall@10": 0.0,
+        "ndcg@10": 0.0,
+        "avg_norm_pop@10": 0.0,
+        "catalog_coverage@10": 0.0,
+        "self_info_novelty@10": 0.0,
+        "recall@20": 0.0,
+        "ndcg@20": 0.0,
+        "avg_norm_pop@20": 0.0,
+        "catalog_coverage@20": 0.0,
+        "self_info_novelty@20": 0.0
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq1",
+      "model_name": "item_knn",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9154,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {
+        "k": 20,
+        "weighting": "log1p",
+        "similarity": "cosine"
+      },
+      "run_ids": [
+        "yambda_final_rq1_item_knn_seed42",
+        "yambda_final_rq1_item_knn_seed123",
+        "yambda_final_rq1_item_knn_seed2026",
+        "yambda_final_rq1_item_knn_seed7",
+        "yambda_final_rq1_item_knn_seed999"
+      ],
+      "mean": {
+        "recall@10": 0.014122745638126202,
+        "ndcg@10": 0.12894971195122015,
+        "avg_norm_pop@10": 0.7270319903883271,
+        "catalog_coverage@10": 0.06116630641840537,
+        "self_info_novelty@10": 3.9977191773487215,
+        "recall@20": 0.023681985536255803,
+        "ndcg@20": 0.12078148373043636,
+        "avg_norm_pop@20": 0.7250600942808699,
+        "catalog_coverage@20": 0.09275804786063845,
+        "self_info_novelty@20": 4.0196812034366
+      },
+      "std": {
+        "recall@10": 0.0,
+        "ndcg@10": 0.0,
+        "avg_norm_pop@10": 0.0,
+        "catalog_coverage@10": 0.0,
+        "self_info_novelty@10": 0.0,
+        "recall@20": 0.0,
+        "ndcg@20": 0.0,
+        "avg_norm_pop@20": 0.0,
+        "catalog_coverage@20": 0.0,
+        "self_info_novelty@20": 0.0
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq1",
+      "model_name": "als_binary",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9154,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {
+        "factors": 128,
+        "regularization": 0.1,
+        "alpha": 1.0,
+        "weighting": "binary",
+        "iterations": 15
+      },
+      "run_ids": [
+        "yambda_final_rq1_als_binary_seed42",
+        "yambda_final_rq1_als_binary_seed123",
+        "yambda_final_rq1_als_binary_seed2026",
+        "yambda_final_rq1_als_binary_seed7",
+        "yambda_final_rq1_als_binary_seed999"
+      ],
+      "mean": {
+        "recall@10": 0.012854138993895935,
+        "ndcg@10": 0.14159272845689425,
+        "avg_norm_pop@10": 0.8074783953583842,
+        "catalog_coverage@10": 0.02994400651653828,
+        "self_info_novelty@10": 3.075794505747218,
+        "recall@20": 0.022501325315984068,
+        "ndcg@20": 0.1321145692546656,
+        "avg_norm_pop@20": 0.7987755266124394,
+        "catalog_coverage@20": 0.04085343561390793,
+        "self_info_novelty@20": 3.1740470089289303
+      },
+      "std": {
+        "recall@10": 7.191157904577133e-05,
+        "ndcg@10": 0.00018019981632751625,
+        "avg_norm_pop@10": 0.00013390107306953544,
+        "catalog_coverage@10": 9.243051067192553e-05,
+        "self_info_novelty@10": 0.0015116440498252747,
+        "recall@20": 0.00017527064359648952,
+        "ndcg@20": 0.0002800791240474123,
+        "avg_norm_pop@20": 0.00015174440502459117,
+        "catalog_coverage@20": 0.00010194393804960721,
+        "self_info_novelty@20": 0.0017148835058093874
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq1",
+      "model_name": "als_raw",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9154,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {
+        "factors": 128,
+        "regularization": 0.1,
+        "alpha": 1.0,
+        "weighting": "raw",
+        "iterations": 15
+      },
+      "run_ids": [
+        "yambda_final_rq1_als_raw_seed42",
+        "yambda_final_rq1_als_raw_seed123",
+        "yambda_final_rq1_als_raw_seed2026",
+        "yambda_final_rq1_als_raw_seed7",
+        "yambda_final_rq1_als_raw_seed999"
+      ],
+      "mean": {
+        "recall@10": 0.012785000294159719,
+        "ndcg@10": 0.13718733853614778,
+        "avg_norm_pop@10": 0.7924786028761612,
+        "catalog_coverage@10": 0.03823527525318933,
+        "self_info_novelty@10": 3.245383367157823,
+        "recall@20": 0.021974432861612707,
+        "ndcg@20": 0.12804706914603967,
+        "avg_norm_pop@20": 0.7857723695243864,
+        "catalog_coverage@20": 0.052416442714112534,
+        "self_info_novelty@20": 3.321145269013195
+      },
+      "std": {
+        "recall@10": 7.458505780267593e-05,
+        "ndcg@10": 0.0002344283786783437,
+        "avg_norm_pop@10": 0.00014899283146970076,
+        "catalog_coverage@10": 9.365195399141306e-05,
+        "self_info_novelty@10": 0.0016924131845285721,
+        "recall@20": 9.423196304255742e-05,
+        "ndcg@20": 0.00014583435831236195,
+        "avg_norm_pop@20": 2.1197181751385776e-05,
+        "catalog_coverage@20": 0.0001324127988907188,
+        "self_info_novelty@20": 0.0002342122959173116
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq1",
+      "model_name": "als_log",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9154,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {
+        "factors": 128,
+        "regularization": 0.01,
+        "alpha": 1.0,
+        "weighting": "log",
+        "iterations": 15
+      },
+      "run_ids": [
+        "yambda_final_rq1_als_log_seed42",
+        "yambda_final_rq1_als_log_seed123",
+        "yambda_final_rq1_als_log_seed2026",
+        "yambda_final_rq1_als_log_seed7",
+        "yambda_final_rq1_als_log_seed999"
+      ],
+      "mean": {
+        "recall@10": 0.012816082620646835,
+        "ndcg@10": 0.14186719545860468,
+        "avg_norm_pop@10": 0.8045095084392624,
+        "catalog_coverage@10": 0.03187780207939145,
+        "self_info_novelty@10": 3.109351477358632,
+        "recall@20": 0.022436039225573315,
+        "ndcg@20": 0.13226148529085227,
+        "avg_norm_pop@20": 0.7959852022101696,
+        "catalog_coverage@20": 0.04357229445003881,
+        "self_info_novelty@20": 3.2055986756984525
+      },
+      "std": {
+        "recall@10": 5.1525235243190154e-05,
+        "ndcg@10": 0.00026958545992758015,
+        "avg_norm_pop@10": 0.0001313510750693631,
+        "catalog_coverage@10": 9.720309771323034e-05,
+        "self_info_novelty@10": 0.0014849004338398878,
+        "recall@20": 7.809199747054165e-05,
+        "ndcg@20": 0.00014383237657335715,
+        "avg_norm_pop@20": 0.00016468792556081487,
+        "catalog_coverage@20": 6.471383420351151e-05,
+        "self_info_novelty@20": 0.00186055767387701
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "random",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9211,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {},
+      "run_ids": [
+        "yambda_final_rq4_random_seed42",
+        "yambda_final_rq4_random_seed123",
+        "yambda_final_rq4_random_seed2026",
+        "yambda_final_rq4_random_seed7",
+        "yambda_final_rq4_random_seed999"
+      ],
+      "mean": {
+        "recall@10": 3.167604323914434e-05,
+        "ndcg@10": 0.0014542814618995709,
+        "avg_norm_pop@10": 0.2106977575439192,
+        "catalog_coverage@10": 0.2560075940761075,
+        "self_info_novelty@10": 10.092072152778488,
+        "discovery_proportion@10": 0.9963131038975079,
+        "recall@20": 6.806308975094438e-05,
+        "ndcg@20": 0.001441544967460512,
+        "avg_norm_pop@20": 0.21075119182331745,
+        "catalog_coverage@20": 0.44610130138348164,
+        "self_info_novelty@20": 10.091448131804444,
+        "discovery_proportion@20": 0.99634784496797
+      },
+      "std": {
+        "recall@10": 5.642572908549734e-06,
+        "ndcg@10": 7.53214353972441e-05,
+        "avg_norm_pop@10": 0.0004341947201382719,
+        "catalog_coverage@10": 0.00023691801051369858,
+        "self_info_novelty@10": 0.005432483597421557,
+        "discovery_proportion@10": 0.000120307416586718,
+        "recall@20": 1.7945777962804452e-05,
+        "ndcg@20": 5.321928247049337e-05,
+        "avg_norm_pop@20": 0.0003433382388880966,
+        "catalog_coverage@20": 0.0002910161816980715,
+        "self_info_novelty@20": 0.004291143377380708,
+        "discovery_proportion@20": 8.722507288074458e-05
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "popularity",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9211,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {},
+      "run_ids": [
+        "yambda_final_rq4_popularity_seed42",
+        "yambda_final_rq4_popularity_seed123",
+        "yambda_final_rq4_popularity_seed2026",
+        "yambda_final_rq4_popularity_seed7",
+        "yambda_final_rq4_popularity_seed999"
+      ],
+      "mean": {
+        "recall@10": 0.008852115225229377,
+        "ndcg@10": 0.20480953905064586,
+        "avg_norm_pop@10": 0.979786924093991,
+        "catalog_coverage@10": 3.206957815676893e-05,
+        "self_info_novelty@10": 1.132574291784668,
+        "discovery_proportion@10": 0.5412767343393785,
+        "recall@20": 0.014486551910297699,
+        "ndcg@20": 0.1891164966323103,
+        "avg_norm_pop@20": 0.9654507339364506,
+        "catalog_coverage@20": 6.413915631353786e-05,
+        "self_info_novelty@20": 1.2941571313925337,
+        "discovery_proportion@20": 0.5872272283139702
+      },
+      "std": {
+        "recall@10": 0.0,
+        "ndcg@10": 0.0,
+        "avg_norm_pop@10": 0.0,
+        "catalog_coverage@10": 0.0,
+        "self_info_novelty@10": 0.0,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 0.0,
+        "ndcg@20": 0.0,
+        "avg_norm_pop@20": 0.0,
+        "catalog_coverage@20": 0.0,
+        "self_info_novelty@20": 0.0,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "personal_frequency",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9211,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {},
+      "run_ids": [
+        "yambda_final_rq4_personal_frequency_seed42",
+        "yambda_final_rq4_personal_frequency_seed123",
+        "yambda_final_rq4_personal_frequency_seed2026",
+        "yambda_final_rq4_personal_frequency_seed7",
+        "yambda_final_rq4_personal_frequency_seed999"
+      ],
+      "mean": {
+        "recall@10": 0.034478824496771095,
+        "ndcg@10": 0.626660592348741,
+        "avg_norm_pop@10": 0.6255119492651859,
+        "catalog_coverage@10": 0.11499830031235769,
+        "self_info_novelty@10": 5.169683278150173,
+        "discovery_proportion@10": 0.0024861578547388996,
+        "recall@20": 0.058060453372089114,
+        "ndcg@20": 0.6059791858890876,
+        "avg_norm_pop@20": 0.6203184034932334,
+        "catalog_coverage@20": 0.18203333953345177,
+        "self_info_novelty@20": 5.229047612500035,
+        "discovery_proportion@20": 0.008875257843882314
+      },
+      "std": {
+        "recall@10": 0.0,
+        "ndcg@10": 0.0,
+        "avg_norm_pop@10": 0.0,
+        "catalog_coverage@10": 0.0,
+        "self_info_novelty@10": 0.0,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 0.0,
+        "ndcg@20": 0.0,
+        "avg_norm_pop@20": 0.0,
+        "catalog_coverage@20": 0.0,
+        "self_info_novelty@20": 0.0,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_delta_0.0",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9211,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {
+        "delta": 0.0,
+        "is_val_selected_delta_star": false,
+        "base_als_weighting": "binary",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.1,
+          "alpha": 1.0,
+          "weighting": "binary",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "yambda_final_rq4_repeat_discovery_delta_0.0_seed42",
+        "yambda_final_rq4_repeat_discovery_delta_0.0_seed123",
+        "yambda_final_rq4_repeat_discovery_delta_0.0_seed2026",
+        "yambda_final_rq4_repeat_discovery_delta_0.0_seed7",
+        "yambda_final_rq4_repeat_discovery_delta_0.0_seed999"
+      ],
+      "mean": {
+        "recall@10": 0.007299610995003175,
+        "ndcg@10": 0.14050842524510293,
+        "avg_norm_pop@10": 0.8075990527278757,
+        "catalog_coverage@10": 0.02999403505846284,
+        "self_info_novelty@10": 3.074434007084206,
+        "discovery_proportion@10": 1.0,
+        "recall@20": 0.012735447808623407,
+        "ndcg@20": 0.1305567039023237,
+        "avg_norm_pop@20": 0.7988736823807137,
+        "catalog_coverage@20": 0.04089897441489055,
+        "self_info_novelty@20": 3.172940057894497,
+        "discovery_proportion@20": 1.0
+      },
+      "std": {
+        "recall@10": 4.983114492822474e-05,
+        "ndcg@10": 0.00017514271804540223,
+        "avg_norm_pop@10": 0.0001318778971040072,
+        "catalog_coverage@10": 9.240268942978377e-05,
+        "self_info_novelty@10": 0.0014887459318651053,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 9.351999624807686e-05,
+        "ndcg@20": 0.00026282336180616676,
+        "avg_norm_pop@20": 0.00015224514851572667,
+        "catalog_coverage@20": 0.00010180260156525381,
+        "self_info_novelty@20": 0.0017205317588083883,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_delta_0.1",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9211,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {
+        "delta": 0.1,
+        "is_val_selected_delta_star": false,
+        "base_als_weighting": "binary",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.1,
+          "alpha": 1.0,
+          "weighting": "binary",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "yambda_final_rq4_repeat_discovery_delta_0.1_seed42",
+        "yambda_final_rq4_repeat_discovery_delta_0.1_seed123",
+        "yambda_final_rq4_repeat_discovery_delta_0.1_seed2026",
+        "yambda_final_rq4_repeat_discovery_delta_0.1_seed7",
+        "yambda_final_rq4_repeat_discovery_delta_0.1_seed999"
+      ],
+      "mean": {
+        "recall@10": 0.00902709687047791,
+        "ndcg@10": 0.2066012351251949,
+        "avg_norm_pop@10": 0.8123644467800482,
+        "catalog_coverage@10": 0.028811950407604335,
+        "self_info_novelty@10": 3.0206678658161197,
+        "discovery_proportion@10": 0.8999999999998478,
+        "recall@20": 0.016354511735024255,
+        "ndcg@20": 0.20041869209547508,
+        "avg_norm_pop@20": 0.8044708487665817,
+        "catalog_coverage@20": 0.03945520200627281,
+        "self_info_novelty@20": 3.109783372349942,
+        "discovery_proportion@20": 0.900027141461144
+      },
+      "std": {
+        "recall@10": 9.03693781546828e-05,
+        "ndcg@10": 0.0005217148522158977,
+        "avg_norm_pop@10": 0.00013371414815804389,
+        "catalog_coverage@10": 9.846457275286587e-05,
+        "self_info_novelty@10": 0.0015099760369314615,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 6.352047438842901e-05,
+        "ndcg@20": 0.00023878264263998142,
+        "avg_norm_pop@20": 0.00016638698679902552,
+        "catalog_coverage@20": 0.00010946019309654876,
+        "self_info_novelty@20": 0.0018786255836193845,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_delta_0.2",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9211,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {
+        "delta": 0.2,
+        "is_val_selected_delta_star": false,
+        "base_als_weighting": "binary",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.1,
+          "alpha": 1.0,
+          "weighting": "binary",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "yambda_final_rq4_repeat_discovery_delta_0.2_seed42",
+        "yambda_final_rq4_repeat_discovery_delta_0.2_seed123",
+        "yambda_final_rq4_repeat_discovery_delta_0.2_seed2026",
+        "yambda_final_rq4_repeat_discovery_delta_0.2_seed7",
+        "yambda_final_rq4_repeat_discovery_delta_0.2_seed999"
+      ],
+      "mean": {
+        "recall@10": 0.0107561201632401,
+        "ndcg@10": 0.24687085643022852,
+        "avg_norm_pop@10": 0.8164555942378765,
+        "catalog_coverage@10": 0.02781073817755001,
+        "self_info_novelty@10": 2.974513962934621,
+        "discovery_proportion@10": 0.8000542829227149,
+        "recall@20": 0.019486637313219056,
+        "ndcg@20": 0.23805311485963504,
+        "avg_norm_pop@20": 0.8089323336630209,
+        "catalog_coverage@20": 0.038146763217476634,
+        "self_info_novelty@20": 3.059481369537978,
+        "discovery_proportion@20": 0.8001031375530478
+      },
+      "std": {
+        "recall@10": 6.671342220174536e-05,
+        "ndcg@10": 0.0003785204324640165,
+        "avg_norm_pop@10": 0.00016422128650170985,
+        "catalog_coverage@10": 0.00010224614406250957,
+        "self_info_novelty@10": 0.0018536003572391644,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 6.0836779168207044e-05,
+        "ndcg@20": 0.0002651474714170127,
+        "avg_norm_pop@20": 0.00010772971552188844,
+        "catalog_coverage@20": 5.9176844761580915e-05,
+        "self_info_novelty@20": 0.0012160716628672168,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_delta_0.3",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9211,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {
+        "delta": 0.3,
+        "is_val_selected_delta_star": false,
+        "base_als_weighting": "binary",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.1,
+          "alpha": 1.0,
+          "weighting": "binary",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "yambda_final_rq4_repeat_discovery_delta_0.3_seed42",
+        "yambda_final_rq4_repeat_discovery_delta_0.3_seed123",
+        "yambda_final_rq4_repeat_discovery_delta_0.3_seed2026",
+        "yambda_final_rq4_repeat_discovery_delta_0.3_seed7",
+        "yambda_final_rq4_repeat_discovery_delta_0.3_seed999"
+      ],
+      "mean": {
+        "recall@10": 0.012152492965358912,
+        "ndcg@10": 0.2775640411893266,
+        "avg_norm_pop@10": 0.8198043588138895,
+        "catalog_coverage@10": 0.026890341284450742,
+        "self_info_novelty@10": 2.9367830895117955,
+        "discovery_proportion@10": 0.7001194224295898,
+        "recall@20": 0.02247886581461364,
+        "ndcg@20": 0.26688806037864443,
+        "avg_norm_pop@20": 0.8123771043197534,
+        "catalog_coverage@20": 0.03735272046231504,
+        "self_info_novelty@20": 3.0206793845215953,
+        "discovery_proportion@20": 0.7002659863205898
+      },
+      "std": {
+        "recall@10": 7.104761196809943e-05,
+        "ndcg@10": 0.0005336445316987522,
+        "avg_norm_pop@10": 0.00018008333307010605,
+        "catalog_coverage@10": 8.881594258343723e-05,
+        "self_info_novelty@10": 0.0020338009427001524,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 8.4749714011095e-05,
+        "ndcg@20": 0.00017245010313314798,
+        "avg_norm_pop@20": 0.0001372041090562758,
+        "catalog_coverage@20": 0.00010338647089387393,
+        "self_info_novelty@20": 0.0015492699133581754,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_delta_0.5",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9211,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {
+        "delta": 0.5,
+        "is_val_selected_delta_star": false,
+        "base_als_weighting": "binary",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.1,
+          "alpha": 1.0,
+          "weighting": "binary",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "yambda_final_rq4_repeat_discovery_delta_0.5_seed42",
+        "yambda_final_rq4_repeat_discovery_delta_0.5_seed123",
+        "yambda_final_rq4_repeat_discovery_delta_0.5_seed2026",
+        "yambda_final_rq4_repeat_discovery_delta_0.5_seed7",
+        "yambda_final_rq4_repeat_discovery_delta_0.5_seed999"
+      ],
+      "mean": {
+        "recall@10": 0.015059833544175848,
+        "ndcg@10": 0.32574058552684065,
+        "avg_norm_pop@10": 0.8246459746959649,
+        "catalog_coverage@10": 0.025318290563205937,
+        "self_info_novelty@10": 2.882260587512974,
+        "discovery_proportion@10": 0.5003365541200738,
+        "recall@20": 0.027312652286398086,
+        "ndcg@20": 0.3124798132302276,
+        "avg_norm_pop@20": 0.8169247802601767,
+        "catalog_coverage@20": 0.03624696140746964,
+        "self_info_novelty@20": 2.9695901113880385,
+        "discovery_proportion@20": 0.5012430789273695
+      },
+      "std": {
+        "recall@10": 7.474555871749193e-05,
+        "ndcg@10": 0.00044355289558222394,
+        "avg_norm_pop@10": 0.00020240958454139429,
+        "catalog_coverage@10": 6.128562672597114e-05,
+        "self_info_novelty@10": 0.0022840556435011817,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 4.899481791718474e-05,
+        "ndcg@20": 0.0001087514105720021,
+        "avg_norm_pop@20": 0.00011550110215691204,
+        "catalog_coverage@20": 7.831151970637485e-05,
+        "self_info_novelty@20": 0.0013039452776650163,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_delta_0.7",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9211,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {
+        "delta": 0.7,
+        "is_val_selected_delta_star": false,
+        "base_als_weighting": "binary",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.1,
+          "alpha": 1.0,
+          "weighting": "binary",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "yambda_final_rq4_repeat_discovery_delta_0.7_seed42",
+        "yambda_final_rq4_repeat_discovery_delta_0.7_seed123",
+        "yambda_final_rq4_repeat_discovery_delta_0.7_seed2026",
+        "yambda_final_rq4_repeat_discovery_delta_0.7_seed7",
+        "yambda_final_rq4_repeat_discovery_delta_0.7_seed999"
+      ],
+      "mean": {
+        "recall@10": 0.017396310397064643,
+        "ndcg@10": 0.3638397253148878,
+        "avg_norm_pop@10": 0.8272661446323463,
+        "catalog_coverage@10": 0.02429270545375246,
+        "self_info_novelty@10": 2.8529013914589276,
+        "discovery_proportion@10": 0.3007925306698749,
+        "recall@20": 0.03113105751457419,
+        "ndcg@20": 0.3489994248259037,
+        "avg_norm_pop@20": 0.8188940427353243,
+        "catalog_coverage@20": 0.03607763403480191,
+        "self_info_novelty@20": 2.9476244897086286,
+        "discovery_proportion@20": 0.3035121050917629
+      },
+      "std": {
+        "recall@10": 1.619615484179819e-05,
+        "ndcg@10": 0.0003886763925694513,
+        "avg_norm_pop@10": 0.00012167164646944152,
+        "catalog_coverage@10": 5.57771008168952e-05,
+        "self_info_novelty@10": 0.0013709894413250236,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 7.141577222187184e-05,
+        "ndcg@20": 0.00018210154601625318,
+        "avg_norm_pop@20": 0.00014903696772300764,
+        "catalog_coverage@20": 3.43459043569481e-05,
+        "self_info_novelty@20": 0.0016814691030491806,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_delta_1.0",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9211,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {
+        "delta": 1.0,
+        "is_val_selected_delta_star": true,
+        "base_als_weighting": "binary",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.1,
+          "alpha": 1.0,
+          "weighting": "binary",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "yambda_final_rq4_repeat_discovery_delta_1.0_seed42",
+        "yambda_final_rq4_repeat_discovery_delta_1.0_seed123",
+        "yambda_final_rq4_repeat_discovery_delta_1.0_seed2026",
+        "yambda_final_rq4_repeat_discovery_delta_1.0_seed7",
+        "yambda_final_rq4_repeat_discovery_delta_1.0_seed999"
+      ],
+      "mean": {
+        "recall@10": 0.0200277752275273,
+        "ndcg@10": 0.4127504192431575,
+        "avg_norm_pop@10": 0.8263057154475522,
+        "catalog_coverage@10": 0.02451911667553925,
+        "self_info_novelty@10": 2.8641230042900565,
+        "discovery_proportion@10": 0.0024861578547388996,
+        "recall@20": 0.03552437256510645,
+        "ndcg@20": 0.39544401070087526,
+        "avg_norm_pop@20": 0.8159078858484101,
+        "catalog_coverage@20": 0.038911301960734015,
+        "self_info_novelty@20": 2.9817377864579315,
+        "discovery_proportion@20": 0.008875257843882314
+      },
+      "std": {
+        "recall@10": 8.753218065445642e-06,
+        "ndcg@10": 0.0001384225539196796,
+        "avg_norm_pop@10": 0.00014739774226234202,
+        "catalog_coverage@10": 3.275181720773301e-05,
+        "self_info_novelty@10": 0.0016631093928768494,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 4.903305114368172e-05,
+        "ndcg@20": 0.00017368238017348154,
+        "avg_norm_pop@20": 0.0001389468368871235,
+        "catalog_coverage@20": 3.604084149825729e-05,
+        "self_info_novelty@20": 0.001568777869760026,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_unconstrained",
+      "dataset": "yambda",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 9211,
+      "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        999
+      ],
+      "hyperparams": {
+        "delta": null,
+        "is_val_selected_delta_star": false,
+        "base_als_weighting": "binary",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.1,
+          "alpha": 1.0,
+          "weighting": "binary",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "yambda_final_rq4_repeat_discovery_unconstrained_seed42",
+        "yambda_final_rq4_repeat_discovery_unconstrained_seed123",
+        "yambda_final_rq4_repeat_discovery_unconstrained_seed2026",
+        "yambda_final_rq4_repeat_discovery_unconstrained_seed7",
+        "yambda_final_rq4_repeat_discovery_unconstrained_seed999"
+      ],
+      "mean": {
+        "recall@10": 0.01615350771320334,
+        "ndcg@10": 0.3993671261723296,
+        "avg_norm_pop@10": 0.8349871035551374,
+        "catalog_coverage@10": 0.01888192622714241,
+        "self_info_novelty@10": 2.765359887687372,
+        "discovery_proportion@10": 0.13733579415915806,
+        "recall@20": 0.028720096094266383,
+        "ndcg@20": 0.37949938752499274,
+        "avg_norm_pop@20": 0.8279184660657968,
+        "catalog_coverage@20": 0.025934026463815894,
+        "self_info_novelty@20": 2.8451342018803625,
+        "discovery_proportion@20": 0.16671262620779104
+      },
+      "std": {
+        "recall@10": 7.585629697832293e-05,
+        "ndcg@10": 0.00022883413556525281,
+        "avg_norm_pop@10": 0.00019567895593243577,
+        "catalog_coverage@10": 6.25315657861551e-05,
+        "self_info_novelty@10": 0.002207943522487803,
+        "discovery_proportion@10": 5.6932409519661966e-05,
+        "recall@20": 5.939805656064897e-05,
+        "ndcg@20": 0.0001552590390443629,
+        "avg_norm_pop@20": 0.00013426989654480005,
+        "catalog_coverage@20": 4.328799129348745e-05,
+        "self_info_novelty@20": 0.001515589186944969,
+        "discovery_proportion@20": 0.0002477288465548041
+      },
+      "n_seeds": 5,
+      "subgroups": {}
+    }
+  ]
+}
