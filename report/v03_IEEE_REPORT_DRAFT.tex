@@ -114,7 +114,7 @@ Let $\mathcal{U}$ denote users and $\mathcal{I}$ denote tracks. For each pair $(
 \subsection{Datasets, Split Protocol, and Unified Feature Inventory}
 We evaluate three public datasets with pseudonymous IDs:
 \begin{itemize}
-    \item \textbf{\texttt{Music4All-Onion}}~\cite{moscati2022} (Zenodo v2 DOI \texttt{10.5281/zenodo.15394646}, CC~BY~4.0): primary dataset for RQ1--RQ4 and demo; 109,269 catalog tracks (56,512 with interactions), 119,140 users, 252,984,396 events (2005-02-14 to 2020-03-20; split membership of the single \texttt{1970-01-01} record is verified by \texttt{src/verify\_splits.py} [\texttt{PENDING\_MERVE\_VERIFY}]).
+    \item \textbf{\texttt{Music4All-Onion}}~\cite{moscati2022} (Zenodo v2 DOI \texttt{10.5281/zenodo.15394646}, CC~BY~4.0): primary dataset for RQ1--RQ4 and demo; 109,269 catalog tracks (56,512 with interactions), 119,140 users, 252,984,396 events (2005-02-14 to 2020-03-20). Split verification (\texttt{src/verify\_splits.py}) confirms the single \texttt{1970-01-01} anomaly (\texttt{timestamp=3636}) occurs strictly in \texttt{train}/\texttt{trainval} (0 in \texttt{val}/\texttt{test}/\texttt{test\_final}) with 0 cold users/items and 0 chronological inversions.
     \item \textbf{\texttt{LFM-BeyMS}}~\cite{kowald2021,schedl2016} (Zenodo concept DOI \texttt{10.5281/zenodo.3784764} / version DOI \texttt{10.5281/zenodo.3784765}, CC~BY~4.0): primary dataset for RQ1--RQ4 (\texttt{datasets.lfm\_beyms.rqs.rq4: true} per \texttt{FROZEN\_T006\_20261209}); 4,148 users (2,074 mainstream, 2,074 beyond-mainstream), 1,084,922 tracks, 16,687,363 events (2005-02-14 to 2014-09-01~UTC). Pre-assigned \texttt{beyms.csv}/\texttt{ms.csv} labels are excluded from training/ranking to prevent leakage.
     \item \textbf{\texttt{Yambda-50M}}~\cite{ploshkin2025} (Hugging Face \texttt{yandex/yambda}, \texttt{flat/50m/listens.parquet}, Apache-2.0): supplementary generalization corpus for RQ1 and RQ4; 9,238 users, 877,168 tracks, 46,467,212 rows with relative 5-second timestamps ($\approx$1,504.6 days).
 \end{itemize}
@@ -143,31 +143,31 @@ Because \texttt{Music4All-Onion} and \texttt{LFM-BeyMS} derive from Last.fm craw
 
 \begin{table*}[t]
 \centering
-\caption{Unified Three-Dataset Feature Inventory, Coverage, and Target RQ / Knowledge Base Roles}
+\caption{Unified Three-Dataset Feature Inventory, Verified \texttt{trainval} Coverage, and Target RQ / Knowledge Base Roles}
 \label{tab:feature_inventory}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabularx}{\textwidth}{@{}l l l c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Dataset} & \textbf{File / Feature Group} & \textbf{Data Type / Dim.} & \textbf{Coverage (\%)} & \textbf{Missingness} & \textbf{Target Role (RQ / KB)} \\
+\textbf{Dataset} & \textbf{File / Feature Group} & \textbf{Data Type / Dim.} & \textbf{Usable Cov.} & \textbf{Verified Missingness (\texttt{trainval})} & \textbf{Target Role (RQ / KB)} \\
 \midrule
 \multirow{5}{*}{\texttt{Music4All-Onion}}
- & \texttt{user\_id}, \texttt{item\_id}, \texttt{timestamp} & \texttt{int64}, \texttt{str}, \texttt{int64} & 100.0\% & \texttt{[PENDING\_MERVE\_INVENTORY]} & Core splits (RQ1--RQ4) \\
- & \texttt{id\_information.tsv.bz2} (\texttt{artist\_id}) & \texttt{string} & \texttt{[PENDING\_MERVE\_INVENTORY]} & \texttt{[PENDING\_MERVE\_INVENTORY]} & Fit-only $\tau_u, H_u$ (RQ2), KB \\
- & \texttt{id\_musicnn}, \texttt{id\_mfcc\_stats} & Dense \texttt{float} (50d, 104d) & 99.998\% / 100\%$^\dagger$ & \texttt{[PENDING\_MERVE\_INVENTORY]} & Dense content blocks (RQ3) \\
- & \texttt{id\_genres\_tf-idf} & Sparse TF-IDF (685d) & 100.0\%$^\dagger$ & \texttt{[PENDING\_MERVE\_INVENTORY]} & Sparse content (RQ3), KB genres \\
- & \texttt{id\_tags\_tf-idf} (excluded RQ3) & Sparse TF-IDF & 80.67\%$^\dagger$ & 19.33\%$^\dagger$ & Excluded RQ3; optional KB tags \\
+ & \texttt{user\_id}, \texttt{item\_id}, \texttt{timestamp} & \texttt{int64}, dict-\texttt{str}, \texttt{int64} & 100.00\% & 0 nulls (202.4M rows; 1 epoch-0 row in fit only) & Core splits (RQ1--RQ4) \\
+ & \texttt{id\_information.tsv.bz2} (\texttt{artist\_id}) & \texttt{string} & \texttt{[PENDING\_M4A]} & \texttt{[PENDING\_M4A\_ARTIST\_FILE]} & Fit-only $\tau_u, H_u$ (RQ2), KB \\
+ & \texttt{id\_musicnn} / \texttt{id\_mfcc\_stats} & Dense \texttt{float} (50d / 104d) & 99.998\% / 100\% & 1 / 0 missing catalog items (0 NaN rows) & Dense content blocks (RQ3) \\
+ & \texttt{id\_genres\_tf-idf} & Sparse TF-IDF (685d) & 99.975\% & 0 missing items; 14 zero-norm unusable rows & Sparse content (RQ3), KB genres \\
+ & \texttt{id\_tags\_tf-idf} (excluded RQ3) & Sparse TF-IDF (178,108d) & 80.78\% & 10,839 missing items (19.22\%) & Excluded RQ3; optional KB tags \\
 \midrule
 \multirow{4}{*}{\texttt{LFM-BeyMS}}
- & \texttt{user\_id}, \texttt{item\_id}, \texttt{timestamp} & \texttt{int64}, \texttt{int64}, \texttt{int64} & 100.0\% & \texttt{[PENDING\_MERVE\_INVENTORY]} & Core splits (RQ1--RQ4) \\
- & \texttt{events.csv} (\texttt{track\_id}$\to$\texttt{artist\_id}) & \texttt{int64} & \texttt{[PENDING\_MERVE\_INVENTORY]} & \texttt{[PENDING\_MERVE\_INVENTORY]} & Fit-only $\tau_u, H_u$ (RQ2), KB \\
- & \texttt{acoustic\_features\_lfm\_id.tsv} (11) & Dense \texttt{float} (11d) & 100.0\% raw$^\dagger$ & 681 vs.\ 3,595 \texttt{[PENDING\_MERVE\_VERIFY]} & Dense content (RQ3), KB mood/tempo \\
- & Genre annotations / \texttt{beyms.csv} & Categorical & 15.43\%$^\dagger$ / 100\% & 84.57\%$^\dagger$ / 0\% & Genres excluded; \texttt{beyms} descriptive only \\
+ & \texttt{user\_id}, \texttt{item\_id}, \texttt{timestamp} & \texttt{int64}, \texttt{int64}, \texttt{int64} & 100.00\% & 0 nulls (12.3M rows; 0 cold items/users) & Core splits (RQ1--RQ4) \\
+ & \texttt{events.csv} (\texttt{track\_id}$\to$\texttt{artist\_id}) & \texttt{int64} & 100.00\% & 0 missing items (393,374/393,374) & Fit-only $\tau_u, H_u$ (RQ2), KB \\
+ & \texttt{acoustic\_features\_lfm\_id.tsv} (11) & Dense \texttt{float} (11d) & 99.995\% & 181 partial-NaN, 18 unusable (3,595 full-file) & Dense content (RQ3), KB mood/tempo \\
+ & \texttt{beyms.csv} / \texttt{ms.csv} & Categorical (user) & 100.00\% & 2,074 beyms / 2,074 ms (0 missing users) & Descriptive only (no train/rank) \\
 \midrule
 \texttt{Yambda-50M}
- & \texttt{listens.parquet} (\texttt{uid}, \texttt{item\_id}, \texttt{ts}) & \texttt{int64}, \texttt{int64}, 5s ticks & 100.0\% & \texttt{[PENDING\_MERVE\_INVENTORY]} & RQ1, RQ4, Universal Taste, Multi-Engine \\
+ & \texttt{listens.parquet} (\texttt{uid}, \texttt{item\_id}, \texttt{ts}) & \texttt{int64}, \texttt{int64}, 5s ticks & 100.00\% & 0 nulls (36.4M rows; 311,822 items) & RQ1, RQ4, Universal Taste, Multi-Engine \\
 \bottomrule
-\multicolumn{6}{@{}l@{}}{\scriptsize $^\dagger$Reported v0.2 catalog figures; exact fit-catalog coverage and null rates will be populated verbatim from \texttt{docs/reports/dataset\_feature\_inventory.json}.}
+\multicolumn{6}{@{}l@{}}{\scriptsize Verified verbatim from \texttt{docs/reports/dataset\_feature\_inventory.json} and \texttt{docs/reports/verify\_*.json} (all 3 splits \texttt{passed=true}, 0 errors).}
 \end{tabularx}
 \end{table*}
 
@@ -319,50 +319,84 @@ All experiments are governed by \texttt{configs/experiment\_v03.yaml} (\texttt{F
     \item \textbf{Reproducibility Artifacts:} Each run emits \texttt{runs/<run\_id>/\{config.yaml, manifest.json, metrics.json\}} with 21 mandatory provenance fields. Prior to real-data execution, the entire pipeline passed 71/71 synthetic unit and end-to-end tests (\texttt{pytest -q tests/}).
 \end{itemize}
 
-\subsection{Preliminary Results (Pending Real-Data Execution)}
-Tables~\ref{tab:rq1_results} and~\ref{tab:rq234_results} define the exact reporting schema for \texttt{test\_final} ($K=10$, with $K=20$ archived in \texttt{runs/<run\_id>/metrics.json}). No metric values are fabricated; all cells await Merve's local \texttt{splits\_v2} execution.
+\subsection{Preliminary 5-Seed Results (\texttt{LFM-BeyMS} \& \texttt{Yambda-50M} Verified)}
+Tables~\ref{tab:rq1_results}--\ref{tab:rq234_results} and Figs.~\ref{fig:rq1_plot}--\ref{fig:rq4_plot} report verified 5-seed \texttt{test\_final} results ($K=10$; full $K=20$ metrics archived in \texttt{docs/reports/t011\_summaries/}) for \texttt{LFM-BeyMS} (RQ1--RQ4) and \texttt{Yambda-50M} (RQ1, RQ4). \texttt{Music4All-Onion} runs are currently executing and remain marked \texttt{[PENDING\_RUN]}; regenerating all figures and tables once it completes requires a single command (\texttt{python report/generate\_ieee\_assets.py}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_rq1_accuracy_pop.pdf}
+\caption{(RQ1) Five-seed \texttt{test\_final} \texttt{NDCG@10} (bars, mean $\pm$ std) overlaid with popularity bias \texttt{AvgNormPop@10} (right axis) across \texttt{LFM-BeyMS} ($N=4{,}117$) and \texttt{Yambda-50M} ($N=9{,}154$). Generated from \texttt{docs/reports/t011\_summaries/}.}
+\label{fig:rq1_plot}
+\end{figure*}
 
 \begin{table*}[t]
 \centering
-\caption{RQ1 Preliminary Results on \texttt{test\_final} (Full-Catalog Ranking, $K=10$, 5-Seed \texttt{mean $\pm$ std})}
+\caption{RQ1 Five-Seed Results on \texttt{test\_final} (Full-Catalog Ranking, $K=10$, \texttt{mean $\pm$ std})}
 \label{tab:rq1_results}
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{3.2pt}
 \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X r c c c c c@{}}
 \toprule
 \textbf{Dataset} & \textbf{Model} & \textbf{\texttt{N\_users}} & \textbf{Recall@10} & \textbf{NDCG@10} & \textbf{AvgNormPop@10} & \textbf{Cov@10} & \textbf{SelfInfo@10} \\
 \midrule
-\multirow{6}{*}{\texttt{Music4All-Onion}}
- & \texttt{Random} & \texttt{[PENDING]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} \\
- & \texttt{Popularity} & \texttt{[PENDING]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} \\
- & \texttt{ItemKNN} & \texttt{[PENDING]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} \\
- & \texttt{ALS-Binary} & \texttt{[PENDING]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} \\
- & \texttt{ALS-Raw} & \texttt{[PENDING]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} \\
- & \texttt{ALS-Log} & \texttt{[PENDING]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} \\
+\multirow{6}{*}{\texttt{LFM-BeyMS}}
+ & \texttt{Random} & 4,117 & 0.0000 $\pm$ 0.0000 & 0.0005 $\pm$ 0.0001 & 0.2025 $\pm$ 0.0004 & 0.0994 $\pm$ 0.0001 & 9.6917 $\pm$ 0.0038 \\
+ & \texttt{Popularity} & 4,117 & 0.0019 $\pm$ 0.0000 & 0.0181 $\pm$ 0.0000 & 0.8356 $\pm$ 0.0000 & 0.0001 $\pm$ 0.0000 & 4.0639 $\pm$ 0.0000 \\
+ & \texttt{ItemKNN} & 4,117 & \textbf{0.0113} $\pm$ 0.0000 & \textbf{0.0880} $\pm$ 0.0000 & 0.4446 $\pm$ 0.0000 & 0.0677 $\pm$ 0.0000 & 7.4209 $\pm$ 0.0000 \\
+ & \texttt{ALS-Binary} & 4,117 & 0.0078 $\pm$ 0.0001 & 0.0806 $\pm$ 0.0006 & 0.7452 $\pm$ 0.0004 & 0.0170 $\pm$ 0.0001 & 4.8177 $\pm$ 0.0030 \\
+ & \texttt{ALS-Raw} & 4,117 & 0.0080 $\pm$ 0.0001 & 0.0785 $\pm$ 0.0007 & 0.7014 $\pm$ 0.0010 & 0.0229 $\pm$ 0.0002 & 5.1896 $\pm$ 0.0085 \\
+ & \texttt{ALS-Log} & 4,117 & 0.0080 $\pm$ 0.0002 & 0.0807 $\pm$ 0.0008 & 0.7347 $\pm$ 0.0005 & 0.0183 $\pm$ 0.0001 & 4.9061 $\pm$ 0.0044 \\
 \midrule
-\texttt{LFM-BeyMS} & \texttt{All 6 Models} & \texttt{[PENDING]} & \texttt{[PENDING\_RUN: LFM RQ1]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} \\
-\texttt{Yambda-50M} & \texttt{All 6 Models} & \texttt{[PENDING]} & \texttt{[PENDING\_RUN: Yambda RQ1]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} \\
+\multirow{6}{*}{\texttt{Yambda-50M}}
+ & \texttt{Random} & 9,154 & 0.0000 $\pm$ 0.0000 & 0.0006 $\pm$ 0.0001 & 0.2094 $\pm$ 0.0005 & 0.2546 $\pm$ 0.0002 & 10.1072 $\pm$ 0.0058 \\
+ & \texttt{Popularity} & 9,154 & 0.0070 $\pm$ 0.0000 & 0.0775 $\pm$ 0.0000 & 0.9613 $\pm$ 0.0000 & 0.0006 $\pm$ 0.0000 & 1.3406 $\pm$ 0.0000 \\
+ & \texttt{ItemKNN} & 9,154 & \textbf{0.0141} $\pm$ 0.0000 & 0.1289 $\pm$ 0.0000 & 0.7270 $\pm$ 0.0000 & 0.0612 $\pm$ 0.0000 & 3.9977 $\pm$ 0.0000 \\
+ & \texttt{ALS-Binary} & 9,154 & 0.0129 $\pm$ 0.0001 & 0.1416 $\pm$ 0.0002 & 0.8075 $\pm$ 0.0001 & 0.0299 $\pm$ 0.0001 & 3.0758 $\pm$ 0.0015 \\
+ & \texttt{ALS-Raw} & 9,154 & 0.0128 $\pm$ 0.0001 & 0.1372 $\pm$ 0.0002 & 0.7925 $\pm$ 0.0001 & 0.0382 $\pm$ 0.0001 & 3.2454 $\pm$ 0.0017 \\
+ & \texttt{ALS-Log} & 9,154 & 0.0128 $\pm$ 0.0001 & \textbf{0.1419} $\pm$ 0.0003 & 0.8045 $\pm$ 0.0001 & 0.0319 $\pm$ 0.0001 & 3.1094 $\pm$ 0.0015 \\
+\midrule
+\texttt{Music4All-Onion} & \texttt{All 6 Models} & \texttt{[PENDING]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
 \begin{table*}[t]
 \centering
-\caption{RQ2 (Taste-Aware), RQ3 (Content CF), and RQ4 (Repeat vs.\ Discovery) Summary Schema on \texttt{test\_final} ($K=10$, 5-Seed)}
+\caption{RQ2 (Taste-Aware), RQ3 (Content CF), and RQ4 (Repeat vs.\ Discovery) Five-Seed Results on \texttt{test\_final} ($K=10$)}
 \label{tab:rq234_results}
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{3.0pt}
 \begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X r c c c c@{}}
 \toprule
 \textbf{RQ} & \textbf{Dataset} & \textbf{Variant / Subgroup} & \textbf{\texttt{N\_users}} & \textbf{Recall@10} & \textbf{NDCG@10} & \textbf{AvgNormPop / DiscProp} & \textbf{Cov@10} \\
 \midrule
-RQ2 & \texttt{M4A} / \texttt{LFM-BeyMS} & Best $\lambda_1^*$ (\texttt{Low}/\texttt{Med}/\texttt{High} $\tau_u, H_u$) & \texttt{[PENDING]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN: Pop]} & \texttt{[PENDING\_RUN]} \\
-RQ2-Abl & \texttt{M4A} / \texttt{LFM-BeyMS} & \texttt{EntropyModulated} ($\beta>0$) & \texttt{[PENDING]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN: Pop]} & \texttt{[PENDING\_RUN]} \\
-RQ3 & \texttt{M4A} / \texttt{LFM-BeyMS} & Best $\gamma^*$ vs.\ $\gamma\in\{0,1\}$ & \texttt{[PENDING]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN: Pop]} & \texttt{[PENDING\_RUN]} \\
-RQ4 & \texttt{M4A} / \texttt{LFM} / \texttt{Yambda} & Best $\delta^*$ vs.\ \texttt{PersonalFreq} / \texttt{Unconst.} & \texttt{[PENDING]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN: DiscProp]} & \texttt{[PENDING\_RUN]} \\
+RQ2 & \texttt{LFM-BeyMS} & \texttt{Taste-Aware} ($\lambda_1^*=0.2$, All) & 4,117 & 0.0079 $\pm$ 0.0000 & 0.0810 $\pm$ 0.0006 & 0.7273 $\pm$ 0.0002 (Pop) & 0.0193 \\
+RQ2 & \texttt{LFM-BeyMS} & \texttt{Taste-Aware} ($\tau_u$ Low / High) & 1,355 / 1,382 & 0.0119 / 0.0052 & 0.0696 / 0.0940 & 0.7188 / 0.7338 (Pop) & 0.0111 / 0.0126 \\
+RQ3 & \texttt{LFM-BeyMS} & \texttt{ContentHybrid} ($\gamma^*=0.2$) / \texttt{Only} ($\gamma=1$) & 4,117 & 0.0077 / 0.0002 & 0.0803 / 0.0025 & 0.7376 / 0.2066 (Pop) & 0.0176 / 0.0382 \\
+RQ4 & \texttt{LFM-BeyMS} & $\delta^*=1.0$ / $\delta=0.5$ / \texttt{Unconst.} & 4,147 & 0.0166 / 0.0107 / 0.0114 & 0.3170 / 0.2308 / 0.2728 & 0.0008 / 0.5002 / 0.2358 (Disc) & 0.0163 / 0.0138 / 0.0105 \\
+RQ4 & \texttt{LFM-BeyMS} & \texttt{PersonalFreq} baseline & 4,147 & \textbf{0.0332} $\pm$ 0.0000 & \textbf{0.6084} $\pm$ 0.0000 & 0.0008 $\pm$ 0.0000 (Disc) & 0.0819 \\
+\midrule
+RQ4 & \texttt{Yambda-50M} & $\delta^*=1.0$ / $\delta=0.5$ / \texttt{Unconst.} & 9,211 & 0.0200 / 0.0151 / 0.0162 & 0.4128 / 0.3257 / 0.3994 & 0.0025 / 0.5003 / 0.1373 (Disc) & 0.0245 / 0.0253 / 0.0189 \\
+RQ4 & \texttt{Yambda-50M} & \texttt{PersonalFreq} baseline & 9,211 & \textbf{0.0345} $\pm$ 0.0000 & \textbf{0.6267} $\pm$ 0.0000 & 0.0025 $\pm$ 0.0000 (Disc) & 0.1150 \\
+\midrule
+RQ2--4 & \texttt{Music4All-Onion} & All RQ2--RQ4 variants & \texttt{[PENDING]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_rq2_subgroups.pdf}
+\caption{(RQ2) Five-seed \texttt{NDCG@10} across fit-only mainstreaminess ($\tau_u$) and diversity ($H_u$) tertiles on \texttt{LFM-BeyMS} (\texttt{Popularity} vs.\ \texttt{Taste-Aware}, $\lambda_1^*=0.2$).}
+\label{fig:rq2_plot}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_rq4_pareto.pdf}
+\caption{(RQ4) Accuracy (\texttt{NDCG@10}, 5-seed mean $\pm$ std) vs.\ Novelty (\texttt{DiscoveryProp@10}) Pareto frontier across $\delta \in [0,1]$, \texttt{Unconstrained}, and \texttt{PersonalFreq} on \texttt{LFM-BeyMS} and \texttt{Yambda-50M}.}
+\label{fig:rq4_plot}
+\end{figure}
 
 % ============================================================================
 \section{Discussion and \texttt{v1.0} Roadmap}
