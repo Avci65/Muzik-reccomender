@@ -1,6 +1,9 @@
 """Build the IEEE two-column Word (.docx) version of the I2RS Group A v0.3 report
-(`report/I2RS_2627F_GroupA_v03_DRAFT.docx`) and render Fig. 1 (`fig_architecture_pipeline.png`)
-at 300 DPI.
+(`report/I2RS_2627F_GroupA_v03_DRAFT.docx`) with:
+  1. Native Microsoft Word OMML (<m:oMath>) equations for all 11 numbered formulas (1)-(11),
+  2. Clickable inline paper citations [1]-[10], clickable dataset/DOI links, and subtle
+     Consolas inline code shading,
+  3. High-resolution layered System Architecture Pipeline diagram (600-DPI PNG + SVG).
 
 Mirrors `report/v03_IEEE_REPORT_DRAFT.tex` 1-to-1 using verified numbers from
 `docs/reports/dataset_feature_inventory.json`, `docs/reports/verify_*.json`, and
@@ -14,17 +17,18 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Iterable
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+from lxml import etree
 
 from docx import Document
 from docx.enum.section import WD_SECTION_START
-from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
+from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Inches, Pt, RGBColor
@@ -34,98 +38,364 @@ REPORT_DIR = REPO_ROOT / "report"
 FIGURES_DIR = REPORT_DIR / "figures"
 DOCX_PATH = REPORT_DIR / "I2RS_2627F_GroupA_v03_DRAFT.docx"
 
+# Verified paper & dataset URLs (100% matched to EQUATION_AND_CITATION_AUDIT.md)
+REF_URLS: dict[str, str] = {
+    "1": "https://doi.org/10.1109/ICDM.2008.22",
+    "2": "https://doi.org/10.1016/j.eswa.2016.09.019",
+    "3": "https://arxiv.org/abs/2505.22238",
+    "4": "https://doi.org/10.1145/2766462.2767763",
+    "5": "https://doi.org/10.1140/epjds/s13688-021-00268-9",
+    "6": "https://doi.org/10.1016/j.cosrev.2024.100618",
+    "7": "https://doi.org/10.1145/3511808.3557656",
+    "8": "https://doi.org/10.1145/3774935.3806178",
+    "9": "https://doi.org/10.1145/3640457.3688139",
+    "10": "https://doi.org/10.1145/2911996.2912004",
+}
+
+DATASET_URLS: dict[str, str] = {
+    "m4a": "https://doi.org/10.5281/zenodo.15394646",
+    "lfm_concept": "https://doi.org/10.5281/zenodo.3784764",
+    "lfm_version": "https://doi.org/10.5281/zenodo.3784765",
+    "yambda": "https://huggingface.co/datasets/yandex/yambda",
+}
+
 
 # ---------------------------------------------------------------------------
-# 1. Render Fig. 1: RQ-Linked Pipeline & Multi-Dataset Hybrid Engine (300 DPI)
+# 1. Render Fig. 1: Modern Layered Pipeline Architecture (600-DPI PNG + SVG)
 # ---------------------------------------------------------------------------
-def render_fig1_pipeline() -> Path:
+def render_fig1_pipeline() -> tuple[Path, Path]:
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     out_png = FIGURES_DIR / "fig_architecture_pipeline.png"
+    out_svg = FIGURES_DIR / "fig_architecture_pipeline.svg"
 
-    fig, ax = plt.subplots(figsize=(10.5, 3.6))
-    ax.set_xlim(0, 10.5)
-    ax.set_ylim(0, 3.6)
+    fig, ax = plt.subplots(figsize=(11.4, 4.35))
+    ax.set_xlim(0, 11.4)
+    ax.set_ylim(0, 4.35)
     ax.axis("off")
 
-    def draw_box(x, y, w, h, title, lines, fc, ec, title_color="#111111"):
-        box = FancyBboxPatch(
-            (x, y), w, h,
-            boxstyle="round,pad=0.05,rounding_size=0.08",
-            facecolor=fc, edgecolor=ec, linewidth=1.2,
+    # Subtle stage swimlane backdrops
+    stages = [
+        (0.06, 0.14, 1.88, 3.85, "#F8FAFC", "#CBD5E1", "STAGE 1: 3 CORPORA"),
+        (2.12, 0.14, 1.92, 3.85, "#F8FAFC", "#CBD5E1", "STAGE 2: SPLIT & CSR"),
+        (4.22, 0.14, 1.72, 3.85, "#F0FDFA", "#99F6E4", "STAGE 3: CORE CF"),
+        (6.12, 0.14, 2.22, 3.85, "#F0FDFA", "#99F6E4", "STAGE 4: RQ2–RQ4"),
+        (8.52, 0.14, 2.82, 3.85, "#FAF5FF", "#D8B4FE", "STAGE 5: KB, ENGINE & EVAL"),
+    ]
+    for x, y, w, h, fc, ec, title in stages:
+        bg = FancyBboxPatch(
+            (x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.10",
+            facecolor=fc, edgecolor=ec, linewidth=0.9, linestyle="--", zorder=0,
         )
-        ax.add_patch(box)
-        text_y = y + h - 0.22
+        ax.add_patch(bg)
         ax.text(
-            x + w / 2, text_y, title,
-            ha="center", va="center", fontsize=7.6, fontweight="bold",
-            fontfamily="serif", color=title_color,
-        )
-        body = "\n".join(lines)
-        ax.text(
-            x + w / 2, y + (h - 0.28) / 2, body,
-            ha="center", va="center", fontsize=6.4,
-            fontfamily="monospace", color="#222222", linespacing=1.25,
+            x + w / 2, y + h + 0.14, title, ha="center", va="center",
+            fontsize=7.2, fontweight="bold", fontfamily="sans-serif", color="#334155",
         )
 
-    def arrow(x1, y1, x2, y2, rad=0.0):
+    def card(x, y, w, h, title, lines, fc, ec, accent, badge=None, badge_fc="#DCFCE7", badge_tc="#166534"):
+        # Drop shadow
+        sh = FancyBboxPatch(
+            (x + 0.03, y - 0.03), w, h, boxstyle="round,pad=0.02,rounding_size=0.08",
+            facecolor="#94A3B8", edgecolor="none", alpha=0.20, zorder=1,
+        )
+        ax.add_patch(sh)
+        # Main card
+        box = FancyBboxPatch(
+            (x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.08",
+            facecolor=fc, edgecolor=ec, linewidth=1.15, zorder=2,
+        )
+        ax.add_patch(box)
+        # Top accent header bar
+        bar_h = 0.27
+        bar = FancyBboxPatch(
+            (x, y + h - bar_h), w, bar_h, boxstyle="round,pad=0.02,rounding_size=0.08",
+            facecolor=accent, edgecolor=ec, linewidth=0.8, zorder=3,
+        )
+        ax.add_patch(bar)
+        ax.text(
+            x + w / 2, y + h - bar_h / 2, title,
+            ha="center", va="center", fontsize=7.0, fontweight="bold",
+            fontfamily="sans-serif", color="#FFFFFF", zorder=4,
+        )
+        body_y = y + (h - bar_h) / 2 + (0.08 if badge else 0.0)
+        ax.text(
+            x + w / 2, body_y, "\n".join(lines),
+            ha="center", va="center", fontsize=6.1,
+            fontfamily="monospace", color="#1E293B", linespacing=1.32, zorder=4,
+        )
+        if badge:
+            bp = FancyBboxPatch(
+                (x + 0.08, y + 0.06), w - 0.16, 0.21,
+                boxstyle="round,pad=0.01,rounding_size=0.05",
+                facecolor=badge_fc, edgecolor="none", zorder=4,
+            )
+            ax.add_patch(bp)
+            ax.text(
+                x + w / 2, y + 0.165, badge, ha="center", va="center",
+                fontsize=5.6, fontweight="bold", fontfamily="sans-serif",
+                color=badge_tc, zorder=5,
+            )
+
+    def arrow(x1, y1, x2, y2, rad=0.0, color="#475569", lw=1.25, style="-"):
         arr = FancyArrowPatch(
             (x1, y1), (x2, y2),
-            arrowstyle="-|>,head_length=4.5,head_width=2.6",
+            arrowstyle="-|>,head_length=5.0,head_width=2.8",
             connectionstyle=f"arc3,rad={rad}",
-            color="#333333", linewidth=1.05,
+            color=color, linewidth=lw, linestyle=style, zorder=6,
         )
         ax.add_patch(arr)
 
-    # Column 1: Datasets
-    draw_box(0.10, 1.30, 1.45, 1.10, "3 Datasets",
-             ["Music4All-Onion", "LFM-BeyMS", "Yambda-50M"], "#EEF4FB", "#2C5282")
-    # Column 2: Split & Loader
-    draw_box(1.82, 1.25, 1.55, 1.20, "Temporal Split & k=5",
-             ["src/verify_splits.py", "src/data_loader.py", "Fit-only catalog"], "#EEF4FB", "#2C5282")
-    # Column 3: RQ1
-    draw_box(3.64, 1.25, 1.55, 1.20, "(RQ1) Implicit ALS",
-             ["binary / raw / log", "+ 5 Baselines", "src/models/als.py"], "#E6F4F1", "#0F766E")
+    # --- STAGE 1: 3 Dataset Cards ---
+    card(0.16, 2.74, 1.68, 1.06, "Music4All-Onion",
+         ["202.4M trainval", "Audio + TF-IDF", "RQ1, RQ3, RQ4"], "#FFFFFF", "#059669", "#059669",
+         badge="3 seeds (v0.3)", badge_fc="#D1FAE5", badge_tc="#065F46")
+    card(0.16, 1.50, 1.68, 1.06, "LFM-BeyMS",
+         ["12.3M trainval", "11 Acoustic + Artist", "RQ1, RQ2, RQ3, RQ4"], "#FFFFFF", "#0284C7", "#0284C7",
+         badge="5 seeds (full)", badge_fc="#E0F2FE", badge_tc="#075985")
+    card(0.16, 0.26, 1.68, 1.06, "Yambda-50M",
+         ["36.4M trainval", "5s relative ticks", "RQ1, RQ4 + Univ."], "#FFFFFF", "#EA580C", "#EA580C",
+         badge="5 seeds (full)", badge_fc="#FFEDD5", badge_tc="#9A3412")
 
-    # Column 4: RQ2, RQ3, RQ4
-    draw_box(5.52, 2.48, 1.72, 1.00, "(RQ2) Taste-Aware",
-             ["tau_u, H_u + Universal", "+ Entropy Mod (beta)", "taste.py, taste_ext.py"], "#E6F4F1", "#0F766E")
-    draw_box(5.52, 1.32, 1.72, 1.00, "(RQ3) Content CF",
-             ["Dense + TF-IDF (gamma)", "Fit-only StandardScaler", "src/models/content.py"], "#E6F4F1", "#0F766E")
-    draw_box(5.52, 0.16, 1.72, 1.00, "(RQ4) Repeat vs. Disc.",
-             ["Per-K delta-quota", "Full-warm Pareto", "repeat_discovery.py"], "#E6F4F1", "#0F766E")
+    # --- STAGE 2: Leakage-Free Data Pipe ---
+    card(2.22, 2.26, 1.72, 1.48, "Temporal Split & k=5",
+         ["Per-user 72/8/20", "Train-only k=5", "src/verify_splits.py", "Arrow fit-row decode"], "#FFFFFF", "#334155", "#334155",
+         badge="0 Cold / 0 Leakage", badge_fc="#DCFCE7", badge_tc="#166534")
+    card(2.22, 0.42, 1.72, 1.48, "Fit-Only CSR & Stats",
+         ["Sparse float32 CSR", "Artist map & pop(i)", "StandardScaler (fit)", "src/data_loader.py"], "#FFFFFF", "#334155", "#475569",
+         badge="Recomputed per stage", badge_fc="#E2E8F0", badge_tc="#1E293B")
 
-    # Column 5: KB & Multi-Engine + Evaluator
-    draw_box(7.55, 2.28, 1.38, 1.15, "MusicKB",
-             ["Genres, Mood", "Tempo, Tiers", "Relaxation", "knowledge_base.py"], "#FFF4E6", "#C05621")
-    draw_box(9.12, 2.28, 1.30, 1.15, "Multi-Engine",
-             ["Calib. Priors", "(No ID Merge)", "multi_engine.py"], "#F3E8FF", "#6B21A8")
-    draw_box(7.55, 0.22, 2.87, 1.10, "Offline Evaluator (RQ1-RQ4)",
-             ["Full-Catalog Multi-Seed (5s LFM/Yambda, 3s M4A)", "src/evaluator.py  |  runs/<run_id>/"], "#EEF4FB", "#2C5282")
+    # --- STAGE 3: Core CF Backbone (RQ1) ---
+    card(4.32, 1.15, 1.52, 1.88, "(RQ1) Implicit ALS",
+         ["c_ui = 1 + a*f(r)", "binary / raw / log", "solver alpha=1.0", "+ 5 Baselines:", "Random, Pop, KNN", "ALS-Bin, PersFreq", "src/models/als.py"],
+         "#FFFFFF", "#0F766E", "#0F766E",
+         badge="12-trial val tune", badge_fc="#CCFBF1", badge_tc="#115E59")
 
-    # Arrows
-    arrow(1.55, 1.85, 1.82, 1.85)
-    arrow(3.37, 1.85, 3.64, 1.85)
-    arrow(5.19, 1.98, 5.52, 2.95)
-    arrow(5.19, 1.85, 5.52, 1.82)
-    arrow(5.19, 1.72, 5.52, 0.68)
+    # --- STAGE 4: 3 Parallel Specialized Branches ---
+    card(6.22, 2.74, 2.02, 1.06, "(RQ2) Taste-Aware",
+         ["tau_u, H_u + Universal", "Entropy Mod. (beta)", "taste.py, taste_ext.py"], "#FFFFFF", "#0D9488", "#0D9488",
+         badge="lambda1, tertile subgroups", badge_fc="#CCFBF1", badge_tc="#115E59")
+    card(6.22, 1.50, 2.02, 1.06, "(RQ3) Content CF",
+         ["Dense (L2) + TF-IDF", "Log user profile p_u", "src/models/content.py"], "#FFFFFF", "#0D9488", "#0D9488",
+         badge="gamma blend + fallback", badge_fc="#CCFBF1", badge_tc="#115E59")
+    card(6.22, 0.26, 2.02, 1.06, "(RQ4) Repeat vs. Disc.",
+         ["Independent per-K", "Pool R_u / D_u backfill", "repeat_discovery.py"], "#FFFFFF", "#0D9488", "#0D9488",
+         badge="delta-quota Pareto", badge_fc="#CCFBF1", badge_tc="#115E59")
 
-    arrow(7.24, 2.95, 7.55, 2.95)
-    arrow(7.24, 1.82, 7.55, 2.75)
-    arrow(7.24, 0.68, 7.55, 2.50)
-    arrow(8.93, 2.85, 9.12, 2.85)
+    # --- STAGE 5: Dual Track (Demo KB+Engine vs Offline Evaluator) ---
+    card(8.62, 2.34, 1.24, 1.46, "MusicKB",
+         ["Genres, Tags", "Mood, Tempo", "Pop. Tiers", "Relaxation", "knowledge_base"], "#FFFFFF", "#D97706", "#D97706",
+         badge="CC BY 4.0", badge_fc="#FEF3C7", badge_tc="#92400E")
+    card(10.00, 2.34, 1.24, 1.46, "Multi-Engine",
+         ["Calib. Priors", "(lam,gam,del)", "Explanations", "Demo Only", "multi_engine.py"], "#FFFFFF", "#7E22CE", "#7E22CE",
+         badge="No User-ID Merge", badge_fc="#FEE2E2", badge_tc="#991B1B")
+    card(8.62, 0.28, 2.62, 1.66, "Offline Evaluator (RQ1–RQ4)",
+         ["Batched Full-Catalog Ranking (K=10, 20)", "Recall, NDCG + Pop, Cov, SelfInfo, DiscProp", "5 seeds (LFM/Yambda) | 3 seeds (M4A)", "src/evaluator.py  ->  runs/<run_id>/"],
+         "#FFFFFF", "#1D4ED8", "#1D4ED8",
+         badge="76/76 tests | Independent per RQ", badge_fc="#DBEAFE", badge_tc="#1E40AF")
 
-    # Eval arrows (RQ1-RQ4 evaluated independently)
-    arrow(7.24, 0.55, 7.55, 0.65)
-    arrow(7.24, 1.55, 7.55, 0.95)
+    # Arrows Stage 1 -> Stage 2
+    arrow(1.84, 3.27, 2.22, 3.10, rad=-0.06, color="#059669")
+    arrow(1.84, 2.03, 2.22, 2.75, rad=0.05, color="#0284C7")
+    arrow(1.84, 0.79, 2.22, 2.45, rad=0.14, color="#EA580C")
+    arrow(3.08, 2.26, 3.08, 1.90, color="#334155")
 
-    fig.tight_layout(pad=0.15)
-    fig.savefig(out_png, dpi=300, bbox_inches="tight")
+    # Stage 2 -> Stage 3
+    arrow(3.94, 1.25, 4.32, 1.95, rad=-0.10, color="#0F766E")
+
+    # Stage 3 -> Stage 4 (RQ1 feeds RQ2, RQ3, RQ4)
+    arrow(5.84, 2.35, 6.22, 3.25, rad=-0.10, color="#0D9488")
+    arrow(5.84, 2.09, 6.22, 2.03, rad=0.0, color="#0D9488")
+    arrow(5.84, 1.80, 6.22, 0.79, rad=0.10, color="#0D9488")
+
+    # Stage 4 -> Stage 5 (Demo Track: KB -> Multi-Engine)
+    arrow(8.24, 3.27, 8.62, 3.25, color="#D97706")
+    arrow(8.24, 2.15, 8.62, 2.95, rad=-0.08, color="#D97706")
+    arrow(8.24, 1.05, 8.62, 2.60, rad=-0.12, color="#D97706", style="--")
+    arrow(9.86, 3.07, 10.00, 3.07, color="#7E22CE")
+
+    # Stage 4 -> Stage 5 (Offline Eval Track)
+    arrow(8.24, 0.72, 8.62, 0.85, color="#1D4ED8")
+    arrow(8.24, 1.80, 8.62, 1.25, rad=0.08, color="#1D4ED8")
+
+    fig.tight_layout(pad=0.12)
+    fig.savefig(out_png, dpi=600, bbox_inches="tight")
+    fig.savefig(out_svg, bbox_inches="tight")
     plt.close(fig)
-    return out_png
+    out_svg.write_text(
+        "\n".join(line.rstrip() for line in out_svg.read_text(encoding="utf-8").splitlines()) + "\n",
+        encoding="utf-8",
+    )
+    return out_png, out_svg
 
 
 # ---------------------------------------------------------------------------
-# 2. Word XML / IEEE Styling Helpers
+# 2. Native Microsoft Word OMML (<m:oMath>) Equation Builder
+# ---------------------------------------------------------------------------
+M_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
+W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+M = f"{{{M_NS}}}"
+W = f"{{{W_NS}}}"
+
+
+def m_r(text: str, upright: bool = False, bold: bool = False, size_half_pt: int = 18) -> etree._Element:
+    """Create an OMML math run (<m:r>) in Cambria Math."""
+    r = etree.Element(f"{M}r")
+    if upright or bold:
+        rPr = etree.SubElement(r, f"{M}rPr")
+        if upright:
+            etree.SubElement(rPr, f"{M}nor")
+        if bold:
+            sty = etree.SubElement(rPr, f"{M}sty")
+            sty.set(f"{M}val", "b" if upright else "bi")
+    wrPr = etree.SubElement(r, f"{W}rPr")
+    rFonts = etree.SubElement(wrPr, f"{W}rFonts")
+    rFonts.set(f"{W}ascii", "Cambria Math")
+    rFonts.set(f"{W}hAnsi", "Cambria Math")
+    sz = etree.SubElement(wrPr, f"{W}sz")
+    sz.set(f"{W}val", str(size_half_pt))
+    t = etree.SubElement(r, f"{M}t")
+    t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+    t.text = text
+    return r
+
+
+def m_seq(*elems) -> list[etree._Element]:
+    out = []
+    for e in elems:
+        if isinstance(e, list):
+            out.extend(e)
+        else:
+            out.append(e)
+    return out
+
+
+def m_wrap(tag: str, children) -> etree._Element:
+    el = etree.Element(f"{M}{tag}")
+    for c in (children if isinstance(children, list) else [children]):
+        el.append(c)
+    return el
+
+
+def m_sub(base, sub) -> etree._Element:
+    el = etree.Element(f"{M}sSub")
+    el.append(m_wrap("e", base))
+    el.append(m_wrap("sub", sub))
+    return el
+
+
+def m_sup(base, sup) -> etree._Element:
+    el = etree.Element(f"{M}sSup")
+    el.append(m_wrap("e", base))
+    el.append(m_wrap("sup", sup))
+    return el
+
+
+def m_subsup(base, sub, sup) -> etree._Element:
+    el = etree.Element(f"{M}sSubSup")
+    el.append(m_wrap("e", base))
+    el.append(m_wrap("sub", sub))
+    el.append(m_wrap("sup", sup))
+    return el
+
+
+def m_frac(num, den) -> etree._Element:
+    el = etree.Element(f"{M}f")
+    el.append(m_wrap("num", num))
+    el.append(m_wrap("den", den))
+    return el
+
+
+def m_nary(op_char: str, sub=None, sup=None, body=None) -> etree._Element:
+    el = etree.Element(f"{M}nary")
+    pr = etree.SubElement(el, f"{M}naryPr")
+    ch = etree.SubElement(pr, f"{M}chr")
+    ch.set(f"{M}val", op_char)
+    lim = etree.SubElement(pr, f"{M}limLoc")
+    lim.set(f"{M}val", "subSup")
+    if sub is None:
+        hs = etree.SubElement(pr, f"{M}subHide")
+        hs.set(f"{M}val", "1")
+    if sup is None:
+        hp = etree.SubElement(pr, f"{M}supHide")
+        hp.set(f"{M}val", "1")
+    el.append(m_wrap("sub", sub if sub is not None else []))
+    el.append(m_wrap("sup", sup if sup is not None else []))
+    el.append(m_wrap("e", body if body is not None else []))
+    return el
+
+
+def m_delim(inner, beg: str = "(", end: str = ")") -> etree._Element:
+    el = etree.Element(f"{M}d")
+    pr = etree.SubElement(el, f"{M}dPr")
+    b = etree.SubElement(pr, f"{M}begChr")
+    b.set(f"{M}val", beg)
+    e = etree.SubElement(pr, f"{M}endChr")
+    e.set(f"{M}val", end)
+    el.append(m_wrap("e", inner))
+    return el
+
+
+def m_accent(base, ch: str) -> etree._Element:
+    el = etree.Element(f"{M}acc")
+    pr = etree.SubElement(el, f"{M}accPr")
+    c = etree.SubElement(pr, f"{M}chr")
+    c.set(f"{M}val", ch)
+    el.append(m_wrap("e", base))
+    return el
+
+
+def make_omath(children) -> etree._Element:
+    omath = etree.Element(f"{M}oMath")
+    for c in (children if isinstance(children, list) else [children]):
+        omath.append(c)
+    return omath
+
+
+def add_omml_equation(doc: Document, omath_lines: list[etree._Element], number: int) -> None:
+    """Place native Word OMML equation(s) in a borderless 2-column IEEE equation row."""
+    tbl = doc.add_table(rows=1, cols=2)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl.autofit = False
+    tblPr = tbl._tbl.tblPr
+    tblPr.append(parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        '  <w:top w:val="none"/><w:bottom w:val="none"/>'
+        '  <w:left w:val="none"/><w:right w:val="none"/>'
+        '  <w:insideH w:val="none"/><w:insideV w:val="none"/>'
+        '</w:tblBorders>'
+    ))
+
+    c_eq, c_num = tbl.rows[0].cells
+    c_eq.width = Inches(3.08)
+    c_num.width = Inches(0.40)
+    c_eq.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+    c_num.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+    set_cell_margins(c_eq, top=25, bottom=25, left=10, right=15)
+    set_cell_margins(c_num, top=25, bottom=25, left=5, right=0)
+
+    for idx, om in enumerate(omath_lines):
+        p = c_eq.paragraphs[0] if idx == 0 else c_eq.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(1.5 if idx < len(omath_lines) - 1 else 0)
+        p._p.append(om)
+
+    p_num = c_num.paragraphs[0]
+    p_num.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    p_num.paragraph_format.space_before = Pt(0)
+    p_num.paragraph_format.space_after = Pt(0)
+    rn = p_num.add_run(f"({number})")
+    rn.font.name = "Times New Roman"
+    rn.font.size = Pt(9.0)
+
+    # Small breathing space after equation
+    sp = doc.add_paragraph()
+    sp.paragraph_format.space_before = Pt(0)
+    sp.paragraph_format.space_after = Pt(2)
+
+
+# ---------------------------------------------------------------------------
+# 3. Word XML, Hyperlink & IEEE Styling Helpers
 # ---------------------------------------------------------------------------
 def set_section_columns(section, num_cols: int, space_in: float = 0.25) -> None:
     sectPr = section._sectPr
@@ -154,27 +424,99 @@ def switch_columns(doc: Document, num_cols: int):
     return sec
 
 
+def add_hyperlink(paragraph, text: str, url: str, font_size: float = 10.0,
+                  bold: bool = False, italic: bool = False, mono: bool = False) -> None:
+    """Insert a genuine clickable Word hyperlink (blue, subtle, opens paper/dataset URL)."""
+    part = paragraph.part
+    r_id = part.relate_to(url, RT.HYPERLINK, is_external=True)
+
+    hyperlink = OxmlElement("w:hyperlink")
+    hyperlink.set(qn("r:id"), r_id)
+
+    new_run = OxmlElement("w:r")
+    rPr = OxmlElement("w:rPr")
+
+    rFonts = OxmlElement("w:rFonts")
+    fname = "Consolas" if mono else "Times New Roman"
+    rFonts.set(qn("w:ascii"), fname)
+    rFonts.set(qn("w:hAnsi"), fname)
+    rPr.append(rFonts)
+
+    sz = OxmlElement("w:sz")
+    sz.set(qn("w:val"), str(int(font_size * 2)))
+    rPr.append(sz)
+
+    color = OxmlElement("w:color")
+    color.set(qn("w:val"), "1D4ED8")
+    rPr.append(color)
+
+    u = OxmlElement("w:u")
+    u.set(qn("w:val"), "single")
+    rPr.append(u)
+
+    if bold:
+        rPr.append(OxmlElement("w:b"))
+    if italic:
+        rPr.append(OxmlElement("w:i"))
+
+    new_run.append(rPr)
+    t = OxmlElement("w:t")
+    t.text = text
+    new_run.append(t)
+    hyperlink.append(new_run)
+    paragraph._p.append(hyperlink)
+
+
+def apply_code_shading(run) -> None:
+    """Apply subtle light-gray badge shading to inline Consolas code runs."""
+    rPr = run._r.get_or_add_rPr()
+    rPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="F1F5F9"/>'))
+
+
 def add_rich_runs(p, text: str, base_size: float = 10.0, base_italic: bool = False,
-                  base_bold: bool = False, mono_size: float | None = None) -> None:
-    """Parse inline `code`, **bold**, and *italic* tokens cleanly into IEEE runs."""
+                  base_bold: bool = False, mono_size: float | None = None,
+                  enable_cite_links: bool = True) -> None:
+    """Parse inline `code`, **bold**, *italic*, [label](url), and clickable [1]-[10] citations."""
     if mono_size is None:
         mono_size = max(base_size - 1.0, 7.0)
-    pattern = re.compile(r"(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)")
+    pattern = re.compile(r"(\[[^\]]+\]\(https?://[^)]+\)|`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[(?:10|[1-9])\])")
     for part in pattern.split(text):
         if not part:
+            continue
+        # Explicit markdown link [label](https://...)
+        m_link = re.fullmatch(r"\[([^\]]+)\]\((https?://[^)]+)\)", part)
+        if m_link:
+            lbl, url = m_link.group(1), m_link.group(2)
+            is_mono = lbl.startswith("`") and lbl.endswith("`")
+            if is_mono:
+                lbl = lbl[1:-1]
+            add_hyperlink(p, lbl, url, font_size=mono_size if is_mono else base_size,
+                          bold=base_bold, italic=base_italic, mono=is_mono)
+            continue
+        # Clickable IEEE citation [1]..[10]
+        if enable_cite_links and re.fullmatch(r"\[(?:10|[1-9])\]", part):
+            num = part[1:-1]
+            add_hyperlink(p, part, REF_URLS[num], font_size=base_size, bold=base_bold, italic=base_italic)
             continue
         if part.startswith("`") and part.endswith("`"):
             r = p.add_run(part[1:-1])
             r.font.name = "Consolas"
             r.font.size = Pt(mono_size)
+            r.font.color.rgb = RGBColor(0x0F, 0x17, 0x2A)
             r.bold = base_bold
             r.italic = base_italic
+            apply_code_shading(r)
         elif part.startswith("**") and part.endswith("**"):
-            r = p.add_run(part[2:-2])
-            r.font.name = "Times New Roman"
-            r.font.size = Pt(base_size)
-            r.bold = True
-            r.italic = base_italic
+            inner = part[2:-2]
+            if "`" in inner or "[" in inner:
+                add_rich_runs(p, inner, base_size=base_size, base_italic=base_italic,
+                              base_bold=True, mono_size=mono_size, enable_cite_links=enable_cite_links)
+            else:
+                r = p.add_run(inner)
+                r.font.name = "Times New Roman"
+                r.font.size = Pt(base_size)
+                r.bold = True
+                r.italic = base_italic
         elif part.startswith("*") and part.endswith("*"):
             r = p.add_run(part[1:-1])
             r.font.name = "Times New Roman"
@@ -243,28 +585,6 @@ def add_subsection_heading(doc: Document, text: str) -> None:
     r.bold = True
 
 
-def add_equation(doc: Document, eq_lines: list[str], number: int) -> None:
-    """Add an IEEE numbered equation with right-aligned equation number at 3.45 in."""
-    for idx, line in enumerate(eq_lines):
-        p = doc.add_paragraph()
-        pf = p.paragraph_format
-        pf.space_before = Pt(2.5 if idx == 0 else 0)
-        pf.space_after = Pt(2.5 if idx == len(eq_lines) - 1 else 0)
-        pf.line_spacing = 1.05
-        pf.tab_stops.add_tab_stop(Inches(1.65), WD_TAB_ALIGNMENT.CENTER)
-        pf.tab_stops.add_tab_stop(Inches(3.48), WD_TAB_ALIGNMENT.RIGHT)
-        r_tab = p.add_run("\t")
-        r_tab.font.name = "Cambria Math"
-        r_tab.font.size = Pt(8.5)
-        r_eq = p.add_run(line)
-        r_eq.font.name = "Cambria Math"
-        r_eq.font.size = Pt(8.5)
-        if idx == len(eq_lines) - 1:
-            r_num = p.add_run(f"\t({number})")
-            r_num.font.name = "Times New Roman"
-            r_num.font.size = Pt(9.0)
-
-
 def set_cell_margins(cell, top=40, bottom=40, left=60, right=60):
     tcPr = cell._tc.get_or_add_tcPr()
     tcMar = OxmlElement("w:tcMar")
@@ -289,7 +609,6 @@ def apply_ieee_table_borders(table) -> None:
         '</w:tblBorders>'
     )
     tblPr.append(borders)
-    # Add midrule under header row
     for cell in table.rows[0].cells:
         tcPr = cell._tc.get_or_add_tcPr()
         tcBorders = parse_xml(
@@ -325,7 +644,7 @@ def add_ieee_table(
     p_tit.paragraph_format.space_before = Pt(0)
     p_tit.paragraph_format.space_after = Pt(3)
     p_tit.paragraph_format.keep_with_next = True
-    add_rich_runs(p_tit, title.upper(), base_size=8.0, mono_size=7.5)
+    add_rich_runs(p_tit, title.upper(), base_size=8.0, mono_size=7.5, enable_cite_links=False)
 
     tbl = doc.add_table(rows=1 + len(rows), cols=len(headers))
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -341,7 +660,7 @@ def add_ieee_table(
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER if c_idx >= 2 else WD_ALIGN_PARAGRAPH.LEFT
         p.paragraph_format.space_before = Pt(0)
         p.paragraph_format.space_after = Pt(0)
-        add_rich_runs(p, f"**{h}**", base_size=font_size, mono_size=font_size - 0.5)
+        add_rich_runs(p, f"**{h}**", base_size=font_size, mono_size=font_size - 0.5, enable_cite_links=False)
 
     for r_idx, row_vals in enumerate(rows, start=1):
         for c_idx, val in enumerate(row_vals):
@@ -408,14 +727,253 @@ def add_callout_box(doc: Document, text: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 3. Main Document Assembly
+# 4. All 11 Native Word OMML Equations (1)-(11)
+# ---------------------------------------------------------------------------
+def build_eq1() -> list[etree._Element]:
+    return [
+        make_omath(m_seq(
+            m_sub(m_r("c"), m_r("ui")), m_r(" = 1 + α ", upright=True),
+            m_r("f"), m_delim(m_sub(m_r("r"), m_r("ui"))), m_r(",  ", upright=True),
+            m_sub(m_r("p"), m_r("ui")), m_r(" = 𝕀", upright=True),
+            m_delim(m_seq(m_sub(m_r("r"), m_r("ui")), m_r(" > 0", upright=True)), "[", "]"),
+        )),
+        make_omath(m_seq(
+            m_r("f"), m_delim(m_r("r")), m_r(" ∈ ", upright=True),
+            m_delim(m_seq(
+                m_r("𝕀", upright=True), m_delim(m_r("r > 0"), "[", "]"),
+                m_r(", ", upright=True), m_r("r"), m_r(", ln", upright=True),
+                m_delim(m_r("1 + r")),
+            ), "{", "}"),
+        )),
+    ]
+
+
+def build_eq2() -> list[etree._Element]:
+    return [
+        make_omath(m_seq(
+            m_sub(m_r("min", upright=True), m_r("X,Y", bold=True)), m_r(" ", upright=True),
+            m_nary("∑", sub=m_r("u,i"), body=m_seq(
+                m_sub(m_r("c"), m_r("ui")),
+                m_sup(m_delim(m_seq(
+                    m_sub(m_r("p"), m_r("ui")), m_r(" − ", upright=True),
+                    m_subsup(m_r("x", bold=True), m_r("u"), m_r("⊤", upright=True)),
+                    m_sub(m_r("y", bold=True), m_r("i")),
+                )), m_r("2", upright=True)),
+            )),
+            m_r(" + λ", upright=True),
+            m_delim(m_seq(
+                m_nary("∑", sub=m_r("u"), body=m_subsup(m_delim(m_sub(m_r("x", bold=True), m_r("u")), "‖", "‖"), m_r("2", upright=True), m_r("2", upright=True))),
+                m_r(" + ", upright=True),
+                m_nary("∑", sub=m_r("i"), body=m_subsup(m_delim(m_sub(m_r("y", bold=True), m_r("i")), "‖", "‖"), m_r("2", upright=True), m_r("2", upright=True))),
+            )),
+        )),
+        make_omath(m_seq(
+            m_sub(m_r("score", upright=True), m_r("CF", upright=True)),
+            m_delim(m_r("u, i")), m_r(" = ", upright=True),
+            m_subsup(m_r("x", bold=True), m_r("u"), m_r("⊤", upright=True)),
+            m_sub(m_r("y", bold=True), m_r("i")),
+        )),
+    ]
+
+
+def build_eq3() -> list[etree._Element]:
+    return [
+        make_omath(m_seq(
+            m_sub(m_r("H"), m_r("u")), m_r(" = −", upright=True),
+            m_nary("∑", sub=m_seq(m_r("a ∈ "), m_sub(m_r("A"), m_r("u"))), body=m_seq(
+                m_sub(m_r("p"), m_r("u,a")), m_r(" ln", upright=True),
+                m_delim(m_sub(m_r("p"), m_r("u,a"))),
+            )),
+            m_r(",   ", upright=True),
+            m_sub(m_r("p"), m_r("u,a")), m_r(" = ", upright=True),
+            m_frac(
+                m_sub(m_r("c"), m_r("u,a")),
+                m_nary("∑", sub=m_seq(m_r("a' ∈ "), m_sub(m_r("A"), m_r("u"))), body=m_sub(m_r("c"), m_r("u,a'"))),
+            ),
+        )),
+    ]
+
+
+def build_eq4() -> list[etree._Element]:
+    return [
+        make_omath(m_seq(
+            m_sub(m_accent(m_r("score", upright=True), "~"), m_r("CF", upright=True)), m_delim(m_r("u,i")),
+            m_r(" = ", upright=True),
+            m_frac(
+                m_seq(m_sub(m_r("score", upright=True), m_r("CF", upright=True)), m_delim(m_r("u,i")), m_r(" − ", upright=True),
+                      m_sub(m_r("min", upright=True), m_seq(m_r("j∈"), m_sub(m_r("C"), m_r("u")))),
+                      m_sub(m_r("score", upright=True), m_r("CF", upright=True)), m_delim(m_r("u,j"))),
+                m_seq(m_sub(m_r("max", upright=True), m_seq(m_r("j∈"), m_sub(m_r("C"), m_r("u")))),
+                      m_sub(m_r("score", upright=True), m_r("CF", upright=True)), m_delim(m_r("u,j")), m_r(" − ", upright=True),
+                      m_sub(m_r("min", upright=True), m_seq(m_r("j∈"), m_sub(m_r("C"), m_r("u")))),
+                      m_sub(m_r("score", upright=True), m_r("CF", upright=True)), m_delim(m_r("u,j"))),
+            ),
+        )),
+        make_omath(m_seq(
+            m_r("pop", upright=True), m_delim(m_r("i")), m_r(" = ", upright=True),
+            m_frac(
+                m_seq(m_r("ln", upright=True), m_delim(m_seq(m_r("1 + "), m_subsup(m_r("n"), m_r("i"), m_r("users", upright=True)))),
+                      m_r(" − ", upright=True), m_sub(m_r("min", upright=True), m_r("j")), m_r(" ln", upright=True),
+                      m_delim(m_seq(m_r("1 + "), m_subsup(m_r("n"), m_r("j"), m_r("users", upright=True))))),
+                m_seq(m_sub(m_r("max", upright=True), m_r("j")), m_r(" ln", upright=True),
+                      m_delim(m_seq(m_r("1 + "), m_subsup(m_r("n"), m_r("j"), m_r("users", upright=True)))),
+                      m_r(" − ", upright=True), m_sub(m_r("min", upright=True), m_r("j")), m_r(" ln", upright=True),
+                      m_delim(m_seq(m_r("1 + "), m_subsup(m_r("n"), m_r("j"), m_r("users", upright=True))))),
+            ),
+        )),
+    ]
+
+
+def build_eq5() -> list[etree._Element]:
+    return [
+        make_omath(m_seq(
+            m_sub(m_r("score", upright=True), m_r("taste", upright=True)), m_delim(m_r("u, i")),
+            m_r(" = ", upright=True),
+            m_sub(m_accent(m_r("score", upright=True), "~"), m_r("CF", upright=True)), m_delim(m_r("u, i")),
+            m_r(" − ", upright=True), m_sub(m_r("λ"), m_r("1", upright=True)),
+            m_delim(m_seq(m_r("1 − ", upright=True), m_sub(m_r("τ"), m_r("u")))),
+            m_delim(m_seq(m_r("1 + β", upright=True), m_sub(m_accent(m_r("H"), "^"), m_r("u")))),
+            m_r(" pop", upright=True), m_delim(m_r("i")),
+        )),
+    ]
+
+
+def build_eq6() -> list[etree._Element]:
+    return [
+        make_omath(m_seq(
+            m_sub(m_r("tail_ratio", upright=True), m_r("u")), m_r(" = ", upright=True),
+            m_frac(
+                m_nary("∑", sub=m_seq(m_r("i ∈ "), m_subsup(m_r("I"), m_r("u"), m_r("fit", upright=True))), body=m_seq(
+                    m_sub(m_r("r"), m_r("ui")), m_r(" 𝕀", upright=True),
+                    m_delim(m_seq(m_sub(m_r("n"), m_r("i")), m_r(" ≤ ", upright=True), m_sub(m_r("q"), m_r("0.80", upright=True))), "[", "]"),
+                )),
+                m_nary("∑", sub=m_seq(m_r("i ∈ "), m_subsup(m_r("I"), m_r("u"), m_r("fit", upright=True))), body=m_sub(m_r("r"), m_r("ui"))),
+            ),
+        )),
+        make_omath(m_seq(
+            m_sub(m_r("repeat_intensity", upright=True), m_r("u")), m_r(" = 1 − ", upright=True),
+            m_frac(
+                m_delim(m_subsup(m_r("I"), m_r("u"), m_r("fit", upright=True)), "|", "|"),
+                m_nary("∑", sub=m_seq(m_r("i ∈ "), m_subsup(m_r("I"), m_r("u"), m_r("fit", upright=True))), body=m_sub(m_r("r"), m_r("ui"))),
+            ),
+        )),
+    ]
+
+
+def build_eq7() -> list[etree._Element]:
+    return [
+        make_omath(m_seq(
+            m_sub(m_r("p", bold=True), m_r("u")), m_r(" = ", upright=True),
+            m_frac(
+                m_nary("∑", sub=m_seq(m_r("i ∈ "), m_subsup(m_r("I"), m_r("u"), m_r("fit", upright=True)), m_r(", valid", upright=True)), body=m_seq(
+                    m_r("ln", upright=True), m_delim(m_seq(m_r("1 + "), m_sub(m_r("r"), m_r("ui")))), m_sub(m_r("v", bold=True), m_r("i")),
+                )),
+                m_sub(m_delim(m_nary("∑", sub=m_seq(m_r("i ∈ "), m_subsup(m_r("I"), m_r("u"), m_r("fit", upright=True)), m_r(", valid", upright=True)), body=m_seq(
+                    m_r("ln", upright=True), m_delim(m_seq(m_r("1 + "), m_sub(m_r("r"), m_r("ui")))), m_sub(m_r("v", bold=True), m_r("i")),
+                )), "‖", "‖"), m_r("2", upright=True)),
+            ),
+        )),
+        make_omath(m_seq(
+            m_sub(m_r("score", upright=True), m_r("hybrid", upright=True)), m_delim(m_r("u, i")),
+            m_r(" = ", upright=True), m_delim(m_r("1 − γ")),
+            m_sub(m_accent(m_r("score", upright=True), "~"), m_r("CF", upright=True)), m_delim(m_r("u, i")),
+            m_r(" + γ", upright=True),
+            m_sub(m_accent(m_r("score", upright=True), "~"), m_r("content", upright=True)), m_delim(m_r("u, i")),
+        )),
+    ]
+
+
+def build_eq8() -> list[etree._Element]:
+    return [
+        make_omath(m_seq(
+            m_subsup(m_r("m"), m_r("rep", upright=True), m_delim(m_r("K"))), m_r(" = ", upright=True),
+            m_delim(m_r("δ K"), "⌊", "⌋"), m_r(",   ", upright=True),
+            m_subsup(m_accent(m_r("m"), "~"), m_r("rep", upright=True), m_delim(m_r("K"))), m_r(" = min", upright=True),
+            m_delim(m_seq(m_subsup(m_r("m"), m_r("rep", upright=True), m_delim(m_r("K"))), m_r(", ", upright=True), m_delim(m_sub(m_r("R"), m_r("u")), "|", "|"))),
+        )),
+        make_omath(m_seq(
+            m_subsup(m_accent(m_r("m"), "~"), m_r("disc", upright=True), m_delim(m_r("K"))), m_r(" = min", upright=True),
+            m_delim(m_seq(m_r("K − "), m_subsup(m_accent(m_r("m"), "~"), m_r("rep", upright=True), m_delim(m_r("K"))), m_r(", ", upright=True), m_delim(m_sub(m_r("D"), m_r("u")), "|", "|"))),
+        )),
+    ]
+
+
+def build_eq9() -> list[etree._Element]:
+    return [
+        make_omath(m_seq(
+            m_sub(m_r("score", upright=True), m_r("engine", upright=True)), m_delim(m_r("u,i")),
+            m_r(" = ", upright=True), m_delim(m_seq(m_r("1 − "), m_sub(m_r("γ"), m_r("eff", upright=True)))),
+            m_sub(m_accent(m_r("score", upright=True), "~"), m_r("CF", upright=True)), m_delim(m_r("u,i")),
+            m_r(" + ", upright=True), m_sub(m_r("γ"), m_r("eff", upright=True)),
+            m_sub(m_accent(m_r("score", upright=True), "~"), m_r("content", upright=True)), m_delim(m_r("u,i")),
+        )),
+        make_omath(m_seq(
+            m_r("− ", upright=True), m_sub(m_r("λ"), m_r("1", upright=True)),
+            m_delim(m_seq(m_r("1 − "), m_sub(m_accent(m_r("τ"), "~"), m_r("u")))),
+            m_delim(m_seq(m_r("1 + β", upright=True), m_sub(m_accent(m_r("H"), "^"), m_r("u")))),
+            m_r(" pop", upright=True), m_delim(m_r("i")),
+        )),
+    ]
+
+
+def build_eq10() -> list[etree._Element]:
+    return [
+        make_omath(m_seq(
+            m_r("Recall@", upright=True), m_r("K"), m_delim(m_r("u")), m_r(" = ", upright=True),
+            m_frac(
+                m_delim(m_seq(m_subsup(m_accent(m_r("L"), "^"), m_r("u"), m_delim(m_r("K"))), m_r(" ∩ ", upright=True), m_sub(m_r("G"), m_r("u"))), "|", "|"),
+                m_delim(m_sub(m_r("G"), m_r("u")), "|", "|"),
+            ),
+        )),
+        make_omath(m_seq(
+            m_r("NDCG@", upright=True), m_r("K"), m_delim(m_r("u")), m_r(" = ", upright=True),
+            m_frac(
+                m_nary("∑", sub=m_r("j=1"), sup=m_r("m"), body=m_frac(
+                    m_seq(m_r("𝕀", upright=True), m_delim(m_seq(m_sub(m_accent(m_r("i"), "^"), m_r("j")), m_r(" ∈ ", upright=True), m_sub(m_r("G"), m_r("u"))), "[", "]")),
+                    m_seq(m_sub(m_r("log", upright=True), m_r("2", upright=True)), m_delim(m_r("j + 1"))),
+                )),
+                m_nary("∑", sub=m_r("j=1"), sup=m_seq(m_r("min", upright=True), m_delim(m_seq(m_delim(m_sub(m_r("G"), m_r("u")), "|", "|"), m_r(", K")))), body=m_frac(
+                    m_r("1", upright=True),
+                    m_seq(m_sub(m_r("log", upright=True), m_r("2", upright=True)), m_delim(m_r("j + 1"))),
+                )),
+            ),
+        )),
+    ]
+
+
+def build_eq11() -> list[etree._Element]:
+    return [
+        make_omath(m_seq(
+            m_r("AvgNormPop@", upright=True), m_r("K"), m_delim(m_r("u")), m_r(" = ", upright=True),
+            m_frac(m_r("1", upright=True), m_r("m")),
+            m_nary("∑", sub=m_seq(m_r("i ∈ "), m_subsup(m_accent(m_r("L"), "^"), m_r("u"), m_delim(m_r("K")))), body=m_seq(m_r("pop", upright=True), m_delim(m_r("i")))),
+        )),
+        make_omath(m_seq(
+            m_r("SelfInfo@", upright=True), m_r("K"), m_delim(m_r("u")), m_r(" = ", upright=True),
+            m_frac(m_r("1", upright=True), m_r("m")),
+            m_nary("∑", sub=m_seq(m_r("i ∈ "), m_subsup(m_accent(m_r("L"), "^"), m_r("u"), m_delim(m_r("K")))), body=m_seq(
+                m_r("−", upright=True), m_sub(m_r("log", upright=True), m_r("2", upright=True)),
+                m_frac(m_seq(m_r("max", upright=True), m_delim(m_seq(m_r("1, "), m_subsup(m_r("n"), m_r("i"), m_r("users", upright=True))))), m_delim(m_sub(m_r("U"), m_r("fit", upright=True)), "|", "|")),
+            )),
+        )),
+        make_omath(m_seq(
+            m_r("Cov@", upright=True), m_r("K"), m_r(" = ", upright=True),
+            m_frac(m_delim(m_nary("⋃", sub=m_r("u"), body=m_subsup(m_accent(m_r("L"), "^"), m_r("u"), m_delim(m_r("K")))), "|", "|"), m_delim(m_sub(m_r("I"), m_r("fit", upright=True)), "|", "|")),
+            m_r(",  DiscProp@", upright=True), m_r("K"), m_delim(m_r("u")), m_r(" = ", upright=True),
+            m_frac(m_delim(m_seq(m_subsup(m_accent(m_r("L"), "^"), m_r("u"), m_delim(m_r("K"))), m_r(" ∩ ", upright=True), m_sub(m_r("D"), m_r("u"))), "|", "|"), m_r("m")),
+        )),
+    ]
+
+
+# ---------------------------------------------------------------------------
+# 5. Main Document Assembly
 # ---------------------------------------------------------------------------
 def build_docx() -> Path:
-    fig1_path = render_fig1_pipeline()
-    fig2_path = FIGURES_DIR / "fig_rq1_accuracy_pop.png"
-    fig3_path = FIGURES_DIR / "fig_rq2_subgroups.png"
-    fig4_path = FIGURES_DIR / "fig_rq4_pareto.png"
-    for fp in (fig1_path, fig2_path, fig3_path, fig4_path):
+    fig1_png, _ = render_fig1_pipeline()
+    fig2_png = FIGURES_DIR / "fig_rq1_accuracy_pop.png"
+    fig3_png = FIGURES_DIR / "fig_rq2_subgroups.png"
+    fig4_png = FIGURES_DIR / "fig_rq4_pareto.png"
+    for fp in (fig1_png, fig2_png, fig3_png, fig4_png):
         if not fp.exists():
             raise FileNotFoundError(f"Missing required figure: {fp}")
 
@@ -556,20 +1114,21 @@ def build_docx() -> Path:
         doc,
         "Hu et al. [1] resolve implicit-feedback ambiguity in Alternating Least Squares (ALS) matrix factorization by separating "
         "binary preference p_ui from frequency-derived confidence c_ui = 1 + α f(r_ui). Sánchez-Moreno et al. [2] introduce "
-        "music-specific playing coefficients for artists and users directly from listening frequency. More recently, `Yambda-5B` [3] "
-        "augments play logs with listening completion and explicit reactions; we use only its `flat/50m` `listens` split for "
-        "RQ1/RQ4 generalization, keeping richer behavioral signals as an optional future extension.",
+        "music-specific playing coefficients for artists and users directly from listening frequency. More recently, "
+        "[`Yambda-5B`](https://arxiv.org/abs/2505.22238) [3] augments play logs with listening completion and explicit reactions; "
+        "we use only its `flat/50m` `listens` split for RQ1/RQ4 generalization, keeping richer behavioral signals as an optional future extension.",
     )
 
     add_subsection_heading(doc, "B. Taste Diversity and Mainstreaminess (RQ2)")
     add_body_p(
         doc,
         "Schedl and Hauger [4] propose user-level diversity, mainstreaminess, and novelty descriptors evaluated over ~200M Last.fm "
-        "events, demonstrating gains when integrated into hybrid recommenders. Kowald et al. [5] construct `LFM-BeyMS` from `LFM-1b` [10] "
-        "using rank correlation between user and global artist distributions, showing that standard CF algorithms perform significantly "
-        "worse for beyond-mainstream users and that acoustic 'openness' differs from within-cluster diversity. Following [5], we compute "
-        "artist-based Kendall's τ_b and Shannon entropy H_u strictly from training histories to prevent leakage, and further introduce "
-        "universal interaction-only taste descriptors for datasets lacking artist IDs.",
+        "events, demonstrating gains when integrated into hybrid recommenders. Kowald et al. [5] construct "
+        "[`LFM-BeyMS`](https://doi.org/10.5281/zenodo.3784764) from `LFM-1b` [10] using rank correlation between user and global "
+        "artist distributions, showing that standard CF algorithms perform significantly worse for beyond-mainstream users and that "
+        "acoustic 'openness' differs from within-cluster diversity. Following [5], we compute artist-based Kendall's τ_b and "
+        "Shannon entropy H_u strictly from training histories to prevent leakage, and further introduce universal interaction-only "
+        "taste descriptors for datasets lacking artist IDs.",
     )
 
     add_subsection_heading(doc, "C. Content-Based and Hybrid Recommendation (RQ3)")
@@ -577,10 +1136,11 @@ def build_docx() -> Path:
         doc,
         "Deldjoo, Schedl, and Knees [6] survey 55 content-driven music recommendation studies and organize music descriptors into a "
         "five-layer 'onion model' (signal, embedded metadata, expert-generated, user-generated, derivative), highlighting the shift "
-        "toward CF+content hybrids. `Music4All-Onion` [7] operationalizes this taxonomy across 109,269 tracks and 252.9M listening "
-        "events. Tamm et al. [8] recently evaluated artist-catalog cold-start recommendation on `Yambda-50M` and `Music4All-Onion`; "
-        "unlike their cold-item setting, our RQ3 evaluates warm-item content hybridization on tracks with sufficient training history "
-        "(>= 5 events), while confirming that our dataset choices align with current literature.",
+        "toward CF+content hybrids. [`Music4All-Onion`](https://doi.org/10.5281/zenodo.15394646) [7] operationalizes this taxonomy "
+        "across 109,269 tracks and 252.9M listening events. Tamm et al. [8] recently evaluated artist-catalog cold-start "
+        "recommendation on `Yambda-50M` and `Music4All-Onion`; unlike their cold-item setting, our RQ3 evaluates warm-item content "
+        "hybridization on tracks with sufficient training history (>= 5 events), while confirming that our dataset choices align "
+        "with current literature.",
     )
 
     add_subsection_heading(doc, "D. Repeat Consumption in Music Listening (RQ4)")
@@ -638,22 +1198,26 @@ def build_docx() -> Path:
     add_body_p(doc, "We evaluate three public datasets with pseudonymous IDs:", indent=False)
     add_bullet_p(
         doc,
-        "**`Music4All-Onion`** [7] (Zenodo v2 DOI `10.5281/zenodo.15394646`, CC BY 4.0): primary dataset for RQ1–RQ4 and demo; "
+        "**[`Music4All-Onion`](https://doi.org/10.5281/zenodo.15394646)** [7] (Zenodo v2 DOI "
+        "[`10.5281/zenodo.15394646`](https://doi.org/10.5281/zenodo.15394646), CC BY 4.0): primary dataset for RQ1–RQ4 and demo; "
         "109,269 catalog tracks (56,512 with interactions), 119,140 users, 252,984,396 events (2005-02-14 to 2020-03-20). Split "
         "verification (`src/verify_splits.py`) confirms the single `1970-01-01` anomaly (`timestamp=3636`) occurs strictly in "
         "`train`/`trainval` (0 in `val`/`test`/`test_final`) with 0 cold users/items and 0 chronological inversions.",
     )
     add_bullet_p(
         doc,
-        "**`LFM-BeyMS`** [5], [10] (Zenodo concept DOI `10.5281/zenodo.3784764` / version DOI `10.5281/zenodo.3784765`, CC BY 4.0): "
-        "primary dataset for RQ1–RQ4 (`datasets.lfm_beyms.rqs.rq4: true` per `FROZEN_T006_20261209`); 4,148 users (2,074 mainstream, "
-        "2,074 beyond-mainstream), 1,084,922 tracks, 16,687,363 events (2005-02-14 to 2014-09-01 UTC). Pre-assigned "
-        "`beyms.csv`/`ms.csv` labels are excluded from training/ranking to prevent leakage.",
+        "**[`LFM-BeyMS`](https://doi.org/10.5281/zenodo.3784764)** [5], [10] (Zenodo concept DOI "
+        "[`10.5281/zenodo.3784764`](https://doi.org/10.5281/zenodo.3784764) / version DOI "
+        "[`10.5281/zenodo.3784765`](https://doi.org/10.5281/zenodo.3784765), CC BY 4.0): primary dataset for RQ1–RQ4 "
+        "(`datasets.lfm_beyms.rqs.rq4: true` per `FROZEN_T006_20261209`); 4,148 users (2,074 mainstream, 2,074 beyond-mainstream), "
+        "1,084,922 tracks, 16,687,363 events (2005-02-14 to 2014-09-01 UTC). Pre-assigned `beyms.csv`/`ms.csv` labels are excluded "
+        "from training/ranking to prevent leakage.",
     )
     add_bullet_p(
         doc,
-        "**`Yambda-50M`** [3] (Hugging Face `yandex/yambda`, `flat/50m/listens.parquet`, Apache-2.0): supplementary generalization "
-        "corpus for RQ1 and RQ4; 9,238 users, 877,168 tracks, 46,467,212 rows with relative 5-second timestamps (~1,504.6 days).",
+        "**[`Yambda-50M`](https://huggingface.co/datasets/yandex/yambda)** [3] (Hugging Face "
+        "[`yandex/yambda`](https://huggingface.co/datasets/yandex/yambda), `flat/50m/listens.parquet`, Apache-2.0): supplementary "
+        "generalization corpus for RQ1 and RQ4; 9,238 users, 877,168 tracks, 46,467,212 rows with relative 5-second timestamps (~1,504.6 days).",
     )
     add_body_p(
         doc,
@@ -722,43 +1286,37 @@ def build_docx() -> Path:
     add_subsection_heading(doc, "D. System Architecture and Numbered Formulations")
     add_body_p(
         doc,
-        "Fig. 1 illustrates the end-to-end architecture with explicit `(RQ1)`–`(RQ4)` mapping. Every numbered equation below maps "
-        "1-to-1 to implemented code in `src/` (verified in `report/EQUATION_AND_CITATION_AUDIT.md`).",
+        "Fig. 1 illustrates the five-stage layered architecture with explicit `(RQ1)`–`(RQ4)` mapping, leakage-free data pipe, "
+        "`MusicKnowledgeBase`, and unified `MultiDatasetHybridEngine`. Every numbered equation below is implemented as a native "
+        "equation matching `src/` 1-to-1 (verified in `report/EQUATION_AND_CITATION_AUDIT.md`).",
     )
 
-    # Full-width Fig. 1
+    # Full-width Fig. 1 (600-DPI PNG; vector SVG also saved in report/figures/)
     switch_columns(doc, 1)
     add_ieee_figure(
         doc,
-        fig1_path,
-        width_in=7.15,
-        caption="**Fig. 1.** End-to-end preprocessing, modeling, Knowledge Base, and unified `MultiDatasetHybridEngine` pipeline "
-                "explicitly linked to `(RQ1)`–`(RQ4)`. Offline evaluation scores each RQ component independently; the unified "
-                "engine combines calibrated priors without cross-dataset user-ID merging.",
+        fig1_png,
+        width_in=7.20,
+        caption="**Fig. 1.** Five-stage layered pipeline architecture linking all three corpora (`Music4All-Onion`, `LFM-BeyMS`, "
+                "`Yambda-50M`) through the leakage-free temporal split & CSR pipe into `(RQ1)`–`(RQ4)` modules, `MusicKnowledgeBase`, "
+                "`MultiDatasetHybridEngine` (no cross-dataset user-ID merge), and the independent multi-seed offline evaluator.",
     )
     switch_columns(doc, 2)
 
     add_body_p(
         doc,
         "**(i) Implicit ALS Frequency Weighting (RQ1):** Using `src/models/als.py`, observed fit play counts r_ui > 0 are stored in "
-        "a sparse `float32` CSR confidence matrix while unobserved pairs remain implicit (p_ui = 0, c_ui = 1):",
+        "a sparse `float32` CSR confidence matrix while unobserved pairs remain implicit (p_ui = 0, c_ui = 1) in Eq. (1):",
         indent=False,
     )
-    add_equation(doc, ["c_ui = 1 + α f(r_ui),  p_ui = I[r_ui > 0],  f(r) ∈ {I[r>0], r, ln(1+r)}"], 1)
+    add_omml_equation(doc, build_eq1(), 1)
     add_body_p(
         doc,
         "User factors x_u and item factors y_i are fitted via `implicit.cpu.als.AlternatingLeastSquares` (with solver `alpha=1.0` "
         "so Eq. (1) is preserved exactly without double-scaling), yielding CF scores in Eq. (2):",
         indent=False,
     )
-    add_equation(
-        doc,
-        [
-            "min_{X,Y} Σ_{u,i} c_ui (p_ui − x_u^T y_i)² + λ (Σ_u ‖x_u‖₂² + Σ_i ‖y_i‖₂²)",
-            "score_CF(u, i) = x_u^T y_i",
-        ],
-        2,
-    )
+    add_omml_equation(doc, build_eq2(), 2)
 
     add_body_p(
         doc,
@@ -767,27 +1325,20 @@ def build_docx() -> Path:
         "diversity in Eq. (3) (`src/models/taste.py`):",
         indent=False,
     )
-    add_equation(doc, ["H_u = − Σ_{a ∈ A_u} p_{u,a} ln(p_{u,a}),   p_{u,a} = c_{u,a} / Σ_{a' ∈ A_u} c_{u,a'}"], 3)
+    add_omml_equation(doc, build_eq3(), 3)
     add_body_p(
         doc,
-        "Base CF scores and fit-only log unique-listener popularity are min-max normalized via Eq. (4) (zero-denominator guard < 1e-12 -> 0.0):",
+        "Base CF scores and fit-only log unique-listener popularity are min-max normalized via Eq. (4) (zero-denominator guard < 1e-12 → 0.0):",
         indent=False,
     )
-    add_equation(
-        doc,
-        [
-            "scorẽ_CF(u,i) = (score_CF(u,i) − min_j score_CF(u,j)) / (max_j − min_j)",
-            "pop(i) = (ln(1 + n_i^users) − min_j ln(1 + n_j^users)) / (max_j − min_j)",
-        ],
-        4,
-    )
+    add_omml_equation(doc, build_eq4(), 4)
     add_body_p(
         doc,
         "The core RQ2 reranker (β=0, `TasteAwareReranker`) and entropy-modulated ablation (β>0, `EntropyModulatedTasteReranker` "
         "with Ĥ_u = H_u / max_v H_v) share Eq. (5):",
         indent=False,
     )
-    add_equation(doc, ["score_taste(u, i) = scorẽ_CF(u, i) − λ₁ (1 − τ_u)(1 + β Ĥ_u) pop(i)"], 5)
+    add_omml_equation(doc, build_eq5(), 5)
     add_body_p(
         doc,
         "In core v0.3 (β=0), H_u stratifies users into fit-only tertiles (`Low`/`Medium`/`High`); setting β>0 tests direct entropy "
@@ -796,14 +1347,7 @@ def build_docx() -> Path:
         "and repeat intensity as in Eq. (6):",
         indent=False,
     )
-    add_equation(
-        doc,
-        [
-            "tail_ratio_u = (Σ_{i ∈ I_u^fit} r_ui I[n_i ≤ q_0.80]) / (Σ_{i ∈ I_u^fit} r_ui)",
-            "repeat_intensity_u = 1 − |I_u^fit| / (Σ_{i ∈ I_u^fit} r_ui)",
-        ],
-        6,
-    )
+    add_omml_equation(doc, build_eq6(), 6)
 
     add_body_p(
         doc,
@@ -813,17 +1357,10 @@ def build_docx() -> Path:
         "Concatenated unit vectors v_i form log-weighted user profiles p_u and hybrid scores in Eq. (7):",
         indent=False,
     )
-    add_equation(
-        doc,
-        [
-            "p_u = (Σ_{i ∈ I_u^fit, valid(i)} ln(1 + r_ui) v_i) / ‖Σ ln(1 + r_ui) v_i‖₂",
-            "score_hybrid(u, i) = (1 − γ) scorẽ_CF(u, i) + γ scorẽ_content(u, i)",
-        ],
-        7,
-    )
+    add_omml_equation(doc, build_eq7(), 7)
     add_body_p(
         doc,
-        "Missing content falls back to scorẽ_CF for 0 < γ < 1; pure content (γ = 1.0) applies a two-tier key over eligible "
+        "Missing content falls back to normalized CF score for 0 < γ < 1; pure content (γ = 1.0) applies a two-tier key over eligible "
         "candidates (valid content first, missing sentinel −∞).",
         indent=False,
     )
@@ -834,14 +1371,7 @@ def build_docx() -> Path:
         "(never sliced from Top-20) via repeat quota δ ∈ [0, 1] in Eq. (8):",
         indent=False,
     )
-    add_equation(
-        doc,
-        [
-            "m_rep^(K) = ⌊δ K⌋,   m̃_rep^(K) = min(m_rep^(K), |R_u|)",
-            "m̃_disc^(K) = min(K − m̃_rep^(K), |D_u|)",
-        ],
-        8,
-    )
+    add_omml_equation(doc, build_eq8(), 8)
     add_body_p(
         doc,
         "backfilling any shortfall from the complementary pool and sorting the selected K items by descending score_CF "
@@ -853,20 +1383,13 @@ def build_docx() -> Path:
         doc,
         "**(v) Knowledge Base and Unified Multi-Dataset Demo Engine:** To replace separate per-dataset demos, `MusicKnowledgeBase` "
         "(`src/knowledge_base.py`) indexes local CC BY 4.0 metadata (genres, tags, artist ID, popularity tier, and acoustic-derived "
-        "mood/tempo bands) and enforces `KBConstraints` with deterministic constraint relaxation (`allowed_popularity_tiers` -> "
-        "`valence_range` -> `energy_range` -> `tempo_range` -> `moods` -> `genres`; `exclude_artists` is never relaxed). "
+        "mood/tempo bands) and enforces `KBConstraints` with deterministic constraint relaxation (`allowed_popularity_tiers` → "
+        "`valence_range` → `energy_range` → `tempo_range` → `moods` → `genres`; `exclude_artists` is never relaxed). "
         "`MultiDatasetHybridEngine` (`src/models/multi_engine.py`) combines calibrated coefficients (λ₁, γ, δ, β) supplied via "
         "`DatasetCalibrationPrior` objects from all three datasets on a single local catalog without merging user IDs using Eq. (9):",
         indent=False,
     )
-    add_equation(
-        doc,
-        [
-            "score_engine(u,i) = (1 − γ_eff) scorẽ_CF(u,i) + γ_eff scorẽ_content(u,i)",
-            "− λ₁ (1 − τ̃_u)(1 + β Ĥ_u) pop(i)",
-        ],
-        9,
-    )
+    add_omml_equation(doc, build_eq9(), 9)
     add_body_p(
         doc,
         "followed by KB filtering, δ-quota selection, and factual explanations. As in v0.2, demo hybrids (`mixed_hybrid_round_robin` "
@@ -882,23 +1405,9 @@ def build_docx() -> Path:
         "U_eval = {u ∈ U_fit : |G_u| > 0} (m = min(K, |C_u|)), `src/metrics.py` computes macro-averaged accuracy in Eq. (10):",
         indent=False,
     )
-    add_equation(
-        doc,
-        [
-            "Recall@K(u) = |L_u^(K) ∩ G_u| / |G_u|",
-            "NDCG@K(u) = [Σ_{j=1}^m I[i_j ∈ G_u]/log₂(j+1)] / [Σ_{j=1}^{min(|G_u|,K)} 1/log₂(j+1)]",
-        ],
-        10,
-    )
+    add_omml_equation(doc, build_eq10(), 10)
     add_body_p(doc, "and three uniform beyond-accuracy metrics plus RQ4 discovery proportion in Eq. (11):", indent=False)
-    add_equation(
-        doc,
-        [
-            "AvgNormPop@K(u) = (1/m) Σ pop(i),   SelfInfo@K(u) = (1/m) Σ −log₂(max(1, n_i^users)/|U_fit|)",
-            "Cov@K = |⋃_u L_u^(K)| / |I_fit|,   DiscProp@K(u) = |L_u^(K) ∩ D_u| / m",
-        ],
-        11,
-    )
+    add_omml_equation(doc, build_eq11(), 11)
 
     # ==================== SECTION IV ====================
     add_section_heading(doc, "IV. Experimental Setup and Preliminary Results")
@@ -906,7 +1415,7 @@ def build_docx() -> Path:
     add_body_p(doc, "All experiments are governed by `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`) and executed via `src/run_experiment.py`:", indent=False)
     add_bullet_p(
         doc,
-        "**Equal Tuning Budget (`train` -> `val`):** Parametric models (`ALS-Binary/Raw/Log`: `factors`∈{64,128}, `reg`∈{0.01,0.1}, "
+        "**Equal Tuning Budget (`train` → `val`):** Parametric models (`ALS-Binary/Raw/Log`: `factors`∈{64,128}, `reg`∈{0.01,0.1}, "
         "α∈{1,10,40}, 15 iterations; `ItemKNN`: k∈{20,50,100}, `binary`/`log1p`, `cosine`/`bm25`) receive an identical 12-trial grid "
         "search at `tuning_seed=42`, selecting by `val` `NDCG@10`. Rerankers sweep 1D grids (λ₁∈{0,0.05,0.1,0.2,0.5,1,2}; "
         "γ∈{0,0.1,0.2,0.3,0.5,0.7,0.9,1}; δ∈{0,0.1,0.2,0.3,0.5,0.7,1}+`unconstrained`). `forbid_test_tuning: true` strictly "
@@ -914,7 +1423,7 @@ def build_docx() -> Path:
     )
     add_bullet_p(
         doc,
-        "**Multi-Seed Final Evaluation (`trainval` -> `test_final`):** `LFM-BeyMS` and `Yambda-50M` execute all 5 fixed seeds "
+        "**Multi-Seed Final Evaluation (`trainval` → `test_final`):** `LFM-BeyMS` and `Yambda-50M` execute all 5 fixed seeds "
         "`[42, 123, 2026, 7, 999]`. Due to CPU/RAM budget on `Music4All-Onion`'s 202.4M `trainval` events, v0.3 evaluates 3 seeds "
         "`[42, 123, 2026]` (`NDCG@10`/`Recall@10` std <= 0.0002), with seeds `[7, 999]` and RQ2 artist-file evaluation scheduled for "
         "`v1.0`. All models report `mean ± std`, exact `N_users` (|U_eval|), and full-catalog batched ranking (`eval_batch_size=256`, 512 MiB buffer cap).",
@@ -939,7 +1448,7 @@ def build_docx() -> Path:
     switch_columns(doc, 1)
     add_ieee_figure(
         doc,
-        fig2_path,
+        fig2_png,
         width_in=7.15,
         caption="**Fig. 2.** (RQ1) `test_final` `NDCG@10` (bars, mean ± std) overlaid with popularity bias `AvgNormPop@10` (right axis) "
                 "across `LFM-BeyMS` (N=4,117, 5 seeds), `Yambda-50M` (N=9,154, 5 seeds), and `Music4All-Onion` (N=112,354, 3 seeds). "
@@ -1001,14 +1510,14 @@ def build_docx() -> Path:
     # Single-column Fig. 3 & Fig. 4
     add_ieee_figure(
         doc,
-        fig3_path,
+        fig3_png,
         width_in=3.45,
         caption="**Fig. 3.** (RQ2) Five-seed `NDCG@10` across fit-only mainstreaminess (τ_u) and diversity (H_u) tertiles on "
                 "`LFM-BeyMS` (`Popularity` vs. `Taste-Aware`, λ₁*=0.2).",
     )
     add_ieee_figure(
         doc,
-        fig4_path,
+        fig4_png,
         width_in=3.45,
         caption="**Fig. 4.** (RQ4) Accuracy (`NDCG@10`, mean ± std) vs. Novelty (`DiscoveryProp@10`) Pareto frontier across "
                 "δ ∈ [0, 1], `Unconstrained`, and `PersonalFreq` on `LFM-BeyMS` (5s), `Yambda-50M` (5s), and `Music4All-Onion` (3s).",
@@ -1032,12 +1541,12 @@ def build_docx() -> Path:
     add_bullet_p(
         doc,
         "**RQ2 (Popularity Alignment vs. Accuracy):** Interpret why `Taste-Aware` (λ₁*=0.2) lowers `AvgNormPop@10` on `LFM-BeyMS` "
-        "(0.7452 -> 0.7273) while raising overall `NDCG@10` (0.0806 -> 0.0810), and why `Low`-τ_u users still trail `High`-τ_u users (0.0696 vs. 0.0940).",
+        "(0.7452 → 0.7273) while raising overall `NDCG@10` (0.0806 → 0.0810), and why `Low`-τ_u users still trail `High`-τ_u users (0.0696 vs. 0.0940).",
     )
     add_bullet_p(
         doc,
         "**RQ3 (Cross-Dataset Content Gain):** Contrast `Music4All-Onion` multi-layer content (γ*=0.1, `NDCG@10`=0.0932, `Cov@10` "
-        "0.2051 -> 0.2086) with `LFM-BeyMS` 11-feature acoustic content (γ*=0.2, `NDCG@10`=0.0803) and the low pure-content (γ=1.0) accuracy on warm catalogs.",
+        "0.2051 → 0.2086) with `LFM-BeyMS` 11-feature acoustic content (γ*=0.2, `NDCG@10`=0.0803) and the low pure-content (γ=1.0) accuracy on warm catalogs.",
     )
     add_bullet_p(
         doc,
@@ -1079,16 +1588,16 @@ def build_docx() -> Path:
 
     add_section_heading(doc, "References")
     refs = [
-        "[1] Y. Hu, Y. Koren, and C. Volinsky, \"Collaborative filtering for implicit feedback datasets,\" in *Proc. IEEE ICDM*, 2008, doi: 10.1109/ICDM.2008.22.",
-        "[2] D. Sánchez-Moreno, A. B. Gil-González, M. D. Muñoz Vicente, V. F. López Batista, and M. N. Moreno García, \"A collaborative filtering method for music recommendation using playing coefficients for artists and users,\" *Expert Systems with Applications*, vol. 66, pp. 234–244, 2016, doi: 10.1016/j.eswa.2016.09.019.",
-        "[3] A. Ploshkin *et al.*, \"Yambda-5B: A large-scale multi-modal dataset for ranking and retrieval,\" arXiv:2505.22238, 2025.",
-        "[4] M. Schedl and D. Hauger, \"Tailoring music recommendations to users by considering diversity, mainstreaminess, and novelty,\" in *Proc. ACM SIGIR*, 2015, pp. 947–950, doi: 10.1145/2766462.2767763.",
-        "[5] D. Kowald, P. Muellner, E. Zangerle, C. Bauer, M. Schedl, and E. Lex, \"Support the underground: Characteristics of beyond-mainstream music listeners,\" *EPJ Data Science*, vol. 10, art. 14, 2021, doi: 10.1140/epjds/s13688-021-00268-9.",
-        "[6] Y. Deldjoo, M. Schedl, and P. Knees, \"Content-driven music recommendation: Evolution, state of the art, and challenges,\" *Computer Science Review*, vol. 51, art. 100618, 2024, doi: 10.1016/j.cosrev.2024.100618.",
-        "[7] M. Moscati *et al.*, \"Music4All-Onion: A large-scale multi-faceted content-centric music recommendation dataset,\" in *Proc. ACM CIKM*, 2022, doi: 10.1145/3511808.3557656.",
-        "[8] Y.-M. Tamm, G. Meehan, V. Nekl, V. Vančura, R. Alves, J. Pauwels, and A. Aljanaki, \"Leveraging artist catalogs for cold-start music recommendation,\" in *Proc. 34th ACM Conf. User Modeling, Adaptation and Personalization (UMAP '26)*, Gothenburg, Sweden, 2026, doi: 10.1145/3774935.3806178.",
-        "[9] V.-A. Tran, G. Salha-Galvan, B. Sguerra, and R. Hennequin, \"Transformers meet ACT-R: Repeat-aware and sequential listening session recommendation,\" in *Proc. 18th ACM Conf. Recommender Systems (RecSys '24)*, Bari, Italy, 2024, doi: 10.1145/3640457.3688139.",
-        "[10] M. Schedl, \"The LFM-1b dataset for music retrieval and recommendation,\" in *Proc. ACM ICMR*, 2016, doi: 10.1145/2911996.2912004.",
+        ("[1] Y. Hu, Y. Koren, and C. Volinsky, \"Collaborative filtering for implicit feedback datasets,\" in *Proc. IEEE ICDM*, 2008, doi: [10.1109/ICDM.2008.22](https://doi.org/10.1109/ICDM.2008.22)."),
+        ("[2] D. Sánchez-Moreno, A. B. Gil-González, M. D. Muñoz Vicente, V. F. López Batista, and M. N. Moreno García, \"A collaborative filtering method for music recommendation using playing coefficients for artists and users,\" *Expert Systems with Applications*, vol. 66, pp. 234–244, 2016, doi: [10.1016/j.eswa.2016.09.019](https://doi.org/10.1016/j.eswa.2016.09.019)."),
+        ("[3] A. Ploshkin *et al.*, \"Yambda-5B: A large-scale multi-modal dataset for ranking and retrieval,\" [arXiv:2505.22238](https://arxiv.org/abs/2505.22238), 2025."),
+        ("[4] M. Schedl and D. Hauger, \"Tailoring music recommendations to users by considering diversity, mainstreaminess, and novelty,\" in *Proc. ACM SIGIR*, 2015, pp. 947–950, doi: [10.1145/2766462.2767763](https://doi.org/10.1145/2766462.2767763)."),
+        ("[5] D. Kowald, P. Muellner, E. Zangerle, C. Bauer, M. Schedl, and E. Lex, \"Support the underground: Characteristics of beyond-mainstream music listeners,\" *EPJ Data Science*, vol. 10, art. 14, 2021, doi: [10.1140/epjds/s13688-021-00268-9](https://doi.org/10.1140/epjds/s13688-021-00268-9)."),
+        ("[6] Y. Deldjoo, M. Schedl, and P. Knees, \"Content-driven music recommendation: Evolution, state of the art, and challenges,\" *Computer Science Review*, vol. 51, art. 100618, 2024, doi: [10.1016/j.cosrev.2024.100618](https://doi.org/10.1016/j.cosrev.2024.100618)."),
+        ("[7] M. Moscati *et al.*, \"Music4All-Onion: A large-scale multi-faceted content-centric music recommendation dataset,\" in *Proc. ACM CIKM*, 2022, doi: [10.1145/3511808.3557656](https://doi.org/10.1145/3511808.3557656)."),
+        ("[8] Y.-M. Tamm, G. Meehan, V. Nekl, V. Vančura, R. Alves, J. Pauwels, and A. Aljanaki, \"Leveraging artist catalogs for cold-start music recommendation,\" in *Proc. 34th ACM Conf. User Modeling, Adaptation and Personalization (UMAP '26)*, Gothenburg, Sweden, 2026, doi: [10.1145/3774935.3806178](https://doi.org/10.1145/3774935.3806178)."),
+        ("[9] V.-A. Tran, G. Salha-Galvan, B. Sguerra, and R. Hennequin, \"Transformers meet ACT-R: Repeat-aware and sequential listening session recommendation,\" in *Proc. 18th ACM Conf. Recommender Systems (RecSys '24)*, Bari, Italy, 2024, doi: [10.1145/3640457.3688139](https://doi.org/10.1145/3640457.3688139)."),
+        ("[10] M. Schedl, \"The LFM-1b dataset for music retrieval and recommendation,\" in *Proc. ACM ICMR*, 2016, doi: [10.1145/2911996.2912004](https://doi.org/10.1145/2911996.2912004)."),
     ]
     for ref in refs:
         p = doc.add_paragraph()
@@ -1099,7 +1608,7 @@ def build_docx() -> Path:
         pf.space_before = Pt(0)
         pf.space_after = Pt(2.0)
         pf.line_spacing = 1.03
-        add_rich_runs(p, ref, base_size=8.0, mono_size=7.5)
+        add_rich_runs(p, ref, base_size=8.0, mono_size=7.5, enable_cite_links=False)
 
     doc.save(DOCX_PATH)
     return DOCX_PATH
@@ -1107,4 +1616,4 @@ def build_docx() -> Path:
 
 if __name__ == "__main__":
     out = build_docx()
-    print(f"Built IEEE Word report: {out} ({out.stat().st_size:,} bytes)")
+    print(f"Built upgraded IEEE Word report: {out} ({out.stat().st_size:,} bytes)")
