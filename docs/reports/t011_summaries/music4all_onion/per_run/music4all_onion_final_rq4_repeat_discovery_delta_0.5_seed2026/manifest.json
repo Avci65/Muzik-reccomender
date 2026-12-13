@@ -1,0 +1,98 @@
+{
+  "run_id": "music4all_onion_final_rq4_repeat_discovery_delta_0.5_seed2026",
+  "timestamp_utc": "2026-12-13T08:19:08.765151+00:00",
+  "git_commit": "0e50e80633c96ee36fea8b998ad5c1f6094dcdfd",
+  "git_dirty": false,
+  "config_hash_sha256": "16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65",
+  "dataset": "music4all_onion",
+  "split_pair": "trainval->test_final",
+  "rq": "rq4",
+  "model_name": "repeat_discovery_delta_0.5",
+  "backend": "cpu",
+  "hyperparams": {
+    "delta": 0.5,
+    "is_val_selected_delta_star": false,
+    "base_als_weighting": "log",
+    "base_als_hyperparams": {
+      "factors": 128,
+      "regularization": 0.01,
+      "alpha": 1.0,
+      "weighting": "log",
+      "iterations": 15
+    }
+  },
+  "search_space": {
+    "delta": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.5,
+      0.7,
+      1.0
+    ]
+  },
+  "trial_count": 7,
+  "seed": 2026,
+  "python_version": "3.10.11",
+  "package_versions": {
+    "implicit": "0.7.3",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "pyyaml": "6.0.4",
+    "scikit_learn": "1.7.2"
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "accelerator": "cpu"
+  },
+  "counts": {
+    "fit_users": 116322,
+    "fit_items": 56387,
+    "eval_raw_users": 116322,
+    "n_users": 116322,
+    "active_eval_users": 116322,
+    "excluded_empty_gt_users": 0,
+    "excluded_all_seen_in_discovery_users": 0,
+    "fit_events": 202427348,
+    "fit_unique_pairs": 41706397,
+    "eval_raw_events": 50537415,
+    "eval_dropped_cold_rows": 0,
+    "missing_content_items": 0,
+    "missing_artist_items": 0,
+    "missing_artist_events": 0
+  },
+  "timing_sec": {
+    "load_sec": 197.32953,
+    "train_sec": 0.0,
+    "eval_sec": 414.016311,
+    "total_sec": 611.345841
+  },
+  "peak_rss_mb": 8803.336,
+  "metrics": {
+    "recall@10": 0.0618019378824103,
+    "ndcg@10": 0.23639904579203785,
+    "avg_norm_pop@10": 0.8545179417978195,
+    "catalog_coverage@10": 0.2782910954652668,
+    "self_info_novelty@10": 4.33798449530436,
+    "discovery_proportion@10": 0.5019024776052605,
+    "recall@20": 0.10354720792912153,
+    "ndcg@20": 0.23298663196823183,
+    "avg_norm_pop@20": 0.8418610609247907,
+    "catalog_coverage@20": 0.4002873002642453,
+    "self_info_novelty@20": 4.508226193325057,
+    "discovery_proportion@20": 0.5089690686198701
+  },
+  "cli_overrides": {
+    "final_seeds": [
+      42,
+      123,
+      2026
+    ],
+    "overwrite": true
+  }
+}
