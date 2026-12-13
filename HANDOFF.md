@@ -325,3 +325,20 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Blockers:** Yalnızca ekibin Bölüm V (`[STUDENT_INTERPRETATION_PENDING]`) metnini yazması, yazar kurum/e-posta alanlarını doldurması, Word'de kesin sayfa sayısını doğrulayıp tek `.zip` teslim paketini hazırlaması kaldı.
 - **Dependencies:** Tüm 3 veri setinin `docs/reports/t011_summaries/` çıktıları ve 4 IEEE grafiği `main`'de hazır.
 - **Next action:** Ekip `report/I2RS_2627F_GroupA_v03_DRAFT.docx` üzerinde Bölüm V'i yazıp sayfa sınırına (`IV+V ≤ 3s`, toplam `≤ 8s`) indirgesin; teslim öncesi son `.zip` paketini hazırlayalım.
+
+---
+
+## Devir #18 — `antigravity` -> `ekip` (`2026-12-13`)
+- **Task:** `T-012` gerçek yazar bloğu (öğrenci no + düz metin e-posta) ve 8 sayfa bütçesi (`(a)`–`(e)` kısaltmaları)
+- **Branch / Commit:** `antigravity/p2-ieee-8page` (`65aa285` + Devir #18)
+- **Completed work:**
+  - `.tex` ve `build_ieee_docx.py` / `.docx` içinde tüm `<BÖLÜM>`/`<ÜNİVERSİTE>`/`<E-POSTA>` yer tutucuları kaldırıldı; 3 gerçek yazar (`Merve Selçuk` `152120211116`, `Abdullah Avcı` `152120191104`, `Aslıgül Tercüman` `152120231104`) ve düz metin e-postaları (`0` `mailto:` linki) eklendi.
+  - 8 sayfa bütçesi için `(a)`–`(e)` adımları uygulandı (`(f)` gerekmedi): `(a)` yinelenen `Fig. 2` (`fig_rq1_accuracy_pop`) kaldırılıp `Fig. 1–3` yeniden numaralandı; `(b)` Bölüm IV'ten `"Preliminary"` kaldırıldı; `(c)` `Eq. (engine)` 1 cümlelik atfa indirgenip `10/10` denklem + `EQUATION_AND_CITATION_AUDIT.md` güncellendi; `(d)` `TABLE I`'den `"Key Metrics"` çıkarıldı; `(e)` *Contributions*, *EDA*, Sec. III.D (v) ve Sec. IV.A sıkılaştırıldı (`v03_REVISION_LOG.md` #16).
+- **Files:** `report/v03_IEEE_REPORT_DRAFT.tex`, `report/build_ieee_docx.py`, `report/I2RS_2627F_GroupA_v03_DRAFT.docx`, `report/EQUATION_AND_CITATION_AUDIT.md`, `report/v03_REVISION_LOG.md`, `HANDOFF.md`
+- **Verified results:**
+  - `[bağımsız doğrulama]` `codex_cross_checker` (`65aa285`): **`PASS_WITH_NOTES`** — Scope/Identity/Tables (`TABLE IV/V` değişmedi)/Figures (`1–3`)/Equations (`10/10`)/Editorial (`1..10` atıf sırası, `0` yer tutucu, `0` `mailto:`, `PENDING=1` yalnızca Sec. V) tümü **PASS**.
+  - `[tahmin]` IEEE 2-sütun sayfa bütçesi: önce `~7.38p` (subagent) / `~8.25p` (kelime modeli), `IV+V: ~2.17p` / `~3.19p` → sonra **`~6.81p`** (subagent) / **`~7.44p`** (kelime modeli), **`IV+V: ~1.79p`** / **`~2.55p`** (`(f)` gerekmedi; kesin sayım Word'de doğrulanmalı).
+- **Decisions:** `configs/experiment_v03.yaml` ve `TABLE IV/V` metrik değerlerine dokunulmadı; Bölüm V (`[STUDENT_INTERPRETATION_PENDING]`) ekip için ayrıldı (~0.6–1.2 sayfa boşluk).
+- **Blockers:** Yalnızca ekibin Bölüm V'i yazıp Word'de kesin sayfa sınırını kontrol etmesi ve tek `.zip` teslim paketini hazırlaması kaldı.
+- **Dependencies:** Tüm kod, test (`76 passed`), 3 veri seti çıktısı ve IEEE `.tex`/`.docx` `main`'de hazır.
+- **Next action:** Ekip Word üzerinde Bölüm V'i doldurup kesin sayfa sayısını (`IV+V ≤ 3s`, toplam `≤ 8s`) onaylasın; ardından tek `.zip` teslim paketini hazırlayalım.
