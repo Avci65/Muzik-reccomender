@@ -1,0 +1,193 @@
+{
+  "dataset": "music4all_onion",
+  "split_pair": "train->val",
+  "config_hash_sha256": "16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65",
+  "selection_metric": "ndcg@10",
+  "tuning_seed": 42,
+  "max_trials": 12,
+  "cli_overrides": {},
+  "skipped_rqs": {},
+  "item_knn": {
+    "hyperparams": {
+      "k": 100,
+      "weighting": "binary",
+      "similarity": "cosine"
+    },
+    "val_ndcg@10": 0.06307826163091779,
+    "trial_count": 12
+  },
+  "als": {
+    "binary": {
+      "hyperparams": {
+        "factors": 128,
+        "regularization": 0.01,
+        "alpha": 1.0,
+        "weighting": "binary",
+        "iterations": 15
+      },
+      "val_ndcg@10": 0.05630761699173336,
+      "trial_count": 12
+    },
+    "raw": {
+      "hyperparams": {
+        "factors": 128,
+        "regularization": 0.1,
+        "alpha": 1.0,
+        "weighting": "raw",
+        "iterations": 15
+      },
+      "val_ndcg@10": 0.05565414668580389,
+      "trial_count": 12
+    },
+    "log": {
+      "hyperparams": {
+        "factors": 128,
+        "regularization": 0.01,
+        "alpha": 1.0,
+        "weighting": "log",
+        "iterations": 15
+      },
+      "val_ndcg@10": 0.056672577952692725,
+      "trial_count": 12
+    }
+  },
+  "best_rq1_als_weighting": "log",
+  "best_rq1_als_hyperparams": {
+    "factors": 128,
+    "regularization": 0.01,
+    "alpha": 1.0,
+    "weighting": "log",
+    "iterations": 15
+  },
+  "rq3": {
+    "gamma": 0.1,
+    "val_ndcg@10": 0.05676727674351133,
+    "trial_count": 8
+  },
+  "rq4": {
+    "delta_star": 1.0,
+    "val_ndcg@10": 0.21926536834753368,
+    "trial_count": 7,
+    "val_pareto": [
+      {
+        "delta": 0.0,
+        "metrics": {
+          "recall@10": 0.017269138367004385,
+          "ndcg@10": 0.04664906529950978,
+          "avg_norm_pop@10": 0.839128052130332,
+          "catalog_coverage@10": 0.20062645426883838,
+          "self_info_novelty@10": 4.602256866745178,
+          "discovery_proportion@10": 1.0,
+          "recall@20": 0.02803790358640203,
+          "ndcg@20": 0.04576827272015821,
+          "avg_norm_pop@20": 0.8276221403060221,
+          "catalog_coverage@20": 0.2454089851440845,
+          "self_info_novelty@20": 4.75622922799254,
+          "discovery_proportion@20": 1.0
+        }
+      },
+      {
+        "delta": 0.1,
+        "metrics": {
+          "recall@10": 0.03022400150075377,
+          "ndcg@10": 0.08883986784865736,
+          "avg_norm_pop@10": 0.8450339564921369,
+          "catalog_coverage@10": 0.20148559155181672,
+          "self_info_novelty@10": 4.5232306861063005,
+          "discovery_proportion@10": 0.8999999999985715,
+          "recall@20": 0.05226053896185898,
+          "ndcg@20": 0.09443169378201022,
+          "avg_norm_pop@20": 0.8339730607886109,
+          "catalog_coverage@20": 0.2529980311437265,
+          "self_info_novelty@20": 4.671246411228905,
+          "discovery_proportion@20": 0.9000312692666066
+        }
+      },
+      {
+        "delta": 0.2,
+        "metrics": {
+          "recall@10": 0.04091640367689558,
+          "ndcg@10": 0.11301222019210895,
+          "avg_norm_pop@10": 0.8490783515764537,
+          "catalog_coverage@10": 0.20834079112224807,
+          "self_info_novelty@10": 4.469114308955549,
+          "discovery_proportion@10": 0.8000625385377417,
+          "recall@20": 0.07202732336754178,
+          "ndcg@20": 0.11857549156933667,
+          "avg_norm_pop@20": 0.8377900085946904,
+          "catalog_coverage@20": 0.2769643816001432,
+          "self_info_novelty@20": 4.620173184549743,
+          "discovery_proportion@20": 0.8002734959939156
+        }
+      },
+      {
+        "delta": 0.3,
+        "metrics": {
+          "recall@10": 0.050887861104600425,
+          "ndcg@10": 0.13128863360671575,
+          "avg_norm_pop@10": 0.8518122018293209,
+          "catalog_coverage@10": 0.22027921961696798,
+          "self_info_novelty@10": 4.43253545536974,
+          "discovery_proportion@10": 0.7002219677603322,
+          "recall@20": 0.0891594939982019,
+          "ndcg@20": 0.13667349345436705,
+          "avg_norm_pop@20": 0.8399346803183799,
+          "catalog_coverage@20": 0.31030964739574013,
+          "self_info_novelty@20": 4.591480064414531,
+          "discovery_proportion@20": 0.7009592178264143
+        }
+      },
+      {
+        "delta": 0.5,
+        "metrics": {
+          "recall@10": 0.06857411998739917,
+          "ndcg@10": 0.15997642289711128,
+          "avg_norm_pop@10": 0.8541175162617264,
+          "catalog_coverage@10": 0.2560766064077322,
+          "self_info_novelty@10": 4.4016989955790145,
+          "discovery_proportion@10": 0.5010860565489262,
+          "recall@20": 0.11712477596883551,
+          "ndcg@20": 0.16523137166934448,
+          "avg_norm_pop@20": 0.8407358461546044,
+          "catalog_coverage@20": 0.3867370681940218,
+          "self_info_novelty@20": 4.580780449014999,
+          "discovery_proportion@20": 0.5048022549106055
+        }
+      },
+      {
+        "delta": 0.7,
+        "metrics": {
+          "recall@10": 0.08315994017897797,
+          "ndcg@10": 0.18363907790973982,
+          "avg_norm_pop@10": 0.8526102908411837,
+          "catalog_coverage@10": 0.3003937712546984,
+          "self_info_novelty@10": 4.421885192634953,
+          "discovery_proportion@10": 0.30308112393165276,
+          "recall@20": 0.1392190712699222,
+          "ndcg@20": 0.18853438129357236,
+          "avg_norm_pop@20": 0.8378817587660212,
+          "catalog_coverage@20": 0.4448899230356184,
+          "self_info_novelty@20": 4.619000059263377,
+          "discovery_proportion@20": 0.31394741477997457
+        }
+      },
+      {
+        "delta": 1.0,
+        "metrics": {
+          "recall@10": 0.10008505805365689,
+          "ndcg@10": 0.21926536834753368,
+          "avg_norm_pop@10": 0.8427008966210857,
+          "catalog_coverage@10": 0.36907105781277966,
+          "self_info_novelty@10": 4.554523175079656,
+          "discovery_proportion@10": 0.009604509821192693,
+          "recall@20": 0.16280528920896417,
+          "ndcg@20": 0.22336247490491695,
+          "avg_norm_pop@20": 0.8258933666804957,
+          "catalog_coverage@20": 0.5082691963486665,
+          "self_info_novelty@20": 4.779472561729906,
+          "discovery_proportion@20": 0.03799920725799382
+        }
+      }
+    ]
+  }
+}
