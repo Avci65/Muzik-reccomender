@@ -106,10 +106,12 @@ def plot_rq1_comparison(summaries: dict[str, dict[str, Any]]) -> Path | None:
             color=PALETTE[ds_key], alpha=0.85, edgecolor="black", linewidth=0.5,
             label="NDCG@10 (mean ± std)",
         )
+        n_seeds = len(s.get("seeds", []))
         ax.set_xticks(x)
-        ax.set_xticklabels(labels, rotation=22, ha="right")
+        ax.set_xticklabels(labels, rotation=24, ha="right", fontsize=6.6)
         ax.set_ylabel("NDCG@10" if idx == 0 else "")
-        ax.set_title(f"{ds_label} (N={n_users:,})" if n_users else ds_label, fontweight="bold")
+        title_str = f"{ds_label} (N={n_users:,}, {n_seeds}s)" if n_users else ds_label
+        ax.set_title(title_str, fontsize=7.6, fontweight="bold")
         ax.grid(axis="y", linestyle="--")
         ax.set_ylim(0, max(ndcg_m) * 1.25 if ndcg_m else 0.1)
 
@@ -139,7 +141,7 @@ def plot_rq1_comparison(summaries: dict[str, dict[str, Any]]) -> Path | None:
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
     legend_handles = [
-        Patch(facecolor="#555555", edgecolor="black", alpha=0.85, label="NDCG@10 (5-seed mean ± std)"),
+        Patch(facecolor="#555555", edgecolor="black", alpha=0.85, label="NDCG@10 (mean ± std; 5s LFM/Yambda, 3s M4A)"),
         Line2D([0], [0], color="#CC79A7", marker="o", markersize=4, lw=1.1, label="AvgNormPop@10 (right axis)"),
     ]
     fig.legend(handles=legend_handles, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.02))
@@ -247,10 +249,11 @@ def plot_rq4_pareto(summaries: dict[str, dict[str, Any]]) -> Path | None:
             )
 
     ax.set_xlabel("DiscoveryProp@10 (Novelty)")
-    ax.set_ylabel("NDCG@10 (5-Seed Mean ± Std)")
+    ax.set_ylabel("NDCG@10 (Mean ± Std)")
     ax.set_xlim(-0.04, 1.05)
+    ax.set_ylim(0.04, 0.72)
     ax.grid(True, linestyle="--")
-    ax.legend(loc="upper right", fontsize=6.0, ncol=1, framealpha=0.9)
+    ax.legend(loc="upper right", fontsize=5.3, ncol=2, framealpha=0.92, handletextpad=0.35, columnspacing=0.6)
     fig.tight_layout()
 
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
