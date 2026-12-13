@@ -307,3 +307,21 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Blockers:** Merve'nin `LFM-BeyMS` + `Yambda-50M` özetlerini `merve/runs-v03` dalına push etmesi ve ardından temiz RAM + `git pull origin main` ile `Music4All-Onion` koşusunu çalıştırması bekleniyor.
 - **Dependencies:** `codex_cross_checker` denetimi sonrası `main`'e `--no-ff` birleştirilecek.
 - **Next action:** Merve `git pull origin main` ile bu hızlandırmayı alıp `Music4All-Onion` koşusunu başlatsın; gelen `LFM-BeyMS` / `Yambda-50M` özetleriyle `T-012` IEEE rapor tablolarını doldurmaya geç.
+
+---
+
+## Devir #17 — `antigravity` -> `ekip` / `codex` (`2026-12-13`)
+- **Task:** `T-012` son IEEE biçim, atıf sırası, bilimsel dil ve `.docx` düzeltme turu
+- **Branch / Commit:** `antigravity/p2-ieee-final-fixes` (`f976d87` + Devir #17)
+- **Completed work:**
+  - `report/v03_IEEE_REPORT_DRAFT.tex`, `report/build_ieee_docx.py`, `report/I2RS_2627F_GroupA_v03_DRAFT.docx` ve `report/v03_REVISION_LOG.md` (#15) üzerinde 8 son düzeltme uygulandı: `TABLE III` `[PENDING_M4A*]` yerine dürüst `v1.0` erteleme notu; `Taste-Aware` (`0.0810` vs `0.0806`, 1 std içi) & `ALS-Log` vs `ALS-Binary` (1 std içi) + `ItemKNN` LFM `0.0880` dil düzeltmeleri; `base_cf = best_val_rq1_als` (`LFM-BeyMS`/`Yambda-50M`: `ALS-Binary`, `Music4All-Onion`: `ALS-Log`); `Fig. 3` `Popularity`-only alt grup notu; olgusal **Section VI (Conclusion)** (`% TEAM TO REVIEW`); giriş son paragrafı, Abstract ve bölüm başlıkları temizliği; ayrı yazar blokları (`\IEEEauthorblockN`/`A`); kaynakça ilk geçiş sırasına göre `[1]`–`[10]` (`schedl2016` → `[6]`, `hu2008` `pp. 263–272`, `ploshkin2025` `arXiv preprint`); AI Usage `Antigravity (Google Gemini models)`.
+- **Files:** `report/v03_IEEE_REPORT_DRAFT.tex`, `report/build_ieee_docx.py`, `report/I2RS_2627F_GroupA_v03_DRAFT.docx`, `report/v03_REVISION_LOG.md`, `HANDOFF.md`
+- **Verified results:**
+  - `[bağımsız doğrulama]` `pytest -q tests/` (`OPENBLAS_NUM_THREADS=1`): **`76 passed, 2 warnings in 72.14s`**.
+  - `[bağımsız doğrulama]` `PENDING` taraması: `.tex` (`1`) ve `.docx` (`1`) içinde yalnızca `[STUDENT_INTERPRETATION_PENDING]`.
+  - `[bağımsız doğrulama]` `codex_cross_checker` (`f976d87`): Scope/Content/References/Tables (`28/28` satır `t011_summaries` ile birebir)/PENDING tümü **PASS** (`% TEAM TO REVIEW` LaTeX yorum satırı olarak `.tex`'te mevcut; `.docx`'e ham `%` basılmadı).
+  - `[tahmin]` IEEE 2-sütun sayfa bütçesi: toplam ~`9.1` sayfa (hedef `≤ 8`), Bölüm IV+V ~`3.6` sayfa (hedef `≤ 3`); kısaltma yapılmadan öneriler raporlandı.
+- **Decisions:** Bölüm V bilimsel yorumları (`V.A–V.C`) ekip tarafından doldurulacak; `configs/experiment_v03.yaml` değiştirilmedi; eski `merve/*` dalları tekrar birleştirilmedi.
+- **Blockers:** Yalnızca ekibin Bölüm V (`[STUDENT_INTERPRETATION_PENDING]`) metnini yazması, yazar kurum/e-posta alanlarını doldurması, Word'de kesin sayfa sayısını doğrulayıp tek `.zip` teslim paketini hazırlaması kaldı.
+- **Dependencies:** Tüm 3 veri setinin `docs/reports/t011_summaries/` çıktıları ve 4 IEEE grafiği `main`'de hazır.
+- **Next action:** Ekip `report/I2RS_2627F_GroupA_v03_DRAFT.docx` üzerinde Bölüm V'i yazıp sayfa sınırına (`IV+V ≤ 3s`, toplam `≤ 8s`) indirgesin; teslim öncesi son `.zip` paketini hazırlayalım.
