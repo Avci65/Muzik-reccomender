@@ -1,0 +1,1137 @@
+{
+  "dataset": "music4all_onion",
+  "split_pair": "trainval->test_final",
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "config_hash_sha256": "16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65",
+  "skipped_rqs": {},
+  "results": [
+    {
+      "rq": "rq1",
+      "model_name": "random",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 112354,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {},
+      "run_ids": [
+        "music4all_onion_final_rq1_random_seed42",
+        "music4all_onion_final_rq1_random_seed123",
+        "music4all_onion_final_rq1_random_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.00017698648871434974,
+        "ndcg@10": 0.0013487227507213045,
+        "avg_norm_pop@10": 0.5265106390385532,
+        "catalog_coverage@10": 1.0,
+        "self_info_novelty@10": 8.768378457793238,
+        "recall@20": 0.00035364694056874246,
+        "ndcg@20": 0.001374977990670154,
+        "avg_norm_pop@20": 0.5265292643471929,
+        "catalog_coverage@20": 1.0,
+        "self_info_novelty@20": 8.768126917422798
+      },
+      "std": {
+        "recall@10": 1.2308687917246116e-05,
+        "ndcg@10": 5.575690683888955e-05,
+        "avg_norm_pop@10": 0.00031053557838867085,
+        "catalog_coverage@10": 0.0,
+        "self_info_novelty@10": 0.004219683769848031,
+        "recall@20": 1.260825205222004e-05,
+        "ndcg@20": 3.982605280640296e-05,
+        "avg_norm_pop@20": 0.00015740750813687986,
+        "catalog_coverage@20": 0.0,
+        "self_info_novelty@20": 0.002138062095122875
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq1",
+      "model_name": "popularity",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 112354,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {},
+      "run_ids": [
+        "music4all_onion_final_rq1_popularity_seed42",
+        "music4all_onion_final_rq1_popularity_seed123",
+        "music4all_onion_final_rq1_popularity_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.0068673309631183685,
+        "ndcg@10": 0.033521432459535955,
+        "avg_norm_pop@10": 0.9604251332901087,
+        "catalog_coverage@10": 0.0019508042633940446,
+        "self_info_novelty@10": 2.91368822301427,
+        "recall@20": 0.010993787186777603,
+        "ndcg@20": 0.031161242380659464,
+        "avg_norm_pop@20": 0.9506227776006787,
+        "catalog_coverage@20": 0.0031035522372177982,
+        "self_info_novelty@20": 3.0455038930841405
+      },
+      "std": {
+        "recall@10": 0.0,
+        "ndcg@10": 0.0,
+        "avg_norm_pop@10": 0.0,
+        "catalog_coverage@10": 0.0,
+        "self_info_novelty@10": 0.0,
+        "recall@20": 0.0,
+        "ndcg@20": 0.0,
+        "avg_norm_pop@20": 0.0,
+        "catalog_coverage@20": 0.0,
+        "self_info_novelty@20": 0.0
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq1",
+      "model_name": "item_knn",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 112354,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {
+        "k": 100,
+        "weighting": "binary",
+        "similarity": "cosine"
+      },
+      "run_ids": [
+        "music4all_onion_final_rq1_item_knn_seed42",
+        "music4all_onion_final_rq1_item_knn_seed123",
+        "music4all_onion_final_rq1_item_knn_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.04037481635693251,
+        "ndcg@10": 0.09303696082769779,
+        "avg_norm_pop@10": 0.763485783964359,
+        "catalog_coverage@10": 0.54315711068154,
+        "self_info_novelty@10": 5.56271301268445,
+        "recall@20": 0.062301438111047214,
+        "ndcg@20": 0.09246844932571814,
+        "avg_norm_pop@20": 0.7586778185788652,
+        "catalog_coverage@20": 0.6219873375068722,
+        "self_info_novelty@20": 5.627413142827496
+      },
+      "std": {
+        "recall@10": 0.0,
+        "ndcg@10": 0.0,
+        "avg_norm_pop@10": 0.0,
+        "catalog_coverage@10": 0.0,
+        "self_info_novelty@10": 0.0,
+        "recall@20": 0.0,
+        "ndcg@20": 0.0,
+        "avg_norm_pop@20": 0.0,
+        "catalog_coverage@20": 0.0,
+        "self_info_novelty@20": 0.0
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq1",
+      "model_name": "als_binary",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 112354,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {
+        "factors": 128,
+        "regularization": 0.01,
+        "alpha": 1.0,
+        "weighting": "binary",
+        "iterations": 15
+      },
+      "run_ids": [
+        "music4all_onion_final_rq1_als_binary_seed42",
+        "music4all_onion_final_rq1_als_binary_seed123",
+        "music4all_onion_final_rq1_als_binary_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.030818721709788055,
+        "ndcg@10": 0.09260841877199666,
+        "avg_norm_pop@10": 0.8436155957792876,
+        "catalog_coverage@10": 0.18571065434704215,
+        "self_info_novelty@10": 4.4845842206397135,
+        "recall@20": 0.04996853308965324,
+        "ndcg@20": 0.08997411946963448,
+        "avg_norm_pop@20": 0.8321194771976366,
+        "catalog_coverage@20": 0.23159593523329847,
+        "self_info_novelty@20": 4.639206944811626
+      },
+      "std": {
+        "recall@10": 4.690776626026744e-05,
+        "ndcg@10": 7.901182390629438e-05,
+        "avg_norm_pop@10": 6.826160984675867e-05,
+        "catalog_coverage@10": 0.0005415101691006798,
+        "self_info_novelty@10": 0.0009182641617037014,
+        "recall@20": 9.755254132370893e-05,
+        "ndcg@20": 1.914425178624575e-05,
+        "avg_norm_pop@20": 7.038351202475302e-05,
+        "catalog_coverage@20": 0.000298341884499277,
+        "self_info_novelty@20": 0.0009468502333914004
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq1",
+      "model_name": "als_raw",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 112354,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {
+        "factors": 128,
+        "regularization": 0.1,
+        "alpha": 1.0,
+        "weighting": "raw",
+        "iterations": 15
+      },
+      "run_ids": [
+        "music4all_onion_final_rq1_als_raw_seed42",
+        "music4all_onion_final_rq1_als_raw_seed123",
+        "music4all_onion_final_rq1_als_raw_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.03286360621078259,
+        "ndcg@10": 0.09193149491908864,
+        "avg_norm_pop@10": 0.8288292538932337,
+        "catalog_coverage@10": 0.2938738834601356,
+        "self_info_novelty@10": 4.683491347826936,
+        "recall@20": 0.05339896049607145,
+        "ndcg@20": 0.09050233656997042,
+        "avg_norm_pop@20": 0.8190103493546023,
+        "catalog_coverage@20": 0.35232707302510624,
+        "self_info_novelty@20": 4.815563989722244
+      },
+      "std": {
+        "recall@10": 7.754386808963968e-05,
+        "ndcg@10": 0.00021008430030161634,
+        "avg_norm_pop@10": 0.00014404314445231285,
+        "catalog_coverage@10": 0.0008982410798338948,
+        "self_info_novelty@10": 0.0019376105929943092,
+        "recall@20": 0.00010549265001147394,
+        "ndcg@20": 0.00013911438266466831,
+        "avg_norm_pop@20": 0.00011572169647820165,
+        "catalog_coverage@20": 0.0004438372756059808,
+        "self_info_novelty@20": 0.0015567409157028003
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq1",
+      "model_name": "als_log",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 112354,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {
+        "factors": 128,
+        "regularization": 0.01,
+        "alpha": 1.0,
+        "weighting": "log",
+        "iterations": 15
+      },
+      "run_ids": [
+        "music4all_onion_final_rq1_als_log_seed42",
+        "music4all_onion_final_rq1_als_log_seed123",
+        "music4all_onion_final_rq1_als_log_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.031268823998516,
+        "ndcg@10": 0.09319556815134654,
+        "avg_norm_pop@10": 0.840866125962673,
+        "catalog_coverage@10": 0.2050945548914939,
+        "self_info_novelty@10": 4.521567951130457,
+        "recall@20": 0.05089414948556836,
+        "ndcg@20": 0.09080031683450658,
+        "avg_norm_pop@20": 0.8296371753447079,
+        "catalog_coverage@20": 0.2519315917971636,
+        "self_info_novelty@20": 4.672598734005569
+      },
+      "std": {
+        "recall@10": 2.142937816089941e-05,
+        "ndcg@10": 8.129087705055711e-05,
+        "avg_norm_pop@10": 0.00013810405096587746,
+        "catalog_coverage@10": 0.0004564143779466254,
+        "self_info_novelty@10": 0.0018576542238021737,
+        "recall@20": 9.436593224074704e-05,
+        "ndcg@20": 3.2976564056400184e-05,
+        "avg_norm_pop@20": 0.00011788812819870467,
+        "catalog_coverage@20": 0.00036789467743752265,
+        "self_info_novelty@20": 0.0015858256142770736
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq3",
+      "model_name": "content_hybrid",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 112354,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {
+        "gamma": 0.1,
+        "base_als_weighting": "log",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "weighting": "log",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "music4all_onion_final_rq3_content_hybrid_seed42",
+        "music4all_onion_final_rq3_content_hybrid_seed123",
+        "music4all_onion_final_rq3_content_hybrid_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.03136393834933353,
+        "ndcg@10": 0.09319925738659096,
+        "avg_norm_pop@10": 0.838803243846265,
+        "catalog_coverage@10": 0.20855279881296518,
+        "self_info_novelty@10": 4.549313569589817,
+        "recall@20": 0.05101169388978056,
+        "ndcg@20": 0.09082930113359321,
+        "avg_norm_pop@20": 0.82748159598841,
+        "catalog_coverage@20": 0.25743522443116323,
+        "self_info_novelty@20": 4.701592120239661
+      },
+      "std": {
+        "recall@10": 4.736848737066066e-05,
+        "ndcg@10": 7.72963163765936e-06,
+        "avg_norm_pop@10": 0.0001216064562762609,
+        "catalog_coverage@10": 0.0005339062285011613,
+        "self_info_novelty@10": 0.0016358244657486887,
+        "recall@20": 0.00013246575746294004,
+        "ndcg@20": 4.541893069595117e-05,
+        "avg_norm_pop@20": 0.0001327331053397571,
+        "catalog_coverage@20": 0.00038160275934790854,
+        "self_info_novelty@20": 0.0017854901655517338
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq3",
+      "model_name": "content_only",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 112354,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {
+        "gamma": 1.0,
+        "base_als_weighting": "log",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "weighting": "log",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "music4all_onion_final_rq3_content_only_seed42",
+        "music4all_onion_final_rq3_content_only_seed123",
+        "music4all_onion_final_rq3_content_only_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.005041221910963605,
+        "ndcg@10": 0.014815896621974385,
+        "avg_norm_pop@10": 0.5998537489759249,
+        "catalog_coverage@10": 0.5220529554684591,
+        "self_info_novelty@10": 7.772942476911919,
+        "recall@20": 0.008735774666881347,
+        "ndcg@20": 0.015164588650284925,
+        "avg_norm_pop@20": 0.5963616198848299,
+        "catalog_coverage@20": 0.6409988117828578,
+        "self_info_novelty@20": 7.82022037087187
+      },
+      "std": {
+        "recall@10": 0.0,
+        "ndcg@10": 0.0,
+        "avg_norm_pop@10": 0.0,
+        "catalog_coverage@10": 0.0,
+        "self_info_novelty@10": 0.0,
+        "recall@20": 0.0,
+        "ndcg@20": 0.0,
+        "avg_norm_pop@20": 0.0,
+        "catalog_coverage@20": 0.0,
+        "self_info_novelty@20": 0.0
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "random",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 116322,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {},
+      "run_ids": [
+        "music4all_onion_final_rq4_random_seed42",
+        "music4all_onion_final_rq4_random_seed123",
+        "music4all_onion_final_rq4_random_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.000178922427005153,
+        "ndcg@10": 0.0026126907885700226,
+        "avg_norm_pop@10": 0.5277781490559454,
+        "catalog_coverage@10": 1.0,
+        "self_info_novelty@10": 8.751212169558437,
+        "discovery_proportion@10": 0.9935572519958685,
+        "recall@20": 0.00035879596627532177,
+        "ndcg@20": 0.002623955331335344,
+        "avg_norm_pop@20": 0.5277848873021843,
+        "catalog_coverage@20": 1.0,
+        "self_info_novelty@20": 8.751126935707523,
+        "discovery_proportion@20": 0.9936085463912185
+      },
+      "std": {
+        "recall@10": 4.298208362561218e-06,
+        "ndcg@10": 6.29788413012504e-05,
+        "avg_norm_pop@10": 0.0003070448113374759,
+        "catalog_coverage@10": 0.0,
+        "self_info_novelty@10": 0.004175245450132801,
+        "discovery_proportion@10": 2.5054008694305907e-05,
+        "recall@20": 1.9161196268399616e-05,
+        "ndcg@20": 4.097842578868797e-05,
+        "avg_norm_pop@20": 0.00014741538004342213,
+        "catalog_coverage@20": 0.0,
+        "self_info_novelty@20": 0.002005738070495602,
+        "discovery_proportion@20": 2.7423515780357082e-05
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "popularity",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 116322,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {},
+      "run_ids": [
+        "music4all_onion_final_rq4_popularity_seed42",
+        "music4all_onion_final_rq4_popularity_seed123",
+        "music4all_onion_final_rq4_popularity_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.00745853149020323,
+        "ndcg@10": 0.06948033539374471,
+        "avg_norm_pop@10": 0.9659221344047518,
+        "catalog_coverage@10": 0.0001773458421267313,
+        "self_info_novelty@10": 2.8397683200837083,
+        "discovery_proportion@10": 0.8578927459980489,
+        "recall@20": 0.012121985390578911,
+        "ndcg@20": 0.06487966649293643,
+        "avg_norm_pop@20": 0.9538674749481618,
+        "catalog_coverage@20": 0.0003546916842534626,
+        "self_info_novelty@20": 3.001871514350275,
+        "discovery_proportion@20": 0.87131454067129
+      },
+      "std": {
+        "recall@10": 0.0,
+        "ndcg@10": 0.0,
+        "avg_norm_pop@10": 0.0,
+        "catalog_coverage@10": 0.0,
+        "self_info_novelty@10": 0.0,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 0.0,
+        "ndcg@20": 0.0,
+        "avg_norm_pop@20": 0.0,
+        "catalog_coverage@20": 0.0,
+        "self_info_novelty@20": 0.0,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "personal_frequency",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 116322,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {},
+      "run_ids": [
+        "music4all_onion_final_rq4_personal_frequency_seed42",
+        "music4all_onion_final_rq4_personal_frequency_seed123",
+        "music4all_onion_final_rq4_personal_frequency_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.1168260848151809,
+        "ndcg@10": 0.47226110571714747,
+        "avg_norm_pop@10": 0.741464566389229,
+        "catalog_coverage@10": 0.7595190380761524,
+        "self_info_novelty@10": 5.859307596102941,
+        "discovery_proportion@10": 0.017938137239731006,
+        "recall@20": 0.16771937146166752,
+        "ndcg@20": 0.45011707769155196,
+        "avg_norm_pop@20": 0.7368464626317636,
+        "catalog_coverage@20": 0.8329047475481938,
+        "self_info_novelty@20": 5.921485346923418,
+        "discovery_proportion@20": 0.05005115111500876
+      },
+      "std": {
+        "recall@10": 0.0,
+        "ndcg@10": 0.0,
+        "avg_norm_pop@10": 0.0,
+        "catalog_coverage@10": 0.0,
+        "self_info_novelty@10": 0.0,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 0.0,
+        "ndcg@20": 0.0,
+        "avg_norm_pop@20": 0.0,
+        "catalog_coverage@20": 0.0,
+        "self_info_novelty@20": 0.0,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_delta_0.0",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 116322,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {
+        "delta": 0.0,
+        "is_val_selected_delta_star": false,
+        "base_als_weighting": "log",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "weighting": "log",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.0_seed42",
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.0_seed123",
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.0_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.016178660575621437,
+        "ndcg@10": 0.08677976395254579,
+        "avg_norm_pop@10": 0.8406155051930937,
+        "catalog_coverage@10": 0.20599310715826935,
+        "self_info_novelty@10": 4.524938907424461,
+        "discovery_proportion@10": 1.0,
+        "recall@20": 0.026619670683472454,
+        "ndcg@20": 0.0810554663971327,
+        "avg_norm_pop@20": 0.8293300158050557,
+        "catalog_coverage@20": 0.25318483574819256,
+        "self_info_novelty@20": 4.676730330268536,
+        "discovery_proportion@20": 1.0
+      },
+      "std": {
+        "recall@10": 3.103576728216e-06,
+        "ndcg@10": 8.215089880253798e-05,
+        "avg_norm_pop@10": 0.00015199026414006083,
+        "catalog_coverage@10": 0.00045606969743583833,
+        "self_info_novelty@10": 0.0020444910389025815,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 7.0380419593776e-05,
+        "ndcg@20": 3.512751126210207e-05,
+        "avg_norm_pop@20": 0.00012953326474439005,
+        "catalog_coverage@20": 0.00032812974826059403,
+        "self_info_novelty@20": 0.0017425121658085293,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_delta_0.1",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 116322,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {
+        "delta": 0.1,
+        "is_val_selected_delta_star": false,
+        "base_als_weighting": "log",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "weighting": "log",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.1_seed42",
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.1_seed123",
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.1_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.027836268332889793,
+        "ndcg@10": 0.14189323249769814,
+        "avg_norm_pop@10": 0.8463163716202372,
+        "catalog_coverage@10": 0.2088542867445806,
+        "self_info_novelty@10": 4.4482680000449895,
+        "discovery_proportion@10": 0.899999999998466,
+        "recall@20": 0.04848215751869927,
+        "ndcg@20": 0.14205844387613387,
+        "avg_norm_pop@20": 0.8354411322044584,
+        "catalog_coverage@20": 0.26486010368820234,
+        "self_info_novelty@20": 4.594540266682864,
+        "discovery_proportion@20": 0.9000502914308696
+      },
+      "std": {
+        "recall@10": 3.5541947970633894e-05,
+        "ndcg@10": 8.02787933539361e-05,
+        "avg_norm_pop@10": 0.00014222156566721228,
+        "catalog_coverage@10": 0.0004557247562312283,
+        "self_info_novelty@10": 0.0019130917426475593,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 9.198356339524156e-05,
+        "ndcg@20": 8.343304335583838e-05,
+        "avg_norm_pop@20": 0.00012668327487558323,
+        "catalog_coverage@20": 0.0001068989975232268,
+        "self_info_novelty@20": 0.0017041304952120319,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_delta_0.2",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 116322,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {
+        "delta": 0.2,
+        "is_val_selected_delta_star": false,
+        "base_als_weighting": "log",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "weighting": "log",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.2_seed42",
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.2_seed123",
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.2_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.037518962886045004,
+        "ndcg@10": 0.17362105007639386,
+        "avg_norm_pop@10": 0.8501611657968952,
+        "catalog_coverage@10": 0.21906940725108034,
+        "self_info_novelty@10": 4.396560766802307,
+        "discovery_proportion@10": 0.8001005828665059,
+        "recall@20": 0.06615222211588122,
+        "ndcg@20": 0.17307951843531,
+        "avg_norm_pop@20": 0.839019116283723,
+        "catalog_coverage@20": 0.2962798753849883,
+        "self_info_novelty@20": 4.5464222401683925,
+        "discovery_proportion@20": 0.8004582108302539
+      },
+      "std": {
+        "recall@10": 2.6240944446345413e-05,
+        "ndcg@10": 9.128782679941887e-05,
+        "avg_norm_pop@10": 0.00012558092046804974,
+        "catalog_coverage@10": 0.00014873103877855302,
+        "self_info_novelty@10": 0.00168922409825054,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 7.452382162824499e-05,
+        "ndcg@20": 9.637469451258939e-05,
+        "avg_norm_pop@20": 0.00011005529042792755,
+        "catalog_coverage@20": 0.0001549451992135448,
+        "self_info_novelty@20": 0.0014804355775602266,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_delta_0.3",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 116322,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {
+        "delta": 0.3,
+        "is_val_selected_delta_star": false,
+        "base_als_weighting": "log",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "weighting": "log",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.3_seed42",
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.3_seed123",
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.3_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.046421870536284694,
+        "ndcg@10": 0.19797367318408943,
+        "avg_norm_pop@10": 0.8526648729659039,
+        "catalog_coverage@10": 0.23588179308469448,
+        "self_info_novelty@10": 4.362891778006965,
+        "discovery_proportion@10": 0.7003610666926532,
+        "recall@20": 0.08050982117820475,
+        "ndcg@20": 0.1963545169444806,
+        "avg_norm_pop@20": 0.8410119906097134,
+        "catalog_coverage@20": 0.3354437488546414,
+        "self_info_novelty@20": 4.519626265243879,
+        "discovery_proportion@20": 0.701815649660667
+      },
+      "std": {
+        "recall@10": 5.671115466766895e-05,
+        "ndcg@10": 0.00010830970230500398,
+        "avg_norm_pop@10": 0.00013280325737736472,
+        "catalog_coverage@10": 9.100681787374321e-05,
+        "self_info_novelty@10": 0.001786365835353641,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 5.118148592464716e-05,
+        "ndcg@20": 8.98993927413743e-05,
+        "avg_norm_pop@20": 0.00010395524803115456,
+        "catalog_coverage@20": 8.926211638937425e-05,
+        "self_info_novelty@20": 0.001398370038940992,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_delta_0.5",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 116322,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {
+        "delta": 0.5,
+        "is_val_selected_delta_star": false,
+        "base_als_weighting": "log",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "weighting": "log",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.5_seed42",
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.5_seed123",
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.5_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.06182798643472931,
+        "ndcg@10": 0.23623861058534623,
+        "avg_norm_pop@10": 0.8545899198676447,
+        "catalog_coverage@10": 0.2787640177109381,
+        "self_info_novelty@10": 4.337016324130947,
+        "discovery_proportion@10": 0.5019024776052605,
+        "recall@20": 0.10347621861416441,
+        "ndcg@20": 0.23290152110916326,
+        "avg_norm_pop@20": 0.8419262256459193,
+        "catalog_coverage@20": 0.4002045388712528,
+        "self_info_novelty@20": 4.507349534033409,
+        "discovery_proportion@20": 0.5089690686198701
+      },
+      "std": {
+        "recall@10": 3.52898456905327e-05,
+        "ndcg@10": 0.00014031983719321191,
+        "avg_norm_pop@10": 9.519315295373667e-05,
+        "catalog_coverage@10": 0.00046999436537501323,
+        "self_info_novelty@10": 0.0012804677660817683,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 6.433145260853492e-05,
+        "ndcg@20": 7.69110982658145e-05,
+        "avg_norm_pop@20": 8.505388945209565e-05,
+        "catalog_coverage@20": 0.00027550511519156554,
+        "self_info_novelty@20": 0.0011441212812140214,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_delta_0.7",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 116322,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {
+        "delta": 0.7,
+        "is_val_selected_delta_star": false,
+        "base_als_weighting": "log",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "weighting": "log",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.7_seed42",
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.7_seed123",
+        "music4all_onion_final_rq4_repeat_discovery_delta_0.7_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.07405471724622047,
+        "ndcg@10": 0.2675426623180343,
+        "avg_norm_pop@10": 0.8530928390663585,
+        "catalog_coverage@10": 0.3221250761109239,
+        "self_info_novelty@10": 4.3571701039282,
+        "discovery_proportion@10": 0.3060762366531752,
+        "recall@20": 0.1208763478648392,
+        "ndcg@20": 0.26274640986720305,
+        "avg_norm_pop@20": 0.8394435732533765,
+        "catalog_coverage@20": 0.4500978357895733,
+        "self_info_novelty@20": 4.540764344591987,
+        "discovery_proportion@20": 0.3216033940267635
+      },
+      "std": {
+        "recall@10": 2.0116810914063754e-05,
+        "ndcg@10": 0.00010032201638836994,
+        "avg_norm_pop@10": 7.23225575189518e-05,
+        "catalog_coverage@10": 0.0002844913287463655,
+        "self_info_novelty@10": 0.0009728880817776986,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 3.6722682092565276e-05,
+        "ndcg@20": 9.699375651577445e-05,
+        "avg_norm_pop@20": 6.012830001160848e-05,
+        "catalog_coverage@20": 0.00012456362581036006,
+        "self_info_novelty@20": 0.0008088901960775828,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_delta_1.0",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 116322,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {
+        "delta": 1.0,
+        "is_val_selected_delta_star": true,
+        "base_als_weighting": "log",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "weighting": "log",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "music4all_onion_final_rq4_repeat_discovery_delta_1.0_seed42",
+        "music4all_onion_final_rq4_repeat_discovery_delta_1.0_seed123",
+        "music4all_onion_final_rq4_repeat_discovery_delta_1.0_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.08783691150750605,
+        "ndcg@10": 0.3133146607641067,
+        "avg_norm_pop@10": 0.8438775887222693,
+        "catalog_coverage@10": 0.381039364865424,
+        "self_info_novelty@10": 4.481143328111744,
+        "discovery_proportion@10": 0.017938137239731006,
+        "recall@20": 0.13934713517728986,
+        "ndcg@20": 0.30611510063007136,
+        "avg_norm_pop@20": 0.8282896188440835,
+        "catalog_coverage@20": 0.5076524730877684,
+        "self_info_novelty@20": 4.690823206601859,
+        "discovery_proportion@20": 0.05005115111500876
+      },
+      "std": {
+        "recall@10": 3.1705570903662204e-05,
+        "ndcg@10": 8.103336006446934e-05,
+        "avg_norm_pop@10": 2.6701140516232927e-05,
+        "catalog_coverage@10": 4.4631058194674265e-05,
+        "self_info_novelty@10": 0.00035921989944875086,
+        "discovery_proportion@10": 0.0,
+        "recall@20": 8.002132017432074e-06,
+        "ndcg@20": 6.0012214206409386e-05,
+        "avg_norm_pop@20": 2.9086750700299984e-05,
+        "catalog_coverage@20": 0.0001851544949883898,
+        "self_info_novelty@20": 0.00039141182997709626,
+        "discovery_proportion@20": 0.0
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    },
+    {
+      "rq": "rq4",
+      "model_name": "repeat_discovery_unconstrained",
+      "dataset": "music4all_onion",
+      "split_pair": "trainval->test_final",
+      "cutoffs": [
+        10,
+        20
+      ],
+      "ranking_mode": "full_catalog_batched",
+      "averaging": "macro_average_over_active_eval_users",
+      "n_users": 116322,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "hyperparams": {
+        "delta": null,
+        "is_val_selected_delta_star": false,
+        "base_als_weighting": "log",
+        "base_als_hyperparams": {
+          "factors": 128,
+          "regularization": 0.01,
+          "alpha": 1.0,
+          "weighting": "log",
+          "iterations": 15
+        }
+      },
+      "run_ids": [
+        "music4all_onion_final_rq4_repeat_discovery_unconstrained_seed42",
+        "music4all_onion_final_rq4_repeat_discovery_unconstrained_seed123",
+        "music4all_onion_final_rq4_repeat_discovery_unconstrained_seed2026"
+      ],
+      "mean": {
+        "recall@10": 0.04842137663688078,
+        "ndcg@10": 0.2687147942703379,
+        "avg_norm_pop@10": 0.8628582714190062,
+        "catalog_coverage@10": 0.12109174100413216,
+        "self_info_novelty@10": 4.2257872731458574,
+        "discovery_proportion@10": 0.33277711868779375,
+        "recall@20": 0.07855942786729929,
+        "ndcg@20": 0.2557381366156414,
+        "avg_norm_pop@20": 0.8503218348224185,
+        "catalog_coverage@20": 0.1719604400541496,
+        "self_info_novelty@20": 4.394394943755068,
+        "discovery_proportion@20": 0.3866966982456661
+      },
+      "std": {
+        "recall@10": 2.8330773502800363e-05,
+        "ndcg@10": 7.708497368122905e-05,
+        "avg_norm_pop@10": 0.00010052113662004386,
+        "catalog_coverage@10": 0.00013851153059936687,
+        "self_info_novelty@10": 0.0013522475935013659,
+        "discovery_proportion@10": 0.00019214050467365808,
+        "recall@20": 4.4809711720832454e-05,
+        "ndcg@20": 9.339096624345614e-05,
+        "avg_norm_pop@20": 8.933603267963889e-05,
+        "catalog_coverage@20": 0.0003583673439203529,
+        "self_info_novelty@20": 0.0012018586279538728,
+        "discovery_proportion@20": 8.406703991598776e-05
+      },
+      "n_seeds": 3,
+      "subgroups": {}
+    }
+  ]
+}
