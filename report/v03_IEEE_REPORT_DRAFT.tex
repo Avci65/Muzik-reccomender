@@ -25,7 +25,7 @@
 \maketitle
 
 \begin{abstract}
-Implicit music streaming logs consist predominantly of play counts rather than explicit ratings, making listening frequency, listener taste, content signals, and deliberate repeat consumption difficult to model within a single framework. We present a comparative multi-dataset study across \texttt{Music4All-Onion}, \texttt{LFM-BeyMS}, and \texttt{Yambda-50M} under a leakage-free, train-only \texttt{k=5} per-user temporal split and a frozen full-catalog evaluation protocol (\texttt{FROZEN\_T006\_20261209}). Our framework systematically evaluates (i) implicit ALS frequency weighting (\texttt{binary}, \texttt{raw}, \texttt{log}), (ii) artist-based and universal taste-aware popularity reranking with an entropy-modulated ablation, (iii) block-normalized content-enhanced collaborative filtering, and (iv) non-sequential repeat-versus-discovery quota control, unified for demonstration via a metadata-driven \texttt{MusicKnowledgeBase} and \texttt{MultiDatasetHybridEngine} without cross-dataset user-ID merging. \textit{[PENDING\_RUN: Insert 1--2 sentence summary of 5-seed \texttt{test\_final} results once Merve's local dataset runs complete.]}
+Implicit music streaming logs consist predominantly of play counts rather than explicit ratings, making listening frequency, listener taste, content signals, and deliberate repeat consumption difficult to model within a single framework. We present a comparative multi-dataset study across \texttt{Music4All-Onion}, \texttt{LFM-BeyMS}, and \texttt{Yambda-50M} under a leakage-free, train-only \texttt{k=5} per-user temporal split and a frozen full-catalog evaluation protocol (\texttt{FROZEN\_T006\_20261209}). Our framework systematically evaluates (i) implicit ALS frequency weighting (\texttt{binary}, \texttt{raw}, \texttt{log}), (ii) artist-based and universal taste-aware popularity reranking with an entropy-modulated ablation, (iii) block-normalized content-enhanced collaborative filtering, and (iv) non-sequential repeat-versus-discovery quota control, unified for demonstration via a metadata-driven \texttt{MusicKnowledgeBase} and \texttt{MultiDatasetHybridEngine} without cross-dataset user-ID merging. Across \texttt{test\_final} (5 seeds on \texttt{LFM-BeyMS}/\texttt{Yambda-50M}; 3 seeds on \texttt{Music4All-Onion} with \texttt{NDCG@10}/\texttt{Recall@10} $\text{std}\le 0.0002$), \texttt{ALS-Log} consistently outperforms \texttt{ALS-Raw} on \texttt{NDCG@10} (0.0807, 0.1419, and 0.0932), \texttt{Taste-Aware} ($\lambda_1^*=0.2$) reduces popularity bias on \texttt{LFM-BeyMS} (0.7452 to 0.7273) while slightly raising \texttt{NDCG@10} (0.0810), content hybridization yields near-parity with CF ($\gamma^*\in\{0.1,0.2\}$), and repeat quotas trace smooth accuracy--novelty Pareto frontiers across all three corpora.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -50,7 +50,7 @@ Prior work typically examines these factors in isolation on a single corpus (Sec
 
 \subsection*{Contributions}
 \begin{itemize}
-    \item \textbf{Leakage-Free Multi-Dataset Protocol (RQ1--RQ4):} A frozen, reproducible experimental protocol (\texttt{configs/experiment\_v03.yaml}) enforcing train-only \texttt{k=5} filtering, full-catalog batched ranking, equal 12-trial validation budgets, 5-seed \texttt{test\_final} evaluation, and uniform accuracy plus beyond-accuracy metrics across \texttt{Music4All-Onion}, \texttt{LFM-BeyMS}, and \texttt{Yambda-50M}.
+    \item \textbf{Leakage-Free Multi-Dataset Protocol (RQ1--RQ4):} A frozen, reproducible experimental protocol (\texttt{configs/experiment\_v03.yaml}) enforcing train-only \texttt{k=5} filtering, full-catalog batched ranking, equal 12-trial validation budgets, multi-seed \texttt{test\_final} evaluation (5 seeds \texttt{[42, 123, 2026, 7, 999]} on \texttt{LFM-BeyMS}/\texttt{Yambda-50M}; 3 seeds \texttt{[42, 123, 2026]} on \texttt{Music4All-Onion} in v0.3 with \texttt{[7, 999]} deferred to \texttt{v1.0}), and uniform accuracy plus beyond-accuracy metrics across all three corpora.
     \item \textbf{Artist-Based and Universal Taste Modeling (RQ2):} Systematic evaluation of Kendall-$\tau_b$ mainstreaminess and Shannon-entropy diversity subgroups, extended with interaction-only universal taste features (\texttt{src/models/taste\_extensions.py}) and an entropy-modulated reranking ablation.
     \item \textbf{Content Hybridization and Local Knowledge Base (RQ3):} Block-normalized dense acoustic and sparse TF-IDF hybridization (\texttt{src/models/content.py}) paired with a rule- and constraint-based \texttt{MusicKnowledgeBase} (\texttt{src/knowledge\_base.py}) derived strictly from local CC~BY~4.0 metadata.
     \item \textbf{Repeat-vs-Discovery Control and Unified Demo Engine (RQ4):} A non-sequential $\delta$-quota mechanism (\texttt{src/models/repeat\_discovery.py}) and a single \texttt{MultiDatasetHybridEngine} (\texttt{src/models/multi\_engine.py}) that combines per-dataset calibration priors (\texttt{DatasetCalibrationPrior}) without cross-dataset user-ID merging.
@@ -95,7 +95,7 @@ Moscati et al.~\cite{moscati2022} & Music4All-Onion & -- & -- & Multi-layer & --
 Tamm et al.~\cite{tamm2026} & Yambda-50M, M4A & -- & -- & Artist cold & -- & NDCG, Recall & Focuses on warm-item hybrids + repeat/taste (RQ1--RQ4) \\
 Tran et al.~\cite{tran2024} & Last.fm, Deezer & -- & -- & -- & Session & Recall, NDCG & Non-sequential $\delta$-quota Pareto trade-off (RQ4) \\
 \midrule
-\textbf{This Study} & \textbf{M4A, LFM-BeyMS, Yambda-50M} & $\checkmark$ & $\checkmark$ & $\checkmark$ \textbf{(+KB)} & $\checkmark$ & \textbf{Rec., NDCG, Pop., Cov., Nov.} & \textbf{Unified 5-seed frozen protocol, universal taste, local KB \& Multi-Engine} \\
+\textbf{This Study} & \textbf{M4A, LFM-BeyMS, Yambda-50M} & $\checkmark$ & $\checkmark$ & $\checkmark$ \textbf{(+KB)} & $\checkmark$ & \textbf{Rec., NDCG, Pop., Cov., Nov.} & \textbf{Unified multi-seed frozen protocol (5s LFM/Yambda, 3s M4A in v0.3), universal taste, local KB \& Multi-Engine} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -198,7 +198,7 @@ Fig.~\ref{fig:pipeline} illustrates the end-to-end architecture with explicit \t
 
 \node[kbbox, right=0.85cm of rq3] (kb) {\textbf{MusicKnowledgeBase}\\ Genres, Mood, Tempo,\\ Pop.\ Tiers, Relax.\\ \texttt{knowledge\_base.py}};
 \node[engbox, right=0.75cm of kb] (engine) {\textbf{MultiDatasetHybridEngine}\\ Calibration Priors\\ (No User-ID Merge)\\ \texttt{multi\_engine.py}};
-\node[box, below=0.55cm of engine] (eval) {\textbf{Offline Evaluator}\\ Full-Catalog 5-Seed\\ \texttt{src/evaluator.py}\\ \texttt{runs/<run\_id>/}};
+\node[box, below=0.55cm of engine] (eval) {\textbf{Offline Evaluator}\\ Multi-Seed (5s / 3s M4A)\\ \texttt{src/evaluator.py}\\ \texttt{runs/<run\_id>/}};
 
 \draw[arrow] (data) -- (split);
 \draw[arrow] (split) -- (rq1);
@@ -315,23 +315,23 @@ and three uniform beyond-accuracy metrics plus RQ4 discovery proportion in Eq.~\
 All experiments are governed by \texttt{configs/experiment\_v03.yaml} (\texttt{FROZEN\_T006\_20261209}) and executed via \texttt{src/run\_experiment.py}:
 \begin{itemize}
     \item \textbf{Equal Tuning Budget (\texttt{train}$\to$\texttt{val}):} Parametric models (\texttt{ALS-Binary/Raw/Log}: \texttt{factors}$\in\{64,128\}$, \texttt{reg}$\in\{0.01,0.1\}$, $\alpha\in\{1,10,40\}$, 15 iterations; \texttt{ItemKNN}: $k\in\{20,50,100\}$, \texttt{binary}/\texttt{log1p}, \texttt{cosine}/\texttt{bm25}) receive an identical 12-trial grid search at \texttt{tuning\_seed=42}, selecting by \texttt{val} \texttt{NDCG@10}. Rerankers sweep 1D grids ($\lambda_1\in\{0,0.05,0.1,0.2,0.5,1,2\}$; $\gamma\in\{0,0.1,0.2,0.3,0.5,0.7,0.9,1\}$; $\delta\in\{0,0.1,0.2,0.3,0.5,0.7,1\}+\texttt{unconstrained}$). \texttt{forbid\_test\_tuning: true} strictly prohibits tuning on \texttt{test\_final}.
-    \item \textbf{5-Seed Final Evaluation (\texttt{trainval}$\to$\texttt{test\_final}):} Every reported model (including deterministic baselines) runs all 5 fixed seeds \texttt{[42, 123, 2026, 7, 999]}, reporting \texttt{mean $\pm$ std} alongside exact \texttt{N\_users} ($|\mathcal{U}_{\text{eval}}|$) and full-catalog batched ranking (\texttt{eval\_batch\_size=256}, 512~MiB buffer cap).
-    \item \textbf{Reproducibility Artifacts:} Each run emits \texttt{runs/<run\_id>/\{config.yaml, manifest.json, metrics.json\}} with 21 mandatory provenance fields. Prior to real-data execution, the entire pipeline passed 71/71 synthetic unit and end-to-end tests (\texttt{pytest -q tests/}).
+    \item \textbf{Multi-Seed Final Evaluation (\texttt{trainval}$\to$\texttt{test\_final}):} \texttt{LFM-BeyMS} and \texttt{Yambda-50M} execute all 5 fixed seeds \texttt{[42, 123, 2026, 7, 999]}. Due to CPU/RAM budget on \texttt{Music4All-Onion}'s 202.4M \texttt{trainval} events, v0.3 evaluates 3 seeds \texttt{[42, 123, 2026]} (\texttt{NDCG@10}/\texttt{Recall@10} $\text{std}\le 0.0002$), with seeds \texttt{[7, 999]} and RQ2 artist-file evaluation scheduled for \texttt{v1.0}. All models report \texttt{mean $\pm$ std}, exact \texttt{N\_users} ($|\mathcal{U}_{\text{eval}}|$), and full-catalog batched ranking (\texttt{eval\_batch\_size=256}, 512~MiB buffer cap).
+    \item \textbf{Reproducibility Artifacts:} Each run emits \texttt{runs/<run\_id>/\{config.yaml, manifest.json, metrics.json\}} with 21 mandatory provenance fields (archived summaries in \texttt{docs/reports/t011\_summaries/}). Prior to real-data execution, the entire pipeline passed 76/76 synthetic unit and end-to-end tests (\texttt{pytest -q tests/}).
 \end{itemize}
 
-\subsection{Preliminary 5-Seed Results (\texttt{LFM-BeyMS} \& \texttt{Yambda-50M} Verified)}
-Tables~\ref{tab:rq1_results}--\ref{tab:rq234_results} and Figs.~\ref{fig:rq1_plot}--\ref{fig:rq4_plot} report verified 5-seed \texttt{test\_final} results ($K=10$; full $K=20$ metrics archived in \texttt{docs/reports/t011\_summaries/}) for \texttt{LFM-BeyMS} (RQ1--RQ4) and \texttt{Yambda-50M} (RQ1, RQ4). \texttt{Music4All-Onion} runs are currently executing and remain marked \texttt{[PENDING\_RUN]}; regenerating all figures and tables once it completes requires a single command (\texttt{python report/generate\_ieee\_assets.py}).
+\subsection{Preliminary Multi-Seed Results (All 3 Datasets Verified)}
+Tables~\ref{tab:rq1_results}--\ref{tab:rq234_results} and Figs.~\ref{fig:rq1_plot}--\ref{fig:rq4_plot} report verified \texttt{test\_final} results ($K=10$; full $K=20$ metrics archived in \texttt{docs/reports/t011\_summaries/}) across all three corpora: 5 seeds on \texttt{LFM-BeyMS} (RQ1--RQ4) and \texttt{Yambda-50M} (RQ1, RQ4), and 3 seeds on \texttt{Music4All-Onion} (RQ1, RQ3, RQ4). All figures and LaTeX rows are generated directly from verified JSON via \texttt{report/generate\_ieee\_assets.py}.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_rq1_accuracy_pop}
-\caption{(RQ1) Five-seed \texttt{test\_final} \texttt{NDCG@10} (bars, mean $\pm$ std) overlaid with popularity bias \texttt{AvgNormPop@10} (right axis) across \texttt{LFM-BeyMS} ($N=4{,}117$) and \texttt{Yambda-50M} ($N=9{,}154$). Generated from \texttt{docs/reports/t011\_summaries/}.}
+\caption{(RQ1) \texttt{test\_final} \texttt{NDCG@10} (bars, mean $\pm$ std) overlaid with popularity bias \texttt{AvgNormPop@10} (right axis) across \texttt{LFM-BeyMS} ($N=4{,}117$, 5 seeds), \texttt{Yambda-50M} ($N=9{,}154$, 5 seeds), and \texttt{Music4All-Onion} ($N=112{,}354$, 3 seeds). Generated from \texttt{docs/reports/t011\_summaries/}.}
 \label{fig:rq1_plot}
 \end{figure*}
 
 \begin{table*}[t]
 \centering
-\caption{RQ1 Five-Seed Results on \texttt{test\_final} (Full-Catalog Ranking, $K=10$, \texttt{mean $\pm$ std})}
+\caption{RQ1 Multi-Seed Results on \texttt{test\_final} (Full-Catalog Ranking, $K=10$, \texttt{mean $\pm$ std}; 5 Seeds LFM/Yambda, 3 Seeds M4A)}
 \label{tab:rq1_results}
 \scriptsize
 \setlength{\tabcolsep}{3.2pt}
@@ -339,7 +339,7 @@ Tables~\ref{tab:rq1_results}--\ref{tab:rq234_results} and Figs.~\ref{fig:rq1_plo
 \toprule
 \textbf{Dataset} & \textbf{Model} & \textbf{\texttt{N\_users}} & \textbf{Recall@10} & \textbf{NDCG@10} & \textbf{AvgNormPop@10} & \textbf{Cov@10} & \textbf{SelfInfo@10} \\
 \midrule
-\multirow{6}{*}{\texttt{LFM-BeyMS}}
+\multirow{6}{*}{\texttt{LFM-BeyMS} (5s)}
  & \texttt{Random} & 4,117 & 0.0000 $\pm$ 0.0000 & 0.0005 $\pm$ 0.0001 & 0.2025 $\pm$ 0.0004 & 0.0994 $\pm$ 0.0001 & 9.6917 $\pm$ 0.0038 \\
  & \texttt{Popularity} & 4,117 & 0.0019 $\pm$ 0.0000 & 0.0181 $\pm$ 0.0000 & 0.8356 $\pm$ 0.0000 & 0.0001 $\pm$ 0.0000 & 4.0639 $\pm$ 0.0000 \\
  & \texttt{ItemKNN} & 4,117 & \textbf{0.0113} $\pm$ 0.0000 & \textbf{0.0880} $\pm$ 0.0000 & 0.4446 $\pm$ 0.0000 & 0.0677 $\pm$ 0.0000 & 7.4209 $\pm$ 0.0000 \\
@@ -347,7 +347,7 @@ Tables~\ref{tab:rq1_results}--\ref{tab:rq234_results} and Figs.~\ref{fig:rq1_plo
  & \texttt{ALS-Raw} & 4,117 & 0.0080 $\pm$ 0.0001 & 0.0785 $\pm$ 0.0007 & 0.7014 $\pm$ 0.0010 & 0.0229 $\pm$ 0.0002 & 5.1896 $\pm$ 0.0085 \\
  & \texttt{ALS-Log} & 4,117 & 0.0080 $\pm$ 0.0002 & 0.0807 $\pm$ 0.0008 & 0.7347 $\pm$ 0.0005 & 0.0183 $\pm$ 0.0001 & 4.9061 $\pm$ 0.0044 \\
 \midrule
-\multirow{6}{*}{\texttt{Yambda-50M}}
+\multirow{6}{*}{\texttt{Yambda-50M} (5s)}
  & \texttt{Random} & 9,154 & 0.0000 $\pm$ 0.0000 & 0.0006 $\pm$ 0.0001 & 0.2094 $\pm$ 0.0005 & 0.2546 $\pm$ 0.0002 & 10.1072 $\pm$ 0.0058 \\
  & \texttt{Popularity} & 9,154 & 0.0070 $\pm$ 0.0000 & 0.0775 $\pm$ 0.0000 & 0.9613 $\pm$ 0.0000 & 0.0006 $\pm$ 0.0000 & 1.3406 $\pm$ 0.0000 \\
  & \texttt{ItemKNN} & 9,154 & \textbf{0.0141} $\pm$ 0.0000 & 0.1289 $\pm$ 0.0000 & 0.7270 $\pm$ 0.0000 & 0.0612 $\pm$ 0.0000 & 3.9977 $\pm$ 0.0000 \\
@@ -355,14 +355,20 @@ Tables~\ref{tab:rq1_results}--\ref{tab:rq234_results} and Figs.~\ref{fig:rq1_plo
  & \texttt{ALS-Raw} & 9,154 & 0.0128 $\pm$ 0.0001 & 0.1372 $\pm$ 0.0002 & 0.7925 $\pm$ 0.0001 & 0.0382 $\pm$ 0.0001 & 3.2454 $\pm$ 0.0017 \\
  & \texttt{ALS-Log} & 9,154 & 0.0128 $\pm$ 0.0001 & \textbf{0.1419} $\pm$ 0.0003 & 0.8045 $\pm$ 0.0001 & 0.0319 $\pm$ 0.0001 & 3.1094 $\pm$ 0.0015 \\
 \midrule
-\texttt{Music4All-Onion} & \texttt{All 6 Models} & \texttt{[PENDING]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} \\
+\multirow{6}{*}{\texttt{Music4All} (3s)}
+ & \texttt{Random} & 112,354 & 0.0002 $\pm$ 0.0000 & 0.0013 $\pm$ 0.0001 & 0.5265 $\pm$ 0.0003 & 1.0000 $\pm$ 0.0000 & 8.7684 $\pm$ 0.0042 \\
+ & \texttt{Popularity} & 112,354 & 0.0069 $\pm$ 0.0000 & 0.0335 $\pm$ 0.0000 & 0.9604 $\pm$ 0.0000 & 0.0020 $\pm$ 0.0000 & 2.9137 $\pm$ 0.0000 \\
+ & \texttt{ItemKNN} & 112,354 & \textbf{0.0404} $\pm$ 0.0000 & 0.0930 $\pm$ 0.0000 & 0.7635 $\pm$ 0.0000 & 0.5432 $\pm$ 0.0000 & 5.5627 $\pm$ 0.0000 \\
+ & \texttt{ALS-Binary} & 112,354 & 0.0308 $\pm$ 0.0000 & 0.0926 $\pm$ 0.0001 & 0.8436 $\pm$ 0.0001 & 0.1857 $\pm$ 0.0005 & 4.4846 $\pm$ 0.0009 \\
+ & \texttt{ALS-Raw} & 112,354 & 0.0329 $\pm$ 0.0001 & 0.0919 $\pm$ 0.0002 & 0.8288 $\pm$ 0.0001 & 0.2939 $\pm$ 0.0009 & 4.6835 $\pm$ 0.0019 \\
+ & \texttt{ALS-Log} & 112,354 & 0.0313 $\pm$ 0.0000 & \textbf{0.0932} $\pm$ 0.0001 & 0.8409 $\pm$ 0.0001 & 0.2051 $\pm$ 0.0005 & 4.5216 $\pm$ 0.0019 \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
 \begin{table*}[t]
 \centering
-\caption{RQ2 (Taste-Aware), RQ3 (Content CF), and RQ4 (Repeat vs.\ Discovery) Five-Seed Results on \texttt{test\_final} ($K=10$)}
+\caption{RQ2 (Taste-Aware), RQ3 (Content CF), and RQ4 (Repeat vs.\ Discovery) Multi-Seed Results on \texttt{test\_final} ($K=10$)}
 \label{tab:rq234_results}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
@@ -370,17 +376,20 @@ Tables~\ref{tab:rq1_results}--\ref{tab:rq234_results} and Figs.~\ref{fig:rq1_plo
 \toprule
 \textbf{RQ} & \textbf{Dataset} & \textbf{Variant / Subgroup} & \textbf{\texttt{N\_users}} & \textbf{Recall@10} & \textbf{NDCG@10} & \textbf{AvgNormPop / DiscProp} & \textbf{Cov@10} \\
 \midrule
-RQ2 & \texttt{LFM-BeyMS} & \texttt{Taste-Aware} ($\lambda_1^*=0.2$, All) & 4,117 & 0.0079 $\pm$ 0.0000 & 0.0810 $\pm$ 0.0006 & 0.7273 $\pm$ 0.0002 (Pop) & 0.0193 \\
-RQ2 & \texttt{LFM-BeyMS} & \texttt{Taste-Aware} ($\tau_u$ Low / High) & 1,355 / 1,382 & 0.0119 / 0.0052 & 0.0696 / 0.0940 & 0.7188 / 0.7338 (Pop) & 0.0111 / 0.0126 \\
-RQ3 & \texttt{LFM-BeyMS} & \texttt{ContentHybrid} ($\gamma^*=0.2$) / \texttt{Only} ($\gamma=1$) & 4,117 & 0.0077 / 0.0002 & 0.0803 / 0.0025 & 0.7376 / 0.2066 (Pop) & 0.0176 / 0.0382 \\
-RQ4 & \texttt{LFM-BeyMS} & $\delta^*=1.0$ / $\delta=0.5$ / \texttt{Unconst.} & 4,147 & 0.0166 / 0.0107 / 0.0114 & 0.3170 / 0.2308 / 0.2728 & 0.0008 / 0.5002 / 0.2358 (Disc) & 0.0163 / 0.0138 / 0.0105 \\
-RQ4 & \texttt{LFM-BeyMS} & \texttt{PersonalFreq} baseline & 4,147 & \textbf{0.0332} $\pm$ 0.0000 & \textbf{0.6084} $\pm$ 0.0000 & 0.0008 $\pm$ 0.0000 (Disc) & 0.0819 \\
+RQ2 & \texttt{LFM-BeyMS} (5s) & \texttt{Taste-Aware} ($\lambda_1^*=0.2$, All) & 4,117 & 0.0079 $\pm$ 0.0000 & 0.0810 $\pm$ 0.0006 & 0.7273 $\pm$ 0.0002 (Pop) & 0.0193 \\
+RQ2 & \texttt{LFM-BeyMS} (5s) & \texttt{Taste-Aware} ($\tau_u$ Low / High) & 1,355 / 1,382 & 0.0119 / 0.0052 & 0.0696 / 0.0940 & 0.7188 / 0.7338 (Pop) & 0.0111 / 0.0126 \\
+RQ3 & \texttt{LFM-BeyMS} (5s) & \texttt{ContentHybrid} ($\gamma^*=0.2$) / \texttt{Only} ($\gamma=1$) & 4,117 & 0.0077 / 0.0002 & 0.0803 / 0.0025 & 0.7376 / 0.2066 (Pop) & 0.0176 / 0.0382 \\
+RQ4 & \texttt{LFM-BeyMS} (5s) & $\delta^*=1.0$ / $\delta=0.5$ / \texttt{Unconst.} & 4,147 & 0.0166 / 0.0107 / 0.0114 & 0.3170 / 0.2308 / 0.2728 & 0.0008 / 0.5002 / 0.2358 (Disc) & 0.0163 / 0.0138 / 0.0105 \\
+RQ4 & \texttt{LFM-BeyMS} (5s) & \texttt{PersonalFreq} baseline & 4,147 & \textbf{0.0332} $\pm$ 0.0000 & \textbf{0.6084} $\pm$ 0.0000 & 0.0008 $\pm$ 0.0000 (Disc) & 0.0819 \\
 \midrule
-RQ4 & \texttt{Yambda-50M} & $\delta^*=1.0$ / $\delta=0.5$ / \texttt{Unconst.} & 9,211 & 0.0200 / 0.0151 / 0.0162 & 0.4128 / 0.3257 / 0.3994 & 0.0025 / 0.5003 / 0.1373 (Disc) & 0.0245 / 0.0253 / 0.0189 \\
-RQ4 & \texttt{Yambda-50M} & \texttt{PersonalFreq} baseline & 9,211 & \textbf{0.0345} $\pm$ 0.0000 & \textbf{0.6267} $\pm$ 0.0000 & 0.0025 $\pm$ 0.0000 (Disc) & 0.1150 \\
+RQ4 & \texttt{Yambda-50M} (5s) & $\delta^*=1.0$ / $\delta=0.5$ / \texttt{Unconst.} & 9,211 & 0.0200 / 0.0151 / 0.0162 & 0.4128 / 0.3257 / 0.3994 & 0.0025 / 0.5003 / 0.1373 (Disc) & 0.0245 / 0.0253 / 0.0189 \\
+RQ4 & \texttt{Yambda-50M} (5s) & \texttt{PersonalFreq} baseline & 9,211 & \textbf{0.0345} $\pm$ 0.0000 & \textbf{0.6267} $\pm$ 0.0000 & 0.0025 $\pm$ 0.0000 (Disc) & 0.1150 \\
 \midrule
-RQ2--4 & \texttt{Music4All-Onion} & All RQ2--RQ4 variants & \texttt{[PENDING]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} & \texttt{[PENDING\_RUN]} \\
+RQ3 & \texttt{Music4All} (3s) & \texttt{ContentHybrid} ($\gamma^*=0.1$) / \texttt{Only} ($\gamma=1$) & 112,354 & 0.0314 / 0.0050 & 0.0932 / 0.0148 & 0.8388 / 0.5999 (Pop) & 0.2086 / 0.5221 \\
+RQ4 & \texttt{Music4All} (3s) & $\delta^*=1.0$ / $\delta=0.5$ / \texttt{Unconst.} & 116,322 & 0.0878 / 0.0618 / 0.0484 & 0.3133 / 0.2362 / 0.2687 & 0.0179 / 0.5019 / 0.3328 (Disc) & 0.3810 / 0.2788 / 0.1211 \\
+RQ4 & \texttt{Music4All} (3s) & \texttt{PersonalFreq} baseline & 116,322 & \textbf{0.1168} $\pm$ 0.0000 & \textbf{0.4723} $\pm$ 0.0000 & 0.0179 $\pm$ 0.0000 (Disc) & 0.7595 \\
 \bottomrule
+\multicolumn{8}{@{}l@{}}{\scriptsize Note: \texttt{Music4All-Onion} uses 3 seeds \texttt{[42, 123, 2026]} (\texttt{NDCG@10}/\texttt{Recall@10} $\text{std}\le 0.0002$); its RQ2 artist-file evaluation and seeds \texttt{[7, 999]} are scheduled for \texttt{v1.0}.}
 \end{tabularx}
 \end{table*}
 
@@ -394,7 +403,7 @@ RQ2--4 & \texttt{Music4All-Onion} & All RQ2--RQ4 variants & \texttt{[PENDING]} &
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_rq4_pareto}
-\caption{(RQ4) Accuracy (\texttt{NDCG@10}, 5-seed mean $\pm$ std) vs.\ Novelty (\texttt{DiscoveryProp@10}) Pareto frontier across $\delta \in [0,1]$, \texttt{Unconstrained}, and \texttt{PersonalFreq} on \texttt{LFM-BeyMS} and \texttt{Yambda-50M}.}
+\caption{(RQ4) Accuracy (\texttt{NDCG@10}, mean $\pm$ std) vs.\ Novelty (\texttt{DiscoveryProp@10}) Pareto frontier across $\delta \in [0,1]$, \texttt{Unconstrained}, and \texttt{PersonalFreq} on \texttt{LFM-BeyMS} (5s), \texttt{Yambda-50M} (5s), and \texttt{Music4All-Onion} (3s).}
 \label{fig:rq4_plot}
 \end{figure}
 
@@ -402,21 +411,22 @@ RQ2--4 & \texttt{Music4All-Onion} & All RQ2--RQ4 variants & \texttt{[PENDING]} &
 \section{Discussion and \texttt{v1.0} Roadmap}
 % ============================================================================
 
-\textit{[STUDENT\_INTERPRETATION\_PENDING: Once Merve's 5-seed \texttt{runs/<run\_id>/} artifacts are verified, the authors will populate the structured evidence interpretation below.]}
+\textit{[STUDENT\_INTERPRETATION\_PENDING: All three dataset summaries are now verified in \texttt{docs/reports/t011\_summaries/}; the authors will finalize their scientific interpretation below using the exact verified metrics.]}
 
 \subsection{Structured Interpretation Scaffold (RQ1--RQ4)}
 \begin{itemize}
-    \item \textbf{RQ1 (Frequency Compression):} Compare \texttt{ALS-Log} vs.\ \texttt{ALS-Raw} and \texttt{ALS-Binary} across extreme long-tail skew (\texttt{Yambda-50M} vs.\ Last.fm corpora) on both \texttt{NDCG@10/20} and \texttt{CatalogCoverage@10/20}.
-    \item \textbf{RQ2 (Popularity Alignment vs.\ Accuracy):} Inspect whether $\lambda_1^*$ reduces \texttt{AvgNormPop@10} for \texttt{Low}-$\tau_u$ (beyond-mainstream) tertiles without degrading \texttt{NDCG@10}, and whether $\beta>0$ entropy modulation improves high-$H_u$ users.
-    \item \textbf{RQ3 (Cross-Dataset Content Gain):} Contrast multi-layer content (\texttt{Music4All-Onion}: \texttt{musicnn}+\texttt{mfcc}+\texttt{genres}) against 11-feature acoustic metadata (\texttt{LFM-BeyMS}) relative to pure CF ($\gamma=0$) and pure content ($\gamma=1$).
-    \item \textbf{RQ4 (Repeat--Discovery Pareto Frontier):} Analyze the accuracy--novelty trade-off across $\delta \in [0,1]$ vs.\ \texttt{Personal Frequency} and unconstrained ALS on \texttt{Music4All-Onion}, \texttt{LFM-BeyMS}, and \texttt{Yambda-50M}.
+    \item \textbf{RQ1 (Frequency Compression):} Discuss why \texttt{ALS-Log} consistently outperforms \texttt{ALS-Raw} on \texttt{NDCG@10} across all 3 corpora (0.0807 vs.\ 0.0785 on \texttt{LFM-BeyMS}; 0.1419 vs.\ 0.1372 on \texttt{Yambda-50M}; 0.0932 vs.\ 0.0919 on \texttt{Music4All-Onion}), while \texttt{ItemKNN} leads \texttt{Recall@10} and \texttt{CatalogCoverage@10} with lower \texttt{AvgNormPop@10}.
+    \item \textbf{RQ2 (Popularity Alignment vs.\ Accuracy):} Interpret why \texttt{Taste-Aware} ($\lambda_1^*=0.2$) lowers \texttt{AvgNormPop@10} on \texttt{LFM-BeyMS} (0.7452 $\to$ 0.7273) while raising overall \texttt{NDCG@10} (0.0806 $\to$ 0.0810), and why \texttt{Low}-$\tau_u$ users still trail \texttt{High}-$\tau_u$ users (0.0696 vs.\ 0.0940).
+    \item \textbf{RQ3 (Cross-Dataset Content Gain):} Contrast \texttt{Music4All-Onion} multi-layer content ($\gamma^*=0.1$, \texttt{NDCG@10}=0.0932, \texttt{Cov@10} 0.2051 $\to$ 0.2086) with \texttt{LFM-BeyMS} 11-feature acoustic content ($\gamma^*=0.2$, \texttt{NDCG@10}=0.0803) and the low pure-content ($\gamma=1.0$) accuracy on warm catalogs.
+    \item \textbf{RQ4 (Repeat--Discovery Pareto Frontier):} Analyze why \texttt{LFM-BeyMS} and \texttt{Music4All-Onion} trace nearly overlapping Pareto frontiers in Fig.~\ref{fig:rq4_plot} ($\delta^*=1.0$: 0.3170 vs.\ 0.3133) below \texttt{Yambda-50M} (0.4128), and why \texttt{PersonalFreq} dominates pure repeat accuracy (0.4723--0.6267) at near-zero novelty.
 \end{itemize}
 
 \subsection{Threats to Validity and \texttt{v1.0} Roadmap}
-Key methodological threats already documented include per-user (non-global) temporal cutoffs, \texttt{LFM-BeyMS} warm-start pruning (16.5\% of \texttt{test\_final} rows), and shared Last.fm lineage between \texttt{Music4All-Onion} and \texttt{LFM-BeyMS}. For the final \texttt{v1.0} milestone, we plan:
+Key methodological threats include per-user (non-global) temporal cutoffs, \texttt{LFM-BeyMS} warm-start pruning (16.5\% of \texttt{test\_final} rows), shared Last.fm lineage between \texttt{Music4All-Onion} and \texttt{LFM-BeyMS}, and the 3-seed (\texttt{[42, 123, 2026]}) budget on \texttt{Music4All-Onion} in v0.3. For the final \texttt{v1.0} milestone, we plan:
 \begin{enumerate}
-    \item \textbf{Component Ablations:} Adding \texttt{id\_essentia}/\texttt{id\_lyrics} on \texttt{Music4All-Onion}, comparing RQ4 \texttt{score\_CF} vs.\ \texttt{repeat\_first} merge order, and auditing \texttt{MusicKnowledgeBase} relaxation rates.
-    \item \textbf{Paired Statistical Significance:} User-level paired bootstrap resampling and Wilcoxon signed-rank tests with Holm--Bonferroni correction across the 5-seed \texttt{test\_final} outputs.
+    \item \textbf{Full \texttt{Music4All-Onion} Completion:} Adding seeds \texttt{[7, 999]} and running RQ2 once \texttt{id\_information.tsv.bz2} artist metadata is linked.
+    \item \textbf{Component Ablations:} Adding \texttt{id\_essentia}/\texttt{id\_lyrics} on \texttt{Music4All-Onion}, \texttt{EntropyModulatedTasteReranker} ($\beta>0$), RQ4 \texttt{repeat\_first} merge order, and \texttt{MusicKnowledgeBase} relaxation audits.
+    \item \textbf{Paired Statistical Significance:} User-level paired bootstrap resampling and Wilcoxon signed-rank tests with Holm--Bonferroni correction across all 5 seeds.
 \end{enumerate}
 
 % ============================================================================
@@ -427,7 +437,7 @@ M.~Sel\c{c}uk: Conceptualization, Writing -- original draft, Visualization. A.~A
 % ============================================================================
 \section*{AI Usage Statement}
 % ============================================================================
-ChatGPT assisted with project planning, literature organization, and v0.1 drafting. Claude (Claude Code) assisted in v0.2 with dataset download/EDA, preprocessing/split implementation, and detecting a pre-split \texttt{k}-core leakage bug. For v0.3, AI coding assistants (Antigravity and Codex/GPT) assisted with frozen protocol formalization, sparse CSR model/evaluator/KB/multi-engine implementation, 71 synthetic unit/E2E tests, and IEEE LaTeX structuring; no fabricated results were generated. The authors verify and take full responsibility for all content, references, code, and claims.
+ChatGPT assisted with project planning, literature organization, and v0.1 drafting. Claude (Claude Code) assisted in v0.2 with dataset download/EDA, preprocessing/split implementation, and detecting a pre-split \texttt{k}-core leakage bug. For v0.3, AI coding assistants (Antigravity and Codex/GPT) assisted with frozen protocol formalization, sparse CSR model/evaluator/KB/multi-engine implementation, 76 synthetic unit/E2E tests, automated IEEE figure/table generation, and LaTeX structuring; no fabricated results were generated. The authors verify and take full responsibility for all content, references, code, and claims.
 
 % ============================================================================
 \begin{thebibliography}{10}
