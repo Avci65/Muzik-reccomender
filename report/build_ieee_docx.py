@@ -1008,9 +1008,9 @@ def build_docx() -> Path:
         '</w:tblBorders>'
     ))
     authors_meta = [
-        ("Merve Selçuk", "<BÖLÜM>, <ÜNİVERSİTE>, <ŞEHİR>, Türkiye", "<E-POSTA>"),
-        ("Abdullah Avcı", "<BÖLÜM>, <ÜNİVERSİTE>, <ŞEHİR>, Türkiye", "<E-POSTA>"),
-        ("Aslıgül Tercüman", "<BÖLÜM>, <ÜNİVERSİTE>, <ŞEHİR>, Türkiye", "<E-POSTA>"),
+        ("Merve Selçuk", "Student No: 152120211116", "selcukmerve392@gmail.com"),
+        ("Abdullah Avcı", "Student No: 152120191104", "avci65652@gmail.com"),
+        ("Aslıgül Tercüman", "Student No: 152120231104", "asligultercumann@gmail.com"),
     ]
     for c_idx, (name, aff, email) in enumerate(authors_meta):
         cell = auth_tbl.rows[0].cells[c_idx]
@@ -1106,28 +1106,26 @@ def build_docx() -> Path:
     add_subsection_heading(doc, "Contributions")
     add_bullet_p(
         doc,
-        "**Leakage-Free Multi-Dataset Protocol (RQ1–RQ4):** A frozen, reproducible experimental protocol (`configs/experiment_v03.yaml`) "
-        "enforcing train-only `k=5` filtering, full-catalog batched ranking, equal 12-trial validation budgets, multi-seed "
-        "`test_final` evaluation (5 seeds `[42, 123, 2026, 7, 999]` on `LFM-BeyMS`/`Yambda-50M`; 3 seeds `[42, 123, 2026]` on "
-        "`Music4All-Onion` in v0.3 with `[7, 999]` deferred to `v1.0`), and uniform accuracy plus beyond-accuracy metrics across all three corpora.",
+        "**Leakage-Free Multi-Dataset Protocol (RQ1–RQ4):** A frozen, reproducible experimental protocol enforcing train-only "
+        "`k=5` filtering, full-catalog batched ranking, equal 12-trial validation budgets, multi-seed `test_final` evaluation "
+        "(5 seeds on `LFM-BeyMS`/`Yambda-50M`; 3 seeds on `Music4All-Onion` in v0.3, with `[7, 999]` deferred to `v1.0`), and "
+        "uniform accuracy plus beyond-accuracy metrics.",
     )
     add_bullet_p(
         doc,
         "**Artist-Based and Universal Taste Modeling (RQ2):** Systematic evaluation of Kendall-τ_b mainstreaminess and "
-        "Shannon-entropy diversity subgroups, extended with interaction-only universal taste features (`src/models/taste_extensions.py`) "
-        "and an entropy-modulated reranking ablation.",
+        "Shannon-entropy diversity subgroups, extended with interaction-only universal taste features and an entropy-modulated "
+        "reranking ablation.",
     )
     add_bullet_p(
         doc,
         "**Content Hybridization and Local Knowledge Base (RQ3):** Block-normalized dense acoustic and sparse TF-IDF hybridization "
-        "(`src/models/content.py`) paired with a rule- and constraint-based `MusicKnowledgeBase` (`src/knowledge_base.py`) derived "
-        "strictly from local CC BY 4.0 metadata.",
+        "paired with a rule- and constraint-based `MusicKnowledgeBase` derived strictly from local CC BY 4.0 metadata.",
     )
     add_bullet_p(
         doc,
-        "**Repeat-vs-Discovery Control and Unified Demo Engine (RQ4):** A non-sequential δ-quota mechanism (`src/models/repeat_discovery.py`) "
-        "and a single `MultiDatasetHybridEngine` (`src/models/multi_engine.py`) that combines per-dataset calibration priors "
-        "(`DatasetCalibrationPrior`) without cross-dataset user-ID merging.",
+        "**Repeat-vs-Discovery Control and Unified Demo Engine (RQ4):** A non-sequential δ-quota mechanism and a single "
+        "`MultiDatasetHybridEngine` combining per-dataset calibration priors without cross-dataset user-ID merging.",
     )
     add_body_p(
         doc,
@@ -1191,24 +1189,24 @@ def build_docx() -> Path:
         "`MultiDatasetHybridEngine`.",
     )
 
-    # Full-width TABLE I
+    # Full-width TABLE I (Key Metrics removed for compact 8-page budget)
     switch_columns(doc, 1)
     add_ieee_table(
         doc,
         "TABLE I",
         "Comparison of Related Music Recommendation Studies and This Study",
-        ["Study", "Dataset(s)", "Freq.", "Taste/Pop.", "Content/KB", "Repeat", "Key Metrics", "Difference in Our Study"],
+        ["Study", "Dataset(s)", "Freq.", "Taste/Pop.", "Content/KB", "Repeat", "Difference in Our Study"],
         [
-            ["Hu et al. [1]", "TV implicit logs", "✓", "—", "—", "—", "MPR", "Compares `binary`/`raw`/`log` ALS in music (RQ1)"],
-            ["Sánchez-Moreno [2]", "Last.fm", "✓", "—", "—", "—", "RMSE, Prec.", "Full-catalog Top-K ranking + beyond-accuracy (RQ1)"],
-            ["Schedl & Hauger [4]", "Last.fm (~200M)", "—", "✓", "—", "—", "Prec., Recall", "Adds fit-only τ_b, H_u modulation & universal taste (RQ2)"],
-            ["Kowald et al. [5]", "LFM-BeyMS (LFM-1b)", "—", "✓", "Acoustic", "—", "MAE, RMSE", "Top-K ranking, fit-only tertiles, multi-dataset RQ2–RQ4"],
-            ["Moscati et al. [8]", "Music4All-Onion", "—", "—", "Multi-layer", "—", "NDCG, Nov.", "Adds LFM-BeyMS acoustic replication + local KB (RQ3)"],
-            ["Tamm et al. [9]", "Yambda-50M, M4A", "—", "—", "Artist cold", "—", "NDCG, Recall", "Focuses on warm-item hybrids + repeat/taste (RQ1–RQ4)"],
-            ["Tran et al. [10]", "Last.fm, Deezer", "—", "—", "—", "Session", "Recall, NDCG", "Non-sequential δ-quota Pareto trade-off (RQ4)"],
-            ["**This Study**", "**M4A, LFM-BeyMS, Yambda-50M**", "**✓**", "**✓**", "**✓ (+KB)**", "**✓**", "**Rec., NDCG, Pop., Cov., Nov.**", "**Unified multi-seed frozen protocol (5s LFM/Yambda, 3s M4A in v0.3), universal taste, local KB & Multi-Engine**"],
+            ["Hu et al. [1]", "TV implicit logs", "✓", "—", "—", "—", "Compares `binary`/`raw`/`log` ALS in music (RQ1)"],
+            ["Sánchez-Moreno [2]", "Last.fm", "✓", "—", "—", "—", "Full-catalog Top-K + beyond-accuracy (RQ1)"],
+            ["Schedl & Hauger [4]", "Last.fm (~200M)", "—", "✓", "—", "—", "Fit-only τ_b, H_u mod. & universal taste (RQ2)"],
+            ["Kowald et al. [5]", "LFM-BeyMS", "—", "✓", "Acoustic", "—", "Top-K ranking, fit-only tertiles, RQ2–RQ4"],
+            ["Moscati et al. [8]", "Music4All-Onion", "—", "—", "Multi-layer", "—", "LFM-BeyMS acoustic replication + local KB (RQ3)"],
+            ["Tamm et al. [9]", "Yambda-50M, M4A", "—", "—", "Artist cold", "—", "Warm-item hybrids + repeat/taste (RQ1–RQ4)"],
+            ["Tran et al. [10]", "Last.fm, Deezer", "—", "—", "—", "Session", "Non-sequential δ-quota Pareto trade-off (RQ4)"],
+            ["**This Study**", "**M4A, LFM, Yambda**", "**✓**", "**✓**", "**✓ (+KB)**", "**✓**", "**Unified multi-seed protocol (5s LFM/Yambda, 3s M4A), universal taste, local KB & Multi-Engine**"],
         ],
-        col_widths_in=[1.05, 1.05, 0.35, 0.55, 0.65, 0.45, 0.85, 2.30],
+        col_widths_in=[1.10, 1.10, 0.40, 0.62, 0.72, 0.50, 2.81],
     )
     switch_columns(doc, 2)
 
@@ -1307,10 +1305,10 @@ def build_docx() -> Path:
     add_subsection_heading(doc, "C. Exploratory Analysis Highlights")
     add_body_p(
         doc,
-        "All three corpora exhibit severe long-tail skew: the top 1% (10%) of items capture 32.5% (74.4%) of training events in "
+        "All three corpora exhibit strong long-tail skew: the top 1% (10%) of items capture 32.5% (74.4%) of training events in "
         "`Yambda-50M`, 14.1% (52.0%) in `Music4All-Onion`, and 16.2% (51.2%) in `LFM-BeyMS`. Pair-level play counts in "
-        "`Music4All-Onion` range up to 60,863 (median 2, mean 5.06), directly motivating frequency compression in RQ1, while "
-        "non-stationary yearly volume (2005–2020) motivates temporal splitting.",
+        "`Music4All-Onion` reach 60,863 (median 2, mean 5.06) across non-stationary yearly volume (2005–2020), motivating both "
+        "frequency compression (RQ1) and temporal splitting.",
     )
 
     add_subsection_heading(doc, "D. System Architecture and Numbered Formulations")
@@ -1411,19 +1409,12 @@ def build_docx() -> Path:
 
     add_body_p(
         doc,
-        "**(v) Knowledge Base and Unified Multi-Dataset Demo Engine:** To replace separate per-dataset demos, `MusicKnowledgeBase` "
-        "(`src/knowledge_base.py`) indexes local CC BY 4.0 metadata (genres, tags, artist ID, popularity tier, and acoustic-derived "
-        "mood/tempo bands) and enforces `KBConstraints` with deterministic constraint relaxation (`allowed_popularity_tiers` → "
-        "`valence_range` → `energy_range` → `tempo_range` → `moods` → `genres`; `exclude_artists` is never relaxed). "
-        "`MultiDatasetHybridEngine` (`src/models/multi_engine.py`) combines calibrated coefficients (λ₁, γ, δ, β) supplied via "
-        "`DatasetCalibrationPrior` objects from all three datasets on a single local catalog without merging user IDs using Eq. (9):",
-        indent=False,
-    )
-    add_omml_equation(doc, build_eq9(), 9)
-    add_body_p(
-        doc,
-        "followed by KB filtering, δ-quota selection, and factual explanations. As in v0.2, demo hybrids (`mixed_hybrid_round_robin` "
-        "and `MultiDatasetHybridEngine`) are excluded from offline component metrics.",
+        "**(v) Knowledge Base and Unified Multi-Dataset Demo Engine:** `MusicKnowledgeBase` (`src/knowledge_base.py`) indexes local "
+        "CC BY 4.0 metadata (genres, mood/tempo bands, popularity tiers) and applies deterministic `KBConstraints` relaxation "
+        "(artist exclusions are never relaxed). `MultiDatasetHybridEngine` (`src/models/multi_engine.py`) unifies calibrated priors "
+        "(`DatasetCalibrationPrior`) across datasets on a single local catalog without merging user IDs: its score combines the "
+        "taste (Eq. 5) and content (Eq. 7) terms in the same linear form, followed by KB filtering, δ-quota selection, and factual "
+        "explanations (excluded from offline component metrics).",
         indent=False,
     )
 
@@ -1432,60 +1423,49 @@ def build_docx() -> Path:
         doc,
         "We compare against five baselines (`src/models/baselines.py`): `Random`, `Popularity` (global fit play count), `ItemKNN` "
         "(sparse batched cosine/BM25), `ALS-Binary` (shared with RQ1), and `Personal Frequency` (RQ4 only). For active users "
-        "U_eval = {u ∈ U_fit : |G_u| > 0} (m = min(K, |C_u|)), `src/metrics.py` computes macro-averaged accuracy in Eq. (10):",
+        "U_eval = {u ∈ U_fit : |G_u| > 0} (m = min(K, |C_u|)), `src/metrics.py` computes macro-averaged accuracy in Eq. (9):",
         indent=False,
     )
-    add_omml_equation(doc, build_eq10(), 10)
-    add_body_p(doc, "and three uniform beyond-accuracy metrics plus RQ4 discovery proportion in Eq. (11):", indent=False)
-    add_omml_equation(doc, build_eq11(), 11)
+    add_omml_equation(doc, build_eq10(), 9)
+    add_body_p(doc, "and three uniform beyond-accuracy metrics plus RQ4 discovery proportion in Eq. (10):", indent=False)
+    add_omml_equation(doc, build_eq11(), 10)
 
     # ==================== SECTION IV ====================
-    add_section_heading(doc, "IV. Experimental Setup and Preliminary Results")
+    add_section_heading(doc, "IV. Experimental Setup and Results")
     add_subsection_heading(doc, "A. Frozen v0.3 Experimental Setup")
-    add_body_p(doc, "All experiments are governed by `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`) and executed via `src/run_experiment.py`:", indent=False)
+    add_body_p(doc, "All experiments follow `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`) via `src/run_experiment.py`:", indent=False)
     add_bullet_p(
         doc,
-        "**Equal Tuning Budget (`train` → `val`):** Parametric models (`ALS-Binary/Raw/Log`: `factors`∈{64,128}, `reg`∈{0.01,0.1}, "
-        "α∈{1,10,40}, 15 iterations; `ItemKNN`: k∈{20,50,100}, `binary`/`log1p`, `cosine`/`bm25`) receive an identical 12-trial grid "
-        "search at `tuning_seed=42`, selecting by `val` `NDCG@10`. Rerankers sweep 1D grids (λ₁∈{0,0.05,0.1,0.2,0.5,1,2}; "
-        "γ∈{0,0.1,0.2,0.3,0.5,0.7,0.9,1}; δ∈{0,0.1,0.2,0.3,0.5,0.7,1}+`unconstrained`). The RQ2–RQ4 base model is "
-        "`base_cf = best_val_rq1_als`; per validation selection (`docs/reports/t011_summaries/*/val_selected_params.json`), "
-        "this selects `ALS-Binary` on `LFM-BeyMS` and `Yambda-50M`, and `ALS-Log` on `Music4All-Onion`. "
-        "`forbid_test_tuning: true` strictly prohibits tuning on `test_final`.",
+        "**Equal Tuning Budget (`train` → `val`):** Parametric models (`ALS`: `factors`∈{64,128}, `reg`∈{0.01,0.1}, α∈{1,10,40}, "
+        "15 iters; `ItemKNN`: k∈{20,50,100}, `binary`/`log1p`, `cosine`/`bm25`) use an identical 12-trial grid (`seed=42`, "
+        "selecting by `val` `NDCG@10`); rerankers sweep 1D grids (λ₁, γ, δ). The RQ2–RQ4 base model is `base_cf = best_val_rq1_als`, "
+        "selecting `ALS-Binary` on `LFM-BeyMS`/`Yambda-50M` and `ALS-Log` on `Music4All-Onion` (`val_selected_params.json`); "
+        "`forbid_test_tuning: true` prohibits test tuning.",
     )
     add_bullet_p(
         doc,
-        "**Multi-Seed Final Evaluation (`trainval` → `test_final`):** `LFM-BeyMS` and `Yambda-50M` execute all 5 fixed seeds "
-        "`[42, 123, 2026, 7, 999]`. Due to CPU/RAM budget on `Music4All-Onion`'s 202.4M `trainval` events, v0.3 evaluates 3 seeds "
-        "`[42, 123, 2026]` (`NDCG@10`/`Recall@10` std <= 0.0002), with seeds `[7, 999]` and RQ2 artist-file evaluation scheduled for "
-        "`v1.0`. All models report `mean ± std`, exact `N_users` (|U_eval|), and full-catalog batched ranking (`eval_batch_size=256`, 512 MiB buffer cap).",
+        "**Multi-Seed Final Evaluation (`trainval` → `test_final`):** `LFM-BeyMS` and `Yambda-50M` run 5 seeds `[42, 123, 2026, 7, 999]`; "
+        "`Music4All-Onion` runs 3 seeds `[42, 123, 2026]` (`NDCG@10`/`Recall@10` std <= 0.0002) due to 202.4M-event CPU/RAM cost, "
+        "with `[7, 999]` and RQ2 deferred to `v1.0`. Batched full-catalog ranking (`eval_batch_size=256`, 512 MiB cap) reports "
+        "`mean ± std` and `N_users`.",
     )
     add_bullet_p(
         doc,
-        "**Reproducibility Artifacts:** Each run emits `runs/<run_id>/{config.yaml, manifest.json, metrics.json}` with 21 mandatory "
-        "provenance fields (archived summaries in `docs/reports/t011_summaries/`). Prior to real-data execution, the entire pipeline "
-        "passed 76/76 synthetic unit and end-to-end tests (`pytest -q tests/`).",
+        "**Reproducibility:** Each run writes `runs/<run_id>/{config.yaml, manifest.json, metrics.json}` (21 provenance fields; "
+        "summaries in `docs/reports/t011_summaries/`); 76/76 synthetic unit/E2E tests pass.",
     )
 
-    add_subsection_heading(doc, "B. Preliminary Multi-Seed Results (All 3 Datasets Verified)")
+    add_subsection_heading(doc, "B. Multi-Seed Results (All 3 Datasets Verified)")
     add_body_p(
         doc,
-        "Tables IV–V and Figs. 2–4 report verified `test_final` results (K=10; full K=20 metrics archived in "
+        "Tables IV–V and Figs. 2–3 report verified `test_final` results (K=10; full K=20 metrics archived in "
         "`docs/reports/t011_summaries/`) across all three corpora: 5 seeds on `LFM-BeyMS` (RQ1–RQ4) and `Yambda-50M` (RQ1, RQ4), "
         "and 3 seeds on `Music4All-Onion` (RQ1, RQ3, RQ4). All figures and LaTeX rows are generated directly from verified JSON via "
         "`report/generate_ieee_assets.py`.",
     )
 
-    # Full-width Fig. 2 + TABLE IV + TABLE V
+    # Full-width TABLE IV + TABLE V (Fig. 2 RQ1 plot removed to avoid duplicating TABLE IV)
     switch_columns(doc, 1)
-    add_ieee_figure(
-        doc,
-        fig2_png,
-        width_in=7.15,
-        caption="**Fig. 2.** (RQ1) `test_final` `NDCG@10` (bars, mean ± std) overlaid with popularity bias `AvgNormPop@10` (right axis) "
-                "across `LFM-BeyMS` (N=4,117, 5 seeds), `Yambda-50M` (N=9,154, 5 seeds), and `Music4All-Onion` (N=112,354, 3 seeds). "
-                "Generated from `docs/reports/t011_summaries/`.",
-    )
 
     add_ieee_table(
         doc,
@@ -1539,12 +1519,12 @@ def build_docx() -> Path:
     )
     switch_columns(doc, 2)
 
-    # Single-column Fig. 3 & Fig. 4
+    # Single-column Fig. 2 & Fig. 3
     add_ieee_figure(
         doc,
         fig3_png,
         width_in=3.45,
-        caption="**Fig. 3.** (RQ2) Five-seed `NDCG@10` across fit-only mainstreaminess (τ_u) and diversity (H_u) tertiles on "
+        caption="**Fig. 2.** (RQ2) Five-seed `NDCG@10` across fit-only mainstreaminess (τ_u) and diversity (H_u) tertiles on "
                 "`LFM-BeyMS` (`Popularity` vs. `Taste-Aware`, λ₁*=0.2). Subgroup comparison is against `Popularity`; "
                 "`ALS-Binary` subgroup results are not reported in v0.3.",
     )
@@ -1552,7 +1532,7 @@ def build_docx() -> Path:
         doc,
         fig4_png,
         width_in=3.45,
-        caption="**Fig. 4.** (RQ4) Accuracy (`NDCG@10`, mean ± std) vs. Novelty (`DiscoveryProp@10`) Pareto frontier across "
+        caption="**Fig. 3.** (RQ4) Accuracy (`NDCG@10`, mean ± std) vs. Novelty (`DiscoveryProp@10`) Pareto frontier across "
                 "δ ∈ [0, 1], `Unconstrained`, and `PersonalFreq` on `LFM-BeyMS` (5s), `Yambda-50M` (5s), and `Music4All-Onion` (3s).",
     )
 
@@ -1587,7 +1567,7 @@ def build_docx() -> Path:
     add_bullet_p(
         doc,
         "**RQ4 (Repeat–Discovery Pareto Frontier):** Analyze why `LFM-BeyMS` and `Music4All-Onion` trace nearly overlapping Pareto "
-        "frontiers in Fig. 4 (δ*=1.0: 0.3170 vs. 0.3133) below `Yambda-50M` (0.4128), and why `PersonalFreq` dominates pure repeat "
+        "frontiers in Fig. 3 (δ*=1.0: 0.3170 vs. 0.3133) below `Yambda-50M` (0.4128), and why `PersonalFreq` dominates pure repeat "
         "accuracy (0.4723–0.6267) at near-zero novelty.",
     )
 
