@@ -1,0 +1,79 @@
+{
+  "run_id": "music4all_onion_final_rq4_popularity_seed2026",
+  "timestamp_utc": "2026-12-13T07:45:32.995599+00:00",
+  "git_commit": "0e50e80633c96ee36fea8b998ad5c1f6094dcdfd",
+  "git_dirty": false,
+  "config_hash_sha256": "16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65",
+  "dataset": "music4all_onion",
+  "split_pair": "trainval->test_final",
+  "rq": "rq4",
+  "model_name": "popularity",
+  "backend": "cpu",
+  "hyperparams": {},
+  "search_space": {},
+  "trial_count": 0,
+  "seed": 2026,
+  "python_version": "3.10.11",
+  "package_versions": {
+    "implicit": "0.7.3",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "pyyaml": "6.0.4",
+    "scikit_learn": "1.7.2"
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "accelerator": "cpu"
+  },
+  "counts": {
+    "fit_users": 116322,
+    "fit_items": 56387,
+    "eval_raw_users": 116322,
+    "n_users": 116322,
+    "active_eval_users": 116322,
+    "excluded_empty_gt_users": 0,
+    "excluded_all_seen_in_discovery_users": 0,
+    "fit_events": 202427348,
+    "fit_unique_pairs": 41706397,
+    "eval_raw_events": 50537415,
+    "eval_dropped_cold_rows": 0,
+    "missing_content_items": 0,
+    "missing_artist_items": 0,
+    "missing_artist_events": 0
+  },
+  "timing_sec": {
+    "load_sec": 197.32953,
+    "train_sec": 0.0,
+    "eval_sec": 0.0,
+    "total_sec": 197.32953
+  },
+  "peak_rss_mb": 8803.336,
+  "metrics": {
+    "recall@10": 0.00745853149020323,
+    "ndcg@10": 0.06948033539374471,
+    "avg_norm_pop@10": 0.9659221344047518,
+    "catalog_coverage@10": 0.00017734584212673134,
+    "self_info_novelty@10": 2.8397683200837083,
+    "discovery_proportion@10": 0.8578927459980489,
+    "recall@20": 0.012121985390578911,
+    "ndcg@20": 0.06487966649293643,
+    "avg_norm_pop@20": 0.9538674749481617,
+    "catalog_coverage@20": 0.00035469168425346267,
+    "self_info_novelty@20": 3.001871514350275,
+    "discovery_proportion@20": 0.87131454067129
+  },
+  "cli_overrides": {
+    "final_seeds": [
+      42,
+      123,
+      2026
+    ],
+    "overwrite": true
+  },
+  "deterministic_seed_reuse": true,
+  "cached_from_seed": 42
+}

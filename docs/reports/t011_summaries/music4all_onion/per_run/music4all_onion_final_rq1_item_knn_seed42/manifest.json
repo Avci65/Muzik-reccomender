@@ -1,0 +1,93 @@
+{
+  "run_id": "music4all_onion_final_rq1_item_knn_seed42",
+  "timestamp_utc": "2026-12-12T20:56:29.142604+00:00",
+  "git_commit": "0e50e80633c96ee36fea8b998ad5c1f6094dcdfd",
+  "git_dirty": false,
+  "config_hash_sha256": "16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65",
+  "dataset": "music4all_onion",
+  "split_pair": "trainval->test_final",
+  "rq": "rq1",
+  "model_name": "item_knn",
+  "backend": "cpu",
+  "hyperparams": {
+    "k": 100,
+    "weighting": "binary",
+    "similarity": "cosine"
+  },
+  "search_space": {
+    "k": [
+      20,
+      50,
+      100
+    ],
+    "weighting": [
+      "binary",
+      "log1p"
+    ],
+    "similarity": [
+      "cosine",
+      "bm25"
+    ]
+  },
+  "trial_count": 12,
+  "seed": 42,
+  "python_version": "3.10.11",
+  "package_versions": {
+    "implicit": "0.7.3",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "pyyaml": "6.0.4",
+    "scikit_learn": "1.7.2"
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "accelerator": "cpu"
+  },
+  "counts": {
+    "fit_users": 116322,
+    "fit_items": 56387,
+    "eval_raw_users": 116322,
+    "n_users": 112354,
+    "active_eval_users": 112354,
+    "excluded_empty_gt_users": 3968,
+    "excluded_all_seen_in_discovery_users": 3968,
+    "fit_events": 202427348,
+    "fit_unique_pairs": 41706397,
+    "eval_raw_events": 50537415,
+    "eval_dropped_cold_rows": 0,
+    "missing_content_items": 0,
+    "missing_artist_items": 0,
+    "missing_artist_events": 0
+  },
+  "timing_sec": {
+    "load_sec": 197.32953,
+    "train_sec": 157.996413,
+    "eval_sec": 476.199716,
+    "total_sec": 831.525659
+  },
+  "peak_rss_mb": 8565.977,
+  "metrics": {
+    "recall@10": 0.04037481635693251,
+    "ndcg@10": 0.09303696082769779,
+    "avg_norm_pop@10": 0.763485783964359,
+    "catalog_coverage@10": 0.54315711068154,
+    "self_info_novelty@10": 5.56271301268445,
+    "recall@20": 0.062301438111047214,
+    "ndcg@20": 0.09246844932571816,
+    "avg_norm_pop@20": 0.7586778185788652,
+    "catalog_coverage@20": 0.6219873375068722,
+    "self_info_novelty@20": 5.627413142827496
+  },
+  "cli_overrides": {
+    "final_seeds": [
+      42,
+      123,
+      2026
+    ],
+    "overwrite": true
+  }
+}
