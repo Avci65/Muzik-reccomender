@@ -25,7 +25,7 @@
 \maketitle
 
 \begin{abstract}
-Implicit music streaming logs consist predominantly of play counts rather than explicit ratings, making listening frequency, listener taste, content signals, and deliberate repeat consumption difficult to model within a single framework. We present a comparative multi-dataset study across \texttt{Music4All-Onion}, \texttt{LFM-BeyMS}, and \texttt{Yambda-50M} under a leakage-free, train-only \texttt{k=5} per-user temporal split and a frozen full-catalog evaluation protocol (\texttt{FROZEN\_T006\_20261209}). Our framework systematically evaluates (i) implicit ALS frequency weighting (\texttt{binary}, \texttt{raw}, \texttt{log}), (ii) artist-based and universal taste-aware popularity reranking with an entropy-modulated ablation, (iii) block-normalized content-enhanced collaborative filtering, and (iv) non-sequential repeat-versus-discovery quota control, unified for demonstration via a metadata-driven \texttt{MusicKnowledgeBase} and \texttt{MultiDatasetHybridEngine} without cross-dataset user-ID merging. Across \texttt{test\_final} (5 seeds on \texttt{LFM-BeyMS}/\texttt{Yambda-50M}; 3 seeds on \texttt{Music4All-Onion} with $\text{std}\le 0.0002$), \texttt{ALS-Log} consistently outperforms \texttt{ALS-Raw} on \texttt{NDCG@10} (0.0807, 0.1419, and 0.0932), \texttt{Taste-Aware} ($\lambda_1^*=0.2$) reduces popularity bias on \texttt{LFM-BeyMS} (0.7452 to 0.7273) while slightly raising \texttt{NDCG@10} (0.0810), content hybridization yields near-parity with CF ($\gamma^*\in\{0.1,0.2\}$), and repeat quotas trace smooth accuracy--novelty Pareto frontiers across all three corpora.
+Implicit music streaming logs consist predominantly of play counts rather than explicit ratings, making listening frequency, listener taste, content signals, and deliberate repeat consumption difficult to model within a single framework. We present a comparative multi-dataset study across \texttt{Music4All-Onion}, \texttt{LFM-BeyMS}, and \texttt{Yambda-50M} under a leakage-free, train-only \texttt{k=5} per-user temporal split and a frozen full-catalog evaluation protocol (\texttt{FROZEN\_T006\_20261209}). Our framework systematically evaluates (i) implicit ALS frequency weighting (\texttt{binary}, \texttt{raw}, \texttt{log}), (ii) artist-based and universal taste-aware popularity reranking with an entropy-modulated ablation, (iii) block-normalized content-enhanced collaborative filtering, and (iv) non-sequential repeat-versus-discovery quota control, unified for demonstration via a metadata-driven \texttt{MusicKnowledgeBase} and \texttt{MultiDatasetHybridEngine} without cross-dataset user-ID merging. Across \texttt{test\_final} (5 seeds on \texttt{LFM-BeyMS}/\texttt{Yambda-50M}; 3 seeds on \texttt{Music4All-Onion} with \texttt{NDCG@10}/\texttt{Recall@10} $\text{std}\le 0.0002$), \texttt{ALS-Log} consistently outperforms \texttt{ALS-Raw} on \texttt{NDCG@10} (0.0807, 0.1419, and 0.0932), \texttt{Taste-Aware} ($\lambda_1^*=0.2$) reduces popularity bias on \texttt{LFM-BeyMS} (0.7452 to 0.7273) while slightly raising \texttt{NDCG@10} (0.0810), content hybridization yields near-parity with CF ($\gamma^*\in\{0.1,0.2\}$), and repeat quotas trace smooth accuracy--novelty Pareto frontiers across all three corpora.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -50,7 +50,7 @@ Prior work typically examines these factors in isolation on a single corpus (Sec
 
 \subsection*{Contributions}
 \begin{itemize}
-    \item \textbf{Leakage-Free Multi-Dataset Protocol (RQ1--RQ4):} A frozen, reproducible experimental protocol (\texttt{configs/experiment\_v03.yaml}) enforcing train-only \texttt{k=5} filtering, full-catalog batched ranking, equal 12-trial validation budgets, 5-seed \texttt{test\_final} evaluation, and uniform accuracy plus beyond-accuracy metrics across \texttt{Music4All-Onion}, \texttt{LFM-BeyMS}, and \texttt{Yambda-50M}.
+    \item \textbf{Leakage-Free Multi-Dataset Protocol (RQ1--RQ4):} A frozen, reproducible experimental protocol (\texttt{configs/experiment\_v03.yaml}) enforcing train-only \texttt{k=5} filtering, full-catalog batched ranking, equal 12-trial validation budgets, multi-seed \texttt{test\_final} evaluation (5 seeds \texttt{[42, 123, 2026, 7, 999]} on \texttt{LFM-BeyMS}/\texttt{Yambda-50M}; 3 seeds \texttt{[42, 123, 2026]} on \texttt{Music4All-Onion} in v0.3 with \texttt{[7, 999]} deferred to \texttt{v1.0}), and uniform accuracy plus beyond-accuracy metrics across all three corpora.
     \item \textbf{Artist-Based and Universal Taste Modeling (RQ2):} Systematic evaluation of Kendall-$\tau_b$ mainstreaminess and Shannon-entropy diversity subgroups, extended with interaction-only universal taste features (\texttt{src/models/taste\_extensions.py}) and an entropy-modulated reranking ablation.
     \item \textbf{Content Hybridization and Local Knowledge Base (RQ3):} Block-normalized dense acoustic and sparse TF-IDF hybridization (\texttt{src/models/content.py}) paired with a rule- and constraint-based \texttt{MusicKnowledgeBase} (\texttt{src/knowledge\_base.py}) derived strictly from local CC~BY~4.0 metadata.
     \item \textbf{Repeat-vs-Discovery Control and Unified Demo Engine (RQ4):} A non-sequential $\delta$-quota mechanism (\texttt{src/models/repeat\_discovery.py}) and a single \texttt{MultiDatasetHybridEngine} (\texttt{src/models/multi\_engine.py}) that combines per-dataset calibration priors (\texttt{DatasetCalibrationPrior}) without cross-dataset user-ID merging.
@@ -95,7 +95,7 @@ Moscati et al.~\cite{moscati2022} & Music4All-Onion & -- & -- & Multi-layer & --
 Tamm et al.~\cite{tamm2026} & Yambda-50M, M4A & -- & -- & Artist cold & -- & NDCG, Recall & Focuses on warm-item hybrids + repeat/taste (RQ1--RQ4) \\
 Tran et al.~\cite{tran2024} & Last.fm, Deezer & -- & -- & -- & Session & Recall, NDCG & Non-sequential $\delta$-quota Pareto trade-off (RQ4) \\
 \midrule
-\textbf{This Study} & \textbf{M4A, LFM-BeyMS, Yambda-50M} & $\checkmark$ & $\checkmark$ & $\checkmark$ \textbf{(+KB)} & $\checkmark$ & \textbf{Rec., NDCG, Pop., Cov., Nov.} & \textbf{Unified 5-seed frozen protocol, universal taste, local KB \& Multi-Engine} \\
+\textbf{This Study} & \textbf{M4A, LFM-BeyMS, Yambda-50M} & $\checkmark$ & $\checkmark$ & $\checkmark$ \textbf{(+KB)} & $\checkmark$ & \textbf{Rec., NDCG, Pop., Cov., Nov.} & \textbf{Unified multi-seed frozen protocol (5s LFM/Yambda, 3s M4A in v0.3), universal taste, local KB \& Multi-Engine} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -198,7 +198,7 @@ Fig.~\ref{fig:pipeline} illustrates the end-to-end architecture with explicit \t
 
 \node[kbbox, right=0.85cm of rq3] (kb) {\textbf{MusicKnowledgeBase}\\ Genres, Mood, Tempo,\\ Pop.\ Tiers, Relax.\\ \texttt{knowledge\_base.py}};
 \node[engbox, right=0.75cm of kb] (engine) {\textbf{MultiDatasetHybridEngine}\\ Calibration Priors\\ (No User-ID Merge)\\ \texttt{multi\_engine.py}};
-\node[box, below=0.55cm of engine] (eval) {\textbf{Offline Evaluator}\\ Full-Catalog 5-Seed\\ \texttt{src/evaluator.py}\\ \texttt{runs/<run\_id>/}};
+\node[box, below=0.55cm of engine] (eval) {\textbf{Offline Evaluator}\\ Multi-Seed (5s / 3s M4A)\\ \texttt{src/evaluator.py}\\ \texttt{runs/<run\_id>/}};
 
 \draw[arrow] (data) -- (split);
 \draw[arrow] (split) -- (rq1);
@@ -389,7 +389,7 @@ RQ3 & \texttt{Music4All} (3s) & \texttt{ContentHybrid} ($\gamma^*=0.1$) / \textt
 RQ4 & \texttt{Music4All} (3s) & $\delta^*=1.0$ / $\delta=0.5$ / \texttt{Unconst.} & 116,322 & 0.0878 / 0.0618 / 0.0484 & 0.3133 / 0.2362 / 0.2687 & 0.0179 / 0.5019 / 0.3328 (Disc) & 0.3810 / 0.2788 / 0.1211 \\
 RQ4 & \texttt{Music4All} (3s) & \texttt{PersonalFreq} baseline & 116,322 & \textbf{0.1168} $\pm$ 0.0000 & \textbf{0.4723} $\pm$ 0.0000 & 0.0179 $\pm$ 0.0000 (Disc) & 0.7595 \\
 \bottomrule
-\multicolumn{8}{@{}l@{}}{\scriptsize Note: \texttt{Music4All-Onion} uses 3 seeds \texttt{[42, 123, 2026]} ($\text{std}\le 0.0002$); its RQ2 artist-file evaluation and seeds \texttt{[7, 999]} are scheduled for \texttt{v1.0}.}
+\multicolumn{8}{@{}l@{}}{\scriptsize Note: \texttt{Music4All-Onion} uses 3 seeds \texttt{[42, 123, 2026]} (\texttt{NDCG@10}/\texttt{Recall@10} $\text{std}\le 0.0002$); its RQ2 artist-file evaluation and seeds \texttt{[7, 999]} are scheduled for \texttt{v1.0}.}
 \end{tabularx}
 \end{table*}
 
