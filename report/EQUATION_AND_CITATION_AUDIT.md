@@ -5,7 +5,7 @@
 
 ---
 
-## Table 1: Equation-to-Code Traceability Matrix (11 Numbered Equations, 0 Unused)
+## Table 1: Equation-to-Code Traceability Matrix (10 Numbered Equations, 0 Unused)
 
 | Eq. # | LaTeX Label | Mathematical Formulation (Summary) | Target RQ / Role | Exact Implementation (`src/`) | Verification Status |
 | :---: | :--- | :--- | :---: | :--- | :--- |
@@ -17,11 +17,10 @@
 | **(6)** | `eq:universal_taste` | Interaction-only universal taste features: $\text{tail\_ratio}_u$ ($n_i \le q_{0.80}$) and $\text{repeat\_intensity}_u = 1 - |\mathcal{I}_u^{\text{fit}}|/\sum r_{ui}$ | RQ2 Extension (artist-free corpora) & Multi-Engine | `src/models/taste_extensions.py::compute_universal_taste_profile` (L11–L55) | `[bağımsız doğrulama]` (`tests/test_kb_and_multi_engine.py`) |
 | **(7)** | `eq:content` | Log-weighted L2-normalized user profile $\mathbf{p}_u$ and linear hybrid $\text{score}_{\text{hybrid}}=(1-\gamma)\widetilde{\text{score}}_{\text{CF}} + \gamma\widetilde{\text{score}}_{\text{content}}$ | RQ3 | `src/models/content.py::ContentHybridModel.__init__` (L167–L170) & `score_batch` (L175–L203) | `[bağımsız doğrulama]` (fallback & $\gamma=1.0$ two-tier key tested) |
 | **(8)** | `eq:repeat` | Per-$K$ independent repeat quota $m_{\text{rep}}^{(K)} = \lfloor \delta K \rfloor$ with shortfall backfill across $\mathcal{R}_u, \mathcal{D}_u$ | RQ4 | `src/models/repeat_discovery.py::RepeatDiscoveryRanker.recommend_batch` (L52–L70) | `[bağımsız doğrulama]` (independent $K=10/20$ construction tested) |
-| **(9)** | `eq:engine` | Unified demo scoring $\text{score}_{\text{engine}}(u,i)$ with `MusicKnowledgeBase` constraint filtering & `DatasetCalibrationPrior` provenance | Demo / KB (excluded from offline metrics) | `src/models/multi_engine.py::MultiDatasetHybridEngine.recommend_with_explanations` (L94–L196); `src/knowledge_base.py::MusicKnowledgeBase.filter_candidates` (L134–L155) | `[bağımsız doğrulama]` (`tests/test_kb_and_multi_engine.py`) |
-| **(10)** | `eq:accuracy` | Binary `Recall@K(u)` and `NDCG@K(u)` with `IDCG@K` over $\min(|\mathcal{G}_u|, K)$ | RQ1–RQ4 Offline Eval | `src/metrics.py::recall_at_k` (L18–L33) & `ndcg_at_k` (L36–L60) | `[bağımsız doğrulama]` (`tests/test_evaluator.py`) |
-| **(11)** | `eq:beyond_acc` | `AvgNormPop@K`, `SelfInfoNovelty@K`, `CatalogCoverage@K`, and `DiscoveryProp@K` | RQ1–RQ4 Beyond-Accuracy | `src/metrics.py::avg_norm_pop_at_k` (L97–L105), `compute_item_self_info` + `self_info_novelty_at_k` (L83–L94, L108–L116), `catalog_coverage_at_k` (L119–L127), `discovery_proportion_at_k` (L130–L138) | `[bağımsız doğrulama]` (`tests/test_evaluator.py`) |
+| **(9)** | `eq:accuracy` | Binary `Recall@K(u)` and `NDCG@K(u)` with `IDCG@K` over $\min(|\mathcal{G}_u|, K)$ | RQ1–RQ4 Offline Eval | `src/metrics.py::recall_at_k` (L18–L33) & `ndcg_at_k` (L36–L60) | `[bağımsız doğrulama]` (`tests/test_evaluator.py`) |
+| **(10)** | `eq:beyond_acc` | `AvgNormPop@K`, `SelfInfoNovelty@K`, `CatalogCoverage@K`, and `DiscoveryProp@K` | RQ1–RQ4 Beyond-Accuracy | `src/metrics.py::avg_norm_pop_at_k` (L97–L105), `compute_item_self_info` + `self_info_novelty_at_k` (L83–L94, L108–L116), `catalog_coverage_at_k` (L119–L127), `discovery_proportion_at_k` (L130–L138) | `[bağımsız doğrulama]` (`tests/test_evaluator.py`) |
 
-**Audit Result:** **11 / 11** numbered equations in `report/v03_IEEE_REPORT_DRAFT.tex` map verbatim to active, unit-tested implementations in `src/`. **Unused / decorative equations = 0.**
+**Audit Result:** **10 / 10** numbered equations in `report/v03_IEEE_REPORT_DRAFT.tex` map verbatim to active, unit-tested implementations in `src/`. **Unused / decorative equations = 0.** (Note: `MultiDatasetHybridEngine` combines Eq. (5) and Eq. (7) in the same linear form; `src/models/multi_engine.py` & `src/knowledge_base.py` remain tested in `tests/test_kb_and_multi_engine.py`.)
 
 ---
 
