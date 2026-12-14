@@ -342,3 +342,17 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Blockers:** Yalnızca ekibin Bölüm V'i yazıp Word'de kesin sayfa sınırını kontrol etmesi ve tek `.zip` teslim paketini hazırlaması kaldı.
 - **Dependencies:** Tüm kod, test (`76 passed`), 3 veri seti çıktısı ve IEEE `.tex`/`.docx` `main`'de hazır.
 - **Next action:** Ekip Word üzerinde Bölüm V'i doldurup kesin sayfa sayısını (`IV+V ≤ 3s`, toplam `≤ 8s`) onaylasın; ardından tek `.zip` teslim paketini hazırlayalım.
+
+## Devir #19 — `antigravity` -> `ekip` (`2026-12-14`)
+- **Task:** `T-012` bağımsız inceleme düzeltmeleri (16 madde: dürüstlük, teknik, Word biçimi)
+- **Branch / Commit:** `antigravity/p2-ieee-review-fixes` (`36e462d` + Devir #19)
+- **Completed work:**
+  - A) Evrensel zevk, entropi (β>0), MusicKnowledgeBase ve MultiDatasetHybridEngine "implemented; evaluation deferred to v1.0" olarak yazıldı; Eq.(5) v0.3'te yalnızca β=0 (LFM-BeyMS, λ1*=0.2); KB yükleyici/demo yok; motor "weighted hybrid"; Music4All yalnızca RQ1/RQ3/RQ4, 3 seed [42,123,2026]; RQ2 yalnızca LFM-BeyMS.
+  - B) Yambda süresi ≈300.9 gün (saniye, 5-s çözünürlük; SPEC.md dahil); Eq.(6) n_i^plays; ızgara boyutları (λ1 7, γ 8, δ 7+unconstrained); manifest yazılım sürümleri (donanım yazılmadı); AI Usage'a Claude Code eklendi.
+  - C) Word: ters tırnak 0, γ*/λ1*/δ* tex=docx, alt indis/≤ düzeltildi, Fig.1 büyük font (600 DPI), TABLE IV cantSplit+keep_with_next.
+- **Files:** `SPEC.md`, `report/v03_IEEE_REPORT_DRAFT.tex`, `report/build_ieee_docx.py`, `report/I2RS_2627F_GroupA_v03_DRAFT.docx`, `report/generate_ieee_assets.py`, `report/fig_architecture_pipeline.*`, `report/v03_REVISION_LOG.md` (#17), `HANDOFF.md`
+- **Verified results:** `[bağımsız doğrulama]` codex_cross_checker (`36e462d`): **PASS_WITH_NOTES** (TABLE IV/V değişmedi, YAML dokunulmadı; notlar: Yambda ts uç değerleri JSON'da yok, M4A ALS-Raw NDCG std 0.00021 → "≤0.0002" yuvarlama ile). Kelime: .tex 5593→5559, .docx 5177→5156. `pytest`: 76 passed.
+- **Decisions:** TABLE IV/V ve frozen config değişmedi; Bölüm V ekibe ait.
+- **Blockers:** Word'de kesin sayfa sayısı ekip tarafından doğrulanmalı (önceden 1 sayfa fazla raporlandı).
+- **Dependencies:** Tüm kod/çıktılar `main`'de.
+- **Next action:** Ekip Bölüm V'i yazıp Word'de sayfa sayısını kontrol etsin; ardından .zip teslim paketi.

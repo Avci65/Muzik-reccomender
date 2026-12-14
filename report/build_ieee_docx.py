@@ -89,24 +89,21 @@ def render_fig1_pipeline() -> tuple[Path, Path]:
         ax.add_patch(bg)
         ax.text(
             x + w / 2, y + h + 0.14, title, ha="center", va="center",
-            fontsize=7.2, fontweight="bold", fontfamily="sans-serif", color="#334155",
+            fontsize=8.2, fontweight="bold", fontfamily="sans-serif", color="#334155",
         )
 
     def card(x, y, w, h, title, lines, fc, ec, accent, badge=None, badge_fc="#DCFCE7", badge_tc="#166534"):
-        # Drop shadow
         sh = FancyBboxPatch(
             (x + 0.03, y - 0.03), w, h, boxstyle="round,pad=0.02,rounding_size=0.08",
             facecolor="#94A3B8", edgecolor="none", alpha=0.20, zorder=1,
         )
         ax.add_patch(sh)
-        # Main card
         box = FancyBboxPatch(
             (x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.08",
             facecolor=fc, edgecolor=ec, linewidth=1.15, zorder=2,
         )
         ax.add_patch(box)
-        # Top accent header bar
-        bar_h = 0.27
+        bar_h = 0.30
         bar = FancyBboxPatch(
             (x, y + h - bar_h), w, bar_h, boxstyle="round,pad=0.02,rounding_size=0.08",
             facecolor=accent, edgecolor=ec, linewidth=0.8, zorder=3,
@@ -114,84 +111,84 @@ def render_fig1_pipeline() -> tuple[Path, Path]:
         ax.add_patch(bar)
         ax.text(
             x + w / 2, y + h - bar_h / 2, title,
-            ha="center", va="center", fontsize=7.0, fontweight="bold",
+            ha="center", va="center", fontsize=8.4, fontweight="bold",
             fontfamily="sans-serif", color="#FFFFFF", zorder=4,
         )
-        body_y = y + (h - bar_h) / 2 + (0.08 if badge else 0.0)
+        body_y = y + (h - bar_h) / 2 + (0.09 if badge else 0.0)
         ax.text(
             x + w / 2, body_y, "\n".join(lines),
-            ha="center", va="center", fontsize=6.1,
-            fontfamily="monospace", color="#1E293B", linespacing=1.32, zorder=4,
+            ha="center", va="center", fontsize=7.4,
+            fontfamily="sans-serif", color="#0F172A", linespacing=1.25, zorder=4,
         )
         if badge:
             bp = FancyBboxPatch(
-                (x + 0.08, y + 0.06), w - 0.16, 0.21,
+                (x + 0.07, y + 0.05), w - 0.14, 0.23,
                 boxstyle="round,pad=0.01,rounding_size=0.05",
                 facecolor=badge_fc, edgecolor="none", zorder=4,
             )
             ax.add_patch(bp)
             ax.text(
                 x + w / 2, y + 0.165, badge, ha="center", va="center",
-                fontsize=5.6, fontweight="bold", fontfamily="sans-serif",
+                fontsize=6.6, fontweight="bold", fontfamily="sans-serif",
                 color=badge_tc, zorder=5,
             )
 
-    def arrow(x1, y1, x2, y2, rad=0.0, color="#475569", lw=1.25, style="-"):
+    def arrow(x1, y1, x2, y2, rad=0.0, color="#475569", lw=1.35, style="-"):
         arr = FancyArrowPatch(
             (x1, y1), (x2, y2),
-            arrowstyle="-|>,head_length=5.0,head_width=2.8",
+            arrowstyle="-|>,head_length=5.2,head_width=3.0",
             connectionstyle=f"arc3,rad={rad}",
             color=color, linewidth=lw, linestyle=style, zorder=6,
         )
         ax.add_patch(arr)
 
     # --- STAGE 1: 3 Dataset Cards ---
-    card(0.16, 2.74, 1.68, 1.06, "Music4All-Onion",
-         ["202.4M trainval", "Audio + TF-IDF", "RQ1, RQ3, RQ4"], "#FFFFFF", "#059669", "#059669",
+    card(0.14, 2.72, 1.72, 1.08, "Music4All-Onion",
+         ["202.4M trainval", "RQ1, RQ3, RQ4"], "#FFFFFF", "#059669", "#059669",
          badge="3 seeds (v0.3)", badge_fc="#D1FAE5", badge_tc="#065F46")
-    card(0.16, 1.50, 1.68, 1.06, "LFM-BeyMS",
-         ["12.3M trainval", "11 Acoustic + Artist", "RQ1, RQ2, RQ3, RQ4"], "#FFFFFF", "#0284C7", "#0284C7",
+    card(0.14, 1.48, 1.72, 1.08, "LFM-BeyMS",
+         ["12.3M trainval", "RQ1–RQ4 + Acoustic"], "#FFFFFF", "#0284C7", "#0284C7",
          badge="5 seeds (full)", badge_fc="#E0F2FE", badge_tc="#075985")
-    card(0.16, 0.26, 1.68, 1.06, "Yambda-50M",
-         ["36.4M trainval", "5s relative ticks", "RQ1, RQ4 + Univ."], "#FFFFFF", "#EA580C", "#EA580C",
+    card(0.14, 0.24, 1.72, 1.08, "Yambda-50M",
+         ["36.4M (~300.9d, 5s)", "RQ1, RQ4"], "#FFFFFF", "#EA580C", "#EA580C",
          badge="5 seeds (full)", badge_fc="#FFEDD5", badge_tc="#9A3412")
 
     # --- STAGE 2: Leakage-Free Data Pipe ---
-    card(2.22, 2.26, 1.72, 1.48, "Temporal Split & k=5",
-         ["Per-user 72/8/20", "Train-only k=5", "src/verify_splits.py", "Arrow fit-row decode"], "#FFFFFF", "#334155", "#334155",
+    card(2.20, 2.24, 1.76, 1.50, "Split & k=5",
+         ["Per-user 72/8/20", "Train-only k=5", "verify_splits.py"], "#FFFFFF", "#334155", "#334155",
          badge="0 Cold / 0 Leakage", badge_fc="#DCFCE7", badge_tc="#166534")
-    card(2.22, 0.42, 1.72, 1.48, "Fit-Only CSR & Stats",
-         ["Sparse float32 CSR", "Artist map & pop(i)", "StandardScaler (fit)", "src/data_loader.py"], "#FFFFFF", "#334155", "#475569",
-         badge="Recomputed per stage", badge_fc="#E2E8F0", badge_tc="#1E293B")
+    card(2.20, 0.38, 1.76, 1.50, "Fit-Only CSR",
+         ["Sparse float32 CSR", "Artist & pop(i)", "data_loader.py"], "#FFFFFF", "#334155", "#475569",
+         badge="Fit-stage only", badge_fc="#E2E8F0", badge_tc="#1E293B")
 
     # --- STAGE 3: Core CF Backbone (RQ1) ---
-    card(4.32, 1.15, 1.52, 1.88, "(RQ1) Implicit ALS",
-         ["c_ui = 1 + a*f(r)", "binary / raw / log", "solver alpha=1.0", "+ 5 Baselines:", "Random, Pop, KNN", "ALS-Bin, PersFreq", "src/models/als.py"],
+    card(4.30, 1.08, 1.56, 2.00, "(RQ1) ALS + Base",
+         ["binary / raw / log", "solver alpha=1.0", "+ 5 Baselines", "als.py"],
          "#FFFFFF", "#0F766E", "#0F766E",
          badge="12-trial val tune", badge_fc="#CCFBF1", badge_tc="#115E59")
 
     # --- STAGE 4: 3 Parallel Specialized Branches ---
-    card(6.22, 2.74, 2.02, 1.06, "(RQ2) Taste-Aware",
-         ["tau_u, H_u + Universal", "Entropy Mod. (beta)", "taste.py, taste_ext.py"], "#FFFFFF", "#0D9488", "#0D9488",
-         badge="lambda1, tertile subgroups", badge_fc="#CCFBF1", badge_tc="#115E59")
-    card(6.22, 1.50, 2.02, 1.06, "(RQ3) Content CF",
-         ["Dense (L2) + TF-IDF", "Log user profile p_u", "src/models/content.py"], "#FFFFFF", "#0D9488", "#0D9488",
-         badge="gamma blend + fallback", badge_fc="#CCFBF1", badge_tc="#115E59")
-    card(6.22, 0.26, 2.02, 1.06, "(RQ4) Repeat vs. Disc.",
-         ["Independent per-K", "Pool R_u / D_u backfill", "repeat_discovery.py"], "#FFFFFF", "#0D9488", "#0D9488",
-         badge="delta-quota Pareto", badge_fc="#CCFBF1", badge_tc="#115E59")
+    card(6.20, 2.72, 2.06, 1.08, "(RQ2) Taste-Aware",
+         ["LFM-BeyMS (β=0)", "Univ./β>0 (v1.0)"], "#FFFFFF", "#0D9488", "#0D9488",
+         badge="λ1*=0.2, tertiles", badge_fc="#CCFBF1", badge_tc="#115E59")
+    card(6.20, 1.48, 2.06, 1.08, "(RQ3) Content CF",
+         ["Dense + TF-IDF", "content.py"], "#FFFFFF", "#0D9488", "#0D9488",
+         badge="γ blend + fallback", badge_fc="#CCFBF1", badge_tc="#115E59")
+    card(6.20, 0.24, 2.06, 1.08, "(RQ4) Repeat/Disc.",
+         ["Per-K δ-quota", "repeat_discovery.py"], "#FFFFFF", "#0D9488", "#0D9488",
+         badge="Full-warm Pareto", badge_fc="#CCFBF1", badge_tc="#115E59")
 
-    # --- STAGE 5: Dual Track (Demo KB+Engine vs Offline Evaluator) ---
-    card(8.62, 2.34, 1.24, 1.46, "MusicKB",
-         ["Genres, Tags", "Mood, Tempo", "Pop. Tiers", "Relaxation", "knowledge_base"], "#FFFFFF", "#D97706", "#D97706",
-         badge="CC BY 4.0", badge_fc="#FEF3C7", badge_tc="#92400E")
-    card(10.00, 2.34, 1.24, 1.46, "Multi-Engine",
-         ["Calib. Priors", "(lam,gam,del)", "Explanations", "Demo Only", "multi_engine.py"], "#FFFFFF", "#7E22CE", "#7E22CE",
-         badge="No User-ID Merge", badge_fc="#FEE2E2", badge_tc="#991B1B")
-    card(8.62, 0.28, 2.62, 1.66, "Offline Evaluator (RQ1–RQ4)",
-         ["Batched Full-Catalog Ranking (K=10, 20)", "Recall, NDCG + Pop, Cov, SelfInfo, DiscProp", "5 seeds (LFM/Yambda) | 3 seeds (M4A)", "src/evaluator.py  ->  runs/<run_id>/"],
+    # --- STAGE 5: Dual Track (v1.0 KB+Engine vs Offline Evaluator) ---
+    card(8.60, 2.34, 1.28, 1.46, "MusicKB",
+         ["External meta", "Relaxation", "(No loader)"], "#FFFFFF", "#D97706", "#D97706",
+         badge="Impl. (v1.0)", badge_fc="#FEF3C7", badge_tc="#92400E")
+    card(9.98, 2.34, 1.28, 1.46, "Weighted Eng.",
+         ["Calib. Priors", "Weighted score", "No ID Merge"], "#FFFFFF", "#7E22CE", "#7E22CE",
+         badge="Impl. (v1.0)", badge_fc="#FEE2E2", badge_tc="#991B1B")
+    card(8.60, 0.26, 2.66, 1.68, "Offline Evaluator (RQ1–RQ4)",
+         ["Full-Catalog Batched (K=10, 20)", "Recall, NDCG + Pop, Cov, SelfInfo", "5s LFM/Yambda | 3s M4A"],
          "#FFFFFF", "#1D4ED8", "#1D4ED8",
-         badge="76/76 tests | Independent per RQ", badge_fc="#DBEAFE", badge_tc="#1E40AF")
+         badge="76/76 tests | Per-RQ eval", badge_fc="#DBEAFE", badge_tc="#1E40AF")
 
     # Arrows Stage 1 -> Stage 2
     arrow(1.84, 3.27, 2.22, 3.10, rad=-0.06, color="#059669")
@@ -473,17 +470,52 @@ def apply_code_shading(run) -> None:
     rPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="F1F5F9"/>'))
 
 
+_SUB_RE = re.compile(
+    r"\b(c|p|r|H|τ|x|y|v|n|q|I|A|C|G|R|D|U|L|Ĥ|score)_(ui|u|i|fit|eval|b|CF|0\.80)\b"
+)
+
+
+def _add_plain_with_subscripts(p, text: str, base_size: float, base_bold: bool, base_italic: bool) -> None:
+    text = text.replace("<=", "≤").replace(">=", "≥")
+    pos = 0
+    for m in _SUB_RE.finditer(text):
+        if m.start() > pos:
+            r = p.add_run(text[pos:m.start()])
+            r.font.name = "Times New Roman"
+            r.font.size = Pt(base_size)
+            r.bold = base_bold
+            r.italic = base_italic
+        r_base = p.add_run(m.group(1))
+        r_base.font.name = "Times New Roman"
+        r_base.font.size = Pt(base_size)
+        r_base.bold = base_bold
+        r_base.italic = base_italic
+        r_sub = p.add_run(m.group(2))
+        r_sub.font.name = "Times New Roman"
+        r_sub.font.size = Pt(base_size)
+        r_sub.font.subscript = True
+        r_sub.bold = base_bold
+        r_sub.italic = base_italic
+        pos = m.end()
+    if pos < len(text):
+        r = p.add_run(text[pos:])
+        r.font.name = "Times New Roman"
+        r.font.size = Pt(base_size)
+        r.bold = base_bold
+        r.italic = base_italic
+
+
 def add_rich_runs(p, text: str, base_size: float = 10.0, base_italic: bool = False,
                   base_bold: bool = False, mono_size: float | None = None,
                   enable_cite_links: bool = True) -> None:
-    """Parse inline `code`, **bold**, *italic*, [label](url), and clickable [1]-[10] citations."""
+    """Parse inline `code`, **bold**, <i>italic</i>, [label](url), and clickable [1]-[10] citations.
+    Using <i>...</i> for italics ensures literal '*' in λ₁*, γ*, δ* is NEVER consumed."""
     if mono_size is None:
         mono_size = max(base_size - 1.0, 7.0)
-    pattern = re.compile(r"(\[[^\]]+\]\(https?://[^)]+\)|`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[(?:10|[1-9])\])")
+    pattern = re.compile(r"(\[[^\]]+\]\(https?://[^)]+\)|`[^`]+`|\*\*[^*]+\*\*|<i>.*?</i>|\[(?:10|[1-9])\])")
     for part in pattern.split(text):
         if not part:
             continue
-        # Explicit markdown link [label](https://...)
         m_link = re.fullmatch(r"\[([^\]]+)\]\((https?://[^)]+)\)", part)
         if m_link:
             lbl, url = m_link.group(1), m_link.group(2)
@@ -493,7 +525,6 @@ def add_rich_runs(p, text: str, base_size: float = 10.0, base_italic: bool = Fal
             add_hyperlink(p, lbl, url, font_size=mono_size if is_mono else base_size,
                           bold=base_bold, italic=base_italic, mono=is_mono)
             continue
-        # Clickable IEEE citation [1]..[10]
         if enable_cite_links and re.fullmatch(r"\[(?:10|[1-9])\]", part):
             num = part[1:-1]
             add_hyperlink(p, part, REF_URLS[num], font_size=base_size, bold=base_bold, italic=base_italic)
@@ -508,27 +539,14 @@ def add_rich_runs(p, text: str, base_size: float = 10.0, base_italic: bool = Fal
             apply_code_shading(r)
         elif part.startswith("**") and part.endswith("**"):
             inner = part[2:-2]
-            if "`" in inner or "[" in inner:
-                add_rich_runs(p, inner, base_size=base_size, base_italic=base_italic,
-                              base_bold=True, mono_size=mono_size, enable_cite_links=enable_cite_links)
-            else:
-                r = p.add_run(inner)
-                r.font.name = "Times New Roman"
-                r.font.size = Pt(base_size)
-                r.bold = True
-                r.italic = base_italic
-        elif part.startswith("*") and part.endswith("*"):
-            r = p.add_run(part[1:-1])
-            r.font.name = "Times New Roman"
-            r.font.size = Pt(base_size)
-            r.bold = base_bold
-            r.italic = True
+            add_rich_runs(p, inner, base_size=base_size, base_italic=base_italic,
+                          base_bold=True, mono_size=mono_size, enable_cite_links=enable_cite_links)
+        elif part.startswith("<i>") and part.endswith("</i>"):
+            inner = part[3:-4]
+            add_rich_runs(p, inner, base_size=base_size, base_italic=True,
+                          base_bold=base_bold, mono_size=mono_size, enable_cite_links=enable_cite_links)
         else:
-            r = p.add_run(part)
-            r.font.name = "Times New Roman"
-            r.font.size = Pt(base_size)
-            r.bold = base_bold
-            r.italic = base_italic
+            _add_plain_with_subscripts(p, part, base_size, base_bold, base_italic)
 
 
 def add_body_p(doc: Document, text: str, indent: bool = True, space_after: float = 4.0) -> None:
@@ -628,10 +646,11 @@ def add_ieee_table(
     col_widths_in: list[float] | None = None,
     footnote: str | None = None,
     font_size: float = 7.5,
+    keep_together: bool = False,
 ) -> None:
     p_lbl = doc.add_paragraph()
     p_lbl.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_lbl.paragraph_format.space_before = Pt(6)
+    p_lbl.paragraph_format.space_before = Pt(5)
     p_lbl.paragraph_format.space_after = Pt(1)
     p_lbl.paragraph_format.keep_with_next = True
     r1 = p_lbl.add_run(label.upper())
@@ -642,7 +661,7 @@ def add_ieee_table(
     p_tit = doc.add_paragraph()
     p_tit.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_tit.paragraph_format.space_before = Pt(0)
-    p_tit.paragraph_format.space_after = Pt(3)
+    p_tit.paragraph_format.space_after = Pt(2.5)
     p_tit.paragraph_format.keep_with_next = True
     add_rich_runs(p_tit, title.upper(), base_size=8.0, mono_size=7.5, enable_cite_links=False)
 
@@ -651,28 +670,40 @@ def add_ieee_table(
     tbl.autofit = False
     apply_ieee_table_borders(tbl)
 
+    pad_v = 16 if keep_together else 25
+    total_rows = 1 + len(rows)
+
     for c_idx, h in enumerate(headers):
         cell = tbl.rows[0].cells[c_idx]
         if col_widths_in:
             cell.width = Inches(col_widths_in[c_idx])
-        set_cell_margins(cell, top=35, bottom=35, left=45, right=45)
+        set_cell_margins(cell, top=28 if keep_together else 35, bottom=28 if keep_together else 35, left=40, right=40)
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER if c_idx >= 2 else WD_ALIGN_PARAGRAPH.LEFT
         p.paragraph_format.space_before = Pt(0)
         p.paragraph_format.space_after = Pt(0)
+        if keep_together:
+            p.paragraph_format.keep_with_next = True
         add_rich_runs(p, f"**{h}**", base_size=font_size, mono_size=font_size - 0.5, enable_cite_links=False)
+    if keep_together:
+        tbl.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+        tbl.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
 
     for r_idx, row_vals in enumerate(rows, start=1):
+        if keep_together:
+            tbl.rows[r_idx]._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
         for c_idx, val in enumerate(row_vals):
             cell = tbl.rows[r_idx].cells[c_idx]
             if col_widths_in:
                 cell.width = Inches(col_widths_in[c_idx])
-            set_cell_margins(cell, top=25, bottom=25, left=45, right=45)
+            set_cell_margins(cell, top=pad_v, bottom=pad_v, left=40, right=40)
             p = cell.paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER if c_idx >= 2 else WD_ALIGN_PARAGRAPH.LEFT
             p.paragraph_format.space_before = Pt(0)
             p.paragraph_format.space_after = Pt(0)
-            p.paragraph_format.line_spacing = 1.02
+            p.paragraph_format.line_spacing = 1.01
+            if keep_together and r_idx < total_rows - 1:
+                p.paragraph_format.keep_with_next = True
             add_rich_runs(p, val, base_size=font_size, mono_size=font_size - 0.5)
 
     if footnote:
@@ -845,7 +876,7 @@ def build_eq6() -> list[etree._Element]:
             m_frac(
                 m_nary("∑", sub=m_seq(m_r("i ∈ "), m_subsup(m_r("I"), m_r("u"), m_r("fit", upright=True))), body=m_seq(
                     m_sub(m_r("r"), m_r("ui")), m_r(" 𝕀", upright=True),
-                    m_delim(m_seq(m_sub(m_r("n"), m_r("i")), m_r(" ≤ ", upright=True), m_sub(m_r("q"), m_r("0.80", upright=True))), "[", "]"),
+                    m_delim(m_seq(m_subsup(m_r("n"), m_r("i"), m_r("plays", upright=True)), m_r(" ≤ ", upright=True), m_sub(m_r("q"), m_r("0.80", upright=True))), "[", "]"),
                 )),
                 m_nary("∑", sub=m_seq(m_r("i ∈ "), m_subsup(m_r("I"), m_r("u"), m_r("fit", upright=True))), body=m_sub(m_r("r"), m_r("ui"))),
             ),
@@ -1049,22 +1080,19 @@ def build_docx() -> Path:
     p_abs.paragraph_format.line_spacing = 1.06
     add_rich_runs(
         p_abs,
-        "***Abstract***—**Implicit music streaming logs consist predominantly of play counts rather than explicit ratings, "
+        "<i>**Abstract**</i>—**Implicit music streaming logs consist predominantly of play counts rather than explicit ratings, "
         "making listening frequency, listener taste, content signals, and deliberate repeat consumption difficult to model "
-        "within a single framework. We present a comparative multi-dataset study across Music4All-Onion, LFM-BeyMS, and "
-        "Yambda-50M under a leakage-free, train-only 5-core per-user temporal split and a frozen full-catalog evaluation "
-        "protocol. Our framework systematically evaluates (i) implicit ALS frequency weighting (binary, raw, logarithmic), "
-        "(ii) artist-based and universal taste-aware popularity reranking with an entropy-modulated ablation, (iii) "
+        "in one framework. We present a comparative multi-dataset study across Music4All-Onion, LFM-BeyMS, and Yambda-50M "
+        "under a leakage-free, train-only 5-core temporal split and a frozen full-catalog protocol. We evaluate (i) implicit "
+        "ALS frequency weighting (binary, raw, logarithmic), (ii) taste-aware popularity reranking on LFM-BeyMS, (iii) "
         "block-normalized content-enhanced collaborative filtering, and (iv) non-sequential repeat-versus-discovery quota "
-        "control, unified for demonstration via a metadata-driven knowledge base and multi-dataset hybrid engine without "
-        "cross-dataset user-ID merging. Across final test evaluation (5 seeds on LFM-BeyMS and Yambda-50M; 3 seeds on "
-        "Music4All-Onion with NDCG@10 and Recall@10 std <= 0.0002), logarithmic ALS consistently outperforms raw ALS on "
-        "NDCG@10 (0.0807 vs. 0.0785 on LFM-BeyMS; 0.1419 vs. 0.1372 on Yambda-50M; 0.0932 vs. 0.0919 on Music4All-Onion), "
-        "while its difference versus binary ALS stays within one standard deviation on LFM-BeyMS (0.0807 vs. 0.0806) and "
-        "Yambda-50M (0.1419 vs. 0.1416). On LFM-BeyMS, taste-aware reranking (λ₁*=0.2) reduces popularity bias (0.7452 to "
-        "0.7273) without loss in NDCG@10 (0.0810 vs. 0.0806 for binary ALS, within one std), content hybridization yields "
-        "near-parity with collaborative filtering (γ*∈{0.1,0.2}), and repeat quotas trace smooth accuracy–novelty Pareto "
-        "frontiers across all three corpora.**",
+        "control; universal taste features, entropy-modulated reranking (β>0), a metadata knowledge base, and a weighted "
+        "hybrid engine are implemented with evaluation deferred to v1.0. On final test splits (5 seeds on LFM-BeyMS and "
+        "Yambda-50M; 3 seeds on Music4All-Onion, NDCG@10/Recall@10 std ≤ 0.0002), logarithmic ALS outperforms raw ALS on "
+        "NDCG@10 (0.0807 vs. 0.0785; 0.1419 vs. 0.1372; 0.0932 vs. 0.0919) while staying within one std of binary ALS on "
+        "LFM-BeyMS (0.0807 vs. 0.0806) and Yambda-50M (0.1419 vs. 0.1416). On LFM-BeyMS, taste-aware reranking (λ₁*=0.2) "
+        "lowers popularity bias (0.7452 to 0.7273) without loss in NDCG@10 (0.0810 vs. 0.0806, within one std), content "
+        "hybridization matches CF (γ*∈{0.1,0.2}), and repeat quotas trace smooth accuracy–novelty Pareto frontiers across all three corpora.**",
         base_size=9.0, mono_size=8.0,
     )
 
@@ -1073,7 +1101,7 @@ def build_docx() -> Path:
     p_kw.paragraph_format.space_after = Pt(6)
     add_rich_runs(
         p_kw,
-        "***Index Terms***—**music recommendation, implicit feedback, listening frequency, taste diversity, mainstreaminess, "
+        "<i>**Index Terms**</i>—**music recommendation, implicit feedback, listening frequency, taste diversity, mainstreaminess, "
         "knowledge base, hybrid recommender, repeat consumption.**",
         base_size=9.0,
     )
@@ -1106,26 +1134,24 @@ def build_docx() -> Path:
     add_subsection_heading(doc, "Contributions")
     add_bullet_p(
         doc,
-        "**Leakage-Free Multi-Dataset Protocol (RQ1–RQ4):** A frozen, reproducible experimental protocol enforcing train-only "
-        "`k=5` filtering, full-catalog batched ranking, equal 12-trial validation budgets, multi-seed `test_final` evaluation "
-        "(5 seeds on `LFM-BeyMS`/`Yambda-50M`; 3 seeds on `Music4All-Onion` in v0.3, with `[7, 999]` deferred to `v1.0`), and "
-        "uniform accuracy plus beyond-accuracy metrics.",
+        "**Leakage-Free Multi-Dataset Protocol (RQ1–RQ4):** A frozen protocol enforcing train-only `k=5` filtering, full-catalog "
+        "batched ranking, 12-trial validation budgets, multi-seed `test_final` evaluation (5 seeds LFM-BeyMS/Yambda-50M; 3 seeds "
+        "Music4All-Onion, `[7, 999]` in v1.0), and uniform accuracy plus beyond-accuracy metrics.",
     )
     add_bullet_p(
         doc,
-        "**Artist-Based and Universal Taste Modeling (RQ2):** Systematic evaluation of Kendall-τ_b mainstreaminess and "
-        "Shannon-entropy diversity subgroups, extended with interaction-only universal taste features and an entropy-modulated "
-        "reranking ablation.",
+        "**Taste Modeling (RQ2):** Kendall-τ_b mainstreaminess and Shannon-entropy subgroup evaluation on `LFM-BeyMS`; "
+        "interaction-only universal taste and entropy-modulated reranking (β>0) are implemented with evaluation deferred to v1.0.",
     )
     add_bullet_p(
         doc,
-        "**Content Hybridization and Local Knowledge Base (RQ3):** Block-normalized dense acoustic and sparse TF-IDF hybridization "
-        "paired with a rule- and constraint-based `MusicKnowledgeBase` derived strictly from local CC BY 4.0 metadata.",
+        "**Content Hybridization & KB (RQ3):** Block-normalized dense acoustic and sparse TF-IDF hybridization; a constraint-based "
+        "`MusicKnowledgeBase` is implemented with evaluation deferred to v1.0.",
     )
     add_bullet_p(
         doc,
-        "**Repeat-vs-Discovery Control and Unified Demo Engine (RQ4):** A non-sequential δ-quota mechanism and a single "
-        "`MultiDatasetHybridEngine` combining per-dataset calibration priors without cross-dataset user-ID merging.",
+        "**Repeat-vs-Discovery & Weighted Engine (RQ4):** Non-sequential δ-quota Pareto control across all corpora; a weighted "
+        "hybrid `MultiDatasetHybridEngine` (no user-ID merge) is implemented with evaluation deferred to v1.0.",
     )
     add_body_p(
         doc,
@@ -1183,10 +1209,9 @@ def build_docx() -> Path:
     add_subsection_heading(doc, "E. Comparative Positioning")
     add_body_p(
         doc,
-        "Table I summarizes prior studies against our unified comparative framework. Unlike single-aspect or single-dataset studies, "
-        "we evaluate RQ1–RQ4 under one frozen protocol across two Last.fm sampling periods (`Music4All-Onion`, `LFM-BeyMS`) plus "
-        "`Yambda-50M` (RQ1, RQ4), pairing offline component evaluation with a constraint-aware `MusicKnowledgeBase` and "
-        "`MultiDatasetHybridEngine`.",
+        "Table I positions our study against prior work under one frozen protocol across two Last.fm periods (`Music4All-Onion`, "
+        "`LFM-BeyMS`) plus `Yambda-50M`. Universal taste, entropy modulation (β>0), `MusicKnowledgeBase`, and the weighted hybrid "
+        "`MultiDatasetHybridEngine` are implemented; their evaluation is deferred to v1.0.",
     )
 
     # Full-width TABLE I (Key Metrics removed for compact 8-page budget)
@@ -1199,12 +1224,12 @@ def build_docx() -> Path:
         [
             ["Hu et al. [1]", "TV implicit logs", "✓", "—", "—", "—", "Compares `binary`/`raw`/`log` ALS in music (RQ1)"],
             ["Sánchez-Moreno [2]", "Last.fm", "✓", "—", "—", "—", "Full-catalog Top-K + beyond-accuracy (RQ1)"],
-            ["Schedl & Hauger [4]", "Last.fm (~200M)", "—", "✓", "—", "—", "Fit-only τ_b, H_u mod. & universal taste (RQ2)"],
+            ["Schedl & Hauger [4]", "Last.fm (~200M)", "—", "✓", "—", "—", "Fit-only τ_b, H_u tertiles (univ./β>0 v1.0)"],
             ["Kowald et al. [5]", "LFM-BeyMS", "—", "✓", "Acoustic", "—", "Top-K ranking, fit-only tertiles, RQ2–RQ4"],
-            ["Moscati et al. [8]", "Music4All-Onion", "—", "—", "Multi-layer", "—", "LFM-BeyMS acoustic replication + local KB (RQ3)"],
+            ["Moscati et al. [8]", "Music4All-Onion", "—", "—", "Multi-layer", "—", "LFM-BeyMS acoustic replication (+KB impl., v1.0)"],
             ["Tamm et al. [9]", "Yambda-50M, M4A", "—", "—", "Artist cold", "—", "Warm-item hybrids + repeat/taste (RQ1–RQ4)"],
             ["Tran et al. [10]", "Last.fm, Deezer", "—", "—", "—", "Session", "Non-sequential δ-quota Pareto trade-off (RQ4)"],
-            ["**This Study**", "**M4A, LFM, Yambda**", "**✓**", "**✓**", "**✓ (+KB)**", "**✓**", "**Unified multi-seed protocol (5s LFM/Yambda, 3s M4A), universal taste, local KB & Multi-Engine**"],
+            ["**This Study**", "**M4A, LFM, Yambda**", "**✓**", "**✓**", "**✓ (KB v1.0)**", "**✓**", "**Multi-seed protocol (5s LFM/Yambda, 3s M4A); univ. taste, β>0, KB & weighted engine impl., eval. deferred to v1.0**"],
         ],
         col_widths_in=[1.10, 1.10, 0.40, 0.62, 0.72, 0.50, 2.81],
     )
@@ -1227,25 +1252,24 @@ def build_docx() -> Path:
     add_bullet_p(
         doc,
         "**[`Music4All-Onion`](https://doi.org/10.5281/zenodo.15394646)** [8] (Zenodo v2 DOI "
-        "[`10.5281/zenodo.15394646`](https://doi.org/10.5281/zenodo.15394646), CC BY 4.0): primary dataset for RQ1–RQ4 and demo; "
-        "109,269 catalog tracks (56,512 with interactions), 119,140 users, 252,984,396 events (2005-02-14 to 2020-03-20). Split "
-        "verification (`src/verify_splits.py`) confirms the single `1970-01-01` anomaly (`timestamp=3636`) occurs strictly in "
-        "`train`/`trainval` (0 in `val`/`test`/`test_final`) with 0 cold users/items and 0 chronological inversions.",
+        "[`10.5281/zenodo.15394646`](https://doi.org/10.5281/zenodo.15394646), CC BY 4.0): evaluated on RQ1, RQ3, and RQ4 (3 seeds); "
+        "RQ2 did not run because `id_information.tsv.bz2` was not linked to v0.3 runs, and no demo was built. Contains 109,269 tracks "
+        "(56,512 interacted), 119,140 users, 252,984,396 events (2005–2020); `src/verify_splits.py` confirms the single `1970-01-01` "
+        "record (`timestamp=3636`) lies strictly in `train`/`trainval` (0 cold items/inversions).",
     )
     add_bullet_p(
         doc,
         "**[`LFM-BeyMS`](https://doi.org/10.5281/zenodo.3784764)** [5], [6] (Zenodo concept DOI "
-        "[`10.5281/zenodo.3784764`](https://doi.org/10.5281/zenodo.3784764) / version DOI "
-        "[`10.5281/zenodo.3784765`](https://doi.org/10.5281/zenodo.3784765), CC BY 4.0): primary dataset for RQ1–RQ4 "
-        "(`datasets.lfm_beyms.rqs.rq4: true` per `FROZEN_T006_20261209`); 4,148 users (2,074 mainstream, 2,074 beyond-mainstream), "
-        "1,084,922 tracks, 16,687,363 events (2005-02-14 to 2014-09-01 UTC). Pre-assigned `beyms.csv`/`ms.csv` labels are excluded "
-        "from training/ranking to prevent leakage.",
+        "[`10.5281/zenodo.3784764`](https://doi.org/10.5281/zenodo.3784764) / version "
+        "[`3784765`](https://doi.org/10.5281/zenodo.3784765), CC BY 4.0): evaluated on RQ1–RQ4 (5 seeds, "
+        "`datasets.lfm_beyms.rqs.rq4: true`); 4,148 users (2,074 mainstream, 2,074 beyond-mainstream), 1,084,922 tracks, "
+        "16,687,363 events (2005–2014 UTC). Pre-assigned `beyms.csv`/`ms.csv` labels are excluded from training/ranking.",
     )
     add_bullet_p(
         doc,
         "**[`Yambda-50M`](https://huggingface.co/datasets/yandex/yambda)** [3] (Hugging Face "
-        "[`yandex/yambda`](https://huggingface.co/datasets/yandex/yambda), `flat/50m/listens.parquet`, Apache-2.0): supplementary "
-        "generalization corpus for RQ1 and RQ4; 9,238 users, 877,168 tracks, 46,467,212 rows with relative 5-second timestamps (~1,504.6 days).",
+        "[`yandex/yambda`](https://huggingface.co/datasets/yandex/yambda), `flat/50m/listens.parquet`, Apache-2.0): evaluated on "
+        "RQ1 and RQ4 (5 seeds); 9,238 users, 877,168 tracks, 46,467,212 rows with relative timestamps in seconds (5-s granularity), ~300.9 days.",
     )
     add_body_p(
         doc,
@@ -1295,7 +1319,7 @@ def build_docx() -> Path:
             ["`LFM-BeyMS`", "`events.csv` (`track_id`→`artist_id`)", "`int64`", "100.00%", "0 missing items (393,374/393,374)", "Fit-only τ_u, H_u (RQ2), KB"],
             ["`LFM-BeyMS`", "`acoustic_features_lfm_id.tsv` (11)", "Dense `float` (11d)", "99.995%", "181 partial-NaN, 18 unusable (3,595 full-file)", "Dense content (RQ3), KB mood/tempo"],
             ["`LFM-BeyMS`", "`beyms.csv` / `ms.csv`", "Categorical (user)", "100.00%", "2,074 beyms / 2,074 ms (0 missing users)", "Descriptive only (no train/rank)"],
-            ["`Yambda-50M`", "`listens.parquet` (`uid`, `item_id`, `ts`)", "`int64`, `int64`, 5s ticks", "100.00%", "0 nulls (36.4M rows; 311,822 items)", "RQ1, RQ4, Universal Taste, Multi-Engine"],
+            ["`Yambda-50M`", "`listens.parquet` (`uid`, `item_id`, `ts`)", "`int64`, `int64`, rel. s (5-s gran.)", "100.00%", "0 nulls (36.4M rows; 311,822 items; ~300.9d)", "RQ1, RQ4 (univ. taste/engine impl., eval. v1.0)"],
         ],
         col_widths_in=[0.95, 1.55, 1.10, 0.72, 1.63, 1.30],
         footnote="Verified verbatim from `docs/reports/dataset_feature_inventory.json` and `docs/reports/verify_*.json` (all 3 splits `passed=true`, 0 errors).",
@@ -1362,17 +1386,16 @@ def build_docx() -> Path:
     add_omml_equation(doc, build_eq4(), 4)
     add_body_p(
         doc,
-        "The core RQ2 reranker (β=0, `TasteAwareReranker`) and entropy-modulated ablation (β>0, `EntropyModulatedTasteReranker` "
-        "with Ĥ_u = H_u / max_v H_v) share Eq. (5):",
+        "The core RQ2 reranker (β=0, `TasteAwareReranker`) and entropy-modulated extension (β>0, `EntropyModulatedTasteReranker`, "
+        "Ĥ_u = H_u / max_v H_v) share Eq. (5):",
         indent=False,
     )
     add_omml_equation(doc, build_eq5(), 5)
     add_body_p(
         doc,
-        "In core v0.3 (β=0), H_u stratifies users into fit-only tertiles (`Low`/`Medium`/`High`); setting β>0 tests direct entropy "
-        "modulation. For datasets without artist IDs (e.g., `Yambda-50M`), `compute_universal_taste_profile` (`src/models/taste_extensions.py`) "
-        "computes interaction-only descriptors including item entropy, mean popularity percentile, tail ratio (below quantile q_0.80), "
-        "and repeat intensity as in Eq. (6):",
+        "In v0.3, only β=0 is evaluated (on `LFM-BeyMS`, λ₁*=0.2), with H_u stratifying fit-only tertiles; β>0 and "
+        "interaction-only universal taste (`src/models/taste_extensions.py`, Eq. (6), where n_i^plays is item i's total fit play "
+        "count) are implemented with evaluation deferred to v1.0:",
         indent=False,
     )
     add_omml_equation(doc, build_eq6(), 6)
@@ -1409,12 +1432,12 @@ def build_docx() -> Path:
 
     add_body_p(
         doc,
-        "**(v) Knowledge Base and Unified Multi-Dataset Demo Engine:** `MusicKnowledgeBase` (`src/knowledge_base.py`) indexes local "
-        "CC BY 4.0 metadata (genres, mood/tempo bands, popularity tiers) and applies deterministic `KBConstraints` relaxation "
-        "(artist exclusions are never relaxed). `MultiDatasetHybridEngine` (`src/models/multi_engine.py`) unifies calibrated priors "
-        "(`DatasetCalibrationPrior`) across datasets on a single local catalog without merging user IDs: its score combines the "
-        "taste (Eq. 5) and content (Eq. 7) terms in the same linear form, followed by KB filtering, δ-quota selection, and factual "
-        "explanations (excluded from offline component metrics).",
+        "**(v) Knowledge Base and Weighted Hybrid Engine (v1.0):** `MusicKnowledgeBase` (`src/knowledge_base.py`) accepts item "
+        "metadata as an external parameter (no dataset file loader is implemented yet) and supports deterministic `KBConstraints` "
+        "relaxation (artist exclusions never relaxed). `MultiDatasetHybridEngine` (`src/models/multi_engine.py`) is a weighted "
+        "hybrid (distinct from `mixed_hybrid_round_robin`) whose score combines the taste (Eq. 5) and content (Eq. 7) terms in "
+        "the same linear form using `DatasetCalibrationPrior` records without user-ID merging. Neither module was run on real "
+        "data nor deployed as a demo in v0.3; evaluation is deferred to v1.0.",
         indent=False,
     )
 
@@ -1438,33 +1461,32 @@ def build_docx() -> Path:
         doc,
         "**Equal Tuning Budget (`train` → `val`):** Parametric models (`ALS`: `factors`∈{64,128}, `reg`∈{0.01,0.1}, α∈{1,10,40}, "
         "15 iters; `ItemKNN`: k∈{20,50,100}, `binary`/`log1p`, `cosine`/`bm25`) use an identical 12-trial grid (`seed=42`, "
-        "selecting by `val` `NDCG@10`); rerankers sweep 1D grids (λ₁, γ, δ). The RQ2–RQ4 base model is `base_cf = best_val_rq1_als`, "
-        "selecting `ALS-Binary` on `LFM-BeyMS`/`Yambda-50M` and `ALS-Log` on `Music4All-Onion` (`val_selected_params.json`); "
-        "`forbid_test_tuning: true` prohibits test tuning.",
+        "selecting by `val` `NDCG@10`); rerankers sweep 1D grids (λ₁: 7 values, γ: 8 values, δ: 7 values + unconstrained). The "
+        "RQ2–RQ4 base model is `base_cf = best_val_rq1_als`, selecting `ALS-Binary` on `LFM-BeyMS`/`Yambda-50M` and `ALS-Log` on "
+        "`Music4All-Onion` (`val_selected_params.json`); `forbid_test_tuning: true` prohibits test tuning.",
     )
     add_bullet_p(
         doc,
         "**Multi-Seed Final Evaluation (`trainval` → `test_final`):** `LFM-BeyMS` and `Yambda-50M` run 5 seeds `[42, 123, 2026, 7, 999]`; "
-        "`Music4All-Onion` runs 3 seeds `[42, 123, 2026]` (`NDCG@10`/`Recall@10` std <= 0.0002) due to 202.4M-event CPU/RAM cost, "
-        "with `[7, 999]` and RQ2 deferred to `v1.0`. Batched full-catalog ranking (`eval_batch_size=256`, 512 MiB cap) reports "
-        "`mean ± std` and `N_users`.",
+        "`Music4All-Onion` runs 3 seeds `[42, 123, 2026]` (`NDCG@10`/`Recall@10` std ≤ 0.0002) due to 202.4M-event CPU/RAM cost, "
+        "with `[7, 999]` and RQ2 deferred to `v1.0`. Final runs: Python 3.10.11, `implicit` 0.7.3, NumPy 2.2.6, SciPy 1.15.3, "
+        "pandas 2.3.3, scikit-learn 1.7.2 (from run manifests); CPU-only.",
     )
     add_bullet_p(
         doc,
-        "**Reproducibility:** Each run writes `runs/<run_id>/{config.yaml, manifest.json, metrics.json}` (21 provenance fields; "
-        "summaries in `docs/reports/t011_summaries/`); 76/76 synthetic unit/E2E tests pass.",
+        "**Reproducibility:** Batched full-catalog ranking (`eval_batch_size=256`, 512 MiB cap) writes 21-field `runs/<run_id>/` "
+        "manifests (summaries in `docs/reports/t011_summaries/`); 76/76 unit/E2E tests pass.",
     )
 
     add_subsection_heading(doc, "B. Multi-Seed Results (All 3 Datasets Verified)")
     add_body_p(
         doc,
-        "Tables IV–V and Figs. 2–3 report verified `test_final` results (K=10; full K=20 metrics archived in "
-        "`docs/reports/t011_summaries/`) across all three corpora: 5 seeds on `LFM-BeyMS` (RQ1–RQ4) and `Yambda-50M` (RQ1, RQ4), "
-        "and 3 seeds on `Music4All-Onion` (RQ1, RQ3, RQ4). All figures and LaTeX rows are generated directly from verified JSON via "
-        "`report/generate_ieee_assets.py`.",
+        "Tables IV–V and Figs. 2–3 report verified `test_final` results (K=10; K=20 archived in `docs/reports/t011_summaries/`): "
+        "5 seeds on `LFM-BeyMS` (RQ1–RQ4) and `Yambda-50M` (RQ1, RQ4), and 3 seeds on `Music4All-Onion` (RQ1, RQ3, RQ4). "
+        "RQ2/Taste-Aware results cover `LFM-BeyMS` only.",
     )
 
-    # Full-width TABLE IV + TABLE V (Fig. 2 RQ1 plot removed to avoid duplicating TABLE IV)
+    # Full-width TABLE IV (keep_together=True prevents splitting across pages) + TABLE V
     switch_columns(doc, 1)
 
     add_ieee_table(
@@ -1493,7 +1515,8 @@ def build_docx() -> Path:
             ["`Music4All` (3s)", "`ALS-Log`", "112,354", "0.0313 ± 0.0000", "**0.0932** ± 0.0001", "0.8409 ± 0.0001", "0.2051 ± 0.0005", "4.5216 ± 0.0019"],
         ],
         col_widths_in=[0.98, 0.82, 0.55, 0.98, 0.98, 0.98, 0.98, 0.98],
-        font_size=7.2,
+        font_size=6.8,
+        keep_together=True,
     )
 
     add_ieee_table(
@@ -1612,25 +1635,26 @@ def build_docx() -> Path:
         doc,
         "ChatGPT assisted with project planning, literature organization, and v0.1 drafting. Claude (Claude Code) assisted in v0.2 "
         "with dataset download/EDA, preprocessing/split implementation, and detecting a pre-split `k`-core leakage bug. For v0.3, "
-        "AI coding assistants (Antigravity (Google Gemini models) and Codex/GPT) assisted with frozen protocol formalization, "
-        "sparse CSR model/evaluator/KB/multi-engine implementation, 76 synthetic unit/E2E tests, automated IEEE figure/table "
-        "generation, and LaTeX/Word structuring; no fabricated results were generated. The authors verify and take full "
-        "responsibility for all content, references, code, and claims.",
+        "AI coding assistants—Antigravity (Google Gemini models), Codex/GPT, and Claude Code (experiment-run support, independent "
+        "report/data consistency review, and translation)—assisted with frozen protocol formalization, sparse CSR "
+        "model/evaluator/KB/weighted-engine implementation, 76 synthetic unit/E2E tests, IEEE figure/table generation, and "
+        "LaTeX/Word structuring; no fabricated results were generated. The authors verify and take full responsibility for all "
+        "content, references, code, and claims.",
         indent=False,
     )
 
     add_section_heading(doc, "References")
     refs = [
-        ("[1] Y. Hu, Y. Koren, and C. Volinsky, \"Collaborative filtering for implicit feedback datasets,\" in *Proc. IEEE ICDM*, 2008, pp. 263–272, doi: [10.1109/ICDM.2008.22](https://doi.org/10.1109/ICDM.2008.22)."),
-        ("[2] D. Sánchez-Moreno, A. B. Gil-González, M. D. Muñoz Vicente, V. F. López Batista, and M. N. Moreno García, \"A collaborative filtering method for music recommendation using playing coefficients for artists and users,\" *Expert Systems with Applications*, vol. 66, pp. 234–244, 2016, doi: [10.1016/j.eswa.2016.09.019](https://doi.org/10.1016/j.eswa.2016.09.019)."),
-        ("[3] A. Ploshkin *et al.*, \"Yambda-5B: A large-scale multi-modal dataset for ranking and retrieval,\" arXiv preprint [arXiv:2505.22238](https://arxiv.org/abs/2505.22238), 2025."),
-        ("[4] M. Schedl and D. Hauger, \"Tailoring music recommendations to users by considering diversity, mainstreaminess, and novelty,\" in *Proc. ACM SIGIR*, 2015, pp. 947–950, doi: [10.1145/2766462.2767763](https://doi.org/10.1145/2766462.2767763)."),
-        ("[5] D. Kowald, P. Muellner, E. Zangerle, C. Bauer, M. Schedl, and E. Lex, \"Support the underground: Characteristics of beyond-mainstream music listeners,\" *EPJ Data Science*, vol. 10, art. 14, 2021, doi: [10.1140/epjds/s13688-021-00268-9](https://doi.org/10.1140/epjds/s13688-021-00268-9)."),
-        ("[6] M. Schedl, \"The LFM-1b dataset for music retrieval and recommendation,\" in *Proc. ACM ICMR*, 2016, doi: [10.1145/2911996.2912004](https://doi.org/10.1145/2911996.2912004)."),
-        ("[7] Y. Deldjoo, M. Schedl, and P. Knees, \"Content-driven music recommendation: Evolution, state of the art, and challenges,\" *Computer Science Review*, vol. 51, art. 100618, 2024, doi: [10.1016/j.cosrev.2024.100618](https://doi.org/10.1016/j.cosrev.2024.100618)."),
-        ("[8] M. Moscati *et al.*, \"Music4All-Onion: A large-scale multi-faceted content-centric music recommendation dataset,\" in *Proc. ACM CIKM*, 2022, doi: [10.1145/3511808.3557656](https://doi.org/10.1145/3511808.3557656)."),
-        ("[9] Y.-M. Tamm, G. Meehan, V. Nekl, V. Vančura, R. Alves, J. Pauwels, and A. Aljanaki, \"Leveraging artist catalogs for cold-start music recommendation,\" in *Proc. 34th ACM Conf. User Modeling, Adaptation and Personalization (UMAP '26)*, Gothenburg, Sweden, 2026, doi: [10.1145/3774935.3806178](https://doi.org/10.1145/3774935.3806178)."),
-        ("[10] V.-A. Tran, G. Salha-Galvan, B. Sguerra, and R. Hennequin, \"Transformers meet ACT-R: Repeat-aware and sequential listening session recommendation,\" in *Proc. 18th ACM Conf. Recommender Systems (RecSys '24)*, Bari, Italy, 2024, doi: [10.1145/3640457.3688139](https://doi.org/10.1145/3640457.3688139)."),
+        ("[1] Y. Hu, Y. Koren, and C. Volinsky, \"Collaborative filtering for implicit feedback datasets,\" in <i>Proc. IEEE ICDM</i>, 2008, pp. 263–272, doi: [10.1109/ICDM.2008.22](https://doi.org/10.1109/ICDM.2008.22)."),
+        ("[2] D. Sánchez-Moreno, A. B. Gil-González, M. D. Muñoz Vicente, V. F. López Batista, and M. N. Moreno García, \"A collaborative filtering method for music recommendation using playing coefficients for artists and users,\" <i>Expert Systems with Applications</i>, vol. 66, pp. 234–244, 2016, doi: [10.1016/j.eswa.2016.09.019](https://doi.org/10.1016/j.eswa.2016.09.019)."),
+        ("[3] A. Ploshkin <i>et al.</i>, \"Yambda-5B: A large-scale multi-modal dataset for ranking and retrieval,\" arXiv preprint [arXiv:2505.22238](https://arxiv.org/abs/2505.22238), 2025."),
+        ("[4] M. Schedl and D. Hauger, \"Tailoring music recommendations to users by considering diversity, mainstreaminess, and novelty,\" in <i>Proc. ACM SIGIR</i>, 2015, pp. 947–950, doi: [10.1145/2766462.2767763](https://doi.org/10.1145/2766462.2767763)."),
+        ("[5] D. Kowald, P. Muellner, E. Zangerle, C. Bauer, M. Schedl, and E. Lex, \"Support the underground: Characteristics of beyond-mainstream music listeners,\" <i>EPJ Data Science</i>, vol. 10, art. 14, 2021, doi: [10.1140/epjds/s13688-021-00268-9](https://doi.org/10.1140/epjds/s13688-021-00268-9)."),
+        ("[6] M. Schedl, \"The LFM-1b dataset for music retrieval and recommendation,\" in <i>Proc. ACM ICMR</i>, 2016, doi: [10.1145/2911996.2912004](https://doi.org/10.1145/2911996.2912004)."),
+        ("[7] Y. Deldjoo, M. Schedl, and P. Knees, \"Content-driven music recommendation: Evolution, state of the art, and challenges,\" <i>Computer Science Review</i>, vol. 51, art. 100618, 2024, doi: [10.1016/j.cosrev.2024.100618](https://doi.org/10.1016/j.cosrev.2024.100618)."),
+        ("[8] M. Moscati <i>et al.</i>, \"Music4All-Onion: A large-scale multi-faceted content-centric music recommendation dataset,\" in <i>Proc. ACM CIKM</i>, 2022, doi: [10.1145/3511808.3557656](https://doi.org/10.1145/3511808.3557656)."),
+        ("[9] Y.-M. Tamm, G. Meehan, V. Nekl, V. Vančura, R. Alves, J. Pauwels, and A. Aljanaki, \"Leveraging artist catalogs for cold-start music recommendation,\" in <i>Proc. 34th ACM Conf. User Modeling, Adaptation and Personalization (UMAP '26)</i>, Gothenburg, Sweden, 2026, doi: [10.1145/3774935.3806178](https://doi.org/10.1145/3774935.3806178)."),
+        ("[10] V.-A. Tran, G. Salha-Galvan, B. Sguerra, and R. Hennequin, \"Transformers meet ACT-R: Repeat-aware and sequential listening session recommendation,\" in <i>Proc. 18th ACM Conf. Recommender Systems (RecSys '24)</i>, Bari, Italy, 2024, doi: [10.1145/3640457.3688139](https://doi.org/10.1145/3640457.3688139)."),
     ]
     for ref in refs:
         p = doc.add_paragraph()

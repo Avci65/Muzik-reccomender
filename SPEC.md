@@ -30,7 +30,7 @@
 | :--- | :--- | :--- | :--- |
 | **Music4All-Onion** | Zenodo v2 (`10.5281/zenodo.15394646`), CC BY 4.0 | 2005-02-14 .. 2020-03-20 | 109,269 katalog parçası; 56,512 etkileşim parçası; 1970-01-01 anomalisi durumu `P0`'da doğrulanacak. |
 | **LFM-BeyMS** | Zenodo (`10.5281/zenodo.3784764` PDF / `3784765` sürüm DOI), CC BY 4.0 | 2005-02-14 .. 2014-09-01 UTC | 11 Spotify-benzeri akustik özellik (`acoustic_features`); tür etiketleri %15.43 kapsamda olduğu için içerik deneyleri akustik özelliklere dayanır. |
-| **Yambda-50M** | Hugging Face (`yandex/yambda`, `flat/50m/listens.parquet`), Apache-2.0 | Göreli 5 sn birimleri (0–26M, ~1504.6 gün) | Yalnızca `listens` dosyası; içerik embedding'leri RQ3 kapsamı dışındadır. |
+| **Yambda-50M** | Hugging Face (`yandex/yambda`, `flat/50m/listens.parquet`), Apache-2.0 | Göreli saniye (5-sn çözünürlük, 0–26M sn, ~300.9 gün) | Yalnızca `listens` dosyası; içerik embedding'leri RQ3 kapsamı dışındadır. |
 
 ### Bildirilen v0.2 Final Fit Kataloğu (`I2RS_v0.2.pdf` Table I — `bildirilen`)
 | Dataset | Users | Items | Trainval rows | Test_final rows | Sparsity (trainval, unique-pair) |
