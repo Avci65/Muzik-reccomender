@@ -1080,17 +1080,16 @@ def build_docx() -> Path:
     p_abs.paragraph_format.line_spacing = 1.06
     add_rich_runs(
         p_abs,
-        "<i>**Abstract**</i>—**Implicit music streaming logs consist predominantly of play counts rather than explicit ratings, "
-        "making listening frequency, listener taste, content signals, and deliberate repeat consumption difficult to model "
-        "in one framework. We present a comparative multi-dataset study across Music4All-Onion, LFM-BeyMS, and Yambda-50M "
+        "<i>**Abstract**</i>—**Implicit music logs record play counts rather than explicit ratings, making listening frequency, "
+        "taste, content, and repeat consumption hard to model together. We present a comparative multi-dataset study across Music4All-Onion, LFM-BeyMS, and Yambda-50M "
         "under a leakage-free, train-only 5-core temporal split and a frozen full-catalog protocol. We evaluate (i) implicit "
         "ALS frequency weighting (binary, raw, logarithmic), (ii) taste-aware popularity reranking on LFM-BeyMS, (iii) "
         "block-normalized content-enhanced collaborative filtering, and (iv) non-sequential repeat-versus-discovery quota "
         "control; universal taste features, entropy-modulated reranking (β>0), a metadata knowledge base, and a weighted "
-        "hybrid engine are implemented with evaluation deferred to v1.0. On final test splits (5 seeds on LFM-BeyMS and "
-        "Yambda-50M; 3 seeds on Music4All-Onion, NDCG@10/Recall@10 std ≤ 0.0002), logarithmic ALS outperforms raw ALS on "
-        "NDCG@10 (0.0807 vs. 0.0785; 0.1419 vs. 0.1372; 0.0932 vs. 0.0919) while staying within one std of binary ALS on "
-        "LFM-BeyMS (0.0807 vs. 0.0806) and Yambda-50M (0.1419 vs. 0.1416). On LFM-BeyMS, taste-aware reranking (λ₁*=0.2) "
+        "hybrid engine are implemented with evaluation deferred to v1.0. On final test splits (5 seeds LFM-BeyMS/Yambda-50M; "
+        "3 seeds Music4All-Onion, NDCG@10/Recall@10 std ≤ 0.0002), logarithmic ALS outperforms raw ALS on NDCG@10 (0.0807 vs. "
+        "0.0785; 0.1419 vs. 0.1372; 0.0932 vs. 0.0919), stays within one std of binary ALS on LFM-BeyMS (0.0807 vs. 0.0806), "
+        "and is only marginally above it on Yambda-50M (0.1419 vs. 0.1416). On LFM-BeyMS, taste-aware reranking (λ₁*=0.2) "
         "lowers popularity bias (0.7452 to 0.7273) without loss in NDCG@10 (0.0810 vs. 0.0806, within one std), content "
         "hybridization matches CF (γ*∈{0.1,0.2}), and repeat quotas trace smooth accuracy–novelty Pareto frontiers across all three corpora.**",
         base_size=9.0, mono_size=8.0,
@@ -1566,27 +1565,27 @@ def build_docx() -> Path:
     add_bullet_p(
         doc,
         "**RQ1:** ALS-Log outperforms ALS-Raw on all three datasets (Table IV), suggesting that raw play counts let a few heavily "
-        "repeated tracks dominate the confidence matrix, whereas logarithmic compression preserves the signal of the rest of a "
-        "user's history. Because ALS-Log stays within one std of ALS-Binary on LFM-BeyMS and Yambda-50M, most of the useful "
-        "signal lies in <i>whether</i> a track was played; counts add only a small, dataset-dependent gain, largest on "
-        "Music4All-Onion (0.0932 vs. 0.0926).",
+        "repeated tracks dominate the confidence matrix, whereas logarithmic compression preserves the rest of a user's history. "
+        "Because ALS-Log is within one std of ALS-Binary on LFM-BeyMS and only marginally above it on Yambda-50M, much of the "
+        "useful signal appears to lie in <i>whether</i> a track was played; counts add a small, dataset-dependent gain, largest "
+        "on Music4All-Onion (0.0932 vs. 0.0926).",
     )
     add_bullet_p(
         doc,
         "**RQ2:** On LFM-BeyMS, Taste-Aware reranking lowers AvgNormPop@10 (0.7452 → 0.7273) at no NDCG@10 cost, so part of the "
-        "popularity bias of ALS can be removed by aligning lists with each user's own mainstreamness τ_u. The gap between Low- "
+        "popularity bias of ALS can be removed by aligning lists with each user's mainstreamness τ_u. The gap between Low- "
         "and High-τ_u users (0.0696 vs. 0.0940, Fig. 2) persists, showing that reranking alone does not close the accuracy gap "
         "for niche listeners.",
     )
     add_bullet_p(
         doc,
-        "**RQ3:** Pure content is weak (0.0025 and 0.0148), while the hybrids match base CF. On warm catalogs, content therefore "
-        "acts mainly as a tie-breaker, yielding a small coverage gain on Music4All-Onion (0.2051 → 0.2086) rather than an accuracy gain.",
+        "**RQ3:** Pure content is weak (0.0025 and 0.0148), while hybrids match base CF. On warm catalogs, content appears to "
+        "act mainly as a tie-breaker, yielding a small coverage gain on Music4All-Onion (0.2051 → 0.2086) rather than an accuracy gain.",
     )
     add_bullet_p(
         doc,
-        "**RQ4:** The high PersonalFreq accuracy (0.4723–0.6267) confirms that repeat listening dominates next-track behavior; "
-        "the δ quota turns this into an explicit, tunable accuracy–discovery trade-off (Fig. 3), with Yambda-50M being the most "
+        "**RQ4:** High PersonalFreq accuracy (0.4723–0.6267) is consistent with repeat listening dominating next-track behavior; "
+        "the δ quota turns this into a tunable accuracy–discovery trade-off (Fig. 3), with Yambda-50M being the most "
         "repeat-driven dataset.",
     )
 
@@ -1616,8 +1615,8 @@ def build_docx() -> Path:
         "This study evaluated frequency weighting, taste-aware ranking, content-enhanced collaborative filtering, and "
         "repeat-versus-discovery control across `LFM-BeyMS` (5 seeds), `Yambda-50M` (5 seeds), and `Music4All-Onion` (3 seeds in "
         "v0.3) under a shared, leakage-free full-catalog protocol. In RQ1, `ALS-Log` outperformed `ALS-Raw` on `NDCG@10` across "
-        "all three datasets (0.0807, 0.1419, and 0.0932) while remaining within one standard deviation of `ALS-Binary` on "
-        "`LFM-BeyMS` and `Yambda-50M`, whereas `ItemKNN` achieved the highest `Recall@10` on all three datasets and the highest "
+        "all three datasets (0.0807, 0.1419, and 0.0932), staying within one std of `ALS-Binary` on `LFM-BeyMS` and only "
+        "marginally above it on `Yambda-50M` (0.1419 vs. 0.1416), whereas `ItemKNN` led `Recall@10` across all datasets and "
         "`NDCG@10` on `LFM-BeyMS` (0.0880). In RQ2 on `LFM-BeyMS`, `Taste-Aware` reranking (λ₁*=0.2) lowered `AvgNormPop@10` from "
         "0.7452 to 0.7273 without loss in `NDCG@10` (0.0810 vs. 0.0806 for `ALS-Binary`). In RQ3, content hybridization (γ*=0.2 on "
         "`LFM-BeyMS`, γ*=0.1 on `Music4All-Onion`) matched base CF accuracy while pure content (γ=1.0) scored 0.0025 and 0.0148 "
