@@ -1472,7 +1472,7 @@ def build_docx() -> Path:
         "**Multi-Seed Final Evaluation (`trainval` → `test_final`):** `LFM-BeyMS` and `Yambda-50M` run 5 seeds `[42, 123, 2026, 7, 999]`; "
         "`Music4All-Onion` runs 3 seeds `[42, 123, 2026]` (`NDCG@10`/`Recall@10` std ≤ 0.0002) due to 202.4M-event CPU/RAM cost, "
         "with `[7, 999]` and RQ2 deferred to `v1.0`. Final runs: Python 3.10.11, `implicit` 0.7.3, NumPy 2.2.6, SciPy 1.15.3, "
-        "pandas 2.3.3, scikit-learn 1.7.2; CPU-only (16 logical cores, AMD64, Windows; from run manifests).",
+        "pandas 2.3.3, scikit-learn 1.7.2. All runs used an AMD Ryzen 7 5800H CPU with 16 GB RAM under Windows 11 (no GPU).",
     )
     add_bullet_p(
         doc,
@@ -1485,7 +1485,7 @@ def build_docx() -> Path:
         doc,
         "Tables IV–V and Figs. 2–3 report verified `test_final` results (K=10; K=20 archived in `docs/reports/t011_summaries/`): "
         "5 seeds on `LFM-BeyMS` (RQ1–RQ4) and `Yambda-50M` (RQ1, RQ4), and 3 seeds on `Music4All-Onion` (RQ1, RQ3, RQ4). "
-        "RQ2/Taste-Aware results cover `LFM-BeyMS` only.",
+        "RQ2/Taste-Aware results cover `LFM-BeyMS` only. At K=20, ALS-Log remains above ALS-Raw in NDCG@20 on LFM-BeyMS, Yambda-50M and Music4All-Onion (0.0749/0.0732, 0.1323/0.1280, 0.0908/0.0905), while ItemKNN ranks highest on LFM-BeyMS (0.0832) and Music4All-Onion (0.0925).",
     )
 
     # Full-width TABLE IV (keep_together=True prevents splitting across pages) + TABLE V
@@ -1607,9 +1607,9 @@ def build_docx() -> Path:
         doc,
         "On LFM-BeyMS, ItemKNN recommends far less popular tracks than ALS-Binary (AvgNormPop@10 0.4446 vs. 0.7452) and covers "
         "about four times more of the catalog (Cov@10 0.0677 vs. 0.0170) while also reaching higher NDCG@10. Taste-Aware reranking "
-        "moves ALS in the same direction (0.7273 popularity, 0.0193 coverage). In RQ4, raising δ from 0.5 to 1.0 raises NDCG@10 "
-        "(0.2308 → 0.3170) but drops DiscProp@10 from 0.5002 to 0.0008. For listeners, optimizing accuracy alone therefore favors "
-        "familiar and popular tracks; the beyond-accuracy metrics make this trade-off visible.",
+        "moves ALS in the same direction (0.7273 popularity, 0.0193 coverage). In RQ4 on LFM-BeyMS, raising δ from 0.5 to 1.0 raises NDCG@10 "
+        "(0.2308 → 0.3170) but drops DiscProp@10 from 0.5002 to 0.0008. For listeners, optimizing accuracy alone in RQ4 therefore favors "
+        "familiar tracks; the beyond-accuracy metrics make this trade-off visible.",
     )
 
     add_subsection_heading(doc, "D. Threats to Validity and v1.0 Roadmap")
@@ -1623,7 +1623,7 @@ def build_docx() -> Path:
     add_bullet_p(doc, "**1) Full `Music4All-Onion` Completion:** Adding seeds `[7, 999]` and running RQ2 once `id_information.tsv.bz2` artist metadata is linked.")
     add_bullet_p(doc, "**2) Component Ablations:** Adding `id_essentia`/`id_lyrics` on `Music4All-Onion`, `EntropyModulatedTasteReranker` (β>0), and RQ4 `repeat_first` merge order.")
     add_bullet_p(doc, "**3) Real-Data Evaluation of Implemented Components:** Universal taste profiles, `MusicKnowledgeBase` (with a dataset loader), the weighted `MultiDatasetHybridEngine`, and the mixed-hybrid demo.")
-    add_bullet_p(doc, "**4) Paired Statistical Significance:** User-level paired bootstrap resampling and Wilcoxon signed-rank tests with Holm–Bonferroni correction across all seeds.")
+    add_bullet_p(doc, "**4) Paired Statistical Significance:** User-level paired bootstrap resampling and Wilcoxon signed-rank tests with Holm–Bonferroni correction and effect sizes across all seeds.")
 
     # ==================== SECTION VI ====================
     add_section_heading(doc, "VI. Conclusion")
