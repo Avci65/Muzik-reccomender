@@ -405,22 +405,23 @@ RQ4 & \texttt{Music4All} (3s) & \texttt{PersonalFreq} baseline & 116,322 & \text
 \section{Discussion and v1.0 Roadmap}
 % ============================================================================
 
-\textit{[STUDENT\_INTERPRETATION\_PENDING: All three dataset summaries are now verified in \texttt{docs/reports/t011\_summaries/}; the authors will finalize their scientific interpretation below using the exact verified metrics.]}
-
-\subsection{Structured Interpretation Scaffold (RQ1--RQ4)}
+\subsection{Interpretation of Findings (RQ1--RQ4)}
 \begin{itemize}
-    \item \textbf{RQ1 (Frequency Compression):} Discuss why \texttt{ALS-Log} consistently outperforms \texttt{ALS-Raw} on \texttt{NDCG@10} across all 3 corpora (0.0807 vs.\ 0.0785 on \texttt{LFM-BeyMS}; 0.1419 vs.\ 0.1372 on \texttt{Yambda-50M}; 0.0932 vs.\ 0.0919 on \texttt{Music4All-Onion}), while its difference vs.\ \texttt{ALS-Binary} stays within one std on \texttt{LFM-BeyMS} (0.0807 vs.\ 0.0806) and \texttt{Yambda-50M} (0.1419 vs.\ 0.1416), and why \texttt{ItemKNN} achieves the highest \texttt{NDCG@10} on \texttt{LFM-BeyMS} (0.0880) as well as leading \texttt{Recall@10} and \texttt{CatalogCoverage@10} with lower \texttt{AvgNormPop@10}.
-    \item \textbf{RQ2 (Popularity Alignment vs.\ Accuracy):} Interpret why \texttt{Taste-Aware} ($\lambda_1^*=0.2$) lowers \texttt{AvgNormPop@10} on \texttt{LFM-BeyMS} (0.7452 $\to$ 0.7273) without loss in \texttt{NDCG@10} (0.0810 vs.\ 0.0806 for \texttt{ALS-Binary}, within one std), and why \texttt{Low}-$\tau_u$ users still trail \texttt{High}-$\tau_u$ users (0.0696 vs.\ 0.0940).
-    \item \textbf{RQ3 (Cross-Dataset Content Gain):} Contrast \texttt{Music4All-Onion} multi-layer content ($\gamma^*=0.1$, \texttt{NDCG@10}=0.0932, \texttt{Cov@10} 0.2051 $\to$ 0.2086) with \texttt{LFM-BeyMS} 11-feature acoustic content ($\gamma^*=0.2$, \texttt{NDCG@10}=0.0803) and the low pure-content ($\gamma=1.0$) accuracy on warm catalogs.
-    \item \textbf{RQ4 (Repeat--Discovery Pareto Frontier):} Analyze why \texttt{LFM-BeyMS} and \texttt{Music4All-Onion} trace nearly overlapping Pareto frontiers in Fig.~\ref{fig:rq4_plot} ($\delta^*=1.0$: 0.3170 vs.\ 0.3133) below \texttt{Yambda-50M} (0.4128), and why \texttt{PersonalFreq} dominates pure repeat accuracy (0.4723--0.6267) at near-zero novelty.
+    \item \textbf{RQ1:} ALS-Log outperforms ALS-Raw on all three datasets (Table~\ref{tab:rq1_results}), suggesting that raw play counts let a few heavily repeated tracks dominate the confidence matrix, whereas logarithmic compression preserves the signal of the rest of a user's history. Because ALS-Log stays within one std of ALS-Binary on LFM-BeyMS and Yambda-50M, most of the useful signal lies in \emph{whether} a track was played; counts add only a small, dataset-dependent gain, largest on Music4All-Onion (0.0932 vs.\ 0.0926).
+    \item \textbf{RQ2:} On LFM-BeyMS, Taste-Aware reranking lowers AvgNormPop@10 (0.7452 $\to$ 0.7273) at no NDCG@10 cost, so part of the popularity bias of ALS can be removed by aligning lists with each user's own mainstreamness $\tau_u$. The gap between Low- and High-$\tau_u$ users (0.0696 vs.\ 0.0940, Fig.~\ref{fig:rq2_plot}) persists, showing that reranking alone does not close the accuracy gap for niche listeners.
+    \item \textbf{RQ3:} Pure content is weak (0.0025 and 0.0148), while the hybrids match base CF. On warm catalogs, content therefore acts mainly as a tie-breaker, yielding a small coverage gain on Music4All-Onion (0.2051 $\to$ 0.2086) rather than an accuracy gain.
+    \item \textbf{RQ4:} The high PersonalFreq accuracy (0.4723--0.6267) confirms that repeat listening dominates next-track behavior; the $\delta$ quota turns this into an explicit, tunable accuracy--discovery trade-off (Fig.~\ref{fig:rq4_plot}), with Yambda-50M being the most repeat-driven dataset.
 \end{itemize}
+
+\subsection{Unexpected Results}
+The simple ItemKNN baseline achieved the best NDCG@10 on LFM-BeyMS (0.0880) and the best Recall@10 on all three datasets, while ALS led on Yambda-50M. This suggests that item co-occurrence suits catalogs where users return to closely related tracks, and that model rankings are dataset-dependent---the main justification for our multi-dataset design.
 
 \subsection{Threats to Validity and v1.0 Roadmap}
 Key methodological threats include per-user (non-global) temporal cutoffs, \texttt{LFM-BeyMS} warm-start pruning (16.5\% of \texttt{test\_final} rows), shared Last.fm lineage between \texttt{Music4All-Onion} and \texttt{LFM-BeyMS}, and the 3-seed (\texttt{[42, 123, 2026]}) budget on \texttt{Music4All-Onion} in v0.3. For the final \texttt{v1.0} milestone, we plan:
 \begin{enumerate}
     \item \textbf{Full \texttt{Music4All-Onion} Completion:} Adding seeds \texttt{[7, 999]} and running RQ2 once \texttt{id\_information.tsv.bz2} artist metadata is linked.
     \item \textbf{Component Ablations:} Adding \texttt{id\_essentia}/\texttt{id\_lyrics} on \texttt{Music4All-Onion}, \texttt{EntropyModulatedTasteReranker} ($\beta>0$), RQ4 \texttt{repeat\_first} merge order, and \texttt{MusicKnowledgeBase} relaxation audits.
-    \item \textbf{Paired Statistical Significance:} User-level paired bootstrap resampling and Wilcoxon signed-rank tests with Holm--Bonferroni correction across all 5 seeds.
+    \item \textbf{Paired Statistical Significance:} User-level paired bootstrap resampling and Wilcoxon signed-rank tests with Holm--Bonferroni correction across all seeds.
 \end{enumerate}
 
 % ============================================================================
@@ -436,7 +437,7 @@ M.~Sel\c{c}uk: Conceptualization, Writing -- original draft, Visualization. A.~A
 % ============================================================================
 \section*{AI Usage Statement}
 % ============================================================================
-ChatGPT assisted with project planning, literature organization, and v0.1 drafting. Claude (Claude Code) assisted in v0.2 with dataset download/EDA, preprocessing/split implementation, and detecting a pre-split \texttt{k}-core leakage bug. For v0.3, AI coding assistants---Antigravity (Google Gemini models), Codex/GPT, and Claude Code (experiment-run support, independent report/data consistency review, and translation)---assisted with frozen protocol formalization, sparse CSR model/evaluator/KB/weighted-engine implementation, 76 synthetic unit/E2E tests, IEEE figure/table generation, and LaTeX/Word structuring; no fabricated results were generated. The authors verify and take full responsibility for all content, references, code, and claims.
+ChatGPT assisted with project planning, literature organization, and v0.1 drafting. Claude (Claude Code) assisted in v0.2 with dataset download/EDA, preprocessing/split implementation, and detecting a pre-split \texttt{k}-core leakage bug. For v0.3, AI coding assistants---Antigravity (Google Gemini models), Codex/GPT, and Claude Code (experiment-run support, independent report/data consistency review, and translation)---assisted with frozen protocol formalization, sparse CSR model/evaluator/KB/weighted-engine implementation, 76 synthetic unit/E2E tests, IEEE figure/table generation, LaTeX/Word structuring, and drafting the Section V discussion (reviewed and revised by the authors); no fabricated results were generated. The authors verify and take full responsibility for all content, references, code, and claims.
 
 % ============================================================================
 \begin{thebibliography}{10}

@@ -1561,40 +1561,44 @@ def build_docx() -> Path:
 
     # ==================== SECTION V ====================
     add_section_heading(doc, "V. Discussion and v1.0 Roadmap")
-    add_callout_box(
+
+    add_subsection_heading(doc, "A. Interpretation of Findings (RQ1–RQ4)")
+    add_bullet_p(
         doc,
-        "[STUDENT_INTERPRETATION_PENDING] All three dataset summaries are now verified in `docs/reports/t011_summaries/`. "
-        "Please replace the scaffold bullets below with the team's own scientific interpretation referencing the exact verified metrics.",
+        "**RQ1:** ALS-Log outperforms ALS-Raw on all three datasets (Table IV), suggesting that raw play counts let a few heavily "
+        "repeated tracks dominate the confidence matrix, whereas logarithmic compression preserves the signal of the rest of a "
+        "user's history. Because ALS-Log stays within one std of ALS-Binary on LFM-BeyMS and Yambda-50M, most of the useful "
+        "signal lies in <i>whether</i> a track was played; counts add only a small, dataset-dependent gain, largest on "
+        "Music4All-Onion (0.0932 vs. 0.0926).",
+    )
+    add_bullet_p(
+        doc,
+        "**RQ2:** On LFM-BeyMS, Taste-Aware reranking lowers AvgNormPop@10 (0.7452 → 0.7273) at no NDCG@10 cost, so part of the "
+        "popularity bias of ALS can be removed by aligning lists with each user's own mainstreamness τ_u. The gap between Low- "
+        "and High-τ_u users (0.0696 vs. 0.0940, Fig. 2) persists, showing that reranking alone does not close the accuracy gap "
+        "for niche listeners.",
+    )
+    add_bullet_p(
+        doc,
+        "**RQ3:** Pure content is weak (0.0025 and 0.0148), while the hybrids match base CF. On warm catalogs, content therefore "
+        "acts mainly as a tie-breaker, yielding a small coverage gain on Music4All-Onion (0.2051 → 0.2086) rather than an accuracy gain.",
+    )
+    add_bullet_p(
+        doc,
+        "**RQ4:** The high PersonalFreq accuracy (0.4723–0.6267) confirms that repeat listening dominates next-track behavior; "
+        "the δ quota turns this into an explicit, tunable accuracy–discovery trade-off (Fig. 3), with Yambda-50M being the most "
+        "repeat-driven dataset.",
     )
 
-    add_subsection_heading(doc, "A. Structured Interpretation Scaffold (RQ1–RQ4)")
-    add_bullet_p(
+    add_subsection_heading(doc, "B. Unexpected Results")
+    add_body_p(
         doc,
-        "**RQ1 (Frequency Compression):** Discuss why `ALS-Log` consistently outperforms `ALS-Raw` on `NDCG@10` across all 3 "
-        "corpora (0.0807 vs. 0.0785 on `LFM-BeyMS`; 0.1419 vs. 0.1372 on `Yambda-50M`; 0.0932 vs. 0.0919 on `Music4All-Onion`), "
-        "while its difference vs. `ALS-Binary` stays within one std on `LFM-BeyMS` (0.0807 vs. 0.0806) and `Yambda-50M` "
-        "(0.1419 vs. 0.1416), and why `ItemKNN` achieves the highest `NDCG@10` on `LFM-BeyMS` (0.0880) as well as leading "
-        "`Recall@10` and `CatalogCoverage@10` with lower `AvgNormPop@10`.",
-    )
-    add_bullet_p(
-        doc,
-        "**RQ2 (Popularity Alignment vs. Accuracy):** Interpret why `Taste-Aware` (λ₁*=0.2) lowers `AvgNormPop@10` on `LFM-BeyMS` "
-        "(0.7452 → 0.7273) without loss in `NDCG@10` (0.0810 vs. 0.0806 for `ALS-Binary`, within one std), and why `Low`-τ_u users "
-        "still trail `High`-τ_u users (0.0696 vs. 0.0940).",
-    )
-    add_bullet_p(
-        doc,
-        "**RQ3 (Cross-Dataset Content Gain):** Contrast `Music4All-Onion` multi-layer content (γ*=0.1, `NDCG@10`=0.0932, `Cov@10` "
-        "0.2051 → 0.2086) with `LFM-BeyMS` 11-feature acoustic content (γ*=0.2, `NDCG@10`=0.0803) and the low pure-content (γ=1.0) accuracy on warm catalogs.",
-    )
-    add_bullet_p(
-        doc,
-        "**RQ4 (Repeat–Discovery Pareto Frontier):** Analyze why `LFM-BeyMS` and `Music4All-Onion` trace nearly overlapping Pareto "
-        "frontiers in Fig. 3 (δ*=1.0: 0.3170 vs. 0.3133) below `Yambda-50M` (0.4128), and why `PersonalFreq` dominates pure repeat "
-        "accuracy (0.4723–0.6267) at near-zero novelty.",
+        "The simple ItemKNN baseline achieved the best NDCG@10 on LFM-BeyMS (0.0880) and the best Recall@10 on all three datasets, "
+        "while ALS led on Yambda-50M. This suggests that item co-occurrence suits catalogs where users return to closely related "
+        "tracks, and that model rankings are dataset-dependent—the main justification for our multi-dataset design.",
     )
 
-    add_subsection_heading(doc, "B. Threats to Validity and v1.0 Roadmap")
+    add_subsection_heading(doc, "C. Threats to Validity and v1.0 Roadmap")
     add_body_p(
         doc,
         "Key methodological threats include per-user (non-global) temporal cutoffs, `LFM-BeyMS` warm-start pruning (16.5% of "
@@ -1603,7 +1607,7 @@ def build_docx() -> Path:
     )
     add_bullet_p(doc, "**1) Full `Music4All-Onion` Completion:** Adding seeds `[7, 999]` and running RQ2 once `id_information.tsv.bz2` artist metadata is linked.")
     add_bullet_p(doc, "**2) Component Ablations:** Adding `id_essentia`/`id_lyrics` on `Music4All-Onion`, `EntropyModulatedTasteReranker` (β>0), RQ4 `repeat_first` merge order, and `MusicKnowledgeBase` relaxation audits.")
-    add_bullet_p(doc, "**3) Paired Statistical Significance:** User-level paired bootstrap resampling and Wilcoxon signed-rank tests with Holm–Bonferroni correction across all 5 seeds.")
+    add_bullet_p(doc, "**3) Paired Statistical Significance:** User-level paired bootstrap resampling and Wilcoxon signed-rank tests with Holm–Bonferroni correction across all seeds.")
 
     # ==================== SECTION VI ====================
     add_section_heading(doc, "VI. Conclusion")
@@ -1637,8 +1641,9 @@ def build_docx() -> Path:
         "with dataset download/EDA, preprocessing/split implementation, and detecting a pre-split `k`-core leakage bug. For v0.3, "
         "AI coding assistants—Antigravity (Google Gemini models), Codex/GPT, and Claude Code (experiment-run support, independent "
         "report/data consistency review, and translation)—assisted with frozen protocol formalization, sparse CSR "
-        "model/evaluator/KB/weighted-engine implementation, 76 synthetic unit/E2E tests, IEEE figure/table generation, and "
-        "LaTeX/Word structuring; no fabricated results were generated. The authors verify and take full responsibility for all "
+        "model/evaluator/KB/weighted-engine implementation, 76 synthetic unit/E2E tests, IEEE figure/table generation, "
+        "LaTeX/Word structuring, and drafting the Section V discussion (reviewed and revised by the authors); no fabricated "
+        "results were generated. The authors verify and take full responsibility for all "
         "content, references, code, and claims.",
         indent=False,
     )
