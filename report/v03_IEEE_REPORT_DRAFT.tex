@@ -34,7 +34,7 @@ asligultercumann@gmail.com}
 \maketitle
 
 \begin{abstract}
-Implicit music streaming logs consist predominantly of play counts rather than explicit ratings, making listening frequency, listener taste, content signals, and deliberate repeat consumption difficult to model within a single framework. We present a comparative multi-dataset study across Music4All-Onion, LFM-BeyMS, and Yambda-50M under a leakage-free, train-only 5-core per-user temporal split and a frozen full-catalog evaluation protocol. Our framework systematically evaluates (i) implicit ALS frequency weighting (binary, raw, logarithmic), (ii) artist-based and universal taste-aware popularity reranking with an entropy-modulated ablation, (iii) block-normalized content-enhanced collaborative filtering, and (iv) non-sequential repeat-versus-discovery quota control, unified for demonstration via a metadata-driven knowledge base and multi-dataset hybrid engine without cross-dataset user-ID merging. Across final test evaluation (5 seeds on LFM-BeyMS and Yambda-50M; 3 seeds on Music4All-Onion with NDCG@10 and Recall@10 $\text{std}\le 0.0002$), logarithmic ALS consistently outperforms raw ALS on NDCG@10 (0.0807 vs.\ 0.0785 on LFM-BeyMS; 0.1419 vs.\ 0.1372 on Yambda-50M; 0.0932 vs.\ 0.0919 on Music4All-Onion), while its difference versus binary ALS stays within one standard deviation on LFM-BeyMS (0.0807 vs.\ 0.0806) and Yambda-50M (0.1419 vs.\ 0.1416). On LFM-BeyMS, taste-aware reranking ($\lambda_1^*=0.2$) reduces popularity bias (0.7452 to 0.7273) without loss in NDCG@10 (0.0810 vs.\ 0.0806 for binary ALS, within one std), content hybridization yields near-parity with collaborative filtering ($\gamma^*\in\{0.1,0.2\}$), and repeat quotas trace smooth accuracy--novelty Pareto frontiers across all three corpora.
+Implicit music streaming logs consist predominantly of play counts rather than explicit ratings, making listening frequency, listener taste, content signals, and deliberate repeat consumption difficult to model in one framework. We present a comparative multi-dataset study across Music4All-Onion, LFM-BeyMS, and Yambda-50M under a leakage-free, train-only 5-core temporal split and a frozen full-catalog protocol. We evaluate (i) implicit ALS frequency weighting (binary, raw, logarithmic), (ii) taste-aware popularity reranking on LFM-BeyMS, (iii) block-normalized content-enhanced collaborative filtering, and (iv) non-sequential repeat-versus-discovery quota control; universal taste features, entropy-modulated reranking ($\beta>0$), a metadata knowledge base, and a weighted hybrid engine are implemented with evaluation deferred to v1.0. On final test splits (5 seeds on LFM-BeyMS and Yambda-50M; 3 seeds on Music4All-Onion, NDCG@10/Recall@10 $\text{std}\le 0.0002$), logarithmic ALS outperforms raw ALS on NDCG@10 (0.0807 vs.\ 0.0785; 0.1419 vs.\ 0.1372; 0.0932 vs.\ 0.0919) while staying within one std of binary ALS on LFM-BeyMS (0.0807 vs.\ 0.0806) and Yambda-50M (0.1419 vs.\ 0.1416). On LFM-BeyMS, taste-aware reranking ($\lambda_1^*=0.2$) lowers popularity bias (0.7452 to 0.7273) without loss in NDCG@10 (0.0810 vs.\ 0.0806, within one std), content hybridization matches CF ($\gamma^*\in\{0.1,0.2\}$), and repeat quotas trace smooth accuracy--novelty Pareto frontiers across all three corpora.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -59,10 +59,10 @@ Prior work typically examines these factors in isolation on a single corpus (Sec
 
 \subsection*{Contributions}
 \begin{itemize}
-    \item \textbf{Leakage-Free Multi-Dataset Protocol (RQ1--RQ4):} A frozen, reproducible experimental protocol enforcing train-only \texttt{k=5} filtering, full-catalog batched ranking, equal 12-trial validation budgets, multi-seed \texttt{test\_final} evaluation (5 seeds on \texttt{LFM-BeyMS}/\texttt{Yambda-50M}; 3 seeds on \texttt{Music4All-Onion} in v0.3, with \texttt{[7, 999]} deferred to \texttt{v1.0}), and uniform accuracy plus beyond-accuracy metrics.
-    \item \textbf{Artist-Based and Universal Taste Modeling (RQ2):} Systematic evaluation of Kendall-$\tau_b$ mainstreaminess and Shannon-entropy diversity subgroups, extended with interaction-only universal taste features and an entropy-modulated reranking ablation.
-    \item \textbf{Content Hybridization and Local Knowledge Base (RQ3):} Block-normalized dense acoustic and sparse TF-IDF hybridization paired with a rule- and constraint-based \texttt{MusicKnowledgeBase} derived strictly from local CC~BY~4.0 metadata.
-    \item \textbf{Repeat-vs-Discovery Control and Unified Demo Engine (RQ4):} A non-sequential $\delta$-quota mechanism and a single \texttt{MultiDatasetHybridEngine} combining per-dataset calibration priors without cross-dataset user-ID merging.
+    \item \textbf{Leakage-Free Multi-Dataset Protocol (RQ1--RQ4):} A frozen protocol enforcing train-only \texttt{k=5} filtering, full-catalog batched ranking, 12-trial validation budgets, multi-seed \texttt{test\_final} evaluation (5 seeds LFM-BeyMS/Yambda-50M; 3 seeds Music4All-Onion, \texttt{[7, 999]} in v1.0), and uniform accuracy plus beyond-accuracy metrics.
+    \item \textbf{Taste Modeling (RQ2):} Kendall-$\tau_b$ mainstreaminess and Shannon-entropy subgroup evaluation on \texttt{LFM-BeyMS}; interaction-only universal taste and entropy-modulated reranking ($\beta>0$) are implemented with evaluation deferred to v1.0.
+    \item \textbf{Content Hybridization \& KB (RQ3):} Block-normalized dense acoustic and sparse TF-IDF hybridization; a constraint-based \texttt{MusicKnowledgeBase} is implemented with evaluation deferred to v1.0.
+    \item \textbf{Repeat-vs-Discovery \& Weighted Engine (RQ4):} Non-sequential $\delta$-quota Pareto control across all corpora; a weighted hybrid \texttt{MultiDatasetHybridEngine} (no user-ID merge) is implemented with evaluation deferred to v1.0.
 \end{itemize}
 
 The remainder of this paper is organized as follows: Section~II reviews related work; Section~III details the datasets, verified feature inventory, and system methodology; Section~IV presents the frozen experimental setup and multi-seed results across all three corpora; Section~V discusses findings, threats to validity, and the v1.0 roadmap; and Section~VI concludes the paper.
@@ -84,7 +84,7 @@ Deldjoo, Schedl, and Knees~\cite{deldjoo2024} survey 55 content-driven music rec
 Tran et al.~\cite{tran2024} show that standard sequential recommenders under-model repetitive listening and propose PISA, a Transformer model grounded in ACT-R cognitive memory evaluated on Last.fm and Deezer sessions. Our RQ4 adopts a simplified, non-sequential alternative using aggregated training play counts and an explicit repeat-quota parameter $\delta$, while preserving chronological train/test separation.
 
 \subsection{Comparative Positioning}
-Table~\ref{tab:related_work} summarizes prior studies against our unified comparative framework. Unlike single-aspect or single-dataset studies, we evaluate RQ1--RQ4 under one frozen protocol across two Last.fm sampling periods (\texttt{Music4All-Onion}, \texttt{LFM-BeyMS}) plus \texttt{Yambda-50M} (RQ1, RQ4), pairing offline component evaluation with a constraint-aware \texttt{MusicKnowledgeBase} and \texttt{MultiDatasetHybridEngine}.
+Table~\ref{tab:related_work} positions our study against prior work under one frozen protocol across two Last.fm periods (\texttt{Music4All-Onion}, \texttt{LFM-BeyMS}) plus \texttt{Yambda-50M}. Universal taste, entropy modulation ($\beta>0$), \texttt{MusicKnowledgeBase}, and the weighted hybrid \texttt{MultiDatasetHybridEngine} are implemented; their evaluation is deferred to v1.0.
 
 \begin{table*}[t]
 \centering
@@ -98,13 +98,13 @@ Table~\ref{tab:related_work} summarizes prior studies against our unified compar
 \midrule
 Hu et al.~\cite{hu2008} & TV implicit logs & $\checkmark$ & -- & -- & -- & Compares \texttt{binary}/\texttt{raw}/\texttt{log} ALS in music (RQ1) \\
 S\'{a}nchez-Moreno~\cite{sanchez2016} & Last.fm & $\checkmark$ & -- & -- & -- & Full-catalog Top-$K$ + beyond-accuracy (RQ1) \\
-Schedl \& Hauger~\cite{schedl2015} & Last.fm ($\approx$200M) & -- & $\checkmark$ & -- & -- & Fit-only $\tau_b$, $H_u$ mod.\ \& universal taste (RQ2) \\
+Schedl \& Hauger~\cite{schedl2015} & Last.fm ($\approx$200M) & -- & $\checkmark$ & -- & -- & Fit-only $\tau_b$, $H_u$ tertiles (univ./$\beta>0$ v1.0) \\
 Kowald et al.~\cite{kowald2021} & LFM-BeyMS & -- & $\checkmark$ & Acoustic & -- & Top-$K$ ranking, fit-only tertiles, RQ2--RQ4 \\
-Moscati et al.~\cite{moscati2022} & Music4All-Onion & -- & -- & Multi-layer & -- & LFM-BeyMS acoustic replication + local KB (RQ3) \\
+Moscati et al.~\cite{moscati2022} & Music4All-Onion & -- & -- & Multi-layer & -- & LFM-BeyMS acoustic replication (+KB impl., v1.0) \\
 Tamm et al.~\cite{tamm2026} & Yambda-50M, M4A & -- & -- & Artist cold & -- & Warm-item hybrids + repeat/taste (RQ1--RQ4) \\
 Tran et al.~\cite{tran2024} & Last.fm, Deezer & -- & -- & -- & Session & Non-sequential $\delta$-quota Pareto trade-off (RQ4) \\
 \midrule
-\textbf{This Study} & \textbf{M4A, LFM, Yambda} & $\checkmark$ & $\checkmark$ & $\checkmark$ \textbf{(+KB)} & $\checkmark$ & \textbf{Unified multi-seed protocol (5s LFM/Yambda, 3s M4A), universal taste, local KB \& Multi-Engine} \\
+\textbf{This Study} & \textbf{M4A, LFM, Yambda} & $\checkmark$ & $\checkmark$ & $\checkmark$ \textbf{(KB v1.0)} & $\checkmark$ & \textbf{Multi-seed protocol (5s LFM/Yambda, 3s M4A); univ.\ taste, $\beta>0$, KB \& weighted engine impl., eval.\ deferred to v1.0} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -123,9 +123,9 @@ Let $\mathcal{U}$ denote users and $\mathcal{I}$ denote tracks. For each pair $(
 \subsection{Datasets, Split Protocol, and Unified Feature Inventory}
 We evaluate three public datasets with pseudonymous IDs:
 \begin{itemize}
-    \item \textbf{\texttt{Music4All-Onion}}~\cite{moscati2022} (Zenodo v2 DOI \texttt{10.5281/zenodo.15394646}, CC~BY~4.0): primary dataset for RQ1--RQ4 and demo; 109,269 catalog tracks (56,512 with interactions), 119,140 users, 252,984,396 events (2005-02-14 to 2020-03-20). Split verification (\texttt{src/verify\_splits.py}) confirms the single \texttt{1970-01-01} anomaly (\texttt{timestamp=3636}) occurs strictly in \texttt{train}/\texttt{trainval} (0 in \texttt{val}/\texttt{test}/\texttt{test\_final}) with 0 cold users/items and 0 chronological inversions.
-    \item \textbf{\texttt{LFM-BeyMS}}~\cite{kowald2021,schedl2016} (Zenodo concept DOI \texttt{10.5281/zenodo.3784764} / version DOI \texttt{10.5281/zenodo.3784765}, CC~BY~4.0): primary dataset for RQ1--RQ4 (\texttt{datasets.lfm\_beyms.rqs.rq4: true} per \texttt{FROZEN\_T006\_20261209}); 4,148 users (2,074 mainstream, 2,074 beyond-mainstream), 1,084,922 tracks, 16,687,363 events (2005-02-14 to 2014-09-01~UTC). Pre-assigned \texttt{beyms.csv}/\texttt{ms.csv} labels are excluded from training/ranking to prevent leakage.
-    \item \textbf{\texttt{Yambda-50M}}~\cite{ploshkin2025} (Hugging Face \texttt{yandex/yambda}, \texttt{flat/50m/listens.parquet}, Apache-2.0): supplementary generalization corpus for RQ1 and RQ4; 9,238 users, 877,168 tracks, 46,467,212 rows with relative 5-second timestamps ($\approx$1,504.6 days).
+    \item \textbf{\texttt{Music4All-Onion}}~\cite{moscati2022} (Zenodo v2 DOI \texttt{10.5281/zenodo.15394646}, CC~BY~4.0): evaluated on RQ1, RQ3, and RQ4 (3 seeds); RQ2 did not run because \texttt{id\_information.tsv.bz2} was not linked to v0.3 runs, and no demo was built. Contains 109,269 tracks (56,512 interacted), 119,140 users, 252,984,396 events (2005--2020); \texttt{src/verify\_splits.py} confirms the single \texttt{1970-01-01} record (\texttt{timestamp=3636}) lies strictly in \texttt{train}/\texttt{trainval} (0 cold items/inversions).
+    \item \textbf{\texttt{LFM-BeyMS}}~\cite{kowald2021,schedl2016} (Zenodo concept DOI \texttt{10.5281/zenodo.3784764} / version \texttt{3784765}, CC~BY~4.0): evaluated on RQ1--RQ4 (5 seeds, \texttt{datasets.lfm\_beyms.rqs.rq4: true}); 4,148 users (2,074 mainstream, 2,074 beyond-mainstream), 1,084,922 tracks, 16,687,363 events (2005--2014~UTC). Pre-assigned \texttt{beyms.csv}/\texttt{ms.csv} labels are excluded from training/ranking.
+    \item \textbf{\texttt{Yambda-50M}}~\cite{ploshkin2025} (Hugging Face \texttt{yandex/yambda}, \texttt{flat/50m/listens.parquet}, Apache-2.0): evaluated on RQ1 and RQ4 (5 seeds); 9,238 users, 877,168 tracks, 46,467,212 rows with relative timestamps in seconds (5-s granularity), $\approx$300.9 days.
 \end{itemize}
 Because \texttt{Music4All-Onion} and \texttt{LFM-BeyMS} derive from Last.fm crawls (\texttt{LFM-2b} and \texttt{LFM-1b}), cross-dataset comparisons between them represent sampling-period replication rather than fully independent platforms; user IDs are never merged across datasets.
 
@@ -174,7 +174,7 @@ Because \texttt{Music4All-Onion} and \texttt{LFM-BeyMS} derive from Last.fm craw
  & \texttt{beyms.csv} / \texttt{ms.csv} & Categorical (user) & 100.00\% & 2,074 beyms / 2,074 ms (0 missing users) & Descriptive only (no train/rank) \\
 \midrule
 \texttt{Yambda-50M}
- & \texttt{listens.parquet} (\texttt{uid}, \texttt{item\_id}, \texttt{ts}) & \texttt{int64}, \texttt{int64}, 5s ticks & 100.00\% & 0 nulls (36.4M rows; 311,822 items) & RQ1, RQ4, Universal Taste, Multi-Engine \\
+ & \texttt{listens.parquet} (\texttt{uid}, \texttt{item\_id}, \texttt{ts}) & \texttt{int64}, \texttt{int64}, rel.\ s (5-s gran.) & 100.00\% & 0 nulls (36.4M rows; 311,822 items; $\approx$300.9d) & RQ1, RQ4 (univ.\ taste/engine impl., eval.\ v1.0) \\
 \bottomrule
 \multicolumn{6}{@{}l@{}}{\scriptsize Verified verbatim from \texttt{docs/reports/dataset\_feature\_inventory.json} and \texttt{docs/reports/verify\_*.json} (all 3 splits \texttt{passed=true}, 0 errors).}
 \end{tabularx}
@@ -252,15 +252,15 @@ Base CF scores and fit-only log unique-listener popularity are min-max normalize
 \end{aligned}
 \label{eq:norm}
 \end{equation}
-The core RQ2 reranker ($\beta=0$, \texttt{TasteAwareReranker}) and entropy-modulated ablation ($\beta>0$, \texttt{EntropyModulatedTasteReranker} with $\widehat{H}_u = H_u/\max_v H_v$) share Eq.~\eqref{eq:taste}:
+The core RQ2 reranker ($\beta=0$, \texttt{TasteAwareReranker}) and entropy-modulated extension ($\beta>0$, \texttt{EntropyModulatedTasteReranker}, $\widehat{H}_u = H_u/\max_v H_v$) share Eq.~\eqref{eq:taste}:
 \begin{equation}
 \text{score}_{\text{taste}}(u,i) = \widetilde{\text{score}}_{\text{CF}}(u,i) - \lambda_1 (1 - \tau_u)(1 + \beta \widehat{H}_u)\,\text{pop}(i).
 \label{eq:taste}
 \end{equation}
-In core v0.3 ($\beta=0$), $H_u$ stratifies users into fit-only tertiles (\texttt{Low}/\texttt{Medium}/\texttt{High}); setting $\beta>0$ tests direct entropy modulation. For datasets without artist IDs (e.g., \texttt{Yambda-50M}), \texttt{compute\_universal\_taste\_profile} (\texttt{src/models/taste\_extensions.py}) computes interaction-only descriptors including item entropy, mean popularity percentile, tail ratio (below quantile $q_{0.80}$), and repeat intensity as in Eq.~\eqref{eq:universal_taste}:
+In v0.3, only $\beta=0$ is evaluated (on \texttt{LFM-BeyMS}, $\lambda_1^*=0.2$), with $H_u$ stratifying fit-only tertiles; $\beta>0$ and interaction-only universal taste (\texttt{src/models/taste\_extensions.py}, Eq.~\eqref{eq:universal_taste}, where $n_i^{\text{plays}}$ is item $i$'s total fit play count) are implemented with evaluation deferred to v1.0:
 \begin{equation}
 \begin{aligned}
-\text{tail\_ratio}_u &= \frac{\sum_{i \in \mathcal{I}_u^{\text{fit}}} r_{ui}\mathbb{I}[n_i \le q_{0.80}]}{\sum_{i \in \mathcal{I}_u^{\text{fit}}} r_{ui}}, \\
+\text{tail\_ratio}_u &= \frac{\sum_{i \in \mathcal{I}_u^{\text{fit}}} r_{ui}\mathbb{I}[n_i^{\text{plays}} \le q_{0.80}]}{\sum_{i \in \mathcal{I}_u^{\text{fit}}} r_{ui}}, \\
 \text{repeat\_intensity}_u &= 1 - \frac{|\mathcal{I}_u^{\text{fit}}|}{\sum_{i \in \mathcal{I}_u^{\text{fit}}} r_{ui}}.
 \end{aligned}
 \label{eq:universal_taste}
@@ -286,7 +286,7 @@ m_{\text{rep}}^{(K)} &= \lfloor \delta K \rfloor, \qquad \tilde{m}_{\text{rep}}^
 \end{equation}
 backfilling any shortfall from the complementary pool and sorting the selected $K$ items by descending $\text{score}_{\text{CF}}$ (ties broken by ascending canonical \texttt{item\_id}).
 
-\textbf{(v) Knowledge Base and Unified Multi-Dataset Demo Engine:} \texttt{MusicKnowledgeBase} (\texttt{src/knowledge\_base.py}) indexes local CC~BY~4.0 metadata (genres, mood/tempo bands, popularity tiers) and applies deterministic \texttt{KBConstraints} relaxation (artist exclusions are never relaxed). \texttt{MultiDatasetHybridEngine} (\texttt{src/models/multi\_engine.py}) unifies calibrated priors (\texttt{DatasetCalibrationPrior}) across datasets on a single local catalog without merging user IDs: its score combines the taste~\eqref{eq:taste} and content~\eqref{eq:content} terms in the same linear form, followed by KB filtering, $\delta$-quota selection, and factual explanations (excluded from offline component metrics).
+\textbf{(v) Knowledge Base and Weighted Hybrid Engine (v1.0):} \texttt{MusicKnowledgeBase} (\texttt{src/knowledge\_base.py}) accepts item metadata as an external parameter (no dataset file loader is implemented yet) and supports deterministic \texttt{KBConstraints} relaxation (artist exclusions never relaxed). \texttt{MultiDatasetHybridEngine} (\texttt{src/models/multi\_engine.py}) is a weighted hybrid (distinct from \texttt{mixed\_hybrid\_round\_robin}) whose score combines the taste~\eqref{eq:taste} and content~\eqref{eq:content} terms in the same linear form using \texttt{DatasetCalibrationPrior} records without user-ID merging. Neither module was run on real data nor deployed as a demo in v0.3; evaluation is deferred to v1.0.
 
 \subsection{Baselines and Offline Evaluation Metrics}
 We compare against five baselines (\texttt{src/models/baselines.py}): \texttt{Random}, \texttt{Popularity} (global fit play count), \texttt{ItemKNN} (sparse batched cosine/BM25), \texttt{ALS-Binary} (shared with RQ1), and \texttt{Personal Frequency} (RQ4 only). For active users $\mathcal{U}_{\text{eval}} = \{u \in \mathcal{U}_{\text{fit}} : |\mathcal{G}_u|>0\}$ ($m = \min(K, |\mathcal{C}_u|)$), \texttt{src/metrics.py} computes macro-averaged accuracy in Eq.~\eqref{eq:accuracy}:
@@ -315,13 +315,13 @@ and three uniform beyond-accuracy metrics plus RQ4 discovery proportion in Eq.~\
 \subsection{Frozen v0.3 Experimental Setup}
 All experiments follow \texttt{configs/experiment\_v03.yaml} (\texttt{FROZEN\_T006\_20261209}) via \texttt{src/run\_experiment.py}:
 \begin{itemize}
-    \item \textbf{Equal Tuning Budget (\texttt{train}$\to$\texttt{val}):} Parametric models (\texttt{ALS}: \texttt{factors}$\in\{64,128\}$, \texttt{reg}$\in\{0.01,0.1\}$, $\alpha\in\{1,10,40\}$, 15 iters; \texttt{ItemKNN}: $k\in\{20,50,100\}$, \texttt{binary}/\texttt{log1p}, \texttt{cosine}/\texttt{bm25}) use an identical 12-trial grid (\texttt{seed=42}, selecting by \texttt{val} \texttt{NDCG@10}); rerankers sweep 1D grids ($\lambda_1, \gamma, \delta$). The RQ2--RQ4 base model is \texttt{base\_cf = best\_val\_rq1\_als}, selecting \texttt{ALS-Binary} on \texttt{LFM-BeyMS}/\texttt{Yambda-50M} and \texttt{ALS-Log} on \texttt{Music4All-Onion} (\texttt{val\_selected\_params.json}); \texttt{forbid\_test\_tuning: true} prohibits test tuning.
-    \item \textbf{Multi-Seed Final Evaluation (\texttt{trainval}$\to$\texttt{test\_final}):} \texttt{LFM-BeyMS} and \texttt{Yambda-50M} run 5 seeds \texttt{[42, 123, 2026, 7, 999]}; \texttt{Music4All-Onion} runs 3 seeds \texttt{[42, 123, 2026]} (\texttt{NDCG@10}/\texttt{Recall@10} $\text{std}\le 0.0002$) due to 202.4M-event CPU/RAM cost, with \texttt{[7, 999]} and RQ2 deferred to \texttt{v1.0}. Batched full-catalog ranking (\texttt{eval\_batch\_size=256}, 512~MiB cap) reports \texttt{mean $\pm$ std} and \texttt{N\_users}.
-    \item \textbf{Reproducibility:} Each run writes \texttt{runs/<run\_id>/\{config.yaml, manifest.json, metrics.json\}} (21 provenance fields; summaries in \texttt{docs/reports/t011\_summaries/}); 76/76 synthetic unit/E2E tests pass.
+    \item \textbf{Equal Tuning Budget (\texttt{train}$\to$\texttt{val}):} Parametric models (\texttt{ALS}: \texttt{factors}$\in\{64,128\}$, \texttt{reg}$\in\{0.01,0.1\}$, $\alpha\in\{1,10,40\}$, 15 iters; \texttt{ItemKNN}: $k\in\{20,50,100\}$, \texttt{binary}/\texttt{log1p}, \texttt{cosine}/\texttt{bm25}) use an identical 12-trial grid (\texttt{seed=42}, selecting by \texttt{val} \texttt{NDCG@10}); rerankers sweep 1D grids ($\lambda_1$: 7 values, $\gamma$: 8 values, $\delta$: 7 values + unconstrained). The RQ2--RQ4 base model is \texttt{base\_cf = best\_val\_rq1\_als}, selecting \texttt{ALS-Binary} on \texttt{LFM-BeyMS}/\texttt{Yambda-50M} and \texttt{ALS-Log} on \texttt{Music4All-Onion} (\texttt{val\_selected\_params.json}); \texttt{forbid\_test\_tuning: true} prohibits test tuning.
+    \item \textbf{Multi-Seed Final Evaluation (\texttt{trainval}$\to$\texttt{test\_final}):} \texttt{LFM-BeyMS} and \texttt{Yambda-50M} run 5 seeds \texttt{[42, 123, 2026, 7, 999]}; \texttt{Music4All-Onion} runs 3 seeds \texttt{[42, 123, 2026]} (\texttt{NDCG@10}/\texttt{Recall@10} $\text{std}\le 0.0002$) due to 202.4M-event CPU/RAM cost, with \texttt{[7, 999]} and RQ2 deferred to \texttt{v1.0}. Final runs: Python 3.10.11, \texttt{implicit} 0.7.3, NumPy 2.2.6, SciPy 1.15.3, pandas 2.3.3, scikit-learn 1.7.2 (from run manifests); CPU-only.
+    \item \textbf{Reproducibility:} Batched full-catalog ranking (\texttt{eval\_batch\_size=256}, 512~MiB cap) writes 21-field \texttt{runs/<run\_id>/} manifests (summaries in \texttt{docs/reports/t011\_summaries/}); 76/76 unit/E2E tests pass.
 \end{itemize}
 
 \subsection{Multi-Seed Results (All 3 Datasets Verified)}
-Tables~\ref{tab:rq1_results}--\ref{tab:rq234_results} and Figs.~\ref{fig:rq2_plot}--\ref{fig:rq4_plot} report verified \texttt{test\_final} results ($K=10$; full $K=20$ metrics archived in \texttt{docs/reports/t011\_summaries/}) across all three corpora: 5 seeds on \texttt{LFM-BeyMS} (RQ1--RQ4) and \texttt{Yambda-50M} (RQ1, RQ4), and 3 seeds on \texttt{Music4All-Onion} (RQ1, RQ3, RQ4). All figures and LaTeX rows are generated directly from verified JSON via \texttt{report/generate\_ieee\_assets.py}.
+Tables~\ref{tab:rq1_results}--\ref{tab:rq234_results} and Figs.~\ref{fig:rq2_plot}--\ref{fig:rq4_plot} report verified \texttt{test\_final} results ($K=10$; $K=20$ archived in \texttt{docs/reports/t011\_summaries/}): 5 seeds on \texttt{LFM-BeyMS} (RQ1--RQ4) and \texttt{Yambda-50M} (RQ1, RQ4), and 3 seeds on \texttt{Music4All-Onion} (RQ1, RQ3, RQ4). RQ2/Taste-Aware results cover \texttt{LFM-BeyMS} only.
 
 \begin{table*}[t]
 \centering
@@ -436,7 +436,7 @@ M.~Sel\c{c}uk: Conceptualization, Writing -- original draft, Visualization. A.~A
 % ============================================================================
 \section*{AI Usage Statement}
 % ============================================================================
-ChatGPT assisted with project planning, literature organization, and v0.1 drafting. Claude (Claude Code) assisted in v0.2 with dataset download/EDA, preprocessing/split implementation, and detecting a pre-split \texttt{k}-core leakage bug. For v0.3, AI coding assistants (Antigravity (Google Gemini models) and Codex/GPT) assisted with frozen protocol formalization, sparse CSR model/evaluator/KB/multi-engine implementation, 76 synthetic unit/E2E tests, automated IEEE figure/table generation, and LaTeX structuring; no fabricated results were generated. The authors verify and take full responsibility for all content, references, code, and claims.
+ChatGPT assisted with project planning, literature organization, and v0.1 drafting. Claude (Claude Code) assisted in v0.2 with dataset download/EDA, preprocessing/split implementation, and detecting a pre-split \texttt{k}-core leakage bug. For v0.3, AI coding assistants---Antigravity (Google Gemini models), Codex/GPT, and Claude Code (experiment-run support, independent report/data consistency review, and translation)---assisted with frozen protocol formalization, sparse CSR model/evaluator/KB/weighted-engine implementation, 76 synthetic unit/E2E tests, IEEE figure/table generation, and LaTeX/Word structuring; no fabricated results were generated. The authors verify and take full responsibility for all content, references, code, and claims.
 
 % ============================================================================
 \begin{thebibliography}{10}
