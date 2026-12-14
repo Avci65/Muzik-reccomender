@@ -45,9 +45,9 @@ music recommendation, implicit feedback, listening frequency, taste diversity, m
 \section{Introduction}
 % ============================================================================
 
-Music streaming platforms record millions of implicit listening events daily, yet standard collaborative filtering (CF) often treats play counts superficially---either collapsing repeated listens into binary presence or treating raw counts as direct preference ratings, while equating unplayed tracks with dislike rather than unfamiliarity. Unlike movie platforms with strong explicit-rating cultures, music services such as Last.fm and Yandex Music rely almost exclusively on implicit logs. Ignoring listening intensity, listener mainstreaminess and diversity, musical content, and deliberate re-consumption degrades recommendation quality, particularly for beyond-mainstream listeners.
+Music streaming services log millions of implicit plays daily, yet collaborative filtering (CF) often collapses repeats into binary presence or treats raw counts as ratings, while equating unplayed tracks with dislike. Unlike movie platforms with explicit ratings, Last.fm and Yandex Music rely almost exclusively on implicit logs, hurting beyond-mainstream listeners and overlooking deliberate re-consumption.
 
-Prior work typically examines these factors in isolation on a single corpus (Section~II). This study investigates how frequency weighting, taste-aware ranking, content-enhanced CF, and repeat-versus-discovery control behave under one shared, leakage-free experimental protocol across multiple datasets. Rather than claiming a brand-new black-box algorithm, we frame our work as a rigorous comparative and architectural study.
+Prior work examines these factors separately on single corpora (Section~II). We study frequency weighting, taste-aware ranking, content-enhanced CF, and repeat-versus-discovery control under one shared, leakage-free protocol across three datasets as a comparative architectural study.
 
 \subsection*{Research Questions}
 \begin{itemize}
@@ -78,7 +78,7 @@ Hu et al.~\cite{hu2008} resolve implicit-feedback ambiguity in Alternating Least
 Schedl and Hauger~\cite{schedl2015} propose user-level diversity, mainstreaminess, and novelty descriptors evaluated over $\approx$200M Last.fm events, demonstrating gains when integrated into hybrid recommenders. Kowald et al.~\cite{kowald2021} construct \texttt{LFM-BeyMS} from \texttt{LFM-1b}~\cite{schedl2016} using rank correlation between user and global artist distributions, showing that standard CF algorithms perform significantly worse for beyond-mainstream users and that acoustic ``openness'' differs from within-cluster diversity. Following~\cite{kowald2021}, we compute artist-based Kendall's $\tau_b$ and Shannon entropy $H_u$ strictly from training histories to prevent leakage, and further introduce universal interaction-only taste descriptors for datasets lacking artist IDs.
 
 \subsection{Content-Based and Hybrid Recommendation (RQ3)}
-Deldjoo, Schedl, and Knees~\cite{deldjoo2024} survey 55 content-driven music recommendation studies and organize music descriptors into a five-layer ``onion model'' (signal, embedded metadata, expert-generated, user-generated, derivative), highlighting the shift toward CF+content hybrids. \texttt{Music4All-Onion}~\cite{moscati2022} operationalizes this taxonomy across 109,269 tracks and 252.9M listening events. Tamm et al.~\cite{tamm2026} recently evaluated artist-catalog cold-start recommendation on \texttt{Yambda-50M} and \texttt{Music4All-Onion}; unlike their cold-item setting, our RQ3 evaluates warm-item content hybridization on tracks with sufficient training history ($\ge 5$ events), while confirming that our dataset choices align with current literature.
+Deldjoo, Schedl, and Knees~\cite{deldjoo2024} survey 55 content-driven music recommendation studies and organize music descriptors into a five-layer ``onion model'' (signal, embedded metadata, expert-generated, user-generated, derivative), highlighting the shift toward CF+content hybrids. \texttt{Music4All-Onion}~\cite{moscati2022} operationalizes this taxonomy across 109,269 tracks and 253.0M listening events. Tamm et al.~\cite{tamm2026} recently evaluated artist-catalog cold-start recommendation on \texttt{Yambda-50M} and \texttt{Music4All-Onion}; unlike their cold-item setting, our RQ3 evaluates warm-item content hybridization on tracks with sufficient training history ($\ge 5$ events), while confirming that our dataset choices align with current literature.
 
 \subsection{Repeat Consumption in Music Listening (RQ4)}
 Tran et al.~\cite{tran2024} show that standard sequential recommenders under-model repetitive listening and propose PISA, a Transformer model grounded in ACT-R cognitive memory evaluated on Last.fm and Deezer sessions. Our RQ4 adopts a simplified, non-sequential alternative using aggregated training play counts and an explicit repeat-quota parameter $\delta$, while preserving chronological train/test separation.
@@ -316,7 +316,7 @@ and three uniform beyond-accuracy metrics plus RQ4 discovery proportion in Eq.~\
 All experiments follow \texttt{configs/experiment\_v03.yaml} (\texttt{FROZEN\_T006\_20261209}) via \texttt{src/run\_experiment.py}:
 \begin{itemize}
     \item \textbf{Equal Tuning Budget (\texttt{train}$\to$\texttt{val}):} Parametric models (\texttt{ALS}: \texttt{factors}$\in\{64,128\}$, \texttt{reg}$\in\{0.01,0.1\}$, $\alpha\in\{1,10,40\}$, 15 iters; \texttt{ItemKNN}: $k\in\{20,50,100\}$, \texttt{binary}/\texttt{log1p}, \texttt{cosine}/\texttt{bm25}) use an identical 12-trial grid (\texttt{seed=42}, selecting by \texttt{val} \texttt{NDCG@10}); rerankers sweep 1D grids ($\lambda_1$: 7 values, $\gamma$: 8 values, $\delta$: 7 values + unconstrained). The RQ2--RQ4 base model is \texttt{base\_cf = best\_val\_rq1\_als}, selecting \texttt{ALS-Binary} on \texttt{LFM-BeyMS}/\texttt{Yambda-50M} and \texttt{ALS-Log} on \texttt{Music4All-Onion} (\texttt{val\_selected\_params.json}); \texttt{forbid\_test\_tuning: true} prohibits test tuning.
-    \item \textbf{Multi-Seed Final Evaluation (\texttt{trainval}$\to$\texttt{test\_final}):} \texttt{LFM-BeyMS} and \texttt{Yambda-50M} run 5 seeds \texttt{[42, 123, 2026, 7, 999]}; \texttt{Music4All-Onion} runs 3 seeds \texttt{[42, 123, 2026]} (\texttt{NDCG@10}/\texttt{Recall@10} $\text{std}\le 0.0002$) due to 202.4M-event CPU/RAM cost, with \texttt{[7, 999]} and RQ2 deferred to \texttt{v1.0}. Final runs: Python 3.10.11, \texttt{implicit} 0.7.3, NumPy 2.2.6, SciPy 1.15.3, pandas 2.3.3, scikit-learn 1.7.2 (from run manifests); CPU-only.
+    \item \textbf{Multi-Seed Final Evaluation (\texttt{trainval}$\to$\texttt{test\_final}):} \texttt{LFM-BeyMS} and \texttt{Yambda-50M} run 5 seeds \texttt{[42, 123, 2026, 7, 999]}; \texttt{Music4All-Onion} runs 3 seeds \texttt{[42, 123, 2026]} (\texttt{NDCG@10}/\texttt{Recall@10} $\text{std}\le 0.0002$) due to 202.4M-event CPU/RAM cost, with \texttt{[7, 999]} and RQ2 deferred to \texttt{v1.0}. Final runs: Python 3.10.11, \texttt{implicit} 0.7.3, NumPy 2.2.6, SciPy 1.15.3, pandas 2.3.3, scikit-learn 1.7.2; CPU-only (16 logical cores, AMD64, Windows; from run manifests).
     \item \textbf{Reproducibility:} Batched full-catalog ranking (\texttt{eval\_batch\_size=256}, 512~MiB cap) writes 21-field \texttt{runs/<run\_id>/} manifests (summaries in \texttt{docs/reports/t011\_summaries/}); 76/76 unit/E2E tests pass.
 \end{itemize}
 
@@ -372,18 +372,18 @@ Tables~\ref{tab:rq1_results}--\ref{tab:rq234_results} and Figs.~\ref{fig:rq2_plo
 \midrule
 RQ2 & \texttt{LFM-BeyMS} (5s) & \texttt{Taste-Aware} ($\lambda_1^*=0.2$, All) & 4,117 & 0.0079 $\pm$ 0.0000 & 0.0810 $\pm$ 0.0006 & 0.7273 $\pm$ 0.0002 (Pop) & 0.0193 \\
 RQ2 & \texttt{LFM-BeyMS} (5s) & \texttt{Taste-Aware} ($\tau_u$ Low / High) & 1,355 / 1,382 & 0.0119 / 0.0052 & 0.0696 / 0.0940 & 0.7188 / 0.7338 (Pop) & 0.0111 / 0.0126 \\
-RQ3 & \texttt{LFM-BeyMS} (5s) & \texttt{ContentHybrid} ($\gamma^*=0.2$) / \texttt{Only} ($\gamma=1$) & 4,117 & 0.0077 / 0.0002 & 0.0803 / 0.0025 & 0.7376 / 0.2066 (Pop) & 0.0176 / 0.0382 \\
-RQ4 & \texttt{LFM-BeyMS} (5s) & $\delta^*=1.0$ / $\delta=0.5$ / \texttt{Unconst.} & 4,147 & 0.0166 / 0.0107 / 0.0114 & 0.3170 / 0.2308 / 0.2728 & 0.0008 / 0.5002 / 0.2358 (Disc) & 0.0163 / 0.0138 / 0.0105 \\
+RQ3 & \texttt{LFM-BeyMS} (5s) & \texttt{ContentHybrid} ($\gamma^*=0.2$) / \texttt{Only} ($\gamma=1$) & 4,117 & 0.0077 / 0.0002 & 0.0803$\pm$.0006 / 0.0025 (det.) & 0.7376 / 0.2066 (Pop) & 0.0176 / 0.0382 \\
+RQ4 & \texttt{LFM-BeyMS} (5s) & $\delta^*=1.0$ / $\delta=0.5$ / \texttt{Unconst.} & 4,147 & 0.0166 / 0.0107 / 0.0114 & 0.3170$\pm$.0006 / 0.2308$\pm$.0006 / 0.2728$\pm$.0008 & 0.0008 / 0.5002 / 0.2358 (Disc) & 0.0163 / 0.0138 / 0.0105 \\
 RQ4 & \texttt{LFM-BeyMS} (5s) & \texttt{PersonalFreq} baseline & 4,147 & \textbf{0.0332} $\pm$ 0.0000 & \textbf{0.6084} $\pm$ 0.0000 & 0.0008 $\pm$ 0.0000 (Disc) & 0.0819 \\
 \midrule
-RQ4 & \texttt{Yambda-50M} (5s) & $\delta^*=1.0$ / $\delta=0.5$ / \texttt{Unconst.} & 9,211 & 0.0200 / 0.0151 / 0.0162 & 0.4128 / 0.3257 / 0.3994 & 0.0025 / 0.5003 / 0.1373 (Disc) & 0.0245 / 0.0253 / 0.0189 \\
+RQ4 & \texttt{Yambda-50M} (5s) & $\delta^*=1.0$ / $\delta=0.5$ / \texttt{Unconst.} & 9,211 & 0.0200 / 0.0151 / 0.0162 & 0.4128$\pm$.0001 / 0.3257$\pm$.0004 / 0.3994$\pm$.0002 & 0.0025 / 0.5003 / 0.1373 (Disc) & 0.0245 / 0.0253 / 0.0189 \\
 RQ4 & \texttt{Yambda-50M} (5s) & \texttt{PersonalFreq} baseline & 9,211 & \textbf{0.0345} $\pm$ 0.0000 & \textbf{0.6267} $\pm$ 0.0000 & 0.0025 $\pm$ 0.0000 (Disc) & 0.1150 \\
 \midrule
-RQ3 & \texttt{Music4All} (3s) & \texttt{ContentHybrid} ($\gamma^*=0.1$) / \texttt{Only} ($\gamma=1$) & 112,354 & 0.0314 / 0.0050 & 0.0932 / 0.0148 & 0.8388 / 0.5999 (Pop) & 0.2086 / 0.5221 \\
-RQ4 & \texttt{Music4All} (3s) & $\delta^*=1.0$ / $\delta=0.5$ / \texttt{Unconst.} & 116,322 & 0.0878 / 0.0618 / 0.0484 & 0.3133 / 0.2362 / 0.2687 & 0.0179 / 0.5019 / 0.3328 (Disc) & 0.3810 / 0.2788 / 0.1211 \\
+RQ3 & \texttt{Music4All} (3s) & \texttt{ContentHybrid} ($\gamma^*=0.1$) / \texttt{Only} ($\gamma=1$) & 112,354 & 0.0314 / 0.0050 & 0.0932$\pm$.0000 / 0.0148 (det.) & 0.8388 / 0.5999 (Pop) & 0.2086 / 0.5221 \\
+RQ4 & \texttt{Music4All} (3s) & $\delta^*=1.0$ / $\delta=0.5$ / \texttt{Unconst.} & 116,322 & 0.0878 / 0.0618 / 0.0484 & 0.3133$\pm$.0001 / 0.2362$\pm$.0001 / 0.2687$\pm$.0001 & 0.0179 / 0.5019 / 0.3328 (Disc) & 0.3810 / 0.2788 / 0.1211 \\
 RQ4 & \texttt{Music4All} (3s) & \texttt{PersonalFreq} baseline & 116,322 & \textbf{0.1168} $\pm$ 0.0000 & \textbf{0.4723} $\pm$ 0.0000 & 0.0179 $\pm$ 0.0000 (Disc) & 0.7595 \\
 \bottomrule
-\multicolumn{8}{@{}l@{}}{\scriptsize Note: \texttt{Music4All-Onion} uses 3 seeds \texttt{[42, 123, 2026]} (\texttt{NDCG@10}/\texttt{Recall@10} $\text{std}\le 0.0002$); its RQ2 artist-file evaluation and seeds \texttt{[7, 999]} are scheduled for \texttt{v1.0}.}
+\multicolumn{8}{@{}l@{}}{\scriptsize Note: \texttt{Music4All-Onion} uses 3 seeds \texttt{[42, 123, 2026]} (\texttt{NDCG@10}/\texttt{Recall@10} $\text{std}\le 0.0002$); its RQ2 and seeds \texttt{[7, 999]} are deferred to \texttt{v1.0}. Recall@10 std $\le 0.0001$ across all RQ3/RQ4 rows; (det.) = deterministic ($\text{std}=0.0000$).}
 \end{tabularx}
 \end{table*}
 
@@ -458,19 +458,19 @@ M.~Schedl and D.~Hauger, ``Tailoring music recommendations to users by consideri
 D.~Kowald, P.~Muellner, E.~Zangerle, C.~Bauer, M.~Schedl, and E.~Lex, ``Support the underground: Characteristics of beyond-mainstream music listeners,'' \textit{EPJ Data Science}, vol.~10, art.~14, 2021, doi: 10.1140/epjds/s13688-021-00268-9.
 
 \bibitem{schedl2016}
-M.~Schedl, ``The LFM-1b dataset for music retrieval and recommendation,'' in \textit{Proc. ACM ICMR}, 2016, doi: 10.1145/2911996.2912004.
+M.~Schedl, ``The LFM-1b dataset for music retrieval and recommendation,'' in \textit{Proc. ACM ICMR}, 2016, pp.~103--110, doi: 10.1145/2911996.2912004.
 
 \bibitem{deldjoo2024}
 Y.~Deldjoo, M.~Schedl, and P.~Knees, ``Content-driven music recommendation: Evolution, state of the art, and challenges,'' \textit{Computer Science Review}, vol.~51, art.~100618, 2024, doi: 10.1016/j.cosrev.2024.100618.
 
 \bibitem{moscati2022}
-M.~Moscati \textit{et al.}, ``Music4All-Onion: A large-scale multi-faceted content-centric music recommendation dataset,'' in \textit{Proc. ACM CIKM}, 2022, doi: 10.1145/3511808.3557656.
+M.~Moscati \textit{et al.}, ``Music4All-Onion: A large-scale multi-faceted content-centric music recommendation dataset,'' in \textit{Proc. ACM CIKM}, 2022, pp.~4339--4343, doi: 10.1145/3511808.3557656.
 
 \bibitem{tamm2026}
-Y.-M.~Tamm, G.~Meehan, V.~Nekl, V.~Van\v{c}ura, R.~Alves, J.~Pauwels, and A.~Aljanaki, ``Leveraging artist catalogs for cold-start music recommendation,'' in \textit{Proc. 34th ACM Conf. User Modeling, Adaptation and Personalization (UMAP '26)}, Gothenburg, Sweden, 2026, doi: 10.1145/3774935.3806178.
+Y.-M.~Tamm, G.~Meehan, V.~Nekl, V.~Van\v{c}ura, R.~Alves, J.~Pauwels, and A.~Aljanaki, ``Leveraging artist catalogs for cold-start music recommendation,'' in \textit{Proc. 34th ACM Conf. User Modeling, Adaptation and Personalization (UMAP '26)}, Gothenburg, Sweden, 2026, pp.~137--146, doi: 10.1145/3774935.3806178.
 
 \bibitem{tran2024}
-V.-A.~Tran, G.~Salha-Galvan, B.~Sguerra, and R.~Hennequin, ``Transformers meet ACT-R: Repeat-aware and sequential listening session recommendation,'' in \textit{Proc. 18th ACM Conf. Recommender Systems (RecSys '24)}, Bari, Italy, 2024, doi: 10.1145/3640457.3688139.
+V.-A.~Tran, G.~Salha-Galvan, B.~Sguerra, and R.~Hennequin, ``Transformers meet ACT-R: Repeat-aware and sequential listening session recommendation,'' in \textit{Proc. 18th ACM Conf. Recommender Systems (RecSys '24)}, Bari, Italy, 2024, pp.~486--496, doi: 10.1145/3640457.3688139.
 
 \end{thebibliography}
 
