@@ -470,15 +470,15 @@ def apply_code_shading(run) -> None:
     rPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="F1F5F9"/>'))
 
 
-_SUB_RE = re.compile(
-    r"\b(c|p|r|H|τ|x|y|v|n|q|I|A|C|G|R|D|U|L|Ĥ|score)_(ui|u|i|fit|eval|b|CF|0\.80)\b"
+_MATH_TOK_RE = re.compile(
+    r"\b(c|p|r|H|τ|x|y|v|n|q|I|A|C|G|R|D|U|L|Ĥ|score)_(ui|u|v|i|fit|eval|b|CF|0\.80)(?:\^(\(K\)|disc|full|fit|eval|plays))?"
 )
 
 
 def _add_plain_with_subscripts(p, text: str, base_size: float, base_bold: bool, base_italic: bool) -> None:
     text = text.replace("<=", "≤").replace(">=", "≥")
     pos = 0
-    for m in _SUB_RE.finditer(text):
+    for m in _MATH_TOK_RE.finditer(text):
         if m.start() > pos:
             r = p.add_run(text[pos:m.start()])
             r.font.name = "Times New Roman"
@@ -496,6 +496,13 @@ def _add_plain_with_subscripts(p, text: str, base_size: float, base_bold: bool, 
         r_sub.font.subscript = True
         r_sub.bold = base_bold
         r_sub.italic = base_italic
+        if m.group(3):
+            r_sup = p.add_run(m.group(3))
+            r_sup.font.name = "Times New Roman"
+            r_sup.font.size = Pt(base_size)
+            r_sup.font.superscript = True
+            r_sup.bold = base_bold
+            r_sup.italic = base_italic
         pos = m.end()
     if pos < len(text):
         r = p.add_run(text[pos:])
@@ -508,11 +515,10 @@ def _add_plain_with_subscripts(p, text: str, base_size: float, base_bold: bool, 
 def add_rich_runs(p, text: str, base_size: float = 10.0, base_italic: bool = False,
                   base_bold: bool = False, mono_size: float | None = None,
                   enable_cite_links: bool = True) -> None:
-    """Parse inline `code`, **bold**, <i>italic</i>, [label](url), and clickable [1]-[10] citations.
-    Using <i>...</i> for italics ensures literal '*' in λ₁*, γ*, δ* is NEVER consumed."""
+    """Parse inline `code`, **bold** (allowing single '*' inside), <i>italic</i>, [label](url), and clickable [1]-[10] citations."""
     if mono_size is None:
         mono_size = max(base_size - 1.0, 7.0)
-    pattern = re.compile(r"(\[[^\]]+\]\(https?://[^)]+\)|`[^`]+`|\*\*[^*]+\*\*|<i>.*?</i>|\[(?:10|[1-9])\])")
+    pattern = re.compile(r"(\[[^\]]+\]\(https?://[^)]+\)|`[^`]+`|\*\*(?:(?!\*\*).)+\*\*|<i>.*?</i>|\[(?:10|[1-9])\])")
     for part in pattern.split(text):
         if not part:
             continue
@@ -1110,19 +1116,16 @@ def build_docx() -> Path:
     add_section_heading(doc, "I. Introduction")
     add_body_p(
         doc,
-        "Music streaming platforms record millions of implicit listening events daily, yet standard collaborative filtering "
-        "(CF) often treats play counts superficially—either collapsing repeated listens into binary presence or treating raw "
-        "counts as direct preference ratings, while equating unplayed tracks with dislike rather than unfamiliarity. Unlike "
-        "movie platforms with strong explicit-rating cultures, music services such as Last.fm and Yandex Music rely almost "
-        "exclusively on implicit logs. Ignoring listening intensity, listener mainstreaminess and diversity, musical content, "
-        "and deliberate re-consumption degrades recommendation quality, particularly for beyond-mainstream listeners.",
+        "Music streaming services log millions of implicit plays daily, yet collaborative filtering (CF) often collapses repeats "
+        "into binary presence or treats raw counts as ratings, while equating unplayed tracks with dislike. Unlike movie platforms "
+        "with explicit ratings, Last.fm and Yandex Music rely almost exclusively on implicit logs, hurting beyond-mainstream "
+        "listeners and overlooking deliberate re-consumption.",
     )
     add_body_p(
         doc,
-        "Prior work typically examines these factors in isolation on a single corpus (Section II). This study investigates how "
-        "frequency weighting, taste-aware ranking, content-enhanced CF, and repeat-versus-discovery control behave under one "
-        "shared, leakage-free experimental protocol across multiple datasets. Rather than claiming a brand-new black-box "
-        "algorithm, we frame our work as a rigorous comparative and architectural study.",
+        "Prior work examines these factors separately on single corpora (Section II). We study frequency weighting, taste-aware "
+        "ranking, content-enhanced CF, and repeat-versus-discovery control under one shared, leakage-free protocol across three "
+        "datasets as a comparative architectural study.",
     )
 
     add_subsection_heading(doc, "Research Questions")
@@ -1191,7 +1194,7 @@ def build_docx() -> Path:
         "Deldjoo, Schedl, and Knees [7] survey 55 content-driven music recommendation studies and organize music descriptors into a "
         "five-layer 'onion model' (signal, embedded metadata, expert-generated, user-generated, derivative), highlighting the shift "
         "toward CF+content hybrids. [`Music4All-Onion`](https://doi.org/10.5281/zenodo.15394646) [8] operationalizes this taxonomy "
-        "across 109,269 tracks and 252.9M listening events. Tamm et al. [9] recently evaluated artist-catalog cold-start "
+        "across 109,269 tracks and 253.0M listening events. Tamm et al. [9] recently evaluated artist-catalog cold-start "
         "recommendation on `Yambda-50M` and `Music4All-Onion`; unlike their cold-item setting, our RQ3 evaluates warm-item content "
         "hybridization on tracks with sufficient training history (>= 5 events), while confirming that our dataset choices align "
         "with current literature.",
@@ -1470,7 +1473,7 @@ def build_docx() -> Path:
         "**Multi-Seed Final Evaluation (`trainval` → `test_final`):** `LFM-BeyMS` and `Yambda-50M` run 5 seeds `[42, 123, 2026, 7, 999]`; "
         "`Music4All-Onion` runs 3 seeds `[42, 123, 2026]` (`NDCG@10`/`Recall@10` std ≤ 0.0002) due to 202.4M-event CPU/RAM cost, "
         "with `[7, 999]` and RQ2 deferred to `v1.0`. Final runs: Python 3.10.11, `implicit` 0.7.3, NumPy 2.2.6, SciPy 1.15.3, "
-        "pandas 2.3.3, scikit-learn 1.7.2 (from run manifests); CPU-only.",
+        "pandas 2.3.3, scikit-learn 1.7.2; CPU-only (16 logical cores, AMD64, Windows; from run manifests).",
     )
     add_bullet_p(
         doc,
@@ -1527,17 +1530,17 @@ def build_docx() -> Path:
         [
             ["RQ2", "`LFM-BeyMS` (5s)", "`Taste-Aware` (λ₁*=0.2, All)", "4,117", "0.0079 ± 0.0000", "0.0810 ± 0.0006", "0.7273 ± 0.0002 (Pop)", "0.0193"],
             ["RQ2", "`LFM-BeyMS` (5s)", "`Taste-Aware` (τ_u Low / High)", "1,355 / 1,382", "0.0119 / 0.0052", "0.0696 / 0.0940", "0.7188 / 0.7338 (Pop)", "0.0111 / 0.0126"],
-            ["RQ3", "`LFM-BeyMS` (5s)", "`ContentHybrid` (γ*=0.2) / `Only` (γ=1)", "4,117", "0.0077 / 0.0002", "0.0803 / 0.0025", "0.7376 / 0.2066 (Pop)", "0.0176 / 0.0382"],
-            ["RQ4", "`LFM-BeyMS` (5s)", "δ*=1.0 / δ=0.5 / `Unconst.`", "4,147", "0.0166 / 0.0107 / 0.0114", "0.3170 / 0.2308 / 0.2728", "0.0008 / 0.5002 / 0.2358 (Disc)", "0.0163 / 0.0138 / 0.0105"],
+            ["RQ3", "`LFM-BeyMS` (5s)", "`ContentHybrid` (γ*=0.2) / `Only` (γ=1)", "4,117", "0.0077 / 0.0002", "0.0803±.0006 / 0.0025 (det.)", "0.7376 / 0.2066 (Pop)", "0.0176 / 0.0382"],
+            ["RQ4", "`LFM-BeyMS` (5s)", "δ*=1.0 / δ=0.5 / `Unconst.`", "4,147", "0.0166 / 0.0107 / 0.0114", "0.3170±.0006 / 0.2308±.0006 / 0.2728±.0008", "0.0008 / 0.5002 / 0.2358 (Disc)", "0.0163 / 0.0138 / 0.0105"],
             ["RQ4", "`LFM-BeyMS` (5s)", "`PersonalFreq` baseline", "4,147", "**0.0332** ± 0.0000", "**0.6084** ± 0.0000", "0.0008 ± 0.0000 (Disc)", "0.0819"],
-            ["RQ4", "`Yambda-50M` (5s)", "δ*=1.0 / δ=0.5 / `Unconst.`", "9,211", "0.0200 / 0.0151 / 0.0162", "0.4128 / 0.3257 / 0.3994", "0.0025 / 0.5003 / 0.1373 (Disc)", "0.0245 / 0.0253 / 0.0189"],
+            ["RQ4", "`Yambda-50M` (5s)", "δ*=1.0 / δ=0.5 / `Unconst.`", "9,211", "0.0200 / 0.0151 / 0.0162", "0.4128±.0001 / 0.3257±.0004 / 0.3994±.0002", "0.0025 / 0.5003 / 0.1373 (Disc)", "0.0245 / 0.0253 / 0.0189"],
             ["RQ4", "`Yambda-50M` (5s)", "`PersonalFreq` baseline", "9,211", "**0.0345** ± 0.0000", "**0.6267** ± 0.0000", "0.0025 ± 0.0000 (Disc)", "0.1150"],
-            ["RQ3", "`Music4All` (3s)", "`ContentHybrid` (γ*=0.1) / `Only` (γ=1)", "112,354", "0.0314 / 0.0050", "0.0932 / 0.0148", "0.8388 / 0.5999 (Pop)", "0.2086 / 0.5221"],
-            ["RQ4", "`Music4All` (3s)", "δ*=1.0 / δ=0.5 / `Unconst.`", "116,322", "0.0878 / 0.0618 / 0.0484", "0.3133 / 0.2362 / 0.2687", "0.0179 / 0.5019 / 0.3328 (Disc)", "0.3810 / 0.2788 / 0.1211"],
+            ["RQ3", "`Music4All` (3s)", "`ContentHybrid` (γ*=0.1) / `Only` (γ=1)", "112,354", "0.0314 / 0.0050", "0.0932±.0000 / 0.0148 (det.)", "0.8388 / 0.5999 (Pop)", "0.2086 / 0.5221"],
+            ["RQ4", "`Music4All` (3s)", "δ*=1.0 / δ=0.5 / `Unconst.`", "116,322", "0.0878 / 0.0618 / 0.0484", "0.3133±.0001 / 0.2362±.0001 / 0.2687±.0001", "0.0179 / 0.5019 / 0.3328 (Disc)", "0.3810 / 0.2788 / 0.1211"],
             ["RQ4", "`Music4All` (3s)", "`PersonalFreq` baseline", "116,322", "**0.1168** ± 0.0000", "**0.4723** ± 0.0000", "0.0179 ± 0.0000 (Disc)", "0.7595"],
         ],
-        col_widths_in=[0.35, 0.90, 1.55, 0.65, 0.98, 0.98, 1.12, 0.72],
-        footnote="Note: `Music4All-Onion` uses 3 seeds `[42, 123, 2026]` (`NDCG@10`/`Recall@10` std <= 0.0002); its RQ2 artist-file evaluation and seeds `[7, 999]` are scheduled for `v1.0`.",
+        col_widths_in=[0.35, 0.88, 1.48, 0.62, 0.94, 1.22, 1.06, 0.70],
+        footnote="Note: `Music4All-Onion` uses 3 seeds `[42, 123, 2026]` (`NDCG@10`/`Recall@10` std <= 0.0002); its RQ2 and seeds `[7, 999]` are deferred to `v1.0`. Recall@10 std <= 0.0001 across all RQ3/RQ4 rows; (det.) = deterministic (std=0.0000).",
         font_size=7.0,
     )
     switch_columns(doc, 2)
@@ -1650,11 +1653,11 @@ def build_docx() -> Path:
         ("[3] A. Ploshkin <i>et al.</i>, \"Yambda-5B: A large-scale multi-modal dataset for ranking and retrieval,\" arXiv preprint [arXiv:2505.22238](https://arxiv.org/abs/2505.22238), 2025."),
         ("[4] M. Schedl and D. Hauger, \"Tailoring music recommendations to users by considering diversity, mainstreaminess, and novelty,\" in <i>Proc. ACM SIGIR</i>, 2015, pp. 947–950, doi: [10.1145/2766462.2767763](https://doi.org/10.1145/2766462.2767763)."),
         ("[5] D. Kowald, P. Muellner, E. Zangerle, C. Bauer, M. Schedl, and E. Lex, \"Support the underground: Characteristics of beyond-mainstream music listeners,\" <i>EPJ Data Science</i>, vol. 10, art. 14, 2021, doi: [10.1140/epjds/s13688-021-00268-9](https://doi.org/10.1140/epjds/s13688-021-00268-9)."),
-        ("[6] M. Schedl, \"The LFM-1b dataset for music retrieval and recommendation,\" in <i>Proc. ACM ICMR</i>, 2016, doi: [10.1145/2911996.2912004](https://doi.org/10.1145/2911996.2912004)."),
+        ("[6] M. Schedl, \"The LFM-1b dataset for music retrieval and recommendation,\" in <i>Proc. ACM ICMR</i>, 2016, pp. 103–110, doi: [10.1145/2911996.2912004](https://doi.org/10.1145/2911996.2912004)."),
         ("[7] Y. Deldjoo, M. Schedl, and P. Knees, \"Content-driven music recommendation: Evolution, state of the art, and challenges,\" <i>Computer Science Review</i>, vol. 51, art. 100618, 2024, doi: [10.1016/j.cosrev.2024.100618](https://doi.org/10.1016/j.cosrev.2024.100618)."),
-        ("[8] M. Moscati <i>et al.</i>, \"Music4All-Onion: A large-scale multi-faceted content-centric music recommendation dataset,\" in <i>Proc. ACM CIKM</i>, 2022, doi: [10.1145/3511808.3557656](https://doi.org/10.1145/3511808.3557656)."),
-        ("[9] Y.-M. Tamm, G. Meehan, V. Nekl, V. Vančura, R. Alves, J. Pauwels, and A. Aljanaki, \"Leveraging artist catalogs for cold-start music recommendation,\" in <i>Proc. 34th ACM Conf. User Modeling, Adaptation and Personalization (UMAP '26)</i>, Gothenburg, Sweden, 2026, doi: [10.1145/3774935.3806178](https://doi.org/10.1145/3774935.3806178)."),
-        ("[10] V.-A. Tran, G. Salha-Galvan, B. Sguerra, and R. Hennequin, \"Transformers meet ACT-R: Repeat-aware and sequential listening session recommendation,\" in <i>Proc. 18th ACM Conf. Recommender Systems (RecSys '24)</i>, Bari, Italy, 2024, doi: [10.1145/3640457.3688139](https://doi.org/10.1145/3640457.3688139)."),
+        ("[8] M. Moscati <i>et al.</i>, \"Music4All-Onion: A large-scale multi-faceted content-centric music recommendation dataset,\" in <i>Proc. ACM CIKM</i>, 2022, pp. 4339–4343, doi: [10.1145/3511808.3557656](https://doi.org/10.1145/3511808.3557656)."),
+        ("[9] Y.-M. Tamm, G. Meehan, V. Nekl, V. Vančura, R. Alves, J. Pauwels, and A. Aljanaki, \"Leveraging artist catalogs for cold-start music recommendation,\" in <i>Proc. 34th ACM Conf. User Modeling, Adaptation and Personalization (UMAP '26)</i>, Gothenburg, Sweden, 2026, pp. 137–146, doi: [10.1145/3774935.3806178](https://doi.org/10.1145/3774935.3806178)."),
+        ("[10] V.-A. Tran, G. Salha-Galvan, B. Sguerra, and R. Hennequin, \"Transformers meet ACT-R: Repeat-aware and sequential listening session recommendation,\" in <i>Proc. 18th ACM Conf. Recommender Systems (RecSys '24)</i>, Bari, Italy, 2024, pp. 486–496, doi: [10.1145/3640457.3688139](https://doi.org/10.1145/3640457.3688139)."),
     ]
     for ref in refs:
         p = doc.add_paragraph()
