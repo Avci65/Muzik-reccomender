@@ -367,3 +367,23 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Blockers:** Ekip Bölüm V metni (A1–A9 önerileriyle); ayrı AI log dosyası repoda yok.
 - **Dependencies:** Yok.
 - **Next action:** Ekip metni gelince Bölüm V eklenip Word'de sayfa kontrolü; ardından I2RS_2627F_GroupA_v03_Submission.zip.
+- **Task:** `T-012` Bölüm V (Discussion) metni — kullanıcının açık isteğiyle AI destekli taslak
+- **Branch / Commit:** `antigravity/p2-ieee-section5` (`bd2d14b` + `5df8cc5` + Devir #20)
+- **Completed work:** `[STUDENT_INTERPRETATION_PENDING]` ve scaffold kaldırıldı; "Interpretation of Findings (RQ1–RQ4)" + "Unexpected Results" eklendi; AI Usage'a Section V taslak beyanı eklendi. Codex'in yakaladığı hata düzeltildi: Yambda ALS-Log vs ALS-Binary farkı (0.00027) std'yi aşıyor → "only marginally above" (Abstract, V, VI).
+- **Files:** `report/v03_IEEE_REPORT_DRAFT.tex`, `report/build_ieee_docx.py`, `report/I2RS_2627F_GroupA_v03_DRAFT.docx`, `report/v03_REVISION_LOG.md` (#18), `HANDOFF.md`
+- **Verified results:** `[bağımsız doğrulama]` codex_cross_checker: `bd2d14b` FAIL → `5df8cc5` **PASS_WITH_NOTES** (13/13 sayı JSON ile eşleşti; TABLE IV/V değişmedi; PENDING=0). Kelime .tex 5559→5600. `pytest`: 76 passed.
+- **Decisions:** Yorumlar temkinli dille yazıldı; ekip son okumada kendi ifadesiyle düzenleyecek.
+- **Blockers:** Word'de kesin sayfa sayısı kontrolü (toplam ≤8, IV+V ≤3).
+- **Dependencies:** Yok.
+- **Next action:** Ekip Bölüm V/VI'yı okuyup onaylasın; Word sayfa kontrolü; .zip teslim paketi.
+
+## Devir #21 — `claude` -> `ekip` (`2026-12-14`)
+- **Agent:** Claude Code
+- **Task ID:** `T-012` Bölüm V inceleme düzeltmeleri (A1–A4, A6–A9; A5 ekip kararıyla olduğu gibi bırakıldı)
+- **Completed work:** `antigravity/p2-ieee-section5` dalı `main` (`32e9400`, B1–B7) ile birleştirildi (HANDOFF ve REVISION_LOG çakışmaları iki taraf korunarak çözüldü; Word yeniden üretildi). Bölüm V: RQ1'e "on NDCG@10" ve M4A Recall@10 notu (0.0329 vs 0.0313); RQ2'de desteklenmeyen "gap" iddiası yerine NDCG/Recall karşıtlığı (ALS alt grupları boş); RQ4'te "most repeat-driven"/"next-track" kaldırıldı, PersonalFreq vs δ-kota (0.6084 vs 0.3170); Unexpected Results'a ALS-Log'un Yambda ve M4A'daki önceliği; yeni "Beyond Accuracy" alt bölümü; Threats'e seed-only std, anlamlılık testi yok, RQ2 yalnız LFM, offline-only; Roadmap'e KB/motor/evrensel zevk/mixed-hybrid demo gerçek veri değerlendirmesi; "mainstreaminess" yazımı.
+- **Files:** `report/v03_IEEE_REPORT_DRAFT.tex`, `report/build_ieee_docx.py`, `report/I2RS_2627F_GroupA_v03_DRAFT.docx`, `report/v03_REVISION_LOG.md` (#20), `HANDOFF.md`
+- **Verified results:** `[bağımsız doğrulama]` Bölüm V'deki 26 sayının 22'si `t011_summaries/*/summary_table.md`, 4'ü (τ_u alt grupları) `lfm_beyms/summary_mean_std.json` ile birebir; tekrar payı manifest'lerden (M4A 0.794 > Yambda 0.711 > LFM 0.700); TABLE IV/V satırları değişmedi; docx'te `PENDING`/ters tırnak/`**` = 0. `pytest -q tests/`: 76 passed, 3 warnings.
+- **Decisions:** A5 (RQ3 "tie-breaker") ekip kararıyla değiştirilmedi. B2 (5800H/16 GB) ve B3 (K=20) bu turda yapılmadı.
+- **Blockers:** Word'de kesin sayfa sayısı kontrolü (toplam ≤ 8, IV+V ≤ 3); Bölüm V eklendiği için kelime sayısı arttı.
+- **Dependencies:** Yok.
+- **Next action:** Ekip Bölüm V metnini okuyup onaylasın; `main`'e `--no-ff` birleştirme; Word sayfa kontrolü; `.zip` teslim paketi (C1–C2).
