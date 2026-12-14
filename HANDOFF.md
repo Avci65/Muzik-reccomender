@@ -356,3 +356,14 @@ Her çalışma turu sonunda devreden ajan, aşağıdaki bölüme yeni bir kayıt
 - **Blockers:** Word'de kesin sayfa sayısı ekip tarafından doğrulanmalı (önceden 1 sayfa fazla raporlandı).
 - **Dependencies:** Tüm kod/çıktılar `main`'de.
 - **Next action:** Ekip Bölüm V'i yazıp Word'de sayfa sayısını kontrol etsin; ardından .zip teslim paketi.
+
+## Devir #20 — `antigravity` -> `ekip` (`2026-12-14`)
+- **Task:** `T-012` v0.3 kalan düzeltmeler (B1–B7); Bölüm V'e dokunulmadı (A maddeleri yalnız doğrulandı, ekip metniyle uygulanacak)
+- **Branch / Commit:** `antigravity/p2-ieee-final-b` (`ea4ecc1` + Devir #20)
+- **Completed work:** B1 Abstract `**` kaldırıldı; B2 manifest donanımı (16 logical cores, AMD64, Windows) eklendi — Ryzen 7 5800H/16 GB/Windows 11 manifestte yok, yazılmadı; B3 K=20 sayfa bütçesi nedeniyle eklenmedi (~0.45p); B4 TABLE V RQ3/RQ4 ±std / (det.); B5 kaynak sayfaları [6][8][9][10]; B6 253.0M; B7 Word üst/alt indisler.
+- **Files:** `report/v03_IEEE_REPORT_DRAFT.tex`, `report/build_ieee_docx.py`, `report/I2RS_2627F_GroupA_v03_DRAFT.docx`, `report/v03_REVISION_LOG.md` (#18), `HANDOFF.md`
+- **Verified results:** `[bağımsız doğrulama]` codex_cross_checker (`ea4ecc1`): **PASS_WITH_NOTES** (11 std JSON ile eşleşti, donanım 271 manifestle eşleşti, mevcut ortalamalar değişmedi). A1/A2/A3/A4/A7 sayıları doğrulandı. Kelime .tex 5559→5548; tahmin 6.77p / IV+V 1.81p. `pytest`: 76 passed.
+- **Decisions:** Bölüm V ekibe ait; AI taslağı `antigravity/p2-ieee-section5` dalında yerelde saklı, repoya eklenmedi.
+- **Blockers:** Ekip Bölüm V metni (A1–A9 önerileriyle); ayrı AI log dosyası repoda yok.
+- **Dependencies:** Yok.
+- **Next action:** Ekip metni gelince Bölüm V eklenip Word'de sayfa kontrolü; ardından I2RS_2627F_GroupA_v03_Submission.zip.
