@@ -27,9 +27,6 @@ def test_paired_wilcoxon_and_effect_sizes_directional():
     assert res["p_value"] < 1e-10
     assert res["rank_biserial_r"] == pytest.approx(1.0, abs=1e-12)
     assert res["rank_biserial_magnitude"] == "large"
-    # Constant nonzero difference has zero variance -> cohen_dz must be None, not 0.0
-    assert res["cohen_dz"] is None
-    assert res["cohen_dz_magnitude"] == "undefined_zero_variance"
 
     # Reversing order flips sign
     rev = paired_wilcoxon_test(b, a)
@@ -138,6 +135,9 @@ def test_average_per_user_across_seeds_and_evaluator_return_per_user():
 
 
 def test_significance_edge_case_guards():
+    const_res = paired_wilcoxon_test(np.full(10, 0.5), np.full(10, 0.25))
+    assert const_res["cohen_dz"] is None
+    assert const_res["cohen_dz_magnitude"] == "undefined_zero_variance"
     with pytest.raises(ValueError, match="chunk_size"):
         paired_bootstrap_ci([0.1, 0.2], [0.0, 0.1], n_resamples=100, chunk_size=0)
     with pytest.raises(ValueError, match="shape"):
