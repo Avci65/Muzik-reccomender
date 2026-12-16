@@ -307,16 +307,29 @@ class BatchedFullCatalogEvaluator:
         recs_k: np.ndarray,
         gt_set: set[int],
         fit_set: set[int],
-    ) -> None:
+    ) -> dict[str, float]:
         entry = acc["per_k"][k]
-        entry["recall"] += recall_at_k(recs_k, gt_set, k)
-        entry["ndcg"] += ndcg_at_k(recs_k, gt_set, k)
-        entry["avg_norm_pop"] += avg_norm_pop_at_k(recs_k, self.item_pop)
-        entry["self_info_novelty"] += self_info_novelty_at_k(recs_k, self.item_self_info)
+        rec_val = float(recall_at_k(recs_k, gt_set, k))
+        ndcg_val = float(ndcg_at_k(recs_k, gt_set, k))
+        pop_val = float(avg_norm_pop_at_k(recs_k, self.item_pop))
+        nov_val = float(self_info_novelty_at_k(recs_k, self.item_self_info))
+        entry["recall"] += rec_val
+        entry["ndcg"] += ndcg_val
+        entry["avg_norm_pop"] += pop_val
+        entry["self_info_novelty"] += nov_val
         if recs_k.size > 0:
             entry["union_mask"][recs_k] = True
+        vals: dict[str, float] = {
+            f"recall@{k}": rec_val,
+            f"ndcg@{k}": ndcg_val,
+            f"avg_norm_pop@{k}": pop_val,
+            f"self_info_novelty@{k}": nov_val,
+        }
         if self.mode == "full_warm":
-            entry["discovery_proportion"] += discovery_proportion_at_k(recs_k, fit_set)
+            disc_val = float(discovery_proportion_at_k(recs_k, fit_set))
+            entry["discovery_proportion"] += disc_val
+            vals[f"discovery_proportion@{k}"] = disc_val
+        return vals
 
     def _finalize_acc(self, acc: dict[str, Any]) -> dict[str, float]:
         n_u = acc["n_users"]
@@ -348,6 +361,7 @@ class BatchedFullCatalogEvaluator:
         recommend_batch_fn: Callable[[np.ndarray, int], Sequence[np.ndarray] | np.ndarray] | None = None,
         valid_content_batch_fn: Callable[[np.ndarray], np.ndarray] | None = None,
         subgroups: Mapping[str, Sequence[str | None] | np.ndarray] | None = None,
+        return_per_user: bool = False,
     ) -> dict[str, Any]:
         """Evaluate full-catalog recommendations in memory-bounded user batches."""
         if (score_batch_fn is None) == (recommend_batch_fn is None):
@@ -411,6 +425,17 @@ class BatchedFullCatalogEvaluator:
                     subgroup_accs[axis][lbl]["n_users"] += 1
 
         active_arr = np.asarray(active_users, dtype=np.int64)
+        per_user_arrays: dict[str, np.ndarray] | None = None
+        if return_per_user:
+            n_act = len(active_arr)
+            per_user_arrays = {}
+            for k in self.cutoffs:
+                per_user_arrays[f"recall@{k}"] = np.zeros(n_act, dtype=np.float64)
+                per_user_arrays[f"ndcg@{k}"] = np.zeros(n_act, dtype=np.float64)
+                per_user_arrays[f"avg_norm_pop@{k}"] = np.zeros(n_act, dtype=np.float64)
+                per_user_arrays[f"self_info_novelty@{k}"] = np.zeros(n_act, dtype=np.float64)
+                if self.mode == "full_warm":
+                    per_user_arrays[f"discovery_proportion@{k}"] = np.zeros(n_act, dtype=np.float64)
         eligible_mask = np.ones(self.n_fit_items, dtype=bool)
 
         for start in range(0, len(active_arr), self.effective_batch_size):
@@ -453,7 +478,11 @@ class BatchedFullCatalogEvaluator:
                                 k=k,
                                 valid_content_mask=valid_row,
                             )
-                            self._accumulate_user_k(overall_acc, k, recs_k, gt_sets[u], fit_sets[u])
+                            user_vals = self._accumulate_user_k(overall_acc, k, recs_k, gt_sets[u], fit_sets[u])
+                            if per_user_arrays is not None:
+                                active_pos = start + row_idx
+                                for mk, mv in user_vals.items():
+                                    per_user_arrays[mk][active_pos] = mv
                             for axis, label_list in validated_subgroups.items():
                                 lbl = label_list[u]
                                 if lbl is not None:
@@ -529,7 +558,11 @@ class BatchedFullCatalogEvaluator:
                                 raise ValueError(
                                     f"Discovery mode fit-history leak for user {u}: {leaked}"
                                 )
-                        self._accumulate_user_k(overall_acc, k, recs_k, gt_sets[u], fit_sets[u])
+                        user_vals = self._accumulate_user_k(overall_acc, k, recs_k, gt_sets[u], fit_sets[u])
+                        if per_user_arrays is not None:
+                            active_pos = start + row_idx
+                            for mk, mv in user_vals.items():
+                                per_user_arrays[mk][active_pos] = mv
                         for axis, label_list in validated_subgroups.items():
                             lbl = label_list[u]
                             if lbl is not None:
@@ -548,7 +581,7 @@ class BatchedFullCatalogEvaluator:
             }
 
         n_active = len(active_users)
-        return {
+        result: dict[str, Any] = {
             "mode": self.mode,
             "cutoffs": list(self.cutoffs),
             "ranking_mode": "full_catalog_batched",
@@ -566,6 +599,12 @@ class BatchedFullCatalogEvaluator:
             "metrics": self._finalize_acc(overall_acc),
             "subgroups": subgroup_results,
         }
+        if per_user_arrays is not None:
+            result["per_user"] = {
+                "user_ids": active_arr,
+                "metrics": per_user_arrays,
+            }
+        return result
 
 
 def write_run_bundle(
