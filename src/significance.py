@@ -73,10 +73,19 @@ def paired_wilcoxon_test(
 
     if n_users > 1:
         sd_diff = float(np.std(diff, ddof=1))
-        cohen_dz = float(mean_diff / sd_diff) if sd_diff > 0.0 else 0.0
+        if sd_diff > 0.0:
+            cohen_dz: float | None = float(mean_diff / sd_diff)
+            cohen_dz_mag = _cohen_d_label(abs(cohen_dz))
+        elif mean_diff == 0.0:
+            cohen_dz = 0.0
+            cohen_dz_mag = "negligible"
+        else:
+            cohen_dz = None
+            cohen_dz_mag = "undefined_zero_variance"
     else:
         sd_diff = 0.0
-        cohen_dz = 0.0
+        cohen_dz = 0.0 if mean_diff == 0.0 else None
+        cohen_dz_mag = "negligible" if mean_diff == 0.0 else "undefined_zero_variance"
 
     if n_nonzero == 0:
         statistic = 0.0
@@ -106,7 +115,7 @@ def paired_wilcoxon_test(
         "rank_biserial_r": rank_biserial_r,
         "rank_biserial_magnitude": _rank_biserial_label(abs(rank_biserial_r)),
         "cohen_dz": cohen_dz,
-        "cohen_dz_magnitude": _cohen_d_label(abs(cohen_dz)),
+        "cohen_dz_magnitude": cohen_dz_mag,
     }
 
 
@@ -125,6 +134,8 @@ def paired_bootstrap_ci(
     """
     if n_resamples < 100:
         raise ValueError(f"n_resamples must be >= 100, got {n_resamples}")
+    if chunk_size <= 0:
+        raise ValueError(f"chunk_size must be positive, got {chunk_size}")
     if not (0.0 < confidence < 1.0):
         raise ValueError(f"confidence must be in (0, 1), got {confidence}")
     arr_a, arr_b = _validate_paired_arrays(a, b)
@@ -208,7 +219,14 @@ def average_per_user_across_seeds(
         for k in metric_keys:
             if k not in entry["metrics"]:
                 raise ValueError(f"Metric {k!r} missing at seed index {idx}")
-            acc[k] += np.asarray(entry["metrics"][k], dtype=np.float64)
+            vec = np.asarray(entry["metrics"][k], dtype=np.float64)
+            if vec.ndim != 1 or vec.shape[0] != ref_users.shape[0]:
+                raise ValueError(
+                    f"Metric {k!r} at seed index {idx} has shape {vec.shape}, expected {(ref_users.shape[0],)}"
+                )
+            if not np.all(np.isfinite(vec)):
+                raise ValueError(f"Metric {k!r} at seed index {idx} contains non-finite values")
+            acc[k] += vec
 
     n_seeds = float(len(seed_per_user_list))
     return {
@@ -308,6 +326,11 @@ def format_significance_markdown(report: Mapping[str, Any]) -> str:
     ]
     for r in report["comparisons"]:
         sig = "Yes" if r["significant_family"] else "No"
+        dz_str = (
+            f"{r['cohen_dz']:+.3f} ({r['cohen_dz_magnitude']})"
+            if r["cohen_dz"] is not None
+            else f"N/A ({r['cohen_dz_magnitude']})"
+        )
         lines.append(
             f"| `{r['model_a']}` vs `{r['model_b']}` | `{r['metric']}` "
             f"| {r['mean_diff']:+.4f} "
@@ -315,7 +338,7 @@ def format_significance_markdown(report: Mapping[str, Any]) -> str:
             f"| {r['p_value']:.2e} "
             f"| {r['p_holm_family']:.2e} "
             f"| {r['rank_biserial_r']:+.3f} ({r['rank_biserial_magnitude']}) "
-            f"| {r['cohen_dz']:+.3f} ({r['cohen_dz_magnitude']}) "
+            f"| {dz_str} "
             f"| {sig} |"
         )
     return "\n".join(lines) + "\n"
