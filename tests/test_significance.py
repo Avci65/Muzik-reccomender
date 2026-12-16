@@ -135,9 +135,13 @@ def test_average_per_user_across_seeds_and_evaluator_return_per_user():
 
 
 def test_significance_edge_case_guards():
-    const_res = paired_wilcoxon_test(np.full(10, 0.5), np.full(10, 0.25))
-    assert const_res["cohen_dz"] is None
-    assert const_res["cohen_dz_magnitude"] == "undefined_zero_variance"
+    for a_const, b_const in (
+        (np.full(10, 0.5), np.full(10, 0.25)),
+        ([0.1, 0.1, 0.1], [0.0, 0.0, 0.0]),
+    ):
+        const_res = paired_wilcoxon_test(a_const, b_const)
+        assert const_res["cohen_dz"] is None
+        assert const_res["cohen_dz_magnitude"] == "undefined_zero_variance"
     with pytest.raises(ValueError, match="chunk_size"):
         paired_bootstrap_ci([0.1, 0.2], [0.0, 0.1], n_resamples=100, chunk_size=0)
     with pytest.raises(ValueError, match="shape"):

@@ -71,7 +71,7 @@ def paired_wilcoxon_test(
     mean_diff = float(np.mean(diff))
     median_diff = float(np.median(diff))
 
-    if n_users > 1:
+    if n_users > 1 and not np.all(diff == diff[0]):
         sd_diff = float(np.std(diff, ddof=1))
         if sd_diff > 0.0:
             cohen_dz: float | None = float(mean_diff / sd_diff)
