@@ -17,18 +17,18 @@
     "excluded_all_seen_in_discovery_users": 0
   },
   "metrics": {
-    "recall@10": 0.10008505805365689,
-    "ndcg@10": 0.21926536834753368,
-    "avg_norm_pop@10": 0.8427008966210857,
-    "catalog_coverage@10": 0.36907105781277966,
-    "self_info_novelty@10": 4.554523175079656,
-    "discovery_proportion@10": 0.009604509821192693,
-    "recall@20": 0.16280528920896417,
-    "ndcg@20": 0.22336247490491695,
-    "avg_norm_pop@20": 0.8258933666804957,
-    "catalog_coverage@20": 0.5082691963486665,
-    "self_info_novelty@20": 4.779472561729906,
-    "discovery_proportion@20": 0.03799920725799382
+    "recall@10": 0.10015624876641417,
+    "ndcg@10": 0.21919334417303232,
+    "avg_norm_pop@10": 0.8426902725460412,
+    "catalog_coverage@10": 0.3694648290674781,
+    "self_info_novelty@10": 4.554665382434226,
+    "discovery_proportion@10": 0.009600986523385941,
+    "recall@20": 0.16281668309055755,
+    "ndcg@20": 0.2232733887192344,
+    "avg_norm_pop@20": 0.8258883603218046,
+    "catalog_coverage@20": 0.5083765885090389,
+    "self_info_novelty@20": 4.779539492911052,
+    "discovery_proportion@20": 0.03799700519686458
   },
   "subgroups": {}
 }

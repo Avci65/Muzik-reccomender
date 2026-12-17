@@ -1,0 +1,77 @@
+{
+  "run_id": "music4all_onion_final_rq3_content_only_seed999",
+  "timestamp_utc": "2026-12-14T11:36:39.541045+00:00",
+  "git_commit": "71fd6557f38a8d993d28d0b291b9fe9c3913303b",
+  "git_dirty": false,
+  "config_hash_sha256": "16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65",
+  "dataset": "music4all_onion",
+  "split_pair": "trainval->test_final",
+  "rq": "rq3",
+  "model_name": "content_only",
+  "backend": "cpu",
+  "hyperparams": {
+    "gamma": 1.0,
+    "base_als_weighting": "log",
+    "base_als_hyperparams": {
+      "factors": 128,
+      "regularization": 0.01,
+      "alpha": 1.0,
+      "weighting": "log",
+      "iterations": 15
+    }
+  },
+  "search_space": {},
+  "trial_count": 0,
+  "seed": 999,
+  "python_version": "3.14.0",
+  "package_versions": {
+    "implicit": "0.7.3",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1",
+    "pyyaml": "6.0.4",
+    "scikit_learn": "1.10.0"
+  },
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "cpu_count": 16,
+    "accelerator": "cpu"
+  },
+  "counts": {
+    "fit_users": 116322,
+    "fit_items": 56387,
+    "eval_raw_users": 116322,
+    "n_users": 112358,
+    "active_eval_users": 112358,
+    "excluded_empty_gt_users": 3964,
+    "excluded_all_seen_in_discovery_users": 3964,
+    "fit_events": 202427348,
+    "fit_unique_pairs": 41706712,
+    "eval_raw_events": 50537415,
+    "eval_dropped_cold_rows": 0,
+    "missing_content_items": 0,
+    "missing_artist_items": 0,
+    "missing_artist_events": 0
+  },
+  "timing_sec": {
+    "load_sec": 184.092008,
+    "train_sec": 15.082587,
+    "eval_sec": 4272.724332,
+    "total_sec": 4471.898927
+  },
+  "peak_rss_mb": 10118.133,
+  "metrics": {
+    "recall@10": 0.00506764696290113,
+    "ndcg@10": 0.014841356056609498,
+    "avg_norm_pop@10": 0.5998306150047672,
+    "catalog_coverage@10": 0.5222657704790111,
+    "self_info_novelty@10": 7.773259170511209,
+    "recall@20": 0.008756504715809136,
+    "ndcg@20": 0.015191515066910239,
+    "avg_norm_pop@20": 0.5963567251446661,
+    "catalog_coverage@20": 0.6410520155354957,
+    "self_info_novelty@20": 7.820287365913331
+  }
+}

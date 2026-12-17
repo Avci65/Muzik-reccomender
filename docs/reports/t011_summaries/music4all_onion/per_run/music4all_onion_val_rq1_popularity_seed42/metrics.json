@@ -6,27 +6,27 @@
   ],
   "ranking_mode": "full_catalog_batched",
   "averaging": "macro_average_over_active_eval_users",
-  "n_users": 103444,
+  "n_users": 103459,
   "counts": {
     "fit_users": 116322,
     "fit_items": 55870,
     "eval_raw_users": 113530,
-    "n_users": 103444,
-    "active_eval_users": 103444,
-    "excluded_empty_gt_users": 12878,
-    "excluded_all_seen_in_discovery_users": 10086
+    "n_users": 103459,
+    "active_eval_users": 103459,
+    "excluded_empty_gt_users": 12863,
+    "excluded_all_seen_in_discovery_users": 10071
   },
   "metrics": {
-    "recall@10": 0.006723878002016241,
-    "ndcg@10": 0.015387320402539777,
-    "avg_norm_pop@10": 0.9593430513689442,
+    "recall@10": 0.006692424684344773,
+    "ndcg@10": 0.0153792471880186,
+    "avg_norm_pop@10": 0.9593398974583903,
     "catalog_coverage@10": 0.0018793628065151243,
-    "self_info_novelty@10": 2.9937515065606135,
-    "recall@20": 0.011081056850213886,
-    "ndcg@20": 0.01540565960986332,
-    "avg_norm_pop@20": 0.948090774957443,
+    "self_info_novelty@10": 2.9937937018002776,
+    "recall@20": 0.011092915081203135,
+    "ndcg@20": 0.015407887389259745,
+    "avg_norm_pop@20": 0.9480901443947128,
     "catalog_coverage@20": 0.002881689636656524,
-    "self_info_novelty@20": 3.144297767979207
+    "self_info_novelty@20": 3.1443062026640285
   },
   "subgroups": {}
 }
