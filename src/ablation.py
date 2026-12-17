@@ -199,7 +199,10 @@ def run_ablation_and_significance(
 ) -> dict[str, Any]:
     """Run leave-one-out ablation (IV.D) and paired user-level significance (IV.E)."""
     dataset_name = loaded.dataset
-    run_seeds = [int(s) for s in (seeds if seeds is not None else config["protocol"]["seeds"])]
+    run_seeds = [
+        int(s)
+        for s in (seeds if seeds is not None else config["reproducibility"]["final_seeds"])
+    ]
     selected = _extract_selected_params(val_params, dataset_name)
     best_w = selected["best_rq1_als_weighting"]
 
@@ -525,7 +528,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--n-bootstrap", type=int, default=2000)
     parser.add_argument("--lfm-acoustic-tsv", type=Path, default=None)
     parser.add_argument("--m4a-content-dir", type=Path, default=None)
-    parser.add_argument("--m4a-artist-file", type=Path, default=None)
+    parser.add_argument(
+        "--artist-file",
+        "--m4a-artist-file",
+        dest="artist_file",
+        type=Path,
+        default=None,
+        help="Optional explicit artist metadata file (e.g., LFM events.csv or M4A id_information.tsv.bz2).",
+    )
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args(argv)
 
@@ -548,7 +558,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         n_bootstrap=args.n_bootstrap,
         lfm_acoustic_tsv=args.lfm_acoustic_tsv,
         m4a_content_dir=args.m4a_content_dir,
-        m4a_artist_file=args.m4a_artist_file,
+        m4a_artist_file=args.artist_file,
     )
     write_v10_outputs(args.output_dir, payload, overwrite=args.overwrite)
     print(f"Wrote v1.0 ablation & significance summaries to {args.output_dir}")

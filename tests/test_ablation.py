@@ -9,6 +9,7 @@ import scipy.sparse as sp
 
 from src.ablation import (
     UnifiedDiscoveryHybrid,
+    _extract_selected_params,
     format_ablation_markdown,
     run_ablation_and_significance,
     write_v10_outputs,
@@ -140,3 +141,41 @@ def test_unified_discovery_hybrid_zero_coeffs_matches_normalized_cf():
     scores = hyb.score_batch(np.array([0, 1], dtype=np.int64))
     assert np.isneginf(scores[0, 0]) and np.isneginf(scores[1, 1])
     assert scores[0, 3] == np.float32(1.0) and scores[0, 1] == np.float32(0.0)
+
+
+def test_real_frozen_config_seeds_and_real_val_params():
+    """Exercise real configs/experiment_v03.yaml (seeds=None) and real val_selected_params.json."""
+    config, config_sha = load_experiment_config(Path("configs/experiment_v03.yaml"))
+    assert config["reproducibility"]["final_seeds"] == [42, 123, 2026, 7, 999]
+
+    for ds in ("lfm_beyms", "yambda", "music4all_onion"):
+        p = Path("docs/reports/t011_summaries") / ds / "val_selected_params.json"
+        if p.exists():
+            vp = json.loads(p.read_text(encoding="utf-8"))
+            extracted = _extract_selected_params(vp, ds)
+            assert extracted["best_rq1_als_weighting"] in ("binary", "raw", "log")
+            assert set(extracted["als_params"].keys()) == {"binary", "raw", "log"}
+
+    # Run with seeds=None so config["reproducibility"]["final_seeds"] is read directly
+    loaded = _make_synthetic_loaded_pair(n_users=12, n_items=16)
+    val_params = {
+        "best_rq1_als_weighting": "binary",
+        "item_knn": {"hyperparams": {"k": 5, "weighting": "binary", "similarity": "cosine"}},
+        "als": {
+            "binary": {"hyperparams": {"factors": 4, "regularization": 0.1, "alpha": 1.0, "iterations": 2}},
+            "raw": {"hyperparams": {"factors": 4, "regularization": 0.1, "alpha": 1.0, "iterations": 2}},
+            "log": {"hyperparams": {"factors": 4, "regularization": 0.1, "alpha": 1.0, "iterations": 2}},
+        },
+        "rq2": {"lambda1": 0.2},
+        "rq3": {"gamma": 0.0},
+    }
+    payload = run_ablation_and_significance(
+        loaded=loaded,
+        config=config,
+        config_sha256=config_sha,
+        val_params=val_params,
+        seeds=None,
+        beta=0.5,
+        n_bootstrap=100,
+    )
+    assert payload["seeds"] == [42, 123, 2026, 7, 999]
