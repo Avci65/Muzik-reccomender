@@ -1,7 +1,7 @@
 {
   "run_id": "music4all_onion_final_rq4_repeat_discovery_delta_0.1_seed42",
-  "timestamp_utc": "2026-12-13T00:22:29.565396+00:00",
-  "git_commit": "0e50e80633c96ee36fea8b998ad5c1f6094dcdfd",
+  "timestamp_utc": "2026-12-13T17:35:27.771172+00:00",
+  "git_commit": "71fd6557f38a8d993d28d0b291b9fe9c3913303b",
   "git_dirty": false,
   "config_hash_sha256": "16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65",
   "dataset": "music4all_onion",
@@ -34,19 +34,19 @@
   },
   "trial_count": 7,
   "seed": 42,
-  "python_version": "3.10.11",
+  "python_version": "3.14.0",
   "package_versions": {
     "implicit": "0.7.3",
-    "numpy": "2.2.6",
-    "scipy": "1.15.3",
-    "pandas": "2.3.3",
-    "pyarrow": "25.0.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1",
     "pyyaml": "6.0.4",
-    "scikit_learn": "1.7.2"
+    "scikit_learn": "1.10.0"
   },
   "hardware": {
-    "platform": "Windows-10-10.0.26300-SP0",
-    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
     "cpu_count": 16,
     "accelerator": "cpu"
   },
@@ -59,7 +59,7 @@
     "excluded_empty_gt_users": 0,
     "excluded_all_seen_in_discovery_users": 0,
     "fit_events": 202427348,
-    "fit_unique_pairs": 41706397,
+    "fit_unique_pairs": 41706712,
     "eval_raw_events": 50537415,
     "eval_dropped_cold_rows": 0,
     "missing_content_items": 0,
@@ -67,32 +67,24 @@
     "missing_artist_events": 0
   },
   "timing_sec": {
-    "load_sec": 197.32953,
+    "load_sec": 184.092008,
     "train_sec": 0.0,
-    "eval_sec": 386.829873,
-    "total_sec": 584.159403
+    "eval_sec": 616.115492,
+    "total_sec": 800.2075
   },
-  "peak_rss_mb": 8715.832,
+  "peak_rss_mb": 10118.133,
   "metrics": {
-    "recall@10": 0.027795248672811156,
-    "ndcg@10": 0.14194447720107128,
-    "avg_norm_pop@10": 0.8464710412212044,
-    "catalog_coverage@10": 0.2083281607462713,
-    "self_info_novelty@10": 4.446187481429437,
+    "recall@10": 0.027989421874752774,
+    "ndcg@10": 0.1421224138920491,
+    "avg_norm_pop@10": 0.8464737511480825,
+    "catalog_coverage@10": 0.20848777200418536,
+    "self_info_novelty@10": 4.44615103675534,
     "discovery_proportion@10": 0.899999999998466,
-    "recall@20": 0.04845536471509457,
-    "ndcg@20": 0.14200900950506112,
-    "avg_norm_pop@20": 0.8355691926437542,
-    "catalog_coverage@20": 0.26484828063206056,
-    "self_info_novelty@20": 4.592817613765667,
-    "discovery_proportion@20": 0.9000502914308697
-  },
-  "cli_overrides": {
-    "final_seeds": [
-      42,
-      123,
-      2026
-    ],
-    "overwrite": true
+    "recall@20": 0.04864408570245235,
+    "ndcg@20": 0.1422073167491353,
+    "avg_norm_pop@20": 0.8355717830167447,
+    "catalog_coverage@20": 0.2648128114636352,
+    "self_info_novelty@20": 4.592782763629909,
+    "discovery_proportion@20": 0.900049861589567
   }
 }
