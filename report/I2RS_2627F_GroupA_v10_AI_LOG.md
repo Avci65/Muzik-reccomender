@@ -9,7 +9,7 @@
 | **Milestone** | `v1.0` (Final Submission Date: `22 December 2026, 13:59 (LAB-364)`) |
 | **Frozen Experiment Config** | `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`, SHA-256 `16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65`) |
 | **Automated Test Suite** | `103 passed (.venv, yerel, 2026-12-20)` (pre-integration baseline: `86 passed`, `pytest -q tests/`) |
-| **Final PDF Page Budget Check** | Total: `[[MISSING:nihai PDF toplam sayfa sayısı (hedef <= 8)]]`, Sections IV+V: `[[MISSING:Sections IV+V sayfa sayısı (hedef <= 3)]]` |
+| **Final PDF Page Budget Check** | Total 7 pages (LaTeX, MiKTeX 25.12 pdfTeX, 2 passes, 0 Overfull \hbox); Sections IV+V within 3 pages including floats (Codex visual audit 2026-12-20) |
 | **Audit Trail Artifacts** | `HANDOFF.md` (Devir #1–#23+), `report/v03_REVISION_LOG.md`, `report/v10_REVISION_LOG.md`, `report/EQUATION_AND_CITATION_AUDIT.md` |
 
 ---
@@ -75,10 +75,10 @@ flowchart LR
 
 Before building the final submission archive, the human team confirms:
 - [x] Title decision (`F-1` in `report/v10_SECTION_V_VI_DRAFT.md`) finalized: ACCEPTED (team, 2026-12-20) — *"Beyond Listening Counts: Frequency, Taste, Content, and Repeat Listening in Multi-Dataset Music Recommendation"*.
-- [ ] `report/v10_IEEE_REPORT.tex` compiled to `report/v10_IEEE_REPORT.pdf` and visually checked for IEEE layout & page limits (`<= 8` pages total, `Sections IV+V <= 3` pages): `[[MISSING:LaTeX derleyici ve PDF sayfa kontrolü onayı]]`
-- [ ] Final `codex_cross_checker` audit verdict recorded above and all unresolved `MISSING` placeholders filled in.
+- [x] Coordinator PDF measurements and Codex visual page check recorded above.
+- [x] Codex audits recorded — 2026-12-20 audit 1 FAIL → fixes; audit 2 FAIL (minor: logs, tie wording, std rounding) → fixes
 - [ ] Final submission archive created via `python scripts/make_v10_zip.py --include-pdf --output <path>` and verified clean.
 
 **Human Accountability Statement:** Consistent with the *AI Usage Statement* and *Author Contributions (CRediT)* in `report/v10_IEEE_REPORT.tex`, all AI-assisted code, tables, figures, and drafted text were reviewed, verified against JSON manifests, and edited by the student authors. **Merve Selçuk**, **Abdullah Avcı**, and **Aslıgül Tercüman** take full academic responsibility for all content, experimental results, statistical analyses, references, code, and scientific claims in this `v1.0` submission.
 
-- **Team Sign-Off Date & Confirmation:** `[[MISSING:team final approval — pending]]`
+- **Team Sign-Off Date & Confirmation:** `[[MISSING: team final approval — pending]]`

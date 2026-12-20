@@ -1185,7 +1185,7 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
         "significance testing (Wilcoxon signed-rank, 2,000-resample 95% bootstrap CIs, Holm–Bonferroni). Logarithmic ALS attains "
         "higher mean `NDCG@10` than raw-count ALS on all three datasets (0.0807 vs. 0.0785; 0.1419 vs. 0.1372; 0.0933 vs. 0.0920; "
         "significant on Yambda-50M, p_holm < 0.001), matches binary ALS on LFM-BeyMS (0.0806) and Yambda-50M (0.1416), and "
-        "ties ItemKNN on Music4All-Onion (0.0933); ItemKNN leads `Recall@10` everywhere and `NDCG@10` on LFM-BeyMS "
+        "matches ItemKNN on Music4All-Onion only at four decimal places (0.0933); ItemKNN leads `Recall@10` everywhere and `NDCG@10` on LFM-BeyMS "
         "(0.0880, p_holm = 0.003). On LFM-BeyMS, taste reranking (λ₁*=0.2) lowers popularity bias (0.7452 to 0.7273) without "
         "losing `NDCG@10` (0.0810 vs. 0.0806), content hybrids match base CF, and raising repeat quota δ from 0.5 to 1.0 lifts "
         "`NDCG@10` (0.2308 to 0.3170) as discovery drops (0.5002 to 0.0008). In ablation, hybrid components preserve accuracy while "
@@ -1511,7 +1511,7 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
         ["Dataset", "N_users", "Model", "NDCG@10 ↑", "Recall@10 ↑", "AvgNormPop@10 ↓", "Cov@10 ↑"],
         rq1_rows,
         col_widths_in=[1.05, 0.65, 1.00, 1.05, 1.05, 1.50, 0.95],
-        footnote="Bold marks the best unrounded mean per dataset. Only ItemKNN wins NDCG@10 on Music4All. Max std: NDCG 0.0009, Recall 0.0002, AvgNormPop 0.0010, Cov 0.0007. Full results: supplementary_material_v1.0/results/.",
+        footnote="Bold marks the best unrounded mean per dataset. Only ItemKNN wins NDCG@10 on Music4All. Max std: NDCG 0.0008, Recall 0.0002, AvgNormPop 0.0010, Cov 0.0007. Full results: supplementary_material_v1.0/results/.",
         font_size=8.0,
         group_rules_only=True,
         keep_together=True,
@@ -1591,7 +1591,7 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
         "Under one leakage-free 5-seed full-catalog protocol across LFM-BeyMS, Yambda-50M, and Music4All-Onion: "
         "**(RQ1)** ALS-Log attains higher mean `NDCG@10` than ALS-Raw across all three corpora (0.0807 vs. 0.0785, 0.1419 "
         "vs. 0.1372, 0.0933 vs. 0.0920; Holm-significant only on Yambda-50M, p_holm < 0.001), matches ALS-Binary on two "
-        "corpora, and ties ItemKNN on Music4All-Onion, while ItemKNN leads `Recall@10` everywhere and `NDCG@10` on "
+        "corpora, and matches ItemKNN on Music4All-Onion only at four decimal places. ItemKNN leads by 0.000007 (p_holm < 0.001) and also leads `Recall@10` everywhere and `NDCG@10` on "
         "LFM-BeyMS (0.0880, p_holm = 0.003). **(RQ2)** Artist-based taste reranking on LFM-BeyMS lowers `AvgNormPop@10` "
         "(0.7452 → 0.7273) without `NDCG@10` loss (0.0810 vs. 0.0806), and three-dataset ablation of universal taste and entropy "
         "modulation (β=0.5) preserves accuracy while significantly—though modestly—reducing popularity (Δ ∈ [-0.0149, -0.0025], "
