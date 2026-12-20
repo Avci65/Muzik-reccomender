@@ -1,14 +1,14 @@
 # AI Usage & Multi-Agent Collaboration Log — I2RS 2627F Group A (v1.0)
 
-> **Purpose:** Transparent, auditable record of all AI tools, multi-agent workflows, independent cross-verification audits, and human-in-the-loop quality controls used through the final **v1.0** milestone of *Beyond Listening Counts: A Multi-Dataset Study of Taste-Aware Hybrid Music Recommendation*.
+> **Purpose:** Transparent, auditable record of all AI tools, multi-agent workflows, independent cross-verification audits, and human-in-the-loop quality controls used through the final **v1.0** milestone of *Beyond Listening Counts: Frequency, Taste, Content, and Repeat Listening in Multi-Dataset Music Recommendation*.
 
 | Field | Value |
 | :--- | :--- |
 | **Course / Term** | Introduction to Recommender Systems (I2RS 2627F) |
 | **Group & Authors** | **Group A** — Merve Selçuk (`152120211116`), Abdullah Avcı (`152120191104`), Aslıgül Tercüman (`152120231104`) |
-| **Milestone** | `v1.0` (Final Submission Date: `[[MISSING:v1.0 nihai teslim tarihi]]`) |
+| **Milestone** | `v1.0` (Final Submission Date: `22 December 2026, 13:59 (LAB-364)`) |
 | **Frozen Experiment Config** | `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`, SHA-256 `16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65`) |
-| **Automated Test Suite** | `90 passed, 3 warnings (.venv, yerel, 2026-12-20)` (pre-integration baseline: `86 passed`, `pytest -q tests/`) |
+| **Automated Test Suite** | `103 passed (.venv, yerel, 2026-12-20)` (pre-integration baseline: `86 passed`, `pytest -q tests/`) |
 | **Final PDF Page Budget Check** | Total: `[[MISSING:nihai PDF toplam sayfa sayısı (hedef <= 8)]]`, Sections IV+V: `[[MISSING:Sections IV+V sayfa sayısı (hedef <= 3)]]` |
 | **Audit Trail Artifacts** | `HANDOFF.md` (Devir #1–#23+), `report/v03_REVISION_LOG.md`, `report/v10_REVISION_LOG.md`, `report/EQUATION_AND_CITATION_AUDIT.md` |
 
@@ -54,7 +54,7 @@ flowchart LR
 | **`V10-A1`** | Paired significance (`IV-E`) & leave-one-out ablation (`IV-D`) implementation | Antigravity (`antigravity/v10-sig-ablation`) | OpenAI Codex CLI (`codex_cross_checker`: **PASS**, `2d09bb9`) | Added `src/significance.py`, `src/ablation.py`, `return_per_user` in `src/evaluator.py`, `tests/test_significance.py`, `tests/test_ablation.py`, and `docs/MERVE_V10_RUN_GUIDE.md` (`85 passed`). |
 | **`V10-M1` / `V10-M2`** | Local real-data ablation & significance execution across all 3 corpora | Human Team (Merve / Aslıgül) | Manifest & JSON verification (`config_sha256` match) | Generated `docs/reports/v10_summaries/{lfm_beyms,yambda,music4all_onion}/{ablation_summary.json,significance_discovery.json,significance_full_warm.json}` (5 seeds, zero test tuning, `universal_mean_pop_pct_u` taste profile). |
 | **`V10-S1` / `V10-S2`** | Section V.D limitations, v0.3→v1.0 audit, Abstract/Conclusion drafting | Human Team (Aslıgül) + Claude Code | Cross-checked against `verify_*.json` and `t011_summaries/` | Drafted `report/v10_SECTION_V_VI_DRAFT.md` and `report/v10_REVISION_LOG.md`; resolved `3,595/3,471,884` (`0.10%`) non-finite clarification, Audit #1/#20, repo-path traceability, and `F-1` (`PENDING-DECISION`). |
-| **`V10-A2`** | Automated v1.0 tables, IEEE LaTeX/Word synchronization, AI Log & zip packager | Antigravity (`antigravity/v10-integration`) | `codex read-only denetim 2026-12-20: FAIL → düzeltme turu (Neon/Hydrogen); yeniden denetim bekleniyor` | Built `scripts/build_v10_tables.py` + `report/tables/v10_{ablation,significance}.{tex,md}`, `report/v10_IEEE_REPORT.tex`, synchronized `report/build_ieee_docx.py`, `report/AI_LOG_v10.md`, and `scripts/make_v10_zip.py`. |
+| **`V10-A2`** | Automated v1.0 tables, IEEE LaTeX/Word synchronization, AI Log & zip packager | Antigravity (`antigravity/v10-integration`) | `codex read-only denetim 2026-12-20: FAIL → düzeltme turu (Neon/Hydrogen); yeniden denetim bekleniyor` | Built `scripts/build_v10_tables.py` + `report/tables/v10_{ablation,significance}.{tex,md}`, `report/v10_IEEE_REPORT.tex`, synchronized `report/build_ieee_docx.py`, `report/I2RS_2627F_GroupA_v10_AI_LOG.md`, and `scripts/make_v10_zip.py`. |
 
 ---
 
@@ -74,11 +74,11 @@ flowchart LR
 ## 5. Pre-Submission Team Checklist & Sign-Off
 
 Before building the final submission archive, the human team confirms:
-- [ ] Title decision (`F-1` in `report/v10_SECTION_V_VI_DRAFT.md`) finalized: `[[MISSING:F-1 başlık kararı (mevcut başlık korundu mu / yeni başlık seçildi mi)]]`
+- [x] Title decision (`F-1` in `report/v10_SECTION_V_VI_DRAFT.md`) finalized: ACCEPTED (team, 2026-12-20) — *"Beyond Listening Counts: Frequency, Taste, Content, and Repeat Listening in Multi-Dataset Music Recommendation"*.
 - [ ] `report/v10_IEEE_REPORT.tex` compiled to `report/v10_IEEE_REPORT.pdf` and visually checked for IEEE layout & page limits (`<= 8` pages total, `Sections IV+V <= 3` pages): `[[MISSING:LaTeX derleyici ve PDF sayfa kontrolü onayı]]`
 - [ ] Final `codex_cross_checker` audit verdict recorded above and all unresolved `MISSING` placeholders filled in.
 - [ ] Final submission archive created via `python scripts/make_v10_zip.py --include-pdf --output <path>` and verified clean.
 
 **Human Accountability Statement:** Consistent with the *AI Usage Statement* and *Author Contributions (CRediT)* in `report/v10_IEEE_REPORT.tex`, all AI-assisted code, tables, figures, and drafted text were reviewed, verified against JSON manifests, and edited by the student authors. **Merve Selçuk**, **Abdullah Avcı**, and **Aslıgül Tercüman** take full academic responsibility for all content, experimental results, statistical analyses, references, code, and scientific claims in this `v1.0` submission.
 
-- **Team Sign-Off Date & Confirmation:** `[[MISSING:ekip son onay tarihi ve imza/onay kaydı]]`
+- **Team Sign-Off Date & Confirmation:** `[[MISSING:team final approval — pending]]`

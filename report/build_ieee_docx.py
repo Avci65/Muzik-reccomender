@@ -197,7 +197,7 @@ def render_fig1_pipeline() -> tuple[Path, Path]:
     card(8.60, 0.26, 2.66, 1.68, "Offline Eval & Paired Sig.",
          ["Full-Catalog Batched (K=10, 20)", "Wilcoxon + Holm + 95% Boot CI", "5 seeds across all 3 corpora"],
          "#FFFFFF", "#1D4ED8", "#1D4ED8",
-         badge="86 core tests | v1.0", badge_fc="#DBEAFE", badge_tc="#1E40AF")
+         badge="103 tests | v1.0", badge_fc="#DBEAFE", badge_tc="#1E40AF")
 
     # Arrows Stage 1 -> Stage 2
     arrow(1.84, 3.27, 2.22, 3.10, rad=-0.06, color="#059669")
@@ -663,6 +663,7 @@ def add_ieee_table(
     font_size: float = 7.5,
     keep_together: bool = False,
     merge_cols: tuple[int, ...] = (),
+    group_rules_only: bool = False,
     col_alignments: list[WD_ALIGN_PARAGRAPH] | None = None,
 ) -> None:
     p_lbl = doc.add_paragraph()
@@ -685,7 +686,11 @@ def add_ieee_table(
     tbl = doc.add_table(rows=1 + len(rows), cols=len(headers))
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl.autofit = False
-    apply_ieee_table_borders(tbl)
+    if group_rules_only:
+        for column, width in zip(tbl.columns, col_widths_in or []):
+            column.width = Inches(width)
+    else:
+        apply_ieee_table_borders(tbl)
 
     pad_v = 16 if keep_together else 25
     total_rows = 1 + len(rows)
@@ -1063,22 +1068,28 @@ def _fmt_ms(entry: dict[str, Any], key: str, bold_mean: bool = False) -> str:
 def _fmt_p(p: float) -> str:
     if p < 0.001:
         return "<0.001"
-    return f"{p:.4f}"
+    return f"{p:.3f}"
+
+
+def _fmt_delta(val: float) -> str:
+    if 0 < abs(val) < 1e-4:
+        return f"{val:+.1e}".replace("e-0", "e-")
+    return f"{val:+.4f}"
 
 
 def _build_rq1_rows() -> list[list[str]]:
     ds_order = [
-        ("lfm_beyms", "`LFM-BeyMS` (5s)"),
-        ("yambda", "`Yambda-50M` (5s)"),
-        ("music4all_onion", "`Music4All` (5s)"),
+        ("lfm_beyms", "LFM-BeyMS"),
+        ("yambda", "Yambda-50M"),
+        ("music4all_onion", "Music4All"),
     ]
     model_order = [
-        ("random", "`Random`"),
-        ("popularity", "`Popularity`"),
-        ("item_knn", "`ItemKNN`"),
-        ("als_binary", "`ALS-Binary`"),
-        ("als_raw", "`ALS-Raw`"),
-        ("als_log", "`ALS-Log`"),
+        ("random", "Random"),
+        ("popularity", "Popularity"),
+        ("item_knn", "ItemKNN"),
+        ("als_binary", "ALS-Binary"),
+        ("als_raw", "ALS-Raw"),
+        ("als_log", "ALS-Log"),
     ]
     rows: list[list[str]] = []
     for ds_key, ds_label in ds_order:
@@ -1086,238 +1097,36 @@ def _build_rq1_rows() -> list[list[str]]:
         by_model = {
             r["model_name"]: r for r in data["results"] if r["rq"] == "rq1"
         }
-        best_rec = max(round(float(by_model[m]["mean"]["recall@10"]), 4) for m, _ in model_order)
-        best_ndcg = max(round(float(by_model[m]["mean"]["ndcg@10"]), 4) for m, _ in model_order)
-        for m_key, m_label in model_order:
-            r = by_model[m_key]
-            rec_b = round(float(r["mean"]["recall@10"]), 4) == best_rec
-            ndcg_b = round(float(r["mean"]["ndcg@10"]), 4) == best_ndcg
-            rows.append([
-                ds_label,
-                f"{int(r['n_users']):,}",
-                m_label,
-                _fmt_ms(r, "recall@10", bold_mean=rec_b),
-                _fmt_ms(r, "ndcg@10", bold_mean=ndcg_b),
-                _fmt_ms(r, "avg_norm_pop@10"),
-                _fmt_ms(r, "catalog_coverage@10"),
-                _fmt_ms(r, "self_info_novelty@10"),
-            ])
-    return rows
-
-
-def _build_rq234_rows() -> list[list[str]]:
-    def _idx(ds_key: str) -> dict[tuple[str, str], dict[str, Any]]:
-        data = _load_json(T011_DIR / ds_key / "summary_mean_std.json")
-        return {(r["rq"], r["model_name"]): r for r in data["results"]}
-
-    lfm = _idx("lfm_beyms")
-    yam = _idx("yambda")
-    m4a = _idx("music4all_onion")
-
-    lfm_rq2 = lfm[("rq2", "taste_aware")]
-    tau_lo = lfm_rq2["subgroups"]["tau_u"]["low"]
-    tau_hi = lfm_rq2["subgroups"]["tau_u"]["high"]
-    lfm_ch = lfm[("rq3", "content_hybrid")]
-    lfm_co = lfm[("rq3", "content_only")]
-    lfm_d10 = lfm[("rq4", "repeat_discovery_delta_1.0")]
-    lfm_d05 = lfm[("rq4", "repeat_discovery_delta_0.5")]
-    lfm_unc = lfm[("rq4", "repeat_discovery_unconstrained")]
-    lfm_pf = lfm[("rq4", "personal_frequency")]
-
-    yam_d10 = yam[("rq4", "repeat_discovery_delta_1.0")]
-    yam_d05 = yam[("rq4", "repeat_discovery_delta_0.5")]
-    yam_unc = yam[("rq4", "repeat_discovery_unconstrained")]
-    yam_pf = yam[("rq4", "personal_frequency")]
-
-    m4a_ch = m4a[("rq3", "content_hybrid")]
-    m4a_co = m4a[("rq3", "content_only")]
-    m4a_d10 = m4a[("rq4", "repeat_discovery_delta_1.0")]
-    m4a_d05 = m4a[("rq4", "repeat_discovery_delta_0.5")]
-    m4a_unc = m4a[("rq4", "repeat_discovery_unconstrained")]
-    m4a_pf = m4a[("rq4", "personal_frequency")]
-
-    def _s3(a: dict[str, Any], b: dict[str, Any], c: dict[str, Any], k: str) -> str:
-        return f"{a['mean'][k]:.4f} / {b['mean'][k]:.4f} / {c['mean'][k]:.4f}"
-
-    def _ndcg3(a: dict[str, Any], b: dict[str, Any], c: dict[str, Any]) -> str:
-        return (
-            f"{a['mean']['ndcg@10']:.4f}±.{int(round(a['std']['ndcg@10']*10000)):04d} / "
-            f"{b['mean']['ndcg@10']:.4f}±.{int(round(b['std']['ndcg@10']*10000)):04d} / "
-            f"{c['mean']['ndcg@10']:.4f}±.{int(round(c['std']['ndcg@10']*10000)):04d}"
-        )
-
-    return [
-        [
-            "RQ2", "`LFM-BeyMS` (5s)", "`Taste-Aware` (λ₁*=0.2, All)", f"{int(lfm_rq2['n_users']):,}",
-            _fmt_ms(lfm_rq2, "recall@10"), _fmt_ms(lfm_rq2, "ndcg@10"),
-            f"{_fmt_ms(lfm_rq2, 'avg_norm_pop@10')} (Pop)", f"{lfm_rq2['mean']['catalog_coverage@10']:.4f}",
-        ],
-        [
-            "RQ2", "`LFM-BeyMS` (5s)", "`Taste-Aware` (τ_u Low / High)",
-            f"{int(tau_lo['n_users']):,} / {int(tau_hi['n_users']):,}",
-            f"{tau_lo['mean']['recall@10']:.4f} / {tau_hi['mean']['recall@10']:.4f}",
-            f"{tau_lo['mean']['ndcg@10']:.4f} / {tau_hi['mean']['ndcg@10']:.4f}",
-            f"{tau_lo['mean']['avg_norm_pop@10']:.4f} / {tau_hi['mean']['avg_norm_pop@10']:.4f} (Pop)",
-            f"{tau_lo['mean']['catalog_coverage@10']:.4f} / {tau_hi['mean']['catalog_coverage@10']:.4f}",
-        ],
-        [
-            "RQ3", "`LFM-BeyMS` (5s)", "`ContentHybrid` (γ*=0.2) / `Only` (γ=1)", f"{int(lfm_ch['n_users']):,}",
-            f"{lfm_ch['mean']['recall@10']:.4f} / {lfm_co['mean']['recall@10']:.4f}",
-            f"{lfm_ch['mean']['ndcg@10']:.4f}±.{int(round(lfm_ch['std']['ndcg@10']*10000)):04d} / {lfm_co['mean']['ndcg@10']:.4f} (det.)",
-            f"{lfm_ch['mean']['avg_norm_pop@10']:.4f} / {lfm_co['mean']['avg_norm_pop@10']:.4f} (Pop)",
-            f"{lfm_ch['mean']['catalog_coverage@10']:.4f} / {lfm_co['mean']['catalog_coverage@10']:.4f}",
-        ],
-        [
-            "RQ4", "`LFM-BeyMS` (5s)", "δ*=1.0 / δ=0.5 / `Unconst.`", f"{int(lfm_d10['n_users']):,}",
-            _s3(lfm_d10, lfm_d05, lfm_unc, "recall@10"), _ndcg3(lfm_d10, lfm_d05, lfm_unc),
-            f"{_s3(lfm_d10, lfm_d05, lfm_unc, 'discovery_proportion@10')} (Disc)",
-            _s3(lfm_d10, lfm_d05, lfm_unc, "catalog_coverage@10"),
-        ],
-        [
-            "RQ4", "`LFM-BeyMS` (5s)", "`PersonalFreq` baseline", f"{int(lfm_pf['n_users']):,}",
-            _fmt_ms(lfm_pf, "recall@10", bold_mean=True), _fmt_ms(lfm_pf, "ndcg@10", bold_mean=True),
-            f"{_fmt_ms(lfm_pf, 'discovery_proportion@10')} (Disc)", f"{lfm_pf['mean']['catalog_coverage@10']:.4f}",
-        ],
-        [
-            "RQ4", "`Yambda-50M` (5s)", "δ*=1.0 / δ=0.5 / `Unconst.`", f"{int(yam_d10['n_users']):,}",
-            _s3(yam_d10, yam_d05, yam_unc, "recall@10"), _ndcg3(yam_d10, yam_d05, yam_unc),
-            f"{_s3(yam_d10, yam_d05, yam_unc, 'discovery_proportion@10')} (Disc)",
-            _s3(yam_d10, yam_d05, yam_unc, "catalog_coverage@10"),
-        ],
-        [
-            "RQ4", "`Yambda-50M` (5s)", "`PersonalFreq` baseline", f"{int(yam_pf['n_users']):,}",
-            _fmt_ms(yam_pf, "recall@10", bold_mean=True), _fmt_ms(yam_pf, "ndcg@10", bold_mean=True),
-            f"{_fmt_ms(yam_pf, 'discovery_proportion@10')} (Disc)", f"{yam_pf['mean']['catalog_coverage@10']:.4f}",
-        ],
-        [
-            "RQ3", "`Music4All` (5s)", "`ContentHybrid` (γ*=0.1) / `Only` (γ=1)", f"{int(m4a_ch['n_users']):,}",
-            f"{m4a_ch['mean']['recall@10']:.4f} / {m4a_co['mean']['recall@10']:.4f}",
-            f"{m4a_ch['mean']['ndcg@10']:.4f}±.{int(round(m4a_ch['std']['ndcg@10']*10000)):04d} / {m4a_co['mean']['ndcg@10']:.4f} (det.)",
-            f"{m4a_ch['mean']['avg_norm_pop@10']:.4f} / {m4a_co['mean']['avg_norm_pop@10']:.4f} (Pop)",
-            f"{m4a_ch['mean']['catalog_coverage@10']:.4f} / {m4a_co['mean']['catalog_coverage@10']:.4f}",
-        ],
-        [
-            "RQ4", "`Music4All` (5s)", "δ*=1.0 / δ=0.5 / `Unconst.`", f"{int(m4a_d10['n_users']):,}",
-            _s3(m4a_d10, m4a_d05, m4a_unc, "recall@10"), _ndcg3(m4a_d10, m4a_d05, m4a_unc),
-            f"{_s3(m4a_d10, m4a_d05, m4a_unc, 'discovery_proportion@10')} (Disc)",
-            _s3(m4a_d10, m4a_d05, m4a_unc, "catalog_coverage@10"),
-        ],
-        [
-            "RQ4", "`Music4All` (5s)", "`PersonalFreq` baseline", f"{int(m4a_pf['n_users']):,}",
-            _fmt_ms(m4a_pf, "recall@10", bold_mean=True), _fmt_ms(m4a_pf, "ndcg@10", bold_mean=True),
-            f"{_fmt_ms(m4a_pf, 'discovery_proportion@10')} (Disc)", f"{m4a_pf['mean']['catalog_coverage@10']:.4f}",
-        ],
-    ]
-
-
-def _build_ablation_rows() -> list[list[str]]:
-    ds_order = [
-        ("lfm_beyms", "`LFM-BeyMS`"),
-        ("yambda", "`Yambda-50M`"),
-        ("music4all_onion", "`Music4All`"),
-    ]
-    variant_order = [
-        ("full_hybrid", "**`Full Hybrid`** (λ₁,β,γ)"),
-        ("ablation_no_entropy", "`-Entropy` (β=0)"),
-        ("ablation_no_taste", "`-Taste` (λ₁=0)"),
-        ("ablation_no_content", "`-Content` (γ=0)"),
-        ("ablation_taste_only", "`Taste Only` (β=0,γ=0)"),
-        ("ablation_base_cf_only", "`Base CF Only`"),
-    ]
-    rows: list[list[str]] = []
-    for ds_key, ds_label in ds_order:
-        data = _load_json(V10_DIR / ds_key / "ablation_summary.json")
-        disc = data["discovery_ablation_summary"]
-        for v_key, v_label in variant_order:
-            if v_key not in disc:
-                continue
-            r = disc[v_key]
-            rows.append([
-                ds_label,
-                v_label,
-                _fmt_ms(r, "ndcg@10"),
-                _fmt_ms(r, "recall@10"),
-                _fmt_ms(r, "avg_norm_pop@10"),
-                _fmt_ms(r, "catalog_coverage@10"),
-                _fmt_ms(r, "self_info_novelty@10"),
-            ])
-    return rows
-
-
-def _build_significance_rows() -> list[list[str]]:
-    ds_order = [
-        ("lfm_beyms", "`LFM-BeyMS`"),
-        ("yambda", "`Yambda-50M`"),
-        ("music4all_onion", "`Music4All`"),
-    ]
-    key_pairs = [
-        ("disc", "als_log", "als_raw", "ndcg@10", "ALS-Log vs Raw"),
-        ("disc", "als_log", "als_binary", "ndcg@10", "ALS-Log vs Bin"),
-        ("disc", "item_knn", "als_log", "ndcg@10", "ItemKNN vs Log"),
-        ("disc", "full_hybrid", "ablation_base_cf_only", "ndcg@10", "Full vs BaseCF"),
-        ("disc", "full_hybrid", "ablation_base_cf_only", "avg_norm_pop@10", "Full vs BaseCF"),
-        ("disc", "full_hybrid", "ablation_no_entropy", "avg_norm_pop@10", "Full vs -Entropy"),
-        ("warm", "repeat_delta_10", "repeat_delta_0", "ndcg@10", "δ=1.0 vs δ=0.0"),
-        ("warm", "personal_frequency", "repeat_delta_10", "ndcg@10", "PersFreq vs δ=1.0"),
-    ]
-    metric_short = {
-        "ndcg@10": "NDCG@10",
-        "recall@10": "Recall@10",
-        "avg_norm_pop@10": "AvgNormPop@10",
-        "discovery_proportion@10": "DiscProp@10",
-    }
-    rows: list[list[str]] = []
-    for ds_key, ds_label in ds_order:
-        disc_sig = _load_json(V10_DIR / ds_key / "significance_discovery.json")["comparisons"]
-        warm_sig = _load_json(V10_DIR / ds_key / "significance_full_warm.json")["comparisons"]
-        lookup = {
-            ("disc", c["model_a"], c["model_b"], c["metric"]): c for c in disc_sig
+        metrics = ("ndcg@10", "recall@10", "avg_norm_pop@10", "catalog_coverage@10")
+        best = {
+            key: (min if key == "avg_norm_pop@10" else max)(
+                by_model[m]["mean"][key] for m, _ in model_order
+            )
+            for key in metrics
         }
-        lookup.update({
-            ("warm", c["model_a"], c["model_b"], c["metric"]): c for c in warm_sig
-        })
-        for regime, ma, mb, metric, pair_lbl in key_pairs:
-            c = lookup.get((regime, ma, mb, metric))
-            if c is None:
-                continue
-            diff = float(c["mean_diff"])
-            lo = float(c["ci_low"])
-            hi = float(c["ci_high"])
-            ph = float(c["p_holm_family"])
-            r_val = float(c["rank_biserial_r"])
-            r_mag = str(c["rank_biserial_magnitude"])[:4]
-            dz = float(c["cohen_dz"]) if c.get("cohen_dz") is not None else 0.0
-            sig_mark = "**✓**" if c["significant_family"] else "n.s."
-            rows.append([
-                ds_label,
-                pair_lbl,
-                metric_short.get(metric, metric),
-                f"{diff:+.4f}",
-                f"[{lo:+.4f}, {hi:+.4f}]",
-                f"{_fmt_p(ph)} ({sig_mark})",
-                f"{r_val:+.3f} ({r_mag}) / {dz:+.2f}",
-            ])
+        for model, label in model_order:
+            result = by_model[model]
+            row = [ds_label, f"{int(result['n_users']):,}", label]
+            for key in metrics:
+                value = result["mean"][key]
+                row.append(f"**{value:.4f}**" if value == best[key] else f"{value:.4f}")
+            rows.append(row)
     return rows
 
 
-# ---------------------------------------------------------------------------
-# 6. Main Document Assembly
-# ---------------------------------------------------------------------------
 def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -> Path:
     target_path = Path(output_path) if output_path is not None else DOCX_PATH
     fig1_png = FIGURES_DIR / "fig_architecture_pipeline.png"
     if regenerate_fig1 or not fig1_png.exists():
         fig1_png, _ = render_fig1_pipeline()
-    fig3_png = FIGURES_DIR / "fig_rq2_subgroups.png"
-    fig4_png = FIGURES_DIR / "fig_rq4_pareto.png"
-    for fp in (fig1_png, fig3_png, fig4_png):
+    fig2_png = FIGURES_DIR / "fig_split_ratios.png"
+    fig3_png = FIGURES_DIR / "fig_rq1_results.png"
+    fig4_png = FIGURES_DIR / "fig_rq2_rq4.png"
+    for fp in (fig1_png, fig2_png, fig3_png, fig4_png):
         if not fp.exists():
             raise FileNotFoundError(f"Missing required figure: {fp}")
 
     rq1_rows = _build_rq1_rows()
-    rq234_rows = _build_rq234_rows()
-    ablation_rows = _build_ablation_rows()
-    significance_rows = _build_significance_rows()
 
     doc = Document()
     normal = doc.styles["Normal"]
@@ -1333,7 +1142,7 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_title.paragraph_format.space_before = Pt(0)
     p_title.paragraph_format.space_after = Pt(6)
-    rt = p_title.add_run("Beyond Listening Counts: A Multi-Dataset Study of Taste-Aware Hybrid Music Recommendation")
+    rt = p_title.add_run("Beyond Listening Counts: Frequency, Taste, Content, and Repeat Listening in Multi-Dataset Music Recommendation")
     rt.font.name = "Times New Roman"
     rt.font.size = Pt(24)
     rt.bold = True
@@ -1351,8 +1160,7 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
     p_aff.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_aff.paragraph_format.space_before = Pt(0)
     p_aff.paragraph_format.space_after = Pt(6)
-    # PENDING-TEAM-CONFIRM: repoda universite/sehir bilgisi yok; mevcut kurum/ders bilgisi korundu, yeni bilgi eklenmedi
-    r_aff = p_aff.add_run("Department of Computer Engineering, I2RS 2627F — Group A")
+    r_aff = p_aff.add_run("Department of Computer Engineering, Eskişehir Osmangazi University, Eskişehir, Türkiye")
     r_aff.font.name = "Times New Roman"
     r_aff.font.size = Pt(9.5)
     r_aff.italic = True
@@ -1369,22 +1177,21 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
         p_abs,
         "<i>**Abstract**</i>—**Implicit music logs record play counts rather than explicit ratings, leaving open how listening "
         "frequency, user taste, audio content, and repeat consumption should be combined. We present a comparative empirical study "
-        "across `Music4All-Onion`, `LFM-BeyMS`, and `Yambda-50M` under one leakage-free protocol enforcing train-only 5-core "
-        "filtering, per-user temporal splits, full-catalog batched ranking, a fixed 12-trial validation budget, and 5 test seeds "
-        "(`[42, 123, 2026, 7, 999]`) on all three corpora. We evaluate (i) implicit ALS frequency weighting (`binary`, `raw`, "
-        "`log`), (ii) artist-based taste-aware reranking on `LFM-BeyMS`, (iii) block-normalized acoustic and genre content "
-        "hybridization, and (iv) non-sequential repeat-versus-discovery quota control, complemented by a three-dataset "
-        "leave-one-out hybrid ablation (using universal interaction-only taste and entropy modulation) and user-level paired "
-        "statistical significance testing (Wilcoxon signed-rank, 2,000-resample 95% bootstrap CIs, Holm–Bonferroni correction). "
-        "Logarithmic ALS achieves higher mean `NDCG@10` than raw-count ALS on all three datasets (0.0807 vs. 0.0785; 0.1419 vs. "
-        "0.1372; 0.0933 vs. 0.0920; significant on `Yambda-50M`, p_holm < 0.001), is statistically indistinguishable from binary "
-        "ALS on `LFM-BeyMS` (0.0806) and `Yambda-50M` (0.1416), and ties `ItemKNN` on `Music4All-Onion` (0.0933); `ItemKNN` leads "
-        "`Recall@10` on every dataset and `NDCG@10` on `LFM-BeyMS` (0.0880, p_holm = 0.0026). On `LFM-BeyMS`, artist-based taste "
-        "reranking (λ₁*=0.2) lowers popularity bias (0.7452 to 0.7273) without losing `NDCG@10` (0.0810 vs. 0.0806), content "
-        "hybrids match base CF, and raising the repeat quota δ from 0.5 to 1.0 lifts `NDCG@10` from 0.2308 to 0.3170 while "
-        "discovery proportion drops from 0.5002 to 0.0008. In ablation, hybrid components preserve accuracy while consistently "
-        "reducing `AvgNormPop@10` across all three corpora (Δ ∈ [-0.0149, -0.0025], p_holm < 0.001, large directional "
-        "rank-biserial |r| ∈ [0.671, 0.999]). All evaluations are offline.**",
+        "across Music4All-Onion, LFM-BeyMS, and Yambda-50M under one leakage-free protocol enforcing train-only 5-core "
+        "filtering, per-user temporal splits, full-catalog batched ranking, a 12-trial validation budget, and 5 test seeds "
+        "(`[42, 123, 2026, 7, 999]`). We evaluate implicit ALS frequency weighting (`binary`, `raw`, `log`), artist-based "
+        "taste-aware reranking on LFM-BeyMS, block-normalized content hybridization, and repeat-versus-discovery quota control, "
+        "plus a three-dataset leave-one-out hybrid ablation (universal taste and entropy modulation) and paired user-level "
+        "significance testing (Wilcoxon signed-rank, 2,000-resample 95% bootstrap CIs, Holm–Bonferroni). Logarithmic ALS attains "
+        "higher mean `NDCG@10` than raw-count ALS on all three datasets (0.0807 vs. 0.0785; 0.1419 vs. 0.1372; 0.0933 vs. 0.0920; "
+        "significant on Yambda-50M, p_holm < 0.001), matches binary ALS on LFM-BeyMS (0.0806) and Yambda-50M (0.1416), and "
+        "ties ItemKNN on Music4All-Onion (0.0933); ItemKNN leads `Recall@10` everywhere and `NDCG@10` on LFM-BeyMS "
+        "(0.0880, p_holm = 0.003). On LFM-BeyMS, taste reranking (λ₁*=0.2) lowers popularity bias (0.7452 to 0.7273) without "
+        "losing `NDCG@10` (0.0810 vs. 0.0806), content hybrids match base CF, and raising repeat quota δ from 0.5 to 1.0 lifts "
+        "`NDCG@10` (0.2308 to 0.3170) as discovery drops (0.5002 to 0.0008). In ablation, hybrid components preserve accuracy while "
+        "significantly—though modestly—reducing `AvgNormPop@10` across all three corpora (Δ ∈ [-0.0149, -0.0025], p_holm < 0.001, "
+        "|r| ∈ [0.671, 0.999]). Overall, play presence and repeat consumption dominate offline accuracy while hybrid reranking "
+        "gently curbs popularity bias; all evaluations are offline.**",
         base_size=9.0, mono_size=8.0,
     )
 
@@ -1405,121 +1212,72 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
         "Music streaming services log millions of implicit plays daily, yet collaborative filtering (CF) often collapses repeats "
         "into binary presence or treats raw counts as ratings, while equating unplayed tracks with dislike (Section V-D). Unlike "
         "movie platforms with explicit ratings, Last.fm and Yandex Music rely almost exclusively on implicit logs, which prior "
-        "work reports disproportionately hurts beyond-mainstream listeners [5] and overlooks deliberate re-consumption.",
-    )
-    add_body_p(
-        doc,
-        "Prior studies examine these factors separately on single corpora (Section II). We study frequency weighting, taste-aware "
-        "ranking, content-enhanced CF, and repeat-versus-discovery control under one shared, leakage-free protocol across three "
-        "datasets as a comparative empirical study.",
+        "work reports disproportionately hurts beyond-mainstream listeners [5] and overlooks deliberate re-consumption. Prior "
+        "studies examine these factors separately on single corpora (Section II). We evaluate frequency weighting, taste-aware "
+        "ranking, content-enhanced CF, and repeat-versus-discovery control under one shared, leakage-free 5-seed protocol across "
+        "three datasets as a comparative empirical study.",
     )
 
     add_subsection_heading(doc, "Research Questions")
-    add_bullet_p(doc, "**RQ1 (Frequency Weighting):** How does frequency weighting (`binary`, `raw`, `log`) affect Top-K recommendation quality across datasets?")
-    add_bullet_p(doc, "**RQ2 (Taste-Aware Ranking):** On `LFM-BeyMS`, how does artist-based taste-aware reranking affect accuracy and popularity alignment across mainstreaminess (τ_u) and diversity (H_u) tertiles, and how does universal interaction-only taste generalize across all three corpora?")
-    add_bullet_p(doc, "**RQ3 (Content Features):** What additional benefit do musical content features provide over CF on warm catalogs, and how consistent are the findings across the two datasets with content features (`LFM-BeyMS`, `Music4All-Onion`)?")
-    add_bullet_p(doc, "**RQ4 (Repeat vs. Discovery):** How does retaining frequently replayed tracks via a repeat quota δ, rather than recommending exclusively novel items, affect offline Top-K accuracy and novelty?")
+    add_bullet_p(doc, "**RQ1 (Frequency Weighting):** How does frequency weighting (`binary`, `raw`, `log`) affect Top-K quality across datasets?")
+    add_bullet_p(doc, "**RQ2 (Taste-Aware Ranking):** On LFM-BeyMS, how does artist-based taste reranking affect accuracy and popularity across τ_u mainstreaminess tertiles, and how do universal interaction-only taste and entropy modulation (β=0.5) generalize across all three corpora?")
+    add_bullet_p(doc, "**RQ3 (Content Features):** What benefit do musical content features add over CF on warm catalogs across the two content-bearing corpora (LFM-BeyMS, Music4All-Onion)?")
+    add_bullet_p(doc, "**RQ4 (Repeat vs. Discovery):** How does retaining frequently replayed tracks via a repeat quota δ affect offline Top-K accuracy and novelty?")
 
     add_subsection_heading(doc, "Contributions")
-    add_bullet_p(
-        doc,
-        "**Leakage-Free 5-Seed Multi-Dataset Protocol (RQ1–RQ4):** A frozen protocol enforcing train-only `k=5` filtering, "
-        "full-catalog batched ranking, equal 12-trial validation tuning, 5-seed `test_final` evaluation across all three "
-        "corpora, and uniform accuracy plus beyond-accuracy metrics.",
-    )
-    add_bullet_p(
-        doc,
-        "**Artist-Based and Universal Taste Modeling (RQ2 & Ablation):** Fit-only Kendall-τ_b mainstreaminess and Shannon-entropy "
-        "subgroup evaluation on `LFM-BeyMS`, plus cross-dataset leave-one-out ablation of interaction-only universal taste "
-        "(`mean_pop_pct_u`) and entropy modulation (β=0.5).",
-    )
-    add_bullet_p(
-        doc,
-        "**Warm-Catalog Content Hybridization (RQ3 & Ablation):** Block-normalized dense acoustic and sparse TF-IDF hybridization "
-        "with fit-only scaling and missing-feature fallback, quantified via leave-one-out ablation.",
-    )
-    add_bullet_p(
-        doc,
-        "**Repeat-vs-Discovery Control & Paired Significance (RQ4 & Section IV-E):** Non-sequential per-K δ-quota trade-off "
-        "curves across all corpora, paired with user-level Wilcoxon signed-rank tests, 2,000-resample 95% bootstrap CIs, "
-        "Holm–Bonferroni family-wise correction, and effect sizes (r, Cohen's d_z).",
-    )
+    add_bullet_p(doc, "**Leakage-Free 5-Seed Protocol:** Train-only `k=5` filtering, full-catalog ranking, 12-trial validation tuning, 5-seed `test_final` evaluation, and uniform accuracy/beyond-accuracy metrics on all three corpora.")
+    add_bullet_p(doc, "**Artist & Universal Taste (RQ2, IV-D):** Fit-only τ_u mainstreaminess subgroup evaluation on LFM-BeyMS, plus cross-dataset ablation of universal taste (`mean_pop_pct_u`) and entropy modulation (β=0.5).")
+    add_bullet_p(doc, "**Warm-Catalog Content CF (RQ3, IV-D):** Block-normalized dense acoustic and sparse TF-IDF hybridization with fit-only scaling and missing-feature fallback.")
+    add_bullet_p(doc, "**Repeat Control & Paired Significance (RQ4, IV-E):** Per-K δ-quota curves paired with user-level Wilcoxon tests, 95% bootstrap CIs, Holm–Bonferroni correction, and effect sizes (r, d_z).")
     add_body_p(
         doc,
-        "The remainder of this paper is organized as follows: Section II reviews related work; Section III details the datasets, "
-        "verified feature inventory, and methodology; Section IV presents the experimental setup, 5-seed RQ1–RQ4 results, "
-        "leave-one-out ablation (Section IV-D), and paired statistical significance (Section IV-E); Section V discusses findings "
-        "and limitations; and Section VI concludes with future work.",
+        "Section II reviews related work; Section III describes datasets and methodology; Section IV details the evaluation "
+        "protocol, 5-seed RQ1–RQ4 results, ablation (IV-D), and paired significance (IV-E); Section V discusses findings and "
+        "limitations; Section VI concludes.",
     )
 
     # ==================== SECTION II ====================
     add_section_heading(doc, "II. Related Work")
-    add_subsection_heading(doc, "A. Listening Behavior and Implicit Feedback (RQ1)")
     add_body_p(
         doc,
-        "Hu et al. [1] resolve implicit-feedback ambiguity in Alternating Least Squares (ALS) matrix factorization by separating "
-        "binary preference p_ui from frequency-derived confidence c_ui = 1 + α f(r_ui). Sánchez-Moreno et al. [2] introduce "
-        "music-specific playing coefficients for artists and users directly from listening frequency. More recently, "
-        "[`Yambda-5B`](https://arxiv.org/abs/2505.22238) [3] augments play logs with listening completion and explicit reactions; "
-        "we use only its `flat/50m` `listens` split for RQ1/RQ4 and universal-taste ablation, leaving richer behavioral signals to future work.",
+        "**Implicit Feedback (RQ1).** Hu et al. [1] separate binary preference p_ui from frequency confidence c_ui = 1 + α f(r_ui) "
+        "in ALS, while Sánchez-Moreno et al. [2] derive music playing coefficients from listening counts. "
+        "[Yambda-5B](https://arxiv.org/abs/2505.22238) [3] adds completion and reactions; we use its `flat/50m` `listens` "
+        "split for RQ1/RQ4 and universal-taste ablation.",
     )
-
-    add_subsection_heading(doc, "B. Taste Diversity and Mainstreaminess (RQ2)")
     add_body_p(
         doc,
-        "Schedl and Hauger [4] propose user-level diversity, mainstreaminess, and novelty descriptors evaluated over ~200M Last.fm "
-        "events, demonstrating gains when integrated into hybrid recommenders. Kowald et al. [5] construct "
-        "[`LFM-BeyMS`](https://doi.org/10.5281/zenodo.3784764) from `LFM-1b` [6] using rank correlation between user and global "
-        "artist distributions, showing that standard CF algorithms perform significantly worse for beyond-mainstream users and that "
-        "acoustic 'openness' differs from within-cluster diversity. Following [5], we compute artist-based Kendall's τ_b and "
-        "Shannon entropy H_u strictly from training histories to prevent leakage, and further evaluate universal interaction-only "
-        "taste descriptors and entropy modulation (β=0.5) across all three datasets.",
+        "**Taste Diversity and Mainstreaminess (RQ2).** Schedl and Hauger [4] integrate user diversity, mainstreaminess, and "
+        "novelty over ~200M Last.fm events. Kowald et al. [5] build [LFM-BeyMS](https://doi.org/10.5281/zenodo.3784764) from "
+        "LFM-1b [6] via artist rank correlation, finding standard CF underperforms for beyond-mainstream listeners. Following "
+        "[5], we compute fit-only τ_b and H_u to prevent leakage and test universal interaction-only taste and entropy modulation "
+        "(β=0.5) across all three corpora.",
     )
-
-    add_subsection_heading(doc, "C. Content-Based and Hybrid Recommendation (RQ3)")
     add_body_p(
         doc,
-        "Deldjoo, Schedl, and Knees [7] survey 55 content-driven music recommendation studies and organize music descriptors into a "
-        "five-layer 'onion model' (signal, embedded metadata, expert-generated, user-generated, derivative), highlighting the shift "
-        "toward CF+content hybrids. [`Music4All-Onion`](https://doi.org/10.5281/zenodo.15394646) [8] operationalizes this taxonomy "
-        "across 109,269 tracks and 253.0M listening events. Tamm et al. [9] recently evaluated artist-catalog cold-start "
-        "recommendation on `Yambda-50M` and `Music4All-Onion`; unlike their cold-item setting, our RQ3 evaluates warm-item content "
-        "hybridization on tracks with sufficient training history (>= 5 events), while confirming that our dataset choices align "
-        "with current literature.",
-    )
-
-    add_subsection_heading(doc, "D. Repeat Consumption in Music Listening (RQ4)")
-    add_body_p(
-        doc,
-        "Tran et al. [10] show that standard sequential recommenders under-model repetitive listening and propose PISA, a Transformer "
-        "model grounded in ACT-R cognitive memory evaluated on Last.fm and Deezer sessions. Our RQ4 adopts a simplified, non-sequential "
-        "alternative using aggregated training play counts and an explicit repeat-quota parameter δ, while preserving chronological "
-        "train/test separation.",
-    )
-
-    add_subsection_heading(doc, "E. Comparative Positioning")
-    add_body_p(
-        doc,
-        "Table I positions our study against prior work under one frozen 5-seed protocol across two Last.fm periods "
-        "(`Music4All-Onion`, `LFM-BeyMS`) plus `Yambda-50M`, combining RQ1–RQ4 evaluation with leave-one-out ablation and paired "
-        "significance testing.",
+        "**Content Hybrids (RQ3) and Repeat Listening (RQ4).** Deldjoo et al. [7] organize music descriptors into a five-layer "
+        "'onion model' operationalized by [Music4All-Onion](https://doi.org/10.5281/zenodo.15394646) [8]. Unlike Tamm et al.'s "
+        "[9] artist cold-start study on Yambda-50M and Music4All-Onion, our RQ3 evaluates warm-item content hybridization "
+        "(>= 5 training events). For repeat consumption, Tran et al. [10] propose sequential ACT-R Transformers (PISA); our RQ4 "
+        "evaluates a non-sequential δ-quota controller using aggregated training counts under chronological splitting. Table I "
+        "positions our unified 5-seed benchmark against prior work.",
     )
 
     switch_columns(doc, 1)
     add_ieee_table(
         doc,
         "TABLE I",
-        "Comparison of Related Music Recommendation Studies and This Study",
+        "Comparison of Related Music Recommendation Studies and the Proposed Approach",
         ["Study", "Dataset(s)", "Freq.", "Taste/Pop.", "Content", "Repeat", "Difference in Our Study"],
         [
             ["Hu et al. [1]", "TV implicit logs", "✓", "—", "—", "—", "Compares `binary`/`raw`/`log` ALS in music (RQ1)"],
             ["Sánchez-Moreno [2]", "Last.fm", "✓", "—", "—", "—", "Full-catalog Top-K + beyond-accuracy + paired sig. (RQ1)"],
-            ["Schedl & Hauger [4]", "Last.fm (~200M)", "—", "✓", "—", "—", "Fit-only τ_b, H_u tertiles + universal taste & β=0.5 ablation"],
+            ["Schedl & Hauger [4]", "Last.fm (~200M)", "—", "✓", "—", "—", "Fit-only τ_b tertiles + universal taste & β=0.5 ablation"],
             ["Kowald et al. [5]", "LFM-BeyMS", "—", "✓", "Acoustic", "—", "Top-K ranking, fit-only tertiles, RQ2–RQ4 + ablation"],
             ["Moscati et al. [8]", "Music4All-Onion", "—", "—", "Multi-layer", "—", "LFM-BeyMS acoustic replication + warm-item CF ablation"],
             ["Tamm et al. [9]", "Yambda-50M, M4A", "—", "—", "Artist cold", "—", "Warm-item hybrids + repeat/taste + paired sig. (RQ1–RQ4)"],
             ["Tran et al. [10]", "Last.fm, Deezer", "—", "—", "—", "Session", "Non-sequential δ-quota accuracy–novelty trade-off (RQ4)"],
-            ["**Proposed**", "**M4A, LFM, Yambda**", "**✓**", "**✓**", "**✓**", "**✓**", "**5-seed protocol across all 3 corpora; RQ1–RQ4, leave-one-out hybrid ablation (IV-D), and paired significance (IV-E)**"],
+            ["**Proposed**", "**M4A, LFM, Yambda**", "**✓**", "**✓**", "**✓**", "**✓**", "**5-seed unified protocol (RQ1–RQ4), ablation (IV-D), paired sig. (IV-E)**"],
         ],
         col_widths_in=[1.10, 1.10, 0.40, 0.62, 0.65, 0.50, 2.88],
     )
@@ -1541,7 +1299,7 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
     add_body_p(doc, "We evaluate three public datasets with pseudonymous IDs:", indent=False)
     add_bullet_p(
         doc,
-        "**[`Music4All-Onion`](https://doi.org/10.5281/zenodo.15394646)** [8] (Zenodo v2 DOI "
+        "**[Music4All-Onion](https://doi.org/10.5281/zenodo.15394646)** [8] (Zenodo v2 DOI "
         "[`10.5281/zenodo.15394646`](https://doi.org/10.5281/zenodo.15394646), CC BY 4.0): evaluated on RQ1, RQ3, RQ4, and hybrid "
         "ablation (5 seeds); artist-based RQ2 subgrouping did not run because `id_information.tsv.bz2` was not linked to final "
         "runs, whereas universal interaction-only taste is evaluated in Section IV-D. Contains 109,269 tracks (56,512 interacted), "
@@ -1550,7 +1308,7 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
     )
     add_bullet_p(
         doc,
-        "**[`LFM-BeyMS`](https://doi.org/10.5281/zenodo.3784764)** [5], [6] (Zenodo concept DOI "
+        "**[LFM-BeyMS](https://doi.org/10.5281/zenodo.3784764)** [5], [6] (Zenodo concept DOI "
         "[`10.5281/zenodo.3784764`](https://doi.org/10.5281/zenodo.3784764) / version "
         "[`3784765`](https://doi.org/10.5281/zenodo.3784765), CC BY 4.0): evaluated on RQ1–RQ4 and hybrid ablation (5 seeds); "
         "4,148 users (2,074 mainstream, 2,074 beyond-mainstream), 1,084,922 tracks, 16,687,363 events (2005–2014 UTC). "
@@ -1558,25 +1316,27 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
     )
     add_bullet_p(
         doc,
-        "**[`Yambda-50M`](https://huggingface.co/datasets/yandex/yambda)** [3] (Hugging Face "
+        "**[Yambda-50M](https://huggingface.co/datasets/yandex/yambda)** [3] (Hugging Face "
         "[`yandex/yambda`](https://huggingface.co/datasets/yandex/yambda), `flat/50m/listens.parquet`, Apache-2.0): evaluated on "
         "RQ1, RQ4, and content-free universal-taste ablation (5 seeds); 9,238 users, 877,168 tracks, 46,467,212 rows with relative "
         "timestamps in seconds (5-s granularity), ~300.9 days.",
     )
     add_body_p(
         doc,
-        "Because `Music4All-Onion` and `LFM-BeyMS` derive from Last.fm crawls (`LFM-2b` and `LFM-1b`), cross-dataset comparisons "
-        "between them represent sampling-period replication rather than fully independent platforms; user IDs are never merged across datasets.",
+        "Because Music4All-Onion and LFM-BeyMS derive from Last.fm crawls (LFM-2b, LFM-1b), comparing them represents "
+        "sampling-period replication rather than independent platforms; user IDs are never merged. All three corpora exhibit "
+        "strong long-tail skew: the top 1% (10%) of items capture 32.5% (74.4%) of training events in Yambda-50M, 14.1% "
+        "(52.0%) in Music4All-Onion, and 16.2% (51.2%) in LFM-BeyMS, with pair counts reaching 60,863 in Music4All-Onion "
+        "(median 2, mean 5.06), motivating frequency compression (RQ1) and temporal splits.",
     )
     add_body_p(
         doc,
         "**Four-Step Per-User Temporal Split:** Each user's events are sorted chronologically without deduplication: (1) last ~20% "
-        "assigned to `test`, (2) last ~10% of remainder to `val`, (3) iterative event-based `k=5` filtering computed strictly on `train`, "
-        "(4) cold users/items removed from `val`/`test`. For final evaluation, raw `train+val` are merged (`trainval`), `k=5` is "
-        "recomputed, and `test_final` is cleaned accordingly (Table II, verified via `docs/reports/verify_*.json`). All indices, "
-        "Arrow dictionary decodings (`music4all_onion` fit rows only), artist maps, popularity vectors, scalers, and tertiles are "
-        "recomputed from scratch per fit stage. Disclosed limitations include per-user (non-global) time cutoffs and LFM-BeyMS "
-        "warm-start pruning (15.3% `val`, 18.9% `test`, 16.5% `test_final` rows removed). Table III unifies the verified feature "
+        "to `test`, (2) last ~10% of remainder to `val`, (3) iterative event-based `k=5` filtering strictly on `train`, (4) cold "
+        "users/items removed from `val`/`test`. For final evaluation, raw `train+val` are merged (`trainval`), `k=5` is recomputed, "
+        "and `test_final` is cleaned (Table II; verified in `docs/reports/verify_*.json`, 0 cold items/inversions; Fig. 2). All "
+        "indices, artist maps, popularity vectors, scalers, and tertiles are fitted strictly per fit stage. Warm-start pruning "
+        "removes 15.3% `val`, 18.9% `test`, and 16.5% `test_final` rows on LFM-BeyMS. Table III unifies the verified feature "
         "inventory across all three datasets.",
     )
 
@@ -1586,9 +1346,9 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
         "Verified Dataset Statistics After Train-Only `k=5` Filtering (`trainval` / `test_final`)",
         ["Dataset", "Users", "Items", "`trainval` Rows", "`test_final` Rows", "Sparsity"],
         [
-            ["`Music4All-Onion`", "116,322", "56,387", "202,427,348", "50,537,415", "99.36%"],
-            ["`LFM-BeyMS`", "4,148", "393,374", "12,316,779", "2,786,237", "99.77%"],
-            ["`Yambda-50M`", "9,232", "311,822", "36,385,671", "8,847,758", "99.63%"],
+            ["Music4All-Onion", "116,322", "56,387", "202,427,348", "50,537,415", "99.36%"],
+            ["LFM-BeyMS", "4,148", "393,374", "12,316,779", "2,786,237", "99.77%"],
+            ["Yambda-50M", "9,232", "311,822", "36,385,671", "8,847,758", "99.63%"],
         ],
         col_widths_in=[0.85, 0.48, 0.48, 0.65, 0.62, 0.42],
         font_size=6.8,
@@ -1601,32 +1361,23 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
         "Unified Three-Dataset Feature Inventory, Verified `trainval` Coverage, and Target RQ Roles",
         ["Dataset", "File / Feature Group", "Data Type / Dim.", "Usable Cov.", "Verified Missingness (`trainval`)", "Target Role (RQ / Ablation)"],
         [
-            ["`Music4All-Onion`", "`user_id`, `item_id`, `timestamp`", "`int64`, dict-`str`, `int64`", "100.00%", "0 nulls (202.4M rows; 1 epoch-0 row in fit only)", "Core splits (RQ1, RQ3, RQ4, IV-D)"],
-            ["`Music4All-Onion`", "`id_information.tsv.bz2` (`artist_id`)", "`string`", "Not linked", "Artist file not linked; universal taste used in IV-D", "Fit-only artist RQ2 (not run)"],
-            ["`Music4All-Onion`", "`id_musicnn` / `id_mfcc_stats`", "Dense `float` (50d / 104d)", "99.998% / 100%", "1 / 0 missing catalog items (0 NaN rows)", "Dense content blocks (RQ3, IV-D)"],
-            ["`Music4All-Onion`", "`id_genres_tf-idf`", "Sparse TF-IDF (685d)", "99.975%", "0 missing items; 14 zero-norm unusable rows", "Sparse content (RQ3, IV-D)"],
-            ["`Music4All-Onion`", "`id_tags_tf-idf` (excluded RQ3)", "Sparse TF-IDF (178,108d)", "80.78%", "10,839 missing items (19.22%)", "Excluded RQ3 (high missingness)"],
-            ["`LFM-BeyMS`", "`user_id`, `item_id`, `timestamp`", "`int64`, `int64`, `int64`", "100.00%", "0 nulls (12.3M rows; 0 cold items/users)", "Core splits (RQ1–RQ4, IV-D)"],
-            ["`LFM-BeyMS`", "`events.csv` (`track_id`→`artist_id`)", "`int64`", "100.00%", "0 missing items (393,374/393,374)", "Fit-only τ_u, H_u (RQ2)"],
-            ["`LFM-BeyMS`", "`acoustic_features_lfm_id.tsv` (11)", "Dense `float` (11d)", "99.995%", "181 partial-NaN, 18 unusable (3,595/3,471,884 [0.10%] full-file)", "Dense content (RQ3, IV-D)"],
-            ["`LFM-BeyMS`", "`beyms.csv` / `ms.csv`", "Categorical (user)", "100.00%", "2,074 beyms / 2,074 ms (0 missing users)", "Descriptive only (no train/rank)"],
-            ["`Yambda-50M`", "`listens.parquet` (`uid`, `item_id`, `ts`)", "`int64`, `int64`, rel. s (5-s gran.)", "100.00%", "0 nulls (36.4M rows; 311,822 items; ~300.9d)", "RQ1, RQ4, Univ. Taste Ablation (IV-D)"],
+            ["Music4All-Onion", "`user_id`, item_id, `timestamp`", "`int64`, dict-`str`, `int64`", "100.00%", "0 nulls (202.4M rows; 1 epoch-0 row in fit only)", "Core splits (RQ1, RQ3, RQ4, IV-D)"],
+            ["Music4All-Onion", "`id_information.tsv.bz2` (`artist_id`)", "`string`", "Not linked", "Artist file not linked; universal taste used in IV-D", "Fit-only artist RQ2 (not run)"],
+            ["Music4All-Onion", "`id_musicnn` / `id_mfcc_stats`", "Dense `float` (50d / 104d)", "99.998% / 100%", "1 / 0 missing catalog items (0 NaN rows)", "Dense content blocks (RQ3, IV-D)"],
+            ["Music4All-Onion", "`id_genres_tf-idf`", "Sparse TF-IDF (685d)", "99.975%", "0 missing items; 14 zero-norm unusable rows", "Sparse content (RQ3, IV-D)"],
+            ["Music4All-Onion", "`id_tags_tf-idf` (excluded RQ3)", "Sparse TF-IDF (178,108d)", "80.78%", "10,839 missing items (19.22%)", "Excluded RQ3 (high missingness)"],
+            ["LFM-BeyMS", "`user_id`, item_id, `timestamp`", "`int64`, `int64`, `int64`", "100.00%", "0 nulls (12.3M rows; 0 cold items/users)", "Core splits (RQ1–RQ4, IV-D)"],
+            ["LFM-BeyMS", "`events.csv` (`track_id`→`artist_id`)", "`int64`", "100.00%", "0 missing items (393,374/393,374)", "Fit-only τ_u, H_u (RQ2)"],
+            ["LFM-BeyMS", "`acoustic_features_lfm_id.tsv` (11)", "Dense `float` (11d)", "99.995%", "181 partial-NaN, 18 unusable (3,595/3,471,884 [0.10%] full-file)", "Dense content (RQ3, IV-D)"],
+            ["LFM-BeyMS", "`beyms.csv` / `ms.csv`", "Categorical (user)", "100.00%", "2,074 beyms / 2,074 ms (0 missing users)", "Descriptive only (no train/rank)"],
+            ["Yambda-50M", "`listens.parquet` (`uid`, item_id, `ts`)", "`int64`, `int64`, rel. s (5-s gran.)", "100.00%", "0 nulls (36.4M rows; 311,822 items; ~300.9d)", "RQ1, RQ4, Univ. Taste Ablation (IV-D)"],
         ],
         col_widths_in=[0.95, 1.55, 1.10, 0.72, 1.63, 1.30],
         footnote="Verified verbatim from `docs/reports/dataset_feature_inventory.json` and `docs/reports/verify_*.json` (all 3 splits `passed=true`, 0 errors).",
     )
     switch_columns(doc, 2)
 
-    add_subsection_heading(doc, "C. Exploratory Analysis Highlights")
-    add_body_p(
-        doc,
-        "All three corpora exhibit strong long-tail skew: the top 1% (10%) of items capture 32.5% (74.4%) of training events in "
-        "`Yambda-50M`, 14.1% (52.0%) in `Music4All-Onion`, and 16.2% (51.2%) in `LFM-BeyMS`. Pair-level play counts in "
-        "`Music4All-Onion` reach 60,863 (median 2, mean 5.06) across non-stationary yearly volume (2005–2020), motivating both "
-        "frequency compression (RQ1) and temporal splitting.",
-    )
-
-    add_subsection_heading(doc, "D. System Architecture and Numbered Formulations")
+    add_subsection_heading(doc, "C. System Architecture and Numbered Formulations")
     add_body_p(
         doc,
         "Fig. 1 illustrates the end-to-end architecture with explicit `(RQ1)`–`(RQ4)` and ablation/significance mapping. Every "
@@ -1641,7 +1392,7 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
         width_in=7.20,
         caption="**Fig. 1.** End-to-end preprocessing, modeling, leave-one-out hybrid ablation (`src/ablation.py`), and paired "
                 "significance (`src/significance.py`) pipeline explicitly linked to `(RQ1)`–`(RQ4)`. Unit-tested software "
-                "extensions (`MusicKnowledgeBase`, `MultiDatasetHybridEngine`) are excluded from the offline benchmark.",
+                "extensions (`MusicKnowledgeBase`, `MultiDatasetHybridEngine`) are excluded from the offline benchmark (future work).",
     )
     switch_columns(doc, 2)
 
@@ -1683,8 +1434,8 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
     add_omml_equation(doc, build_eq5(), 5)
     add_body_p(
         doc,
-        "In RQ2 (Section IV-C), artist-based τ_u with β=0 is evaluated on `LFM-BeyMS` (λ₁*=0.2) with H_u stratifying fit-only "
-        "tertiles. For uniform cross-dataset ablation across all three corpora (Section IV-D), `src/models/taste_extensions.py` "
+        "In RQ2 (Section IV-C), artist-based τ_u with β=0 is evaluated across fit-only τ_u tertiles on LFM-BeyMS (λ₁*=0.2). "
+        "For uniform cross-dataset ablation across all three corpora (Section IV-D), `src/models/taste_extensions.py` "
         "computes interaction-only universal taste descriptors from fit play counts—item-popularity percentile "
         "`mean_pop_pct_u` ∈ [0, 1] (replacing τ_u), normalized item-level Shannon entropy Ĥ_u (β=0.5), and diagnostic tail/repeat "
         "ratios in Eq. (6) (where n_i^plays is item i's total fit play count):",
@@ -1694,7 +1445,7 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
 
     add_body_p(
         doc,
-        "**(iii) Content-Enhanced CF (RQ3):** Dense blocks (`LFM-BeyMS`: 11 acoustic features; `Music4All-Onion`: `id_musicnn` 50d, "
+        "**(iii) Content-Enhanced CF (RQ3):** Dense blocks (LFM-BeyMS: 11 acoustic features; Music4All-Onion: `id_musicnn` 50d, "
         "`id_mfcc_stats` 104d) use fit-only `StandardScaler` (valid iff missing ratio < 0.5, imputed by fit mean) and block L2 "
         "normalization; sparse TF-IDF (`id_genres_tf-idf` 685d) uses row/block L2 normalization without centering (`src/models/content.py`). "
         "Concatenated unit vectors v_i form log-weighted user profiles p_u and hybrid scores in Eq. (7):",
@@ -1704,7 +1455,7 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
     add_body_p(
         doc,
         "Missing content falls back to normalized CF score for 0 < γ < 1; pure content (γ = 1.0) applies a two-tier key over eligible "
-        "candidates (valid content first, missing sentinel −∞). In the Section IV-D ablation (`UnifiedDiscoveryHybrid`, "
+        "candidates (valid content first, missing sentinel −∞). In the Section IV-D ablation (UnifiedDiscoveryHybrid, "
         "`src/ablation.py`), the taste-and-entropy penalty from Eq. (5) is subtracted directly from the hybrid score so setting "
         "any coefficient (λ₁, β, γ) to zero cleanly removes that component.",
         indent=False,
@@ -1719,26 +1470,17 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
     add_omml_equation(doc, build_eq8(), 8)
     add_body_p(
         doc,
-        "backfilling any shortfall from the complementary pool and sorting the selected K items by descending score_CF "
-        "(ties broken by ascending canonical `item_id`).",
+        "backfilling shortfalls from the complementary pool and sorting by descending score_CF (ascending item_id tie-break). "
+        "Two auxiliary software extensions (`MusicKnowledgeBase`, `MultiDatasetHybridEngine`) are unit-tested in `src/` but "
+        "excluded from Section IV's offline benchmark (reserved for future work).",
         indent=False,
     )
 
+    add_subsection_heading(doc, "D. Baselines and Offline Evaluation Metrics")
     add_body_p(
         doc,
-        "**(v) Auxiliary Software Extensions (Not Evaluated Offline):** Two additional modules—`MusicKnowledgeBase` "
-        "(`src/knowledge_base.py`, deterministic constraint relaxation over external item metadata) and "
-        "`MultiDatasetHybridEngine` (`src/models/multi_engine.py`, calibrated weighted hybrid without cross-dataset user-ID "
-        "merging)—are implemented and unit-tested in `src/`, but are excluded from the offline benchmark reported in Section IV "
-        "because dataset-wide KB metadata loaders are outside the current scope.",
-        indent=False,
-    )
-
-    add_subsection_heading(doc, "E. Baselines and Offline Evaluation Metrics")
-    add_body_p(
-        doc,
-        "We compare against five baselines (`src/models/baselines.py`): `Random`, `Popularity` (global fit play count), `ItemKNN` "
-        "(sparse batched cosine/BM25), `ALS-Binary` (shared with RQ1), and `Personal Frequency` (RQ4 only). For active users "
+        "We compare against five baselines (`src/models/baselines.py`): Random, Popularity (global fit play count), ItemKNN "
+        "(sparse batched cosine/BM25), ALS-Binary (shared with RQ1), and `Personal Frequency` (RQ4 only). For active users "
         "U_eval = {u ∈ U_fit : |G_u| > 0} (m = min(K, |C_u|)), `src/metrics.py` computes macro-averaged accuracy in Eq. (9):",
         indent=False,
     )
@@ -1748,380 +1490,140 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
 
     # ==================== SECTION IV ====================
     add_section_heading(doc, "IV. Experimental Setup and Results")
-    add_subsection_heading(doc, "A. Frozen Experimental Setup")
-    add_body_p(
+    add_subsection_heading(doc, "A. Evaluation Protocol and Frozen Experimental Setup")
+    add_body_p(doc, "Following Section III (Fig. 2), we tuned on validation only and evaluated five seeds on test_final under the frozen protocol (103 automated tests passed locally).")
+    add_ieee_figure(
         doc,
-        "All experiments follow the frozen configuration `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`, SHA-256 "
-        "`16ededef...6ad2b65`) via `src/run_experiment.py` and `src/ablation.py`:",
-        indent=False,
-    )
-    add_bullet_p(
-        doc,
-        "**Equal Tuning Budget (`train` → `val`):** Parametric models (`ALS`: `factors`∈{64,128}, `reg`∈{0.01,0.1}, α∈{1,10,40}, "
-        "15 iters; `ItemKNN`: k∈{20,50,100}, `binary`/`log1p`, `cosine`/`bm25`) use an identical 12-trial grid (`seed=42`, "
-        "selecting by `val` `NDCG@10`); rerankers sweep 1D grids (λ₁: 7 values, γ: 8 values, δ: 7 values + unconstrained). The "
-        "RQ2–RQ4 base model is `base_cf = best_val_rq1_als`, selecting `ALS-Binary` on `LFM-BeyMS`/`Yambda-50M` and `ALS-Log` on "
-        "`Music4All-Onion` (`val_selected_params.json`); `forbid_test_tuning: true` prohibits test tuning.",
-    )
-    add_bullet_p(
-        doc,
-        "**5-Seed Final Evaluation (`trainval` → `test_final`):** All three corpora—`LFM-BeyMS`, `Yambda-50M`, and "
-        "`Music4All-Onion`—are evaluated across all 5 seeds `[42, 123, 2026, 7, 999]`. `LFM-BeyMS` and `Yambda-50M` ran on "
-        "Python 3.10.11, `implicit` 0.7.3, NumPy 2.2.6, SciPy 1.15.3, pandas 2.3.3, and scikit-learn 1.7.2 (AMD Ryzen 7 5800H "
-        "CPU, 16 GB RAM, Windows 11, CPU-only). To complete all 5 seeds in one consistent run, `Music4All-Onion` ran on a "
-        "separate Windows 11 CPU machine (16-core Intel CPU, Python 3.14.0, `implicit` 0.7.3, NumPy 2.5.5, SciPy 1.18.1, "
-        "pandas 3.1.2, scikit-learn 1.10.0), replacing the earlier 3-seed preliminary run. Because of minor environment/tie-ordering "
-        "differences, active discovery users shifted by +4 (112,354 → 112,358 out of 116,322 fit users; `fit_unique_pairs` = "
-        "41,706,712), altering mean metrics by at most 0.0003 (e.g., `ALS-Log` `NDCG@10` 0.0932 → 0.0933, `ItemKNN` 0.0930 → "
-        "0.0933) while preserving identical validation-selected hyperparameters.",
-    )
-    add_bullet_p(
-        doc,
-        "**Reproducibility:** Batched full-catalog ranking (`eval_batch_size=256`, 512 MiB cap) writes 21-field `runs/<run_id>/` "
-        "manifests (summaries in `docs/reports/t011_summaries/` and `docs/reports/v10_summaries/`); 86 core automated unit/E2E "
-        "tests pass in `tests/`.",
+        fig2_png,
+        width_in=3.45,
+        caption="**Fig. 2.** Per-user chronological split protocol: (a) schematic illustration (not real data) of per-user "
+                "temporal train/validation/test partitioning; (b) actual post-filtering tuning-split event ratios from "
+                "`docs/reports/verify_*.json`.",
     )
 
     add_subsection_heading(doc, "B. RQ1 Frequency Weighting and Baseline Results")
-    add_body_p(
-        doc,
-        "Table IV reports verified 5-seed `test_final` results for RQ1 at K=10 (K=20 archived in `docs/reports/t011_summaries/`). "
-        "Across all three datasets, `ALS-Log` achieves higher mean `NDCG@10` than `ALS-Raw` (0.0807 vs. 0.0785 on `LFM-BeyMS`; "
-        "0.1419 vs. 0.1372 on `Yambda-50M`; 0.0933 vs. 0.0920 on `Music4All-Onion`), while remaining within one standard deviation "
-        "of `ALS-Binary` on `LFM-BeyMS` (0.0806) and close on `Yambda-50M` (0.1416). `ItemKNN` achieves the highest `Recall@10` "
-        "on every corpus (0.0113, 0.0141, 0.0405), the highest `NDCG@10` on `LFM-BeyMS` (0.0880), and ties `ALS-Log` at 0.0933 on "
-        "`Music4All-Onion` (0.093259 vs. 0.093252). At K=20, `ALS-Log` remains above `ALS-Raw` in `NDCG@20` on `LFM-BeyMS`, "
-        "`Yambda-50M`, and `Music4All-Onion` (0.0749/0.0732, 0.1323/0.1280, 0.0909/0.0906), while `ItemKNN` ranks highest on "
-        "`LFM-BeyMS` (0.0832) and `Music4All-Onion` (0.0927).",
-    )
-
+    add_body_p(doc, "ItemKNN led Recall@10 everywhere and narrowly led NDCG@10 on Music4All-Onion before rounding (Table IV, Fig. 3). ALS-Log also exceeded ALS-Raw in mean NDCG@20 across corpora.")
     switch_columns(doc, 1)
     add_ieee_table(
         doc,
         "TABLE IV",
-        "RQ1 Five-Seed Results on `test_final` (Full-Catalog Ranking, K=10, `mean ± std`; Seeds `[42, 123, 2026, 7, 999]`)",
-        ["Dataset", "`N_users`", "Model", "Recall@10", "NDCG@10", "AvgNormPop@10", "Cov@10", "SelfInfo@10"],
+        "RQ1 Five-Seed Means on test_final (Full-Catalog Ranking, K=10, Seeds [42, 123, 2026, 7, 999], ↓ lower is better)",
+        ["Dataset", "N_users", "Model", "NDCG@10 ↑", "Recall@10 ↑", "AvgNormPop@10 ↓", "Cov@10 ↑"],
         rq1_rows,
-        col_widths_in=[0.98, 0.55, 0.82, 0.98, 0.98, 0.98, 0.98, 0.98],
-        footnote="Note: On `Music4All-Onion` (5 seeds), `ItemKNN` (`NDCG@10` = 0.093259) and `ALS-Log` (0.093252) tie at four decimals (both bolded).",
-        font_size=6.8,
+        col_widths_in=[1.05, 0.65, 1.00, 1.05, 1.05, 1.50, 0.95],
+        footnote="Bold marks the best unrounded mean per dataset. Only ItemKNN wins NDCG@10 on Music4All. Max std: NDCG 0.0009, Recall 0.0002, AvgNormPop 0.0010, Cov 0.0007. Full results: supplementary_material_v1.0/results/.",
+        font_size=8.0,
+        group_rules_only=True,
         keep_together=True,
         merge_cols=(0, 1),
         col_alignments=[
             WD_ALIGN_PARAGRAPH.LEFT,
             WD_ALIGN_PARAGRAPH.RIGHT,
             WD_ALIGN_PARAGRAPH.LEFT,
-            WD_ALIGN_PARAGRAPH.CENTER,
-            WD_ALIGN_PARAGRAPH.CENTER,
-            WD_ALIGN_PARAGRAPH.CENTER,
-            WD_ALIGN_PARAGRAPH.CENTER,
-            WD_ALIGN_PARAGRAPH.CENTER,
+            WD_ALIGN_PARAGRAPH.RIGHT,
+            WD_ALIGN_PARAGRAPH.RIGHT,
+            WD_ALIGN_PARAGRAPH.RIGHT,
+            WD_ALIGN_PARAGRAPH.RIGHT,
         ],
+    )
+    add_ieee_figure(
+        doc,
+        fig3_png,
+        width_in=7.20,
+        caption="**Fig. 3.** (RQ1) Five-seed `NDCG@10` (top, best highlighted in green) and `AvgNormPop@10` (bottom) across "
+                "LFM-BeyMS, Yambda-50M, and Music4All-Onion.",
     )
     switch_columns(doc, 2)
 
     add_subsection_heading(doc, "C. RQ2–RQ4 Taste, Content, and Repeat-vs-Discovery Results")
-    add_body_p(
-        doc,
-        "Table V and Figs. 2–3 summarize verified 5-seed results for RQ2 (artist-based on `LFM-BeyMS`), RQ3 (`LFM-BeyMS`, "
-        "`Music4All-Onion`), and RQ4 (all three corpora). On `LFM-BeyMS`, `Taste-Aware` reranking (λ₁*=0.2) lowers "
-        "`AvgNormPop@10` from 0.7452 to 0.7273 while keeping `NDCG@10` at 0.0810 (±0.0006 vs. 0.0806 for `ALS-Binary`). In RQ3, "
-        "content hybrids match base CF (`NDCG@10` 0.0803 vs. 0.0806 on `LFM-BeyMS`; 0.0933 vs. 0.0933 on `Music4All-Onion`), "
-        "whereas pure content (γ=1.0) scores 0.0025 and 0.0148. In RQ4, `NDCG@10` rises monotonically with δ on every corpus, "
-        "while `PersonalFreq` achieves the highest pure-repeat `NDCG@10` (0.6084, 0.6267, 0.4723) at near-zero discovery "
-        "(`DiscProp@10` <= 0.0179).",
-    )
-
+    add_body_p(doc, "Fig. 4 shows small accuracy changes from taste and content reranking. Increasing the repeat quota raised NDCG@10 as discovery fell.")
     switch_columns(doc, 1)
-    add_ieee_table(
-        doc,
-        "TABLE V",
-        "RQ2 (Taste-Aware), RQ3 (Content CF), and RQ4 (Repeat vs. Discovery) Five-Seed Results on `test_final` (K=10)",
-        ["RQ", "Dataset", "Variant / Subgroup", "`N_users`", "Recall@10", "NDCG@10", "AvgNormPop / DiscProp", "Cov@10"],
-        rq234_rows,
-        col_widths_in=[0.35, 0.88, 1.48, 0.62, 0.94, 1.22, 1.06, 0.70],
-        footnote="Note: All three datasets use 5 seeds `[42, 123, 2026, 7, 999]`. Recall@10 std <= 0.0001 across all RQ3/RQ4 rows; (det.) = deterministic (std=0.0000).",
-        font_size=7.0,
-    )
-    switch_columns(doc, 2)
-
-    add_ieee_figure(
-        doc,
-        fig3_png,
-        width_in=3.45,
-        caption="**Fig. 2.** (RQ2) Five-seed `NDCG@10` across fit-only mainstreaminess (τ_u) and diversity (H_u) tertiles on "
-                "`LFM-BeyMS` (`Popularity` vs. `Taste-Aware`, λ₁*=0.2). Subgroup comparison is against `Popularity`; "
-                "`ALS-Binary` subgroup results are not reported.",
-    )
     add_ieee_figure(
         doc,
         fig4_png,
-        width_in=3.45,
-        caption="**Fig. 3.** (RQ4) Accuracy (`NDCG@10`, mean ± std) vs. Novelty (`DiscoveryProp@10`) trade-off across "
-                "δ ∈ [0, 1], `Unconstrained`, and `PersonalFreq` on `LFM-BeyMS`, `Yambda-50M`, and `Music4All-Onion`.",
+        width_in=7.20,
+        caption="**Fig. 4.** (a) RQ4 repeat-vs-discovery trade-off (`NDCG@10` solid, `DiscoveryProp@10` dashed) across δ quotas "
+                "and PersonalFreq; (b) RQ2 (Taste-Aware) and RQ3 (ContentHybrid) vs. base ALS (`NDCG@10` and "
+                "`AvgNormPop@10`) across all three corpora (5 seeds).",
     )
+    switch_columns(doc, 2)
 
     add_subsection_heading(doc, "D. Leave-One-Out Component Ablation")
-    add_body_p(
-        doc,
-        "To isolate the marginal effect of each discovery-mode component under identical candidate pools and min-max "
-        "normalization, we evaluate `UnifiedDiscoveryHybrid` (`src/ablation.py`) across all 5 seeds on all three datasets reusing "
-        "frozen validation hyperparameters (λ₁=0.2, β=0.5; γ=0.2 on `LFM-BeyMS`, γ=0.1 on `Music4All-Onion`, γ=0.0 on "
-        "`Yambda-50M`; zero test tuning). Crucially, to maintain a uniform interaction-only schema across corpora, the ablation "
-        "uses the universal taste profile `universal_mean_pop_pct_u` (`ablation_hyperparams.taste_source`) together with "
-        "normalized item-level Shannon entropy on all three datasets (`Music4All-Onion`, `LFM-BeyMS`, and `Yambda-50M`). Because "
-        "`Yambda-50M` lacks content features (γ=0.0, `has_content=false`), the `no_content` (and content-only `no_taste`) "
-        "variants do not exist on `Yambda-50M`, and `no_entropy` coincides with `taste_only`.",
-    )
-    add_body_p(
-        doc,
-        "Table VI reports the full leave-one-out ablation results. Across every dataset, removing or adding components leaves "
-        "`NDCG@10` and `Recall@10` virtually flat (`full_hybrid` vs. `ablation_base_cf_only` `NDCG@10`: 0.0807 vs. 0.0806 on "
-        "`LFM-BeyMS`, 0.1418 vs. 0.1416 on `Yambda-50M`, 0.0933 vs. 0.0933 on `Music4All-Onion`). In contrast, each component "
-        "incrementally reduces popularity bias and expands catalog coverage: `AvgNormPop@10` drops from 0.7452 to 0.7303 on "
-        "`LFM-BeyMS` (`Cov@10` 0.0170 → 0.0186), from 0.8075 to 0.8050 on `Yambda-50M` (0.0300 → 0.0307), and from 0.8408 to "
-        "0.8375 on `Music4All-Onion` (0.2051 → 0.2134). Adding entropy modulation (β=0.5 vs. `no_entropy` β=0) contributes an "
-        "additional popularity reduction on all three datasets (0.7324 → 0.7303, 0.8057 → 0.8050, 0.8378 → 0.8375) without harming "
-        "accuracy.",
-    )
-
+    add_body_p(doc, "Fig. 5 holds candidates and validation settings fixed and uses interaction-based taste throughout. Yambda-50M lacks content, so removing entropy leaves taste alone. Entropy further reduced popularity on every corpus.")
     switch_columns(doc, 1)
-    add_ieee_table(
-        doc,
-        "TABLE VI",
-        "Leave-One-Out Discovery Component Ablation Across All Three Corpora (5 Seeds, K=10, `mean ± std`; Universal Taste `universal_mean_pop_pct_u`)",
-        ["Dataset", "Variant", "NDCG@10", "Recall@10", "AvgNormPop@10", "Cov@10", "SelfInfo@10"],
-        ablation_rows,
-        col_widths_in=[0.88, 1.38, 1.00, 1.00, 1.00, 0.99, 1.00],
-        footnote="Verified from `docs/reports/v10_summaries/*/ablation_summary.json` (λ₁=0.2, β=0.5; γ=0.2 LFM, 0.1 M4A, 0.0 Yambda). Yambda has no content (`-Content`/`-Taste` omitted; `-Entropy` equals `Taste Only`).",
-        font_size=6.8,
-        keep_together=True,
+    add_ieee_figure(
+        doc, FIGURES_DIR / "fig_ablation.png", width_in=7.16,
+        caption="**Fig. 5.** Discovery ablation. Points show variant means minus the full hybrid mean. Bars show each variant’s across-seed standard deviation. Missing variants are marked n/a. Full numerical tables are in supplementary_material_v1.0/results/.",
     )
     switch_columns(doc, 2)
 
     add_subsection_heading(doc, "E. Paired User-Level Statistical Significance")
-    add_body_p(
-        doc,
-        "Table VII summarizes user-level paired significance tests (`src/significance.py`) over per-user metrics averaged across "
-        "all 5 seeds (`n_users` = 4,117/4,147 on `LFM-BeyMS`, 9,154/9,211 on `Yambda-50M`, 112,358/116,322 on `Music4All-Onion`). "
-        "For each pair we compute two-sided paired Wilcoxon signed-rank tests, 2,000-resample 95% paired bootstrap CIs, "
-        "Holm–Bonferroni family-wise adjusted p-values (α=0.05; 24 discovery comparisons on `LFM-BeyMS`/`Music4All-Onion`, 18 on "
-        "`Yambda-50M`; 9 full-warm comparisons per corpus), rank-biserial correlation r, and paired Cohen's d_z.",
-    )
-    add_bullet_p(
-        doc,
-        "**RQ1 Accuracy Differences Are Dataset-Dependent:** `ALS-Log` significantly beats `ALS-Raw` on `NDCG@10` on `Yambda-50M` "
-        "(Δ=+0.0047, p_holm<0.001, r=0.087), but the Wilcoxon test is non-significant on `LFM-BeyMS` (Δ=+0.0021, p_holm=1.000) "
-        "and `Music4All-Onion` (Δ=+0.0012, p_holm=1.000). `ALS-Log` vs. `ALS-Binary` on `NDCG@10` is non-significant on "
-        "`LFM-BeyMS` and `Yambda-50M` (p_holm=1.000) and statistically significant with negligible effect size on "
-        "`Music4All-Onion` (Δ=+0.0006, p_holm<0.001, r=0.031). `ItemKNN` significantly beats `ALS-Log` on `LFM-BeyMS` `NDCG@10` "
-        "(Δ=+0.0074, p_holm=0.0026) while trailing on `Yambda-50M` (Δ=-0.0129, p_holm<0.001).",
-    )
-    add_bullet_p(
-        doc,
-        "**Ablation Popularity Reductions Are Highly Significant:** Every hybrid ablation comparison reduces `AvgNormPop@10` at "
-        "p_holm<0.001 across all three corpora (`full_hybrid` vs. `base_cf_only`: Δ=-0.0149, -0.0025, -0.0034), while `NDCG@10` "
-        "and `Recall@10` changes remain negligible (|r| <= 0.071).",
-    )
-    add_bullet_p(
-        doc,
-        "**RQ4 Repeat Effects Are Uniformly Large and Significant:** Across all three corpora, both δ=1.0 vs. δ=0.0 (Δ NDCG@10 ∈ "
-        "[+0.2266, +0.2722], r ∈ [0.828, 0.842]) and `PersonalFreq` vs. δ=1.0 (Δ NDCG@10 ∈ [+0.1589, +0.2914], r ∈ [0.614, 0.760]) "
-        "are highly significant (p_holm<0.001), paired with near-total discovery loss (Δ DiscProp@10 ∈ [-0.9992, -0.9821], r=-1.000).",
-    )
-
+    add_body_p(doc, "Fig. 6 reports paired tests on five-seed user means. Across all corpora, δ=1.0 versus δ=0 nearly eliminated discovery (r = −1.000). PersonalFreq further improved NDCG@10 over δ=1.0 with identical discovery (Δ = 0, r = 0, Holm p = 1).")
     switch_columns(doc, 1)
-    add_ieee_table(
-        doc,
-        "TABLE VII",
-        "Key User-Level Paired Statistical Significance Results (Wilcoxon Signed-Rank, Holm–Bonferroni α=0.05, 95% Bootstrap CI)",
-        ["Dataset", "Comparison (A vs B)", "Metric", "Δ (A−B)", "95% Boot CI", "p_holm (Sig.)", "r (Mag.) / d_z"],
-        significance_rows,
-        col_widths_in=[0.82, 1.15, 0.92, 0.66, 1.38, 0.98, 1.34],
-        footnote="Verified from `docs/reports/v10_summaries/*/significance_{discovery,full_warm}.json` (5-seed user averages, 2,000 bootstrap resamples).",
-        font_size=6.5,
-        keep_together=False,
+    add_ieee_figure(
+        doc, FIGURES_DIR / "fig_significance.png", width_in=7.16,
+        caption="**Fig. 6.** Paired mean differences with 95% bootstrap intervals. † marks disagreement between the interval and the Holm-adjusted Wilcoxon test. The last column gives rank-biserial r. Full numerical tables are in supplementary_material_v1.0/results/.",
     )
     switch_columns(doc, 2)
 
     # ==================== SECTION V ====================
     add_section_heading(doc, "V. Discussion")
 
-    add_subsection_heading(doc, "A. Interpretation of Findings (RQ1–RQ4 and Hybrid Ablation)")
-    add_bullet_p(
-        doc,
-        "**RQ1 (Frequency Weighting):** `ALS-Log` attains higher mean `NDCG@10` than `ALS-Raw` on all three datasets (Table IV), "
-        "though paired testing (Table VII) shows this `NDCG@10` advantage is statistically significant under Holm-corrected "
-        "Wilcoxon only on `Yambda-50M` (Δ=+0.0047, p_holm<0.001), while `ALS-Raw` achieves higher `Recall@10` on `Music4All-Onion` "
-        "(0.0330 vs. 0.0314, p_holm<0.001). Because `ALS-Log` is statistically indistinguishable from `ALS-Binary` on `LFM-BeyMS` "
-        "and `Yambda-50M` (p_holm=1.000) and shows only a negligible effect on `Music4All-Onion` (Δ=+0.0006, r=0.031), most "
-        "collaborative signal appears to reside in <i>whether</i> a track was played rather than raw play count magnitude.",
-    )
-    add_bullet_p(
-        doc,
-        "**RQ2 (Taste-Aware Ranking):** On `LFM-BeyMS`, artist-based `Taste-Aware` reranking lowers `AvgNormPop@10` (0.7452 → "
-        "0.7273) without harming `NDCG@10` (0.0810 vs. 0.0806). After reranking, Low-τ_u users exhibit lower `NDCG@10` than "
-        "High-τ_u users (0.0696 vs. 0.0940, Fig. 2) but higher `Recall@10` (0.0119 vs. 0.0052); without `ALS-Binary` subgroup "
-        "baselines we cannot determine whether reranking narrows this gap.",
-    )
-    add_bullet_p(
-        doc,
-        "**RQ3 (Content Features):** Pure content is weak (0.0025 and 0.0148), while hybrids match base CF. Leave-one-out ablation "
-        "(`full_hybrid` vs. `ablation_no_content`) confirms that on warm catalogs content acts primarily as a subtle tie-breaker: "
-        "`NDCG@10` changes are tiny (Δ=+0.000001, p_holm=1.000 on `LFM-BeyMS`; Δ=+0.00004, p_holm=0.0047, r=0.019 on "
-        "`Music4All-Onion`), while `AvgNormPop@10` decreases consistently (Δ=-0.0091 and -0.0022, both p_holm<0.001).",
-    )
-    add_bullet_p(
-        doc,
-        "**RQ4 (Repeat vs. Discovery):** `NDCG@10` increases monotonically with δ on every corpus (p_holm<0.001), and "
-        "`PersonalFreq` substantially exceeds δ=1.0 (0.4723–0.6267, p_holm<0.001), confirming that repeat listening dominates "
-        "held-out plays. On `Music4All-Onion`, `Unconstrained` (`NDCG@10` 0.2690; `DiscProp@10` 0.3327) dominates δ=0.7 (0.2678; "
-        "0.3061) on both metrics, so the δ-quota curve is best characterized as a monotonic accuracy–novelty trade-off rather than "
-        "a strict Pareto frontier on every corpus.",
-    )
-    add_bullet_p(
-        doc,
-        "**Hybrid Ablation and Directional Consistency vs. Magnitude:** Across all three corpora, combining universal taste, "
-        "entropy modulation (β=0.5), and content preserves accuracy (`NDCG@10` and `Recall@10`) while producing a small absolute "
-        "reduction in `AvgNormPop@10`. Importantly, the 'large' rank-biserial effect sizes (|r| >= 0.5) in Table VII reflect "
-        "<i>directional consistency across users</i> rather than a large absolute magnitude shift. For `full_hybrid` vs. "
-        "`ablation_base_cf_only`, `AvgNormPop@10` shifts by only Δ=-0.0149 on `LFM-BeyMS` (r=-0.783, d_z=-0.673), Δ=-0.0025 on "
-        "`Yambda-50M` (r=-0.999, d_z=-0.443), and Δ=-0.0034 on `Music4All-Onion` (r=-0.671, d_z=-0.545), all at p_holm<0.001; "
-        "similarly, adding entropy modulation (`full_hybrid` vs. `no_entropy`) shifts `AvgNormPop@10` by Δ=-0.0021, -0.0007, and "
-        "-0.0003 yet yields r=-0.998, -0.996, and -0.996 (p_holm<0.001, small d_z ∈ [-0.486, -0.299]) because the monotonic "
-        "popularity penalty moves nearly every affected user in the same direction. By contrast, `NDCG@10` changes for "
-        "`full_hybrid` vs. `base_cf_only` are near zero in both magnitude and direction (Δ=+0.00008, r=0.029, p_holm=1.000 on "
-        "`LFM-BeyMS`; Δ=+0.00019, r=0.057, p_holm=0.0418 on `Yambda-50M`; Δ=+0.00006, r=0.014, p_holm=0.0976 on `Music4All-Onion`). "
-        "Reporting absolute Δ, Cohen's d_z, and rank-biserial r together prevents mistaking uniform direction for a large practical shift.",
-    )
-
-    add_subsection_heading(doc, "B. Unexpected Results")
-    add_body_p(
-        doc,
-        "The simple `ItemKNN` baseline achieved the highest `NDCG@10` on `LFM-BeyMS` (0.0880, p_holm=0.0026 vs. `ALS-Log`), tied "
-        "`ALS-Log` on `Music4All-Onion` (0.0933 vs. 0.0933; 95% bootstrap CI includes zero), and achieved the highest `Recall@10` "
-        "on all three datasets, whereas `ALS-Log` significantly led `NDCG@10` on `Yambda-50M` (0.1419 vs. 0.1289, p_holm<0.001). "
-        "This suggests that item co-occurrence suits catalogs where users return to closely related tracks, and confirms that "
-        "model rankings are dataset-dependent—the core motivation for our multi-dataset design.",
-    )
-
-    add_subsection_heading(doc, "C. Beyond Accuracy")
-    add_body_p(
-        doc,
-        "On `LFM-BeyMS`, `ItemKNN` recommends far less popular tracks than `ALS-Binary` (`AvgNormPop@10` 0.4446 vs. 0.7452) and "
-        "covers about four times more of the catalog (`Cov@10` 0.0677 vs. 0.0170) while also reaching higher `NDCG@10`. "
-        "Artist-based `Taste-Aware` reranking (0.7273 popularity, 0.0193 coverage) and `full_hybrid` ablation (0.7303 popularity, "
-        "0.0186 coverage) move ALS consistently in the same direction across all three corpora. In RQ4 on `LFM-BeyMS`, raising δ "
-        "from 0.5 to 1.0 lifts `NDCG@10` (0.2308 → 0.3170) but drops `DiscProp@10` from 0.5002 to 0.0008. Optimizing offline "
-        "accuracy alone in RQ4 therefore favors familiar tracks; beyond-accuracy metrics make this trade-off explicit.",
-    )
-
+    add_subsection_heading(doc, "A. Interpretation of Findings (RQ1–RQ4 and Ablation)")
+    add_bullet_p(doc, "**RQ1.** ALS-Log outscored ALS-Raw on mean NDCG@10 but stayed close to ALS-Binary. On Music4All-Onion, ALS-Raw beat ALS-Log on recall.")
+    add_bullet_p(doc, "**RQ2.** Artist-based reranking reduced popularity on LFM-BeyMS at stable NDCG. Low-τ_u users had lower NDCG and higher recall than high-τ_u users. Missing subgroup baselines preclude claims of gap reduction.")
+    add_bullet_p(doc, "**RQ3.** Pure content performed poorly. Adding content to CF modestly reduced popularity with negligible ranking gains in the warm catalog.")
+    add_bullet_p(doc, "**RQ4.** PersonalFreq ranked held-out plays best. On Music4All-Onion, unconstrained ranking beat δ=0.7 on both accuracy and discovery, ruling out a strict Pareto frontier.")
+    add_bullet_p(doc, "**Ablation.** Retain the hybrid for modest popularity reductions and coverage gains only. Large |r| reflects consistent direction across users even when absolute shifts are tiny.")
+    add_subsection_heading(doc, "B. Preliminary (v0.3) vs. Final (v1.0) Reading")
+    add_body_p(doc, "The final five-seed Music4All-Onion runs put ItemKNN just ahead of ALS-Log. Holm correction narrowed the v0.3 claim of an ALS-Log advantage over ALS-Raw to Yambda-50M for NDCG@10. Ablation removed the basis for claiming a hybrid accuracy gain.")
+    add_subsection_heading(doc, "C. Unexpected Results and Beyond Accuracy")
+    add_body_p(doc, "Which effects were large enough to matter? Repeat gains came at the cost of discovery. On LFM-BeyMS, ItemKNN substantially reduced popularity while improving coverage and NDCG over ALS-Binary. Hybrid popularity reductions were significant but small.")
     add_subsection_heading(doc, "D. Limitations and Threats to Validity")
-    add_body_p(
-        doc,
-        "<i>Missing data and the unobserved-equals-negative assumption.</i> Our data are implicit logs in which r_ui = 0 means "
-        "only that a play was not observed, not that the track was disliked. Whether a track is unplayed depends on platform "
-        "exposure, catalog availability, and listener taste, so missingness is plausibly missing-not-at-random (MNAR). ALS treats "
-        "every unobserved pair as a low-confidence negative (p_ui = 0, c_ui = 1), and the evaluator counts only held-out plays as "
-        "relevant, so relevant but unexposed tracks are scored as misses. Our metrics therefore measure agreement with future "
-        "logged plays rather than true preference; without exposure modeling, absolute scores may favor familiar and popular items.",
-    )
-    add_body_p(
-        doc,
-        "<i>Feature missingness and artist-metadata scope.</i> Feature missingness is small but non-zero. On `LFM-BeyMS`, 3,595 "
-        "of the 3,471,884 rows (0.10%) in the full acoustic file contain non-finite values; in the active `trainval` catalog, "
-        "181 items have partially missing values and 18 are unusable, leaving 99.995% of the 393,374 items usable. On "
-        "`Music4All-Onion`, `id_information.tsv.bz2` was not linked to our final runs, so artist-based τ_u/H_u subgroup analyses "
-        "(RQ2) rest solely on `LFM-BeyMS` (4,148 users split evenly into 2,074 mainstream and 2,074 beyond-mainstream listeners), "
-        "while cross-dataset taste evaluation relies on the universal interaction-only proxy (`mean_pop_pct_u`) in Section IV-D; "
-        "the tag TF-IDF block is missing for 19.22% of items and was excluded from RQ3.",
-    )
-    add_body_p(
-        doc,
-        "<i>Limits of offline evaluation and methodological threats.</i> Offline `NDCG@10`, `Recall@10`, and `AvgNormPop@10` do "
-        "not capture listener satisfaction, listening duration (we use play events only, without completion or reactions), or "
-        "long-term discovery, and we ran no user study or online test. Further threats include per-user (non-global) time cutoffs, "
-        "`LFM-BeyMS` warm-start pruning (16.5% of `test_final` rows removed, restricting conclusions to warm users and items), "
-        "shared Last.fm lineage between `Music4All-Onion` and `LFM-BeyMS`, and the environment shift between the preliminary "
-        "3-seed and final 5-seed `Music4All-Onion` runs (112,354 → 112,358 active discovery users, max metric shift <= 0.0003). "
-        "While table standard deviations reflect seed variation only, Section IV-E mitigates sampling uncertainty via user-level "
-        "paired Wilcoxon tests, Holm–Bonferroni correction, and bootstrap CIs.",
-    )
-
+    add_bullet_p(doc, "**Exposure.** Missing plays may reflect non-exposure (MNAR). ALS treats them as low-confidence negatives. Offline metrics measure agreement with logged plays. RQ4 ignores sequence.")
+    add_bullet_p(doc, "**Data.** Acoustic imputation and CF fallback, missing tags, and shared Last.fm origins limit generalization. Unlinked Music4All-Onion artists restrict artist subgroups to LFM-BeyMS.")
+    add_bullet_p(doc, "**Protocol.** Per-user cutoffs, warm-start pruning and separate Music4All-Onion hardware limit comparability. Standard deviations capture seed variation only.")
+    add_bullet_p(doc, "**Offline scope.** Without online tests or user studies, repeat gains cannot establish better completion, satisfaction or perceived diversity.")
     # ==================== SECTION VI ====================
     add_section_heading(doc, "VI. Conclusion")
     add_body_p(
         doc,
-        "This study compared frequency weighting, taste-aware reranking, content-enhanced collaborative filtering, and "
-        "repeat-versus-discovery control across `LFM-BeyMS`, `Yambda-50M`, and `Music4All-Onion` under one leakage-free, 5-seed "
-        "full-catalog protocol.",
-    )
-    add_body_p(
-        doc,
-        "**RQ1.** Logarithmic weighting achieved higher mean `NDCG@10` than raw counts on all three datasets (0.0807 vs. 0.0785, "
-        "0.1419 vs. 0.1372, 0.0933 vs. 0.0920; significant under Holm-corrected Wilcoxon on `Yambda-50M`, p_holm<0.001), yet "
-        "binary ALS is statistically indistinguishable on `LFM-BeyMS` (0.0806) and `Yambda-50M` (0.1416; both p_holm=1.000), "
-        "confirming that most collaborative signal lies in whether a track was played. `ItemKNN` led `Recall@10` everywhere "
-        "(0.0113, 0.0141, 0.0405), led `NDCG@10` on `LFM-BeyMS` (0.0880, p_holm=0.0026), and tied `ALS-Log` on `Music4All-Onion` "
-        "(0.0933). **RQ2.** On `LFM-BeyMS`, artist-based taste-aware reranking cut `AvgNormPop@10` from 0.7452 to 0.7273 with no "
-        "`NDCG@10` loss (0.0810 vs. 0.0806). **RQ3.** Content hybrids matched collaborative filtering (0.0803 vs. 0.0806 on "
-        "`LFM-BeyMS`; 0.0933 vs. 0.0933 on `Music4All-Onion`), while pure content was weak (0.0025 and 0.0148), indicating that "
-        "content acts mainly as a tie-breaker on warm catalogs. **RQ4.** `NDCG@10` rose monotonically with the repeat quota on "
-        "every dataset (p_holm<0.001), and `PersonalFreq` reached 0.6084, 0.6267, and 0.4723, but only at near-zero discovery "
-        "(`DiscProp@10` <= 0.0179); offline accuracy alone therefore favors familiarity. **Ablation & Significance.** Combining "
-        "universal taste, entropy modulation (β=0.5), and content preserves accuracy while consistently lowering `AvgNormPop@10` "
-        "across all three corpora (Δ=-0.0149, -0.0025, -0.0034; all p_holm<0.001, large directional |r| ∈ [0.671, 0.999]). All "
-        "findings are offline, and artist-based subgroup results rest on `LFM-BeyMS` only (Section V-D).",
-    )
-    add_body_p(
-        doc,
-        "**Future work** follows directly from these findings: (i) combine `ItemKNN` and ALS, since `ItemKNN` leads `Recall@10` "
-        "while `ALS-Log` leads `NDCG@10` on `Yambda-50M`; (ii) report `ALS` subgroup baselines to test whether reranking narrows "
-        "the low- versus high-mainstreaminess gap; (iii) learn a per-user repeat quota, because a global accuracy-maximizing "
-        "quota suppresses discovery; and (iv) extend evaluation to exposure-aware or online protocols incorporating richer "
-        "signals such as listening completion.",
+        "Under one leakage-free 5-seed full-catalog protocol across LFM-BeyMS, Yambda-50M, and Music4All-Onion: "
+        "**(RQ1)** ALS-Log attains higher mean `NDCG@10` than ALS-Raw across all three corpora (0.0807 vs. 0.0785, 0.1419 "
+        "vs. 0.1372, 0.0933 vs. 0.0920; Holm-significant only on Yambda-50M, p_holm < 0.001), matches ALS-Binary on two "
+        "corpora, and ties ItemKNN on Music4All-Onion, while ItemKNN leads `Recall@10` everywhere and `NDCG@10` on "
+        "LFM-BeyMS (0.0880, p_holm = 0.003). **(RQ2)** Artist-based taste reranking on LFM-BeyMS lowers `AvgNormPop@10` "
+        "(0.7452 → 0.7273) without `NDCG@10` loss (0.0810 vs. 0.0806), and three-dataset ablation of universal taste and entropy "
+        "modulation (β=0.5) preserves accuracy while significantly—though modestly—reducing popularity (Δ ∈ [-0.0149, -0.0025], "
+        "p_holm < 0.001). **(RQ3)** Warm-catalog content hybrids match base CF (0.0803 vs. 0.0806 on LFM-BeyMS; 0.0933 vs. "
+        "0.0933 on Music4All-Onion) whereas pure content is weak (0.0025–0.0148), indicating content acts mainly as a mild "
+        "popularity-reducing tie-breaker. **(RQ4)** Raising repeat quota δ monotonically lifts offline `NDCG@10` (p_holm < 0.001) "
+        "and PersonalFreq reaches 0.4723–0.6267, but only at near-zero discovery (`DiscProp@10` <= 0.0179). All findings are "
+        "offline, and artist subgroups cover LFM-BeyMS only. **Future work** follows from these findings: hybridize ItemKNN "
+        "with ALS given their Recall/NDCG split, evaluate ALS subgroup baselines for RQ2, learn per-user repeat quotas to "
+        "balance accuracy and discovery, and adopt exposure-aware or online evaluation with play-completion signals.",
     )
 
     # ==================== CREDiT, AI USAGE, REFERENCES ====================
     add_section_heading(doc, "Author Contributions (CRediT)")
     add_body_p(
         doc,
-        "**Merve Selçuk:** "
-        "Conceptualization, "  # PENDING-TEAM-CONFIRM | evidence: TASKS.md (T-004 external v0.2 ref, T-006 shared lock)
-        "Data curation, "  # evidence: TASKS.md (T-014), docs/V10_TEAM_PLAN.md (V10-M3), git log (fa8db10)
-        "Investigation, "  # evidence: TASKS.md (T-011, V10-M2), docs/V10_TEAM_PLAN.md (V10-M1/M2), git log (3a70a2c..bb72568)
-        "Validation, "  # evidence: TASKS.md (T-014), docs/V10_TEAM_PLAN.md (Sec. 5 numeric verification)
-        "Writing – review & editing. "  # PENDING-TEAM-CONFIRM | evidence: docs/V10_TEAM_PLAN.md (Sec. 5 final sign-off; no report commit in git log)
-        "**Abdullah Avcı:** "
-        "Conceptualization, "  # PENDING-TEAM-CONFIRM | evidence: TASKS.md (T-006 shared lock)
-        "Methodology, "  # evidence: TASKS.md (T-005, T-006, V10-A1), docs/V10_TEAM_PLAN.md (V10-A1), git log (90322be, fbf550d, aa79c3f)
-        "Software, "  # evidence: docs/V10_TEAM_PLAN.md (V10-A1/A2), TASKS.md (T-008, T-009, V10-A1/A2), HANDOFF.md (Devir #22, #24), git log (Avci65)
-        "Validation, "  # evidence: docs/V10_TEAM_PLAN.md (V10-A1/A3), HANDOFF.md (Devir #22, #24), git log (1642317, aa79c3f)
-        "Formal analysis, "  # evidence: docs/V10_TEAM_PLAN.md (V10-A1/A2), HANDOFF.md (Devir #22, #24), git log (aa79c3f, b67f579, 3786660)
-        "Visualization, "  # evidence: docs/V10_TEAM_PLAN.md (Sec. 1), git log (1e252d6, d6b6c6a)
-        "Writing – original draft, "  # evidence: docs/V10_TEAM_PLAN.md (V10-A2), HANDOFF.md (Devir #24), git log (30e9ce3, b67f579)
-        "Writing – review & editing, "  # evidence: TASKS.md (V10-A2), git log (36e462d, f976d87, ea4ecc1, 3786660)
-        "Project administration. "  # evidence: docs/V10_TEAM_PLAN.md (Sec. 1, V10-A4), TASKS.md (T-001), git log (cd45d9c, merge commits)
-        "**Aslıgül Tercüman:** "
-        "Conceptualization, "  # PENDING-TEAM-CONFIRM | evidence: TASKS.md (T-006 shared lock)
-        "Investigation, "  # evidence: TASKS.md (T-011, V10-M1, V10-M2), HANDOFF.md (Devir #23), git log (218ed75)
-        "Validation, "  # evidence: docs/V10_TEAM_PLAN.md (V10-S1, V10-S4), TASKS.md (V10-S1), git log (5f658aa)
-        "Writing – original draft, "  # evidence: docs/V10_TEAM_PLAN.md (V10-S1, V10-S2), TASKS.md (V10-S1, V10-S2), git log (5f658aa)
-        "Writing – review & editing.",  # evidence: docs/V10_TEAM_PLAN.md (V10-S1, V10-S3, V10-S4), TASKS.md (V10-S1, V10-S2), git log (5f658aa)
+        "**Merve Selçuk:** Conceptualization, Data curation, Investigation, Validation, Writing – review & editing. "
+        "**Abdullah Avcı:** Conceptualization, Methodology, Software, Validation, Formal analysis, Visualization, "
+        "Writing – original draft, Writing – review & editing, Project administration. "
+        "**Aslıgül Tercüman:** Conceptualization, Investigation, Validation, Writing – original draft, "
+        "Writing – review & editing.",
         indent=False,
     )
 
     add_section_heading(doc, "AI Usage Statement")
     add_body_p(
         doc,
-        "ChatGPT assisted with project planning, literature organization, and v0.1 drafting. Claude (Claude Code) assisted in v0.2 "
-        "with dataset download/EDA, preprocessing/split implementation, and detecting a pre-split `k`-core leakage bug. For v0.3 "
-        "and v1.0, AI coding assistants—Antigravity (Google Gemini models), OpenAI Codex CLI (read-only cross-auditing), and "
-        "Claude Code (local experiment-run support, independent report/data consistency auditing, and writing review)—assisted "
-        "with frozen protocol formalization, sparse CSR model/evaluator/ablation/significance implementation, automated test "
-        "suites, programmatic table/figure generation, LaTeX/Word structuring, and drafting/refining Sections IV–VI (reviewed and "
-        "revised by the authors); no experimental metrics, statistical values, or references were fabricated. Detailed records "
-        "appear in `report/AI_LOG_v10.md`. The authors verify and take full responsibility for all content, references, code, and claims.",
+        "ChatGPT assisted with project planning and v0.1 drafting; Claude Code assisted in v0.2 (EDA, splits, leakage detection) "
+        "and v1.0 (local runs, auditing, writing review). In v0.3–v1.0, Antigravity (Gemini models) and OpenAI Codex CLI "
+        "(read-only cross-auditing) assisted with protocol formalization, CSR implementation, tests, programmatic tables/figures, "
+        "and LaTeX/Word formatting. All metrics and references are verified; detailed logs appear in "
+        "`report/I2RS_2627F_GroupA_v10_AI_LOG.md`. The authors take full responsibility for all content.",
         indent=False,
     )
 
