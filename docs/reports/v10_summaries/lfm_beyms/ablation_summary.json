@@ -1,0 +1,454 @@
+{
+  "ablation_hyperparams": {
+    "base_cf": "binary",
+    "beta": 0.5,
+    "content_missing_items": 18,
+    "gamma": 0.2,
+    "has_content": true,
+    "lambda1": 0.2,
+    "taste_source": "universal_mean_pop_pct_u"
+  },
+  "config_sha256": "16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65",
+  "dataset": "lfm_beyms",
+  "discovery_ablation_summary": {
+    "ablation_base_cf_only": {
+      "mean": {
+        "avg_norm_pop@10": 0.7452168603174745,
+        "avg_norm_pop@20": 0.7270328263425803,
+        "catalog_coverage@10": 0.016950789833593476,
+        "catalog_coverage@20": 0.025818178120567192,
+        "ndcg@10": 0.08058327961019589,
+        "ndcg@20": 0.0742257664512942,
+        "recall@10": 0.00784599550768385,
+        "recall@20": 0.013614378972346384,
+        "self_info_novelty@10": 4.8175475173389035,
+        "self_info_novelty@20": 4.970750662044974
+      },
+      "n_seeds": 5,
+      "std": {
+        "avg_norm_pop@10": 0.00033657485593821464,
+        "avg_norm_pop@20": 0.0002030365778616582,
+        "catalog_coverage@10": 5.0299101967617707e-05,
+        "catalog_coverage@20": 0.00011136647297486994,
+        "ndcg@10": 0.0005552826992430875,
+        "ndcg@20": 0.0004195246012697426,
+        "recall@10": 6.952752964845671e-05,
+        "recall@20": 0.00012817666195168165,
+        "self_info_novelty@10": 0.0028364074806333838,
+        "self_info_novelty@20": 0.0017237253125417904
+      }
+    },
+    "ablation_no_content": {
+      "mean": {
+        "avg_norm_pop@10": 0.7394521236522021,
+        "avg_norm_pop@20": 0.7208669562264041,
+        "catalog_coverage@10": 0.017754096610350455,
+        "catalog_coverage@20": 0.027131940595972282,
+        "ndcg@10": 0.08066069910329196,
+        "ndcg@20": 0.07448445299479399,
+        "recall@10": 0.007846105054679104,
+        "recall@20": 0.013690290078712733,
+        "self_info_novelty@10": 4.866187308298817,
+        "self_info_novelty@20": 5.022851507561479
+      },
+      "n_seeds": 5,
+      "std": {
+        "avg_norm_pop@10": 0.0002546740244660156,
+        "avg_norm_pop@20": 0.0002812423442199927,
+        "catalog_coverage@10": 5.1599198549432936e-05,
+        "catalog_coverage@20": 7.24612852590124e-05,
+        "ndcg@10": 0.0004074445547536107,
+        "ndcg@20": 0.0004254430209420262,
+        "recall@10": 4.0709393979831573e-05,
+        "recall@20": 0.0001747368744872371,
+        "self_info_novelty@10": 0.0021478113399260004,
+        "self_info_novelty@20": 0.002378359152126845
+      }
+    },
+    "ablation_no_entropy": {
+      "mean": {
+        "avg_norm_pop@10": 0.7323765331415135,
+        "avg_norm_pop@20": 0.7136210626331086,
+        "catalog_coverage@10": 0.018299633427730354,
+        "catalog_coverage@20": 0.028074555003635215,
+        "ndcg@10": 0.08057551577089203,
+        "ndcg@20": 0.07405296625819191,
+        "recall@10": 0.007757433197195976,
+        "recall@20": 0.013492212999861128,
+        "self_info_novelty@10": 4.925856232577301,
+        "self_info_novelty@20": 5.084031075824077
+      },
+      "n_seeds": 5,
+      "std": {
+        "avg_norm_pop@10": 0.0002589159867906412,
+        "avg_norm_pop@20": 0.00018733440649053738,
+        "catalog_coverage@10": 5.911704120251505e-05,
+        "catalog_coverage@20": 6.724349610288933e-05,
+        "ndcg@10": 0.0004620198180151113,
+        "ndcg@20": 0.00045207933913460433,
+        "recall@10": 6.392905769986637e-05,
+        "recall@20": 0.00013177221766675167,
+        "self_info_novelty@10": 0.0021914450642603967,
+        "self_info_novelty@20": 0.0015763286840600717
+      }
+    },
+    "ablation_no_taste": {
+      "mean": {
+        "avg_norm_pop@10": 0.7376351160069381,
+        "avg_norm_pop@20": 0.7192202395812798,
+        "catalog_coverage@10": 0.017560896246320297,
+        "catalog_coverage@20": 0.026859934820298238,
+        "ndcg@10": 0.08029010335925284,
+        "ndcg@20": 0.07386157593303926,
+        "recall@10": 0.00768047359520331,
+        "recall@20": 0.013471849588336023,
+        "self_info_novelty@10": 4.881453359022292,
+        "self_info_novelty@20": 5.036680233864693
+      },
+      "n_seeds": 5,
+      "std": {
+        "avg_norm_pop@10": 0.0002271253485542854,
+        "avg_norm_pop@20": 0.00027705000947453025,
+        "catalog_coverage@10": 5.592642116662468e-05,
+        "catalog_coverage@20": 9.03969473666e-05,
+        "ndcg@10": 0.0005771363539527196,
+        "ndcg@20": 0.0003971411045366987,
+        "recall@10": 7.891776658735465e-05,
+        "recall@20": 0.00011549082212024527,
+        "self_info_novelty@10": 0.0019177015746286202,
+        "self_info_novelty@20": 0.002341506516383531
+      }
+    },
+    "ablation_taste_only": {
+      "mean": {
+        "avg_norm_pop@10": 0.7411404656075137,
+        "avg_norm_pop@20": 0.7226288342029041,
+        "catalog_coverage@10": 0.01752276459552487,
+        "catalog_coverage@20": 0.026726219831508947,
+        "ndcg@10": 0.08061372432910578,
+        "ndcg@20": 0.07442780837844487,
+        "recall@10": 0.007857157869955589,
+        "recall@20": 0.013676525572131972,
+        "self_info_novelty@10": 4.851926682851128,
+        "self_info_novelty@20": 5.0079543922008956
+      },
+      "n_seeds": 5,
+      "std": {
+        "avg_norm_pop@10": 0.00026382766998451834,
+        "avg_norm_pop@20": 0.00027164984600431375,
+        "catalog_coverage@10": 3.329096700267159e-05,
+        "catalog_coverage@20": 8.516258385237535e-05,
+        "ndcg@10": 0.0004437709655308423,
+        "ndcg@20": 0.00041151844208413686,
+        "recall@10": 4.091382033415107e-05,
+        "recall@20": 0.0001786635491194065,
+        "self_info_novelty@10": 0.002216439272415188,
+        "self_info_novelty@20": 0.0023011025343096375
+      }
+    },
+    "als_binary": {
+      "mean": {
+        "avg_norm_pop@10": 0.7452168603174745,
+        "avg_norm_pop@20": 0.7270328263425803,
+        "catalog_coverage@10": 0.016950789833593476,
+        "catalog_coverage@20": 0.025818178120567192,
+        "ndcg@10": 0.08058327961019589,
+        "ndcg@20": 0.0742257664512942,
+        "recall@10": 0.00784599550768385,
+        "recall@20": 0.013614378972346384,
+        "self_info_novelty@10": 4.8175475173389035,
+        "self_info_novelty@20": 4.970750662044974
+      },
+      "n_seeds": 5,
+      "std": {
+        "avg_norm_pop@10": 0.00033657485593821464,
+        "avg_norm_pop@20": 0.0002030365778616582,
+        "catalog_coverage@10": 5.0299101967617707e-05,
+        "catalog_coverage@20": 0.00011136647297486994,
+        "ndcg@10": 0.0005552826992430875,
+        "ndcg@20": 0.0004195246012697426,
+        "recall@10": 6.952752964845671e-05,
+        "recall@20": 0.00012817666195168165,
+        "self_info_novelty@10": 0.0028364074806333838,
+        "self_info_novelty@20": 0.0017237253125417904
+      }
+    },
+    "als_log": {
+      "mean": {
+        "avg_norm_pop@10": 0.7347014269496519,
+        "avg_norm_pop@20": 0.7168513068008394,
+        "catalog_coverage@10": 0.018344374564663653,
+        "catalog_coverage@20": 0.027781195503515738,
+        "ndcg@10": 0.08066957653093917,
+        "ndcg@20": 0.07489984096536373,
+        "recall@10": 0.008040041213020672,
+        "recall@20": 0.013918587334754266,
+        "self_info_novelty@10": 4.906147648434184,
+        "self_info_novelty@20": 5.056655380278899
+      },
+      "n_seeds": 5,
+      "std": {
+        "avg_norm_pop@10": 0.0005201698578578108,
+        "avg_norm_pop@20": 0.00039620624530623585,
+        "catalog_coverage@10": 7.159549579002039e-05,
+        "catalog_coverage@20": 0.00010096050163697906,
+        "ndcg@10": 0.0008515612979507996,
+        "ndcg@20": 0.0006376739679227121,
+        "recall@10": 0.00017421728928578755,
+        "recall@20": 6.60768903521963e-05,
+        "self_info_novelty@10": 0.004378523860609777,
+        "self_info_novelty@20": 0.003343287560020016
+      }
+    },
+    "als_raw": {
+      "mean": {
+        "avg_norm_pop@10": 0.7014037628524351,
+        "avg_norm_pop@20": 0.6850093940476709,
+        "catalog_coverage@10": 0.022910004219902684,
+        "catalog_coverage@20": 0.03502061651253006,
+        "ndcg@10": 0.07853163197624095,
+        "ndcg@20": 0.07318259887781932,
+        "recall@10": 0.007973395587953666,
+        "recall@20": 0.013718075826245527,
+        "self_info_novelty@10": 5.189737605732273,
+        "self_info_novelty@20": 5.328503473368714
+      },
+      "n_seeds": 5,
+      "std": {
+        "avg_norm_pop@10": 0.00096651917663916,
+        "avg_norm_pop@20": 0.0006198283062288103,
+        "catalog_coverage@10": 0.00017063789465344482,
+        "catalog_coverage@20": 0.00016547554872603246,
+        "ndcg@10": 0.0006299971461931789,
+        "ndcg@20": 0.0003188666506316383,
+        "recall@10": 0.00011452759177979837,
+        "recall@20": 0.00010650701233645212,
+        "self_info_novelty@10": 0.008289951200563474,
+        "self_info_novelty@20": 0.005271048985490784
+      }
+    },
+    "full_hybrid": {
+      "mean": {
+        "avg_norm_pop@10": 0.7303171547892445,
+        "avg_norm_pop@20": 0.7113792585599346,
+        "catalog_coverage@10": 0.018607228744146793,
+        "catalog_coverage@20": 0.028592128610431804,
+        "ndcg@10": 0.08066188323008175,
+        "ndcg@20": 0.07411215561378227,
+        "recall@10": 0.007776085880006384,
+        "recall@20": 0.013502814092662538,
+        "self_info_novelty@10": 4.943260379986535,
+        "self_info_novelty@20": 5.103008149206749
+      },
+      "n_seeds": 5,
+      "std": {
+        "avg_norm_pop@10": 0.00025779944914249144,
+        "avg_norm_pop@20": 0.00023717187492191567,
+        "catalog_coverage@10": 6.867462199490126e-05,
+        "catalog_coverage@20": 8.195299162392564e-05,
+        "ndcg@10": 0.0005342711093568843,
+        "ndcg@20": 0.0004982156822770074,
+        "recall@10": 6.67676125019507e-05,
+        "recall@20": 0.00013625859819070123,
+        "self_info_novelty@10": 0.002186427445832578,
+        "self_info_novelty@20": 0.0020023343352271695
+      }
+    },
+    "item_knn": {
+      "mean": {
+        "avg_norm_pop@10": 0.4445865542302819,
+        "avg_norm_pop@20": 0.44493840535209,
+        "catalog_coverage@10": 0.06773198025288911,
+        "catalog_coverage@20": 0.11454747898946041,
+        "ndcg@10": 0.08803915118006778,
+        "ndcg@20": 0.08318293344089318,
+        "recall@10": 0.011277853811999089,
+        "recall@20": 0.019814539349324343,
+        "self_info_novelty@10": 7.420897846335016,
+        "self_info_novelty@20": 7.416813548547042
+      },
+      "n_seeds": 5,
+      "std": {
+        "avg_norm_pop@10": 6.206335383118183e-17,
+        "avg_norm_pop@20": 0.0,
+        "catalog_coverage@10": 0.0,
+        "catalog_coverage@20": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@20": 0.0,
+        "recall@10": 0.0,
+        "recall@20": 0.0,
+        "self_info_novelty@10": 0.0,
+        "self_info_novelty@20": 0.0
+      }
+    }
+  },
+  "full_warm_summary": {
+    "personal_frequency": {
+      "mean": {
+        "avg_norm_pop@10": 0.40274724242054133,
+        "avg_norm_pop@20": 0.4000723466672843,
+        "catalog_coverage@10": 0.08194491755937099,
+        "catalog_coverage@20": 0.14747034628623143,
+        "discovery_proportion@10": 0.0008439836026042924,
+        "discovery_proportion@20": 0.0013503737641668676,
+        "ndcg@10": 0.6084107971192114,
+        "ndcg@20": 0.5792261150548337,
+        "recall@10": 0.03321318947836664,
+        "recall@20": 0.059357264408679875,
+        "self_info_novelty@10": 7.852950192289866,
+        "self_info_novelty@20": 7.875581034991695
+      },
+      "n_seeds": 5,
+      "std": {
+        "avg_norm_pop@10": 6.206335383118183e-17,
+        "avg_norm_pop@20": 0.0,
+        "catalog_coverage@10": 0.0,
+        "catalog_coverage@20": 0.0,
+        "discovery_proportion@10": 0.0,
+        "discovery_proportion@20": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@20": 0.0,
+        "recall@10": 0.0,
+        "recall@20": 7.757919228897728e-18,
+        "self_info_novelty@10": 9.930136612989092e-16,
+        "self_info_novelty@20": 0.0
+      }
+    },
+    "repeat_delta_0": {
+      "mean": {
+        "avg_norm_pop@10": 0.7453396564890371,
+        "avg_norm_pop@20": 0.7271917815315599,
+        "catalog_coverage@10": 0.016976719356134366,
+        "catalog_coverage@20": 0.025848683441203536,
+        "discovery_proportion@10": 1.0,
+        "discovery_proportion@20": 1.0,
+        "ndcg@10": 0.07979052993207747,
+        "ndcg@20": 0.07309179805645909,
+        "recall@10": 0.0030131479279612715,
+        "recall@20": 0.0053280748627469,
+        "self_info_novelty@10": 4.816510879367867,
+        "self_info_novelty@20": 4.969409404050312
+      },
+      "n_seeds": 5,
+      "std": {
+        "avg_norm_pop@10": 0.0003425135273487985,
+        "avg_norm_pop@20": 0.00021636803675462973,
+        "catalog_coverage@10": 5.241927089754497e-05,
+        "catalog_coverage@20": 0.00011523079510293161,
+        "discovery_proportion@10": 0.0,
+        "discovery_proportion@20": 0.0,
+        "ndcg@10": 0.0005535353288197466,
+        "ndcg@20": 0.00041240173947869595,
+        "recall@10": 3.510065497178106e-05,
+        "recall@20": 4.016521467189663e-05,
+        "self_info_novelty@10": 0.0028860483259605155,
+        "self_info_novelty@20": 0.0018356951324483186
+      }
+    },
+    "repeat_delta_05": {
+      "mean": {
+        "avg_norm_pop@10": 0.7664749639457953,
+        "avg_norm_pop@20": 0.7481660672133263,
+        "catalog_coverage@10": 0.013829078688474581,
+        "catalog_coverage@20": 0.022286678834900122,
+        "discovery_proportion@10": 0.5002411381721726,
+        "discovery_proportion@20": 0.5004219918013021,
+        "ndcg@10": 0.2308177560311885,
+        "ndcg@20": 0.22030788964799553,
+        "recall@10": 0.010659821399698174,
+        "recall@20": 0.01953009965536023,
+        "self_info_novelty@10": 4.639170482508147,
+        "self_info_novelty@20": 4.79324938909481
+      },
+      "n_seeds": 5,
+      "std": {
+        "avg_norm_pop@10": 0.0002702151705165884,
+        "avg_norm_pop@20": 0.0001480624125891015,
+        "catalog_coverage@10": 6.398345060249656e-05,
+        "catalog_coverage@20": 3.494823522873309e-05,
+        "discovery_proportion@10": 0.0,
+        "discovery_proportion@20": 0.0,
+        "ndcg@10": 0.000616679228743087,
+        "ndcg@20": 0.000296976994365927,
+        "recall@10": 3.114227357491413e-05,
+        "recall@20": 4.456595058606899e-05,
+        "self_info_novelty@10": 0.00226712582471507,
+        "self_info_novelty@20": 0.0012472906583398914
+      }
+    },
+    "repeat_delta_10": {
+      "mean": {
+        "avg_norm_pop@10": 0.7510496185151674,
+        "avg_norm_pop@20": 0.7243060887494939,
+        "catalog_coverage@10": 0.01627408013747731,
+        "catalog_coverage@20": 0.029638461108258303,
+        "discovery_proportion@10": 0.0008439836026042924,
+        "discovery_proportion@20": 0.0013503737641668676,
+        "ndcg@10": 0.3170036432332055,
+        "ndcg@20": 0.3056350610709579,
+        "recall@10": 0.016557141422761087,
+        "recall@20": 0.030929717116631523,
+        "self_info_novelty@10": 4.769508642408293,
+        "self_info_novelty@20": 4.995239618373249
+      },
+      "n_seeds": 5,
+      "std": {
+        "avg_norm_pop@10": 0.00013797247762787048,
+        "avg_norm_pop@20": 0.000123364962798917,
+        "catalog_coverage@10": 6.040922191775494e-05,
+        "catalog_coverage@20": 9.698408057947533e-05,
+        "discovery_proportion@10": 0.0,
+        "discovery_proportion@20": 0.0,
+        "ndcg@10": 0.0006147682088144034,
+        "ndcg@20": 0.000567669696994749,
+        "recall@10": 5.603655927493799e-05,
+        "recall@20": 9.602931093327933e-05,
+        "self_info_novelty@10": 0.0011640619484949294,
+        "self_info_novelty@20": 0.0010396039953606121
+      }
+    }
+  },
+  "n_users_discovery": 4117,
+  "n_users_full_warm": 4147,
+  "seeds": [
+    42,
+    123,
+    2026,
+    7,
+    999
+  ],
+  "selected_params": {
+    "als_params": {
+      "binary": {
+        "alpha": 1.0,
+        "factors": 128,
+        "iterations": 15,
+        "regularization": 0.01,
+        "weighting": "binary"
+      },
+      "log": {
+        "alpha": 1.0,
+        "factors": 128,
+        "iterations": 15,
+        "regularization": 0.1,
+        "weighting": "log"
+      },
+      "raw": {
+        "alpha": 1.0,
+        "factors": 128,
+        "iterations": 15,
+        "regularization": 0.1,
+        "weighting": "raw"
+      }
+    },
+    "best_rq1_als_weighting": "binary",
+    "dataset": "lfm_beyms",
+    "gamma": 0.2,
+    "knn_params": {
+      "k": 20,
+      "similarity": "cosine",
+      "weighting": "binary"
+    },
+    "lambda1": 0.2
+  }
+}
