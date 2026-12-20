@@ -47,6 +47,14 @@ SIGNIFICANCE_PROTOCOLS: tuple[tuple[str, str], ...] = (
     ("full_warm", "significance_full_warm.json"),
 )
 
+COMPACT_SIGNIFICANCE_PAIRS: tuple[tuple[str, str, str], ...] = (
+    ("discovery", "als_log", "als_raw"),
+    ("discovery", "als_log", "als_binary"),
+    ("discovery", "item_knn", "als_log"),
+    ("discovery", "full_hybrid", "ablation_base_cf_only"),
+    ("full_warm", "repeat_delta_10", "repeat_delta_0"),
+)
+
 _MAGNITUDE_SHORT = {
     "negligible": "neg.",
     "small": "small",
@@ -119,18 +127,28 @@ def format_signed_metric(val: Any, desc: str) -> str:
     return f"{fval:+.4f}"
 
 
-def format_p_value(val: Any, desc: str) -> str:
-    """Format p-value in scientific notation."""
+def format_p_value(val: Any, desc: str, *, latex: bool = False) -> str:
+    """Format Holm-adjusted p-value: ``<0.001`` below 0.001, else 3 decimals."""
     if val is None or (isinstance(val, float) and math.isnan(val)):
-        return missing_token(desc)
-    return f"{float(val):.2e}"
+        tok = missing_token(desc)
+        return escape_latex(tok) if latex else tok
+    fval = float(val)
+    if fval < 0.001:
+        return "$<0.001$" if latex else "<0.001"
+    return f"{fval:.3f}"
 
 
 def format_rank_biserial(r_val: Any, mag: Any, desc: str, *, short_mag: bool = False) -> str:
-    """Format rank-biserial correlation with optional magnitude tag."""
+    """Format rank-biserial correlation to 4 decimals with optional magnitude tag."""
     if r_val is None or (isinstance(r_val, float) and math.isnan(r_val)):
         return missing_token(desc)
-    r_str = f"{float(r_val):+.3f}"
+    fval = float(r_val)
+    if fval == 0.0:
+        r_str = "+0.0000"
+    else:
+        r_str = f"{fval:+.4f}"
+        if r_str == "-0.0000":
+            r_str = "+0.0000"
     if isinstance(mag, str) and mag:
         label = _MAGNITUDE_SHORT.get(mag, mag) if short_mag else mag
         return f"{r_str} ({label})"
@@ -610,11 +628,24 @@ def build_significance_rows(
     return rows, meta_notes
 
 
+def filter_compact_significance_rows(
+    rows: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Return the compact subset of significance rows for the main IEEE text."""
+    allowed = set(COMPACT_SIGNIFICANCE_PAIRS)
+    return [
+        r
+        for r in rows
+        if (r["protocol"], r["model_a"], r["model_b"]) in allowed
+    ]
+
+
 def _format_significance_notes(
     rows: list[dict[str, Any]],
     meta_notes: list[dict[str, Any]],
     *,
     latex: bool,
+    total_rows: int | None = None,
 ) -> list[str]:
     ds_parts: list[str] = []
     for m in meta_notes:
@@ -658,16 +689,32 @@ def _format_significance_notes(
     n_pm_diff = sum(1 for r in rows if r["per_metric_diff"])
 
     lines = ["; ".join(ds_parts) + "."]
+    if total_rows is not None and total_rows != len(rows):
+        if latex:
+            lines.append(
+                rf"Compact subset ({len(rows)} of {total_rows} rows: RQ1 base comparisons, "
+                r"\texttt{full\_hybrid} vs.\ \texttt{ablation\_base\_cf\_only}, and "
+                r"\texttt{repeat\_delta\_10} vs.\ \texttt{repeat\_delta\_0}); "
+                rf"full {total_rows}-row table in \texttt{{report/tables/v10\_significance.tex}}."
+            )
+        else:
+            lines.append(
+                f"Compact subset ({len(rows)} of {total_rows} rows: RQ1 base comparisons, "
+                "`full_hybrid` vs `ablation_base_cf_only`, and `repeat_delta_10` vs `repeat_delta_0`); "
+                f"full {total_rows}-row table in `report/tables/v10_significance.tex`."
+            )
     if latex:
         lines.append(
-            rf"Paired user-level tests across seed-averaged scores ($\alpha={alpha}$, {n_boot} bootstrap resamples, Holm--Bonferroni family correction; \texttt{{M4A}}=Music4All-Onion, \texttt{{LFM}}=LFM-BeyMS, \texttt{{Yambda}}=Yambda-50M; \texttt{{0.00e+00}} denotes $<10^{{-308}}$). "
-            rf"$^\dagger$Marks rows where 95\% bootstrap CI (\texttt{{ci\_excludes\_zero}}) disagrees with family-wise Holm--Bonferroni Wilcoxon (\texttt{{significant\_family}}) ({n_conflicts} rows). "
+            rf"Paired user-level tests across seed-averaged scores ($\alpha={alpha}$, {n_boot} bootstrap resamples, Holm--Bonferroni family correction; \texttt{{M4A}}=Music4All-Onion, \texttt{{LFM}}=LFM-BeyMS, \texttt{{Yambda}}=Yambda-50M). "
+            r"Values are rounded ($p_{\text{holm}} < 0.001$ shown as $<0.001$, otherwise 3 decimals; $r$ to 4 decimals; $\Delta$ and CI to 4 decimals, or scientific notation for $0 < |x| < 10^{-4}$); exact values are in \texttt{docs/reports/v10\_summaries/*/significance\_*.json}. "
+            rf"$^\dagger$95\% bootstrap CI (\texttt{{ci\_excludes\_zero}}) and Holm-adjusted Wilcoxon (\texttt{{significant\_family}}) decisions diverge ({n_conflicts} rows); Wilcoxon is sensitive to ranks/median, whereas bootstrap is sensitive to the mean difference. "
             rf"$^\ddagger$Marks rows where \texttt{{significant\_per\_metric}} differs from \texttt{{significant\_family}} ({n_pm_diff} rows)."
         )
     else:
         lines.append(
-            f"Paired user-level tests across seed-averaged scores (alpha={alpha}, {n_boot} bootstrap resamples, Holm-Bonferroni family correction; `0.00e+00` denotes <1e-308). "
-            f"`†` marks rows where 95% bootstrap CI (`ci_excludes_zero`) disagrees with family-wise Holm-Bonferroni Wilcoxon (`significant_family`) ({n_conflicts} rows). "
+            f"Paired user-level tests across seed-averaged scores (alpha={alpha}, {n_boot} bootstrap resamples, Holm-Bonferroni family correction). "
+            "Values are rounded (`p_holm < 0.001` shown as `<0.001`, otherwise 3 decimals; `r` to 4 decimals; `Δ` and CI to 4 decimals, or scientific notation for `0 < |x| < 1e-4`); exact values are in `docs/reports/v10_summaries/*/significance_*.json`. "
+            f"`†` 95% bootstrap CI (`ci_excludes_zero`) and Holm-adjusted Wilcoxon (`significant_family`) decisions diverge ({n_conflicts} rows); Wilcoxon is sensitive to ranks/median, whereas bootstrap is sensitive to the mean difference. "
             f"`‡` marks rows where `significant_per_metric` differs from `significant_family` ({n_pm_diff} rows)."
         )
     return lines
@@ -712,22 +759,36 @@ def render_significance_markdown(
 def render_significance_latex(
     rows: list[dict[str, Any]],
     meta_notes: list[dict[str, Any]],
+    *,
+    compact: bool = False,
 ) -> str:
     """Render paired significance table as a complete IEEEtran ``table*`` block."""
+    target_rows = filter_compact_significance_rows(rows) if compact else rows
     # Group consecutive rows by (dataset, protocol) for \multirow
     grouped: list[tuple[str, str, list[dict[str, Any]]]] = []
-    for r in rows:
+    for r in target_rows:
         key = (r["dataset_short"], r["protocol"])
         if grouped and (grouped[-1][0], grouped[-1][1]) == key:
             grouped[-1][2].append(r)
         else:
             grouped.append((r["dataset_short"], r["protocol"], [r]))
 
+    caption = (
+        r"\caption{Compact Paired User-Level Statistical Significance Across \texttt{discovery} and \texttt{full\_warm} Protocols ($K=10$, Holm--Bonferroni)}"
+        if compact
+        else r"\caption{Paired User-Level Statistical Significance Across \texttt{discovery} and \texttt{full\_warm} Protocols ($K=10$, Holm--Bonferroni)}"
+    )
+    label = (
+        r"\label{tab:v10_significance_compact}"
+        if compact
+        else r"\label{tab:v10_significance}"
+    )
+
     out: list[str] = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{Paired User-Level Statistical Significance Across \texttt{discovery} and \texttt{full\_warm} Protocols ($K=10$, Holm--Bonferroni)}",
-        r"\label{tab:v10_significance}",
+        caption,
+        label,
         r"\fontsize{6}{7}\selectfont",
         r"\renewcommand{\arraystretch}{0.88}",
         r"\setlength{\tabcolsep}{2.2pt}",
@@ -765,7 +826,7 @@ def render_significance_latex(
             ci_low = escape_latex(format_signed_metric(r["ci_low"], "ci_low"))
             ci_high = escape_latex(format_signed_metric(r["ci_high"], "ci_high"))
             ci_cell = f"[{ci_low}, {ci_high}]"
-            p_cell = escape_latex(format_p_value(r["p_holm_family"], "p_holm_family"))
+            p_cell = format_p_value(r["p_holm_family"], "p_holm_family", latex=True)
             r_cell = escape_latex(
                 format_rank_biserial(
                     r["rank_biserial_r"],
@@ -780,7 +841,14 @@ def render_significance_latex(
         if g_idx < len(grouped) - 1:
             out.append(r"\midrule")
 
-    notes_text = " ".join(_format_significance_notes(rows, meta_notes, latex=True))
+    notes_text = " ".join(
+        _format_significance_notes(
+            target_rows,
+            meta_notes,
+            latex=True,
+            total_rows=len(rows) if compact else None,
+        )
+    )
     out.extend(
         [
             r"\bottomrule",
@@ -796,7 +864,7 @@ def generate_tables(
     input_dir: Path = DEFAULT_INPUT_DIR,
     output_dir: Path = DEFAULT_OUTPUT_DIR,
 ) -> dict[str, Path]:
-    """Load JSON summaries from ``input_dir`` and write all 4 table files."""
+    """Load JSON summaries from ``input_dir`` and write all 5 table files."""
     bundles = load_dataset_bundles(input_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -808,6 +876,7 @@ def generate_tables(
         "ablation_tex": output_dir / "v10_ablation.tex",
         "significance_md": output_dir / "v10_significance.md",
         "significance_tex": output_dir / "v10_significance.tex",
+        "significance_compact_tex": output_dir / "v10_significance_compact.tex",
     }
 
     outputs["ablation_md"].write_text(
@@ -820,7 +889,10 @@ def generate_tables(
         render_significance_markdown(sig_rows, sig_meta), encoding="utf-8"
     )
     outputs["significance_tex"].write_text(
-        render_significance_latex(sig_rows, sig_meta), encoding="utf-8"
+        render_significance_latex(sig_rows, sig_meta, compact=False), encoding="utf-8"
+    )
+    outputs["significance_compact_tex"].write_text(
+        render_significance_latex(sig_rows, sig_meta, compact=True), encoding="utf-8"
     )
     return outputs
 

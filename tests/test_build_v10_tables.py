@@ -12,6 +12,7 @@ import pytest
 from scripts.build_v10_tables import (
     build_ablation_rows,
     build_significance_rows,
+    filter_compact_significance_rows,
     generate_tables,
     load_dataset_bundles,
     main,
@@ -240,6 +241,7 @@ def test_cli_generates_all_four_tables_and_checks_formatting(tmp_path: Path) -> 
     abl_tex = (out_dir / "v10_ablation.tex").read_text(encoding="utf-8")
     sig_md = (out_dir / "v10_significance.md").read_text(encoding="utf-8")
     sig_tex = (out_dir / "v10_significance.tex").read_text(encoding="utf-8")
+    sig_compact_tex = (out_dir / "v10_significance_compact.tex").read_text(encoding="utf-8")
 
     # Ablation formatting & columns
     assert "NDCG@10 (mean ± std)" in abl_md
@@ -256,6 +258,9 @@ def test_cli_generates_all_four_tables_and_checks_formatting(tmp_path: Path) -> 
     assert r"\begin{table*}[t]" in sig_tex
     assert r"\label{tab:v10_significance}" in sig_tex
     assert r"\end{table*}" in sig_tex
+    assert r"\begin{table*}[t]" in sig_compact_tex
+    assert r"\label{tab:v10_significance_compact}" in sig_compact_tex
+    assert r"\end{table*}" in sig_compact_tex
 
     # Yambda gamma=0 / no_content & taste_only == no_entropy notes
     assert "gamma=0" in abl_md
@@ -266,7 +271,7 @@ def test_cli_generates_all_four_tables_and_checks_formatting(tmp_path: Path) -> 
     assert r"\texttt{ablation\_taste\_only} and \texttt{ablation\_no\_entropy} yield identical values" in abl_tex
 
     # Seed list, 8-char config SHA, n_users, taste_source in notes
-    for text in (abl_md, abl_tex, sig_md, sig_tex):
+    for text in (abl_md, abl_tex, sig_md, sig_tex, sig_compact_tex):
         assert "[42, 123, 2026, 7, 999]" in text
         assert "abcdef12" in text
     assert "500" in abl_md and "200" in abl_md and "300" in abl_md
@@ -281,6 +286,25 @@ def test_cli_generates_all_four_tables_and_checks_formatting(tmp_path: Path) -> 
     assert r"95\% Bootstrap CI" in sig_tex
     assert r"Holm $p$" in sig_tex
     assert r"Rank-biserial $r$" in sig_tex
+
+    # p_holm (<0.001 / 3 decimals), r (4 decimals), rounding + JSON path note, clarified † note
+    assert "| <0.001 |" in sig_md
+    assert "| 0.250 |" in sig_md
+    assert "| 0.002 |" in sig_md
+    assert "$<0.001$" in sig_tex
+    assert " & 0.250 & " in sig_tex
+    assert " & 0.002 & " in sig_tex
+    assert "+0.1200 (small)" in sig_md
+    assert "-0.8500 (large)" in sig_md
+    assert "+0.1200 (small)" in sig_tex
+    assert "-0.8500 (large)" in sig_tex
+    assert "docs/reports/v10_summaries/*/significance_*.json" in sig_md
+    assert r"docs/reports/v10\_summaries/*/significance\_*.json" in sig_tex
+    assert r"docs/reports/v10\_summaries/*/significance\_*.json" in sig_compact_tex
+    for text in (sig_md, sig_tex, sig_compact_tex):
+        assert "Values are rounded" in text
+        assert "ranks/median" in text
+        assert "mean difference" in text
 
     # Conflict dagger appears on conflicting row (1 conflict row)
     assert "†" in sig_md
@@ -367,6 +391,8 @@ def test_latex_has_no_unescaped_underscores_or_percents() -> None:
 
     assert len(abl_rows) == 28  # 10 + 10 + 8
     assert len(sig_rows) == 93  # (24+9) + (24+9) + (18+9)
+    compact_rows = filter_compact_significance_rows(sig_rows)
+    assert len(compact_rows) == 45  # (12+3) * 3 datasets
     assert sum(1 for r in sig_rows if r["ci_conflict"]) == 13
     assert sum(1 for r in sig_rows if r["per_metric_diff"]) == 4
 
@@ -376,7 +402,7 @@ def test_latex_has_no_unescaped_underscores_or_percents() -> None:
     assert [m["n_users"] for m in abl_meta] == [112358, 4117, 9154]
     assert [m["n_users_full_warm"] for m in sig_meta] == [116322, 4147, 9211]
 
-    for tex_name in ("v10_ablation.tex", "v10_significance.tex"):
+    for tex_name in ("v10_ablation.tex", "v10_significance.tex", "v10_significance_compact.tex"):
         tex_path = repo_root / "report" / "tables" / tex_name
         assert tex_path.exists()
         content = tex_path.read_text(encoding="utf-8")
@@ -387,3 +413,12 @@ def test_latex_has_no_unescaped_underscores_or_percents() -> None:
         cleaned = re.sub(r"\$[^$]*\$", "", cleaned)
         assert "_" not in cleaned, f"Unescaped underscore found in {tex_name}"
         assert "%" not in cleaned, f"Unescaped percent found in {tex_name}"
+
+    full_tex = (repo_root / "report" / "tables" / "v10_significance.tex").read_text(encoding="utf-8")
+    compact_tex = (repo_root / "report" / "tables" / "v10_significance_compact.tex").read_text(encoding="utf-8")
+    assert "+0.0054 (neg.)" in full_tex
+    assert "+0.0054 (neg.)" in compact_tex
+    assert "$<0.001$" in compact_tex
+    assert "Compact subset (45 of 93 rows" in compact_tex
+    assert "0.00e+00" not in full_tex
+    assert "0.00e+00" not in compact_tex

@@ -8,7 +8,7 @@
 | **Group & Authors** | **Group A** — Merve Selçuk (`152120211116`), Abdullah Avcı (`152120191104`), Aslıgül Tercüman (`152120231104`) |
 | **Milestone** | `v1.0` (Final Submission Date: `[[MISSING:v1.0 nihai teslim tarihi]]`) |
 | **Frozen Experiment Config** | `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`, SHA-256 `16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65`) |
-| **Automated Test Suite** | `[[MISSING:v1.0 birleştirme sonrası nihai pytest test sayısı ve Python sürümü]]` (pre-integration baseline: `86 passed`, `pytest -q tests/`) |
+| **Automated Test Suite** | `90 passed, 3 warnings (.venv, yerel, 2026-12-20)` (pre-integration baseline: `86 passed`, `pytest -q tests/`) |
 | **Final PDF Page Budget Check** | Total: `[[MISSING:nihai PDF toplam sayfa sayısı (hedef <= 8)]]`, Sections IV+V: `[[MISSING:Sections IV+V sayfa sayısı (hedef <= 3)]]` |
 | **Audit Trail Artifacts** | `HANDOFF.md` (Devir #1–#23+), `report/v03_REVISION_LOG.md`, `report/v10_REVISION_LOG.md`, `report/EQUATION_AND_CITATION_AUDIT.md` |
 
@@ -54,7 +54,7 @@ flowchart LR
 | **`V10-A1`** | Paired significance (`IV-E`) & leave-one-out ablation (`IV-D`) implementation | Antigravity (`antigravity/v10-sig-ablation`) | OpenAI Codex CLI (`codex_cross_checker`: **PASS**, `2d09bb9`) | Added `src/significance.py`, `src/ablation.py`, `return_per_user` in `src/evaluator.py`, `tests/test_significance.py`, `tests/test_ablation.py`, and `docs/MERVE_V10_RUN_GUIDE.md` (`85 passed`). |
 | **`V10-M1` / `V10-M2`** | Local real-data ablation & significance execution across all 3 corpora | Human Team (Merve / Aslıgül) | Manifest & JSON verification (`config_sha256` match) | Generated `docs/reports/v10_summaries/{lfm_beyms,yambda,music4all_onion}/{ablation_summary.json,significance_discovery.json,significance_full_warm.json}` (5 seeds, zero test tuning, `universal_mean_pop_pct_u` taste profile). |
 | **`V10-S1` / `V10-S2`** | Section V.D limitations, v0.3→v1.0 audit, Abstract/Conclusion drafting | Human Team (Aslıgül) + Claude Code | Cross-checked against `verify_*.json` and `t011_summaries/` | Drafted `report/v10_SECTION_V_VI_DRAFT.md` and `report/v10_REVISION_LOG.md`; resolved `3,595/3,471,884` (`0.10%`) non-finite clarification, Audit #1/#20, repo-path traceability, and `F-1` (`PENDING-DECISION`). |
-| **`V10-A2`** | Automated v1.0 tables, IEEE LaTeX/Word synchronization, AI Log & zip packager | Antigravity (`antigravity/v10-integration`) | `[[MISSING:V10-A2/V10-A3 codex_cross_checker commit hash ve karar (PASS/PASS_WITH_NOTES)]]` | Built `scripts/build_v10_tables.py` + `report/tables/v10_{ablation,significance}.{tex,md}`, `report/v10_IEEE_REPORT.tex`, synchronized `report/build_ieee_docx.py`, `report/AI_LOG_v10.md`, and `scripts/make_v10_zip.py`. |
+| **`V10-A2`** | Automated v1.0 tables, IEEE LaTeX/Word synchronization, AI Log & zip packager | Antigravity (`antigravity/v10-integration`) | `codex read-only denetim 2026-12-20: FAIL → düzeltme turu (Neon/Hydrogen); yeniden denetim bekleniyor` | Built `scripts/build_v10_tables.py` + `report/tables/v10_{ablation,significance}.{tex,md}`, `report/v10_IEEE_REPORT.tex`, synchronized `report/build_ieee_docx.py`, `report/AI_LOG_v10.md`, and `scripts/make_v10_zip.py`. |
 
 ---
 
@@ -64,7 +64,7 @@ flowchart LR
 2. **Zero Fabricated Metrics or Statistics:** All numbers in `TABLE IV`, `TABLE V`, `Table~\ref{tab:v10_ablation}`, `Table~\ref{tab:v10_significance}`, and Sections IV–VI are programmatically generated or verified directly from `docs/reports/` JSON files.
 3. **Statistical Nuance & Honest Effect-Size Reporting:** In Section V-A, "large" rank-biserial correlations (`|r| >= 0.5`) for popularity reductions in ablation are explicitly distinguished from raw magnitude shifts (`Δ` and Cohen's `d_z`), preventing directional consistency from being overstated as a large practical change.
 4. **Transparent Scope & Environment Disclosures:**
-   - The `Music4All-Onion` transition from preliminary 3-seed (`n_users=112,354`) to final 5-seed (`n_users=112,358`) across Python/pandas environments (max metric shift `<= 0.0003`) is disclosed in Sections IV-A and V-D.
+   - The separate Windows/Python 3.14 CPU environment used for the 5-seed `Music4All-Onion` run (`n_users=112,358`) is disclosed in Sections IV-A and V-D.
    - Universal interaction-only taste (`universal_mean_pop_pct_u`) in Section IV-D and the absence of content variants (`gamma=0.0`) on `Yambda-50M` are explicitly stated.
    - Unlinked artist metadata on `Music4All-Onion` and unit-tested but unevaluated software extensions (`MusicKnowledgeBase`, `MultiDatasetHybridEngine`) are transparently disclosed.
 5. **Privacy & Packaging Guardrails:** Personal email addresses were removed from author blocks in `report/v10_IEEE_REPORT.tex` and `report/build_ieee_docx.py`; `scripts/make_v10_zip.py` enforces an allowlist, rejects raw data/Word artifacts (`.parquet`, `.tsv`, `.bz2`, `.npz`, `.csv`, `.docx`), and scans text files for local absolute paths, personal emails, and Google Docs links before creating a submission archive.

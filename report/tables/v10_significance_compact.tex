@@ -1,0 +1,65 @@
+\begin{table*}[t]
+\centering
+\caption{Compact Paired User-Level Statistical Significance Across \texttt{discovery} and \texttt{full\_warm} Protocols ($K=10$, Holm--Bonferroni)}
+\label{tab:v10_significance_compact}
+\fontsize{6}{7}\selectfont
+\renewcommand{\arraystretch}{0.88}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X l c c c c@{}}
+\toprule
+\textbf{Dataset} & \textbf{Eval Set} & \textbf{Comparison (Model A vs Model B)} & \textbf{Metric} & \textbf{$\Delta$} & \textbf{95\% Bootstrap CI} & \textbf{Holm $p$} & \textbf{Rank-biserial $r$} \\
+\midrule
+\multirow{12}{*}{\texttt{M4A}} & \multirow{12}{*}{\texttt{discovery}} & \texttt{als\_log} vs \texttt{als\_raw} & \texttt{ndcg@10} & +0.0012$^\dagger$ & [+0.0007, +0.0017] & 1.000 & +0.0054 (neg.) \\
+ &  & \texttt{als\_log} vs \texttt{als\_raw} & \texttt{recall@10} & -0.0016 & [-0.0019, -0.0013] & $<0.001$ & -0.0299 (neg.) \\
+ &  & \texttt{als\_log} vs \texttt{als\_raw} & \texttt{avg\_norm\_pop@10} & +0.0121 & [+0.0119, +0.0122] & $<0.001$ & +0.5139 (large) \\
+ &  & \texttt{als\_log} vs \texttt{als\_binary} & \texttt{ndcg@10} & +0.0006 & [+0.0004, +0.0008] & $<0.001$ & +0.0307 (neg.) \\
+ &  & \texttt{als\_log} vs \texttt{als\_binary} & \texttt{recall@10} & +0.0005 & [+0.0003, +0.0007] & $<0.001$ & +0.0378 (neg.) \\
+ &  & \texttt{als\_log} vs \texttt{als\_binary} & \texttt{avg\_norm\_pop@10} & -0.0028 & [-0.0028, -0.0027] & $<0.001$ & -0.2939 (small) \\
+ &  & \texttt{item\_knn} vs \texttt{als\_log} & \texttt{ndcg@10} & +7.1e-06$^\dagger$ & [-0.0010, +0.0009] & $<0.001$ & -0.0545 (neg.) \\
+ &  & \texttt{item\_knn} vs \texttt{als\_log} & \texttt{recall@10} & +0.0091$^\dagger$ & [+0.0084, +0.0098] & 1.000 & -0.0041 (neg.) \\
+ &  & \texttt{item\_knn} vs \texttt{als\_log} & \texttt{avg\_norm\_pop@10} & -0.0773 & [-0.0777, -0.0769] & $<0.001$ & -0.9678 (large) \\
+ &  & \texttt{full\_hybrid} vs \texttt{ablation\_base\_cf\_only} & \texttt{ndcg@10} & +5.7e-05$^\ddagger$ & [-8.8e-05, +0.0002] & 0.098 & +0.0139 (neg.) \\
+ &  & \texttt{full\_hybrid} vs \texttt{ablation\_base\_cf\_only} & \texttt{recall@10} & +0.0002$^\dagger$ & [+4.7e-05, +0.0003] & 1.000 & +0.0055 (neg.) \\
+ &  & \texttt{full\_hybrid} vs \texttt{ablation\_base\_cf\_only} & \texttt{avg\_norm\_pop@10} & -0.0034 & [-0.0034, -0.0033] & $<0.001$ & -0.6707 (large) \\
+\midrule
+\multirow{3}{*}{\texttt{M4A}} & \multirow{3}{*}{\texttt{full\_warm}} & \texttt{repeat\_delta\_10} vs \texttt{repeat\_delta\_0} & \texttt{ndcg@10} & +0.2266 & [+0.2249, +0.2284] & $<0.001$ & +0.8284 (large) \\
+ &  & \texttt{repeat\_delta\_10} vs \texttt{repeat\_delta\_0} & \texttt{recall@10} & +0.0716 & [+0.0705, +0.0726] & $<0.001$ & +0.7865 (large) \\
+ &  & \texttt{repeat\_delta\_10} vs \texttt{repeat\_delta\_0} & \texttt{discovery\_proportion@10} & -0.9821 & [-0.9826, -0.9816] & $<0.001$ & -1.0000 (large) \\
+\midrule
+\multirow{12}{*}{\texttt{LFM}} & \multirow{12}{*}{\texttt{discovery}} & \texttt{als\_log} vs \texttt{als\_raw} & \texttt{ndcg@10} & +0.0021 & [-0.0002, +0.0045] & 1.000 & +0.0200 (neg.) \\
+ &  & \texttt{als\_log} vs \texttt{als\_raw} & \texttt{recall@10} & +6.7e-05 & [-0.0007, +0.0008] & 1.000 & +0.0189 (neg.) \\
+ &  & \texttt{als\_log} vs \texttt{als\_raw} & \texttt{avg\_norm\_pop@10} & +0.0333 & [+0.0313, +0.0351] & $<0.001$ & +0.6845 (large) \\
+ &  & \texttt{als\_log} vs \texttt{als\_binary} & \texttt{ndcg@10} & +8.6e-05 & [-0.0012, +0.0014] & 1.000 & +0.0090 (neg.) \\
+ &  & \texttt{als\_log} vs \texttt{als\_binary} & \texttt{recall@10} & +0.0002 & [-0.0001, +0.0006] & 1.000 & +0.0253 (neg.) \\
+ &  & \texttt{als\_log} vs \texttt{als\_binary} & \texttt{avg\_norm\_pop@10} & -0.0105 & [-0.0114, -0.0096] & $<0.001$ & -0.4211 (med.) \\
+ &  & \texttt{item\_knn} vs \texttt{als\_log} & \texttt{ndcg@10} & +0.0074 & [+0.0019, +0.0131] & 0.003 & +0.0853 (neg.) \\
+ &  & \texttt{item\_knn} vs \texttt{als\_log} & \texttt{recall@10} & +0.0032 & [+0.0020, +0.0044] & $<0.001$ & +0.1479 (small) \\
+ &  & \texttt{item\_knn} vs \texttt{als\_log} & \texttt{avg\_norm\_pop@10} & -0.2901 & [-0.2943, -0.2862] & $<0.001$ & -0.9996 (large) \\
+ &  & \texttt{full\_hybrid} vs \texttt{ablation\_base\_cf\_only} & \texttt{ndcg@10} & +7.9e-05 & [-0.0011, +0.0013] & 1.000 & +0.0292 (neg.) \\
+ &  & \texttt{full\_hybrid} vs \texttt{ablation\_base\_cf\_only} & \texttt{recall@10} & -7.0e-05 & [-0.0003, +0.0001] & 1.000 & +0.0208 (neg.) \\
+ &  & \texttt{full\_hybrid} vs \texttt{ablation\_base\_cf\_only} & \texttt{avg\_norm\_pop@10} & -0.0149 & [-0.0156, -0.0143] & $<0.001$ & -0.7834 (large) \\
+\midrule
+\multirow{3}{*}{\texttt{LFM}} & \multirow{3}{*}{\texttt{full\_warm}} & \texttt{repeat\_delta\_10} vs \texttt{repeat\_delta\_0} & \texttt{ndcg@10} & +0.2372 & [+0.2282, +0.2464] & $<0.001$ & +0.8418 (large) \\
+ &  & \texttt{repeat\_delta\_10} vs \texttt{repeat\_delta\_0} & \texttt{recall@10} & +0.0135 & [+0.0123, +0.0149] & $<0.001$ & +0.8565 (large) \\
+ &  & \texttt{repeat\_delta\_10} vs \texttt{repeat\_delta\_0} & \texttt{discovery\_proportion@10} & -0.9992 & [-0.9998, -0.9983] & $<0.001$ & -1.0000 (large) \\
+\midrule
+\multirow{12}{*}{\texttt{Yambda}} & \multirow{12}{*}{\texttt{discovery}} & \texttt{als\_log} vs \texttt{als\_raw} & \texttt{ndcg@10} & +0.0047 & [+0.0034, +0.0061] & $<0.001$ & +0.0871 (neg.) \\
+ &  & \texttt{als\_log} vs \texttt{als\_raw} & \texttt{recall@10} & +4.6e-05$^\dagger$ & [-0.0004, +0.0004] & $<0.001$ & +0.0706 (neg.) \\
+ &  & \texttt{als\_log} vs \texttt{als\_raw} & \texttt{avg\_norm\_pop@10} & +0.0121 & [+0.0114, +0.0127] & $<0.001$ & +0.4321 (med.) \\
+ &  & \texttt{als\_log} vs \texttt{als\_binary} & \texttt{ndcg@10} & +0.0003 & [-0.0004, +0.0010] & 1.000 & +0.0069 (neg.) \\
+ &  & \texttt{als\_log} vs \texttt{als\_binary} & \texttt{recall@10} & -3.4e-05 & [-0.0002, +0.0001] & 1.000 & +0.0048 (neg.) \\
+ &  & \texttt{als\_log} vs \texttt{als\_binary} & \texttt{avg\_norm\_pop@10} & -0.0030 & [-0.0033, -0.0027] & $<0.001$ & -0.1924 (small) \\
+ &  & \texttt{item\_knn} vs \texttt{als\_log} & \texttt{ndcg@10} & -0.0129 & [-0.0163, -0.0096] & $<0.001$ & -0.1272 (small) \\
+ &  & \texttt{item\_knn} vs \texttt{als\_log} & \texttt{recall@10} & +0.0013 & [+0.0004, +0.0023] & $<0.001$ & -0.1219 (small) \\
+ &  & \texttt{item\_knn} vs \texttt{als\_log} & \texttt{avg\_norm\_pop@10} & -0.0775 & [-0.0804, -0.0745] & $<0.001$ & -0.5708 (large) \\
+ &  & \texttt{full\_hybrid} vs \texttt{ablation\_base\_cf\_only} & \texttt{ndcg@10} & +0.0002 & [+5.6e-05, +0.0003] & 0.042 & +0.0569 (neg.) \\
+ &  & \texttt{full\_hybrid} vs \texttt{ablation\_base\_cf\_only} & \texttt{recall@10} & +1.6e-05 & [-4.7e-06, +3.8e-05] & 0.715 & +0.0540 (neg.) \\
+ &  & \texttt{full\_hybrid} vs \texttt{ablation\_base\_cf\_only} & \texttt{avg\_norm\_pop@10} & -0.0025 & [-0.0026, -0.0024] & $<0.001$ & -0.9985 (large) \\
+\midrule
+\multirow{3}{*}{\texttt{Yambda}} & \multirow{3}{*}{\texttt{full\_warm}} & \texttt{repeat\_delta\_10} vs \texttt{repeat\_delta\_0} & \texttt{ndcg@10} & +0.2722 & [+0.2661, +0.2780] & $<0.001$ & +0.8393 (large) \\
+ &  & \texttt{repeat\_delta\_10} vs \texttt{repeat\_delta\_0} & \texttt{recall@10} & +0.0127 & [+0.0116, +0.0140] & $<0.001$ & +0.7183 (large) \\
+ &  & \texttt{repeat\_delta\_10} vs \texttt{repeat\_delta\_0} & \texttt{discovery\_proportion@10} & -0.9975 & [-0.9982, -0.9967] & $<0.001$ & -1.0000 (large) \\
+\bottomrule
+\multicolumn{8}{@{}p{\textwidth}@{}}{\fontsize{6}{7}\selectfont \textbf{Note:} \textbf{Music4All-Onion}: $N_{\text{disc}}=112,358$, $N_{\text{warm}}=116,322$, seeds \texttt{[42, 123, 2026, 7, 999]}, \texttt{config\_sha256[:8]=16ededef}, Holm families $m_{\text{disc}}=24$, $m_{\text{warm}}=9$; \textbf{LFM-BeyMS}: $N_{\text{disc}}=4,117$, $N_{\text{warm}}=4,147$, seeds \texttt{[42, 123, 2026, 7, 999]}, \texttt{config\_sha256[:8]=16ededef}, Holm families $m_{\text{disc}}=24$, $m_{\text{warm}}=9$; \textbf{Yambda-50M}: $N_{\text{disc}}=9,154$, $N_{\text{warm}}=9,211$, seeds \texttt{[42, 123, 2026, 7, 999]}, \texttt{config\_sha256[:8]=16ededef}, Holm families $m_{\text{disc}}=18$, $m_{\text{warm}}=9$. Compact subset (45 of 93 rows: RQ1 base comparisons, \texttt{full\_hybrid} vs.\ \texttt{ablation\_base\_cf\_only}, and \texttt{repeat\_delta\_10} vs.\ \texttt{repeat\_delta\_0}); full 93-row table in \texttt{report/tables/v10\_significance.tex}. Paired user-level tests across seed-averaged scores ($\alpha=0.05$, 2000 bootstrap resamples, Holm--Bonferroni family correction; \texttt{M4A}=Music4All-Onion, \texttt{LFM}=LFM-BeyMS, \texttt{Yambda}=Yambda-50M). Values are rounded ($p_{\text{holm}} < 0.001$ shown as $<0.001$, otherwise 3 decimals; $r$ to 4 decimals; $\Delta$ and CI to 4 decimals, or scientific notation for $0 < |x| < 10^{-4}$); exact values are in \texttt{docs/reports/v10\_summaries/*/significance\_*.json}. $^\dagger$95\% bootstrap CI (\texttt{ci\_excludes\_zero}) and Holm-adjusted Wilcoxon (\texttt{significant\_family}) decisions diverge (5 rows); Wilcoxon is sensitive to ranks/median, whereas bootstrap is sensitive to the mean difference. $^\ddagger$Marks rows where \texttt{significant\_per\_metric} differs from \texttt{significant\_family} (1 rows).}
+\end{tabularx}
+\end{table*}
