@@ -662,6 +662,8 @@ def add_ieee_table(
     footnote: str | None = None,
     font_size: float = 7.5,
     keep_together: bool = False,
+    merge_cols: tuple[int, ...] = (),
+    col_alignments: list[WD_ALIGN_PARAGRAPH] | None = None,
 ) -> None:
     p_lbl = doc.add_paragraph()
     p_lbl.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -694,7 +696,7 @@ def add_ieee_table(
             cell.width = Inches(col_widths_in[c_idx])
         set_cell_margins(cell, top=28 if keep_together else 35, bottom=28 if keep_together else 35, left=40, right=40)
         p = cell.paragraphs[0]
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER if c_idx >= 2 else WD_ALIGN_PARAGRAPH.LEFT
+        p.alignment = col_alignments[c_idx] if col_alignments else (WD_ALIGN_PARAGRAPH.CENTER if c_idx >= 2 else WD_ALIGN_PARAGRAPH.LEFT)
         p.paragraph_format.space_before = Pt(0)
         p.paragraph_format.space_after = Pt(0)
         if keep_together:
@@ -704,22 +706,53 @@ def add_ieee_table(
         tbl.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
         tbl.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
 
+    # Precompute vertical merge state per (data row index 1..N, col index)
+    vmerge_state: dict[tuple[int, int], str] = {}
+    for c_idx in merge_cols:
+        r_start = 0
+        while r_start < len(rows):
+            key = (rows[r_start][0], rows[r_start][c_idx])
+            r_end = r_start
+            while r_end + 1 < len(rows) and (rows[r_end + 1][0], rows[r_end + 1][c_idx]) == key:
+                r_end += 1
+            if r_end > r_start:
+                vmerge_state[(r_start + 1, c_idx)] = "restart"
+                for rr in range(r_start + 2, r_end + 2):
+                    vmerge_state[(rr, c_idx)] = "continue"
+            r_start = r_end + 1
+
     for r_idx, row_vals in enumerate(rows, start=1):
         if keep_together:
             tbl.rows[r_idx]._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+        is_group_boundary = bool(merge_cols) and r_idx > 1 and rows[r_idx - 1][0] != rows[r_idx - 2][0]
         for c_idx, val in enumerate(row_vals):
             cell = tbl.rows[r_idx].cells[c_idx]
             if col_widths_in:
                 cell.width = Inches(col_widths_in[c_idx])
             set_cell_margins(cell, top=pad_v, bottom=pad_v, left=40, right=40)
+            tcPr = cell._tc.get_or_add_tcPr()
+            if is_group_boundary:
+                tcPr.append(parse_xml(
+                    f'<w:tcBorders {nsdecls("w")}>'
+                    '  <w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+                    '</w:tcBorders>'
+                ))
+            vm = vmerge_state.get((r_idx, c_idx))
+            if vm is not None:
+                vMerge = OxmlElement("w:vMerge")
+                if vm == "restart":
+                    vMerge.set(qn("w:val"), "restart")
+                tcPr.append(vMerge)
+                cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
             p = cell.paragraphs[0]
-            p.alignment = WD_ALIGN_PARAGRAPH.CENTER if c_idx >= 2 else WD_ALIGN_PARAGRAPH.LEFT
+            p.alignment = col_alignments[c_idx] if col_alignments else (WD_ALIGN_PARAGRAPH.CENTER if c_idx >= 2 else WD_ALIGN_PARAGRAPH.LEFT)
             p.paragraph_format.space_before = Pt(0)
             p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing = 1.01
             if keep_together and r_idx < total_rows - 1:
                 p.paragraph_format.keep_with_next = True
-            add_rich_runs(p, val, base_size=font_size, mono_size=font_size - 0.5)
+            if vm != "continue":
+                add_rich_runs(p, val, base_size=font_size, mono_size=font_size - 0.5)
 
     if footnote:
         p_fn = doc.add_paragraph()
@@ -1061,8 +1094,8 @@ def _build_rq1_rows() -> list[list[str]]:
             ndcg_b = round(float(r["mean"]["ndcg@10"]), 4) == best_ndcg
             rows.append([
                 ds_label,
-                m_label,
                 f"{int(r['n_users']):,}",
+                m_label,
                 _fmt_ms(r, "recall@10", bold_mean=rec_b),
                 _fmt_ms(r, "ndcg@10", bold_mean=ndcg_b),
                 _fmt_ms(r, "avg_norm_pop@10"),
@@ -1305,48 +1338,24 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
     rt.font.size = Pt(24)
     rt.bold = True
 
-    # Separate IEEE author blocks (3-column borderless table; no personal emails)
-    auth_tbl = doc.add_table(rows=1, cols=3)
-    auth_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-    auth_tbl.autofit = False
-    auth_tbl._tbl.tblPr.append(parse_xml(
-        f'<w:tblBorders {nsdecls("w")}>'
-        '  <w:top w:val="none"/><w:bottom w:val="none"/>'
-        '  <w:left w:val="none"/><w:right w:val="none"/>'
-        '  <w:insideH w:val="none"/><w:insideV w:val="none"/>'
-        '</w:tblBorders>'
-    ))
-    authors_meta = [
-        ("Merve Selçuk", "Student No: 152120211116", "I2RS 2627F — Group A"),
-        ("Abdullah Avcı", "Student No: 152120191104", "I2RS 2627F — Group A"),
-        ("Aslıgül Tercüman", "Student No: 152120231104", "I2RS 2627F — Group A"),
-    ]
-    for c_idx, (name, aff, grp) in enumerate(authors_meta):
-        cell = auth_tbl.rows[0].cells[c_idx]
-        cell.width = Inches(2.40)
-        set_cell_margins(cell, top=20, bottom=40, left=40, right=40)
-        p_n = cell.paragraphs[0]
-        p_n.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_n.paragraph_format.space_before = Pt(0)
-        p_n.paragraph_format.space_after = Pt(1.5)
-        rn = p_n.add_run(name)
-        rn.font.name = "Times New Roman"
-        rn.font.size = Pt(11)
-        p_a = cell.add_paragraph()
-        p_a.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_a.paragraph_format.space_before = Pt(0)
-        p_a.paragraph_format.space_after = Pt(1)
-        ra_run = p_a.add_run(aff)
-        ra_run.font.name = "Times New Roman"
-        ra_run.font.size = Pt(9.0)
-        ra_run.italic = True
-        p_e = cell.add_paragraph()
-        p_e.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_e.paragraph_format.space_before = Pt(0)
-        p_e.paragraph_format.space_after = Pt(4)
-        re_run = p_e.add_run(grp)
-        re_run.font.name = "Times New Roman"
-        re_run.font.size = Pt(8.5)
+    # Single IEEE author block: comma-separated names on one line, shared affiliation line below
+    p_auth = doc.add_paragraph()
+    p_auth.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_auth.paragraph_format.space_before = Pt(0)
+    p_auth.paragraph_format.space_after = Pt(2)
+    r_auth = p_auth.add_run("Merve Selçuk, Abdullah Avcı, Aslıgül Tercüman")
+    r_auth.font.name = "Times New Roman"
+    r_auth.font.size = Pt(11)
+
+    p_aff = doc.add_paragraph()
+    p_aff.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_aff.paragraph_format.space_before = Pt(0)
+    p_aff.paragraph_format.space_after = Pt(6)
+    # PENDING-TEAM-CONFIRM: repoda universite/sehir bilgisi yok; mevcut kurum/ders bilgisi korundu, yeni bilgi eklenmedi
+    r_aff = p_aff.add_run("Department of Computer Engineering, I2RS 2627F — Group A")
+    r_aff.font.name = "Times New Roman"
+    r_aff.font.size = Pt(9.5)
+    r_aff.italic = True
 
     # --- Switch to 2-column IEEE body ---
     switch_columns(doc, 2)
@@ -1510,7 +1519,7 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
             ["Moscati et al. [8]", "Music4All-Onion", "—", "—", "Multi-layer", "—", "LFM-BeyMS acoustic replication + warm-item CF ablation"],
             ["Tamm et al. [9]", "Yambda-50M, M4A", "—", "—", "Artist cold", "—", "Warm-item hybrids + repeat/taste + paired sig. (RQ1–RQ4)"],
             ["Tran et al. [10]", "Last.fm, Deezer", "—", "—", "—", "Session", "Non-sequential δ-quota accuracy–novelty trade-off (RQ4)"],
-            ["**This Study**", "**M4A, LFM, Yambda**", "**✓**", "**✓**", "**✓**", "**✓**", "**5-seed protocol across all 3 corpora; RQ1–RQ4, leave-one-out hybrid ablation (IV-D), and paired significance (IV-E)**"],
+            ["**Proposed**", "**M4A, LFM, Yambda**", "**✓**", "**✓**", "**✓**", "**✓**", "**5-seed protocol across all 3 corpora; RQ1–RQ4, leave-one-out hybrid ablation (IV-D), and paired significance (IV-E)**"],
         ],
         col_widths_in=[1.10, 1.10, 0.40, 0.62, 0.65, 0.50, 2.88],
     )
@@ -1791,12 +1800,23 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
         doc,
         "TABLE IV",
         "RQ1 Five-Seed Results on `test_final` (Full-Catalog Ranking, K=10, `mean ± std`; Seeds `[42, 123, 2026, 7, 999]`)",
-        ["Dataset", "Model", "`N_users`", "Recall@10", "NDCG@10", "AvgNormPop@10", "Cov@10", "SelfInfo@10"],
+        ["Dataset", "`N_users`", "Model", "Recall@10", "NDCG@10", "AvgNormPop@10", "Cov@10", "SelfInfo@10"],
         rq1_rows,
-        col_widths_in=[0.98, 0.82, 0.55, 0.98, 0.98, 0.98, 0.98, 0.98],
+        col_widths_in=[0.98, 0.55, 0.82, 0.98, 0.98, 0.98, 0.98, 0.98],
         footnote="Note: On `Music4All-Onion` (5 seeds), `ItemKNN` (`NDCG@10` = 0.093259) and `ALS-Log` (0.093252) tie at four decimals (both bolded).",
         font_size=6.8,
         keep_together=True,
+        merge_cols=(0, 1),
+        col_alignments=[
+            WD_ALIGN_PARAGRAPH.LEFT,
+            WD_ALIGN_PARAGRAPH.RIGHT,
+            WD_ALIGN_PARAGRAPH.LEFT,
+            WD_ALIGN_PARAGRAPH.CENTER,
+            WD_ALIGN_PARAGRAPH.CENTER,
+            WD_ALIGN_PARAGRAPH.CENTER,
+            WD_ALIGN_PARAGRAPH.CENTER,
+            WD_ALIGN_PARAGRAPH.CENTER,
+        ],
     )
     switch_columns(doc, 2)
 
@@ -2066,8 +2086,28 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
     add_section_heading(doc, "Author Contributions (CRediT)")
     add_body_p(
         doc,
-        "M. Selçuk: Conceptualization, Writing – original draft, Visualization, Data curation (local experiment execution). "
-        "A. Avcı: Methodology, Software, Formal analysis, Integration. A. Tercüman: Investigation, Validation, Writing – review & editing.",
+        "**Merve Selçuk:** "
+        "Conceptualization, "  # PENDING-TEAM-CONFIRM | evidence: TASKS.md (T-004 external v0.2 ref, T-006 shared lock)
+        "Data curation, "  # evidence: TASKS.md (T-014), docs/V10_TEAM_PLAN.md (V10-M3), git log (fa8db10)
+        "Investigation, "  # evidence: TASKS.md (T-011, V10-M2), docs/V10_TEAM_PLAN.md (V10-M1/M2), git log (3a70a2c..bb72568)
+        "Validation, "  # evidence: TASKS.md (T-014), docs/V10_TEAM_PLAN.md (Sec. 5 numeric verification)
+        "Writing – review & editing. "  # PENDING-TEAM-CONFIRM | evidence: docs/V10_TEAM_PLAN.md (Sec. 5 final sign-off; no report commit in git log)
+        "**Abdullah Avcı:** "
+        "Conceptualization, "  # PENDING-TEAM-CONFIRM | evidence: TASKS.md (T-006 shared lock)
+        "Methodology, "  # evidence: TASKS.md (T-005, T-006, V10-A1), docs/V10_TEAM_PLAN.md (V10-A1), git log (90322be, fbf550d, aa79c3f)
+        "Software, "  # evidence: docs/V10_TEAM_PLAN.md (V10-A1/A2), TASKS.md (T-008, T-009, V10-A1/A2), HANDOFF.md (Devir #22, #24), git log (Avci65)
+        "Validation, "  # evidence: docs/V10_TEAM_PLAN.md (V10-A1/A3), HANDOFF.md (Devir #22, #24), git log (1642317, aa79c3f)
+        "Formal analysis, "  # evidence: docs/V10_TEAM_PLAN.md (V10-A1/A2), HANDOFF.md (Devir #22, #24), git log (aa79c3f, b67f579, 3786660)
+        "Visualization, "  # evidence: docs/V10_TEAM_PLAN.md (Sec. 1), git log (1e252d6, d6b6c6a)
+        "Writing – original draft, "  # evidence: docs/V10_TEAM_PLAN.md (V10-A2), HANDOFF.md (Devir #24), git log (30e9ce3, b67f579)
+        "Writing – review & editing, "  # evidence: TASKS.md (V10-A2), git log (36e462d, f976d87, ea4ecc1, 3786660)
+        "Project administration. "  # evidence: docs/V10_TEAM_PLAN.md (Sec. 1, V10-A4), TASKS.md (T-001), git log (cd45d9c, merge commits)
+        "**Aslıgül Tercüman:** "
+        "Conceptualization, "  # PENDING-TEAM-CONFIRM | evidence: TASKS.md (T-006 shared lock)
+        "Investigation, "  # evidence: TASKS.md (T-011, V10-M1, V10-M2), HANDOFF.md (Devir #23), git log (218ed75)
+        "Validation, "  # evidence: docs/V10_TEAM_PLAN.md (V10-S1, V10-S4), TASKS.md (V10-S1), git log (5f658aa)
+        "Writing – original draft, "  # evidence: docs/V10_TEAM_PLAN.md (V10-S1, V10-S2), TASKS.md (V10-S1, V10-S2), git log (5f658aa)
+        "Writing – review & editing.",  # evidence: docs/V10_TEAM_PLAN.md (V10-S1, V10-S3, V10-S4), TASKS.md (V10-S1, V10-S2), git log (5f658aa)
         indent=False,
     )
 

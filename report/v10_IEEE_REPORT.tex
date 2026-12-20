@@ -17,18 +17,9 @@
 % Note: Title revision F-1 is tracked in report/v10_SECTION_V_VI_DRAFT.md.
 \title{Beyond Listening Counts: A Multi-Dataset Study of Taste-Aware Hybrid Music Recommendation}
 
-\author{
-\IEEEauthorblockN{Merve Sel\c{c}uk}
-\IEEEauthorblockA{Student No: 152120211116\\
-I2RS 2627F -- Group A}
-\and
-\IEEEauthorblockN{Abdullah Avc\i}
-\IEEEauthorblockA{Student No: 152120191104\\
-I2RS 2627F -- Group A}
-\and
-\IEEEauthorblockN{Asl\i g\"{u}l Terc\"{u}man}
-\IEEEauthorblockA{Student No: 152120231104\\
-I2RS 2627F -- Group A}
+\author{%
+\IEEEauthorblockN{Merve Sel\c{c}uk, Abdullah Avc\i, Asl\i g\"{u}l Terc\"{u}man}%
+\IEEEauthorblockA{Department of Computer Engineering, I2RS 2627F -- Group A}% PENDING-TEAM-CONFIRM: repoda universite/sehir bilgisi yok; mevcut kurum/ders bilgisi korundu, yeni bilgi eklenmedi
 }
 
 \begin{document}
@@ -105,7 +96,7 @@ Moscati et al.~\cite{moscati2022} & Music4All-Onion & -- & -- & Multi-layer & --
 Tamm et al.~\cite{tamm2026} & Yambda-50M, M4A & -- & -- & Artist cold & -- & Warm-item hybrids + repeat/taste + paired sig.\ (RQ1--RQ4) \\
 Tran et al.~\cite{tran2024} & Last.fm, Deezer & -- & -- & -- & Session & Non-sequential $\delta$-quota accuracy--novelty trade-off (RQ4) \\
 \midrule
-\textbf{This Study} & \textbf{M4A, LFM, Yambda} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{5-seed protocol across all 3 corpora; RQ1--RQ4, leave-one-out hybrid ablation (IV-D), and paired significance (IV-E)} \\
+\textbf{Proposed} & \textbf{M4A, LFM, Yambda} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{5-seed protocol across all 3 corpora; RQ1--RQ4, leave-one-out hybrid ablation (IV-D), and paired significance (IV-E)} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -331,33 +322,33 @@ Table~\ref{tab:rq1_results} reports verified 5-seed \texttt{test\_final} results
 \label{tab:rq1_results}
 \scriptsize
 \setlength{\tabcolsep}{3.2pt}
-\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X r c c c c c@{}}
+\begin{tabularx}{\textwidth}{@{}l r >{\raggedright\arraybackslash}X c c c c c@{}}
 \toprule
-\textbf{Dataset} & \textbf{Model} & \textbf{\texttt{N\_users}} & \textbf{Recall@10} & \textbf{NDCG@10} & \textbf{AvgNormPop@10} & \textbf{Cov@10} & \textbf{SelfInfo@10} \\
+\textbf{Dataset} & \textbf{\texttt{N\_users}} & \textbf{Model} & \textbf{Recall@10} & \textbf{NDCG@10} & \textbf{AvgNormPop@10} & \textbf{Cov@10} & \textbf{SelfInfo@10} \\
 \midrule
 \multirow{6}{*}{\texttt{LFM-BeyMS} (5s)}
- & \texttt{Random} & 4,117 & 0.0000 $\pm$ 0.0000 & 0.0005 $\pm$ 0.0001 & 0.2025 $\pm$ 0.0004 & 0.0994 $\pm$ 0.0001 & 9.6917 $\pm$ 0.0038 \\
- & \texttt{Popularity} & 4,117 & 0.0019 $\pm$ 0.0000 & 0.0181 $\pm$ 0.0000 & 0.8356 $\pm$ 0.0000 & 0.0001 $\pm$ 0.0000 & 4.0639 $\pm$ 0.0000 \\
- & \texttt{ItemKNN} & 4,117 & \textbf{0.0113} $\pm$ 0.0000 & \textbf{0.0880} $\pm$ 0.0000 & 0.4446 $\pm$ 0.0000 & 0.0677 $\pm$ 0.0000 & 7.4209 $\pm$ 0.0000 \\
- & \texttt{ALS-Binary} & 4,117 & 0.0078 $\pm$ 0.0001 & 0.0806 $\pm$ 0.0006 & 0.7452 $\pm$ 0.0004 & 0.0170 $\pm$ 0.0001 & 4.8177 $\pm$ 0.0030 \\
- & \texttt{ALS-Raw} & 4,117 & 0.0080 $\pm$ 0.0001 & 0.0785 $\pm$ 0.0007 & 0.7014 $\pm$ 0.0010 & 0.0229 $\pm$ 0.0002 & 5.1896 $\pm$ 0.0085 \\
- & \texttt{ALS-Log} & 4,117 & 0.0080 $\pm$ 0.0002 & 0.0807 $\pm$ 0.0008 & 0.7347 $\pm$ 0.0005 & 0.0183 $\pm$ 0.0001 & 4.9061 $\pm$ 0.0044 \\
+ & \multirow{6}{*}{4,117} & \texttt{Random} & 0.0000 $\pm$ 0.0000 & 0.0005 $\pm$ 0.0001 & 0.2025 $\pm$ 0.0004 & 0.0994 $\pm$ 0.0001 & 9.6917 $\pm$ 0.0038 \\
+ & & \texttt{Popularity} & 0.0019 $\pm$ 0.0000 & 0.0181 $\pm$ 0.0000 & 0.8356 $\pm$ 0.0000 & 0.0001 $\pm$ 0.0000 & 4.0639 $\pm$ 0.0000 \\
+ & & \texttt{ItemKNN} & \textbf{0.0113} $\pm$ 0.0000 & \textbf{0.0880} $\pm$ 0.0000 & 0.4446 $\pm$ 0.0000 & 0.0677 $\pm$ 0.0000 & 7.4209 $\pm$ 0.0000 \\
+ & & \texttt{ALS-Binary} & 0.0078 $\pm$ 0.0001 & 0.0806 $\pm$ 0.0006 & 0.7452 $\pm$ 0.0004 & 0.0170 $\pm$ 0.0001 & 4.8177 $\pm$ 0.0030 \\
+ & & \texttt{ALS-Raw} & 0.0080 $\pm$ 0.0001 & 0.0785 $\pm$ 0.0007 & 0.7014 $\pm$ 0.0010 & 0.0229 $\pm$ 0.0002 & 5.1896 $\pm$ 0.0085 \\
+ & & \texttt{ALS-Log} & 0.0080 $\pm$ 0.0002 & 0.0807 $\pm$ 0.0008 & 0.7347 $\pm$ 0.0005 & 0.0183 $\pm$ 0.0001 & 4.9061 $\pm$ 0.0044 \\
 \midrule
 \multirow{6}{*}{\texttt{Yambda-50M} (5s)}
- & \texttt{Random} & 9,154 & 0.0000 $\pm$ 0.0000 & 0.0006 $\pm$ 0.0001 & 0.2094 $\pm$ 0.0005 & 0.2546 $\pm$ 0.0002 & 10.1072 $\pm$ 0.0058 \\
- & \texttt{Popularity} & 9,154 & 0.0070 $\pm$ 0.0000 & 0.0775 $\pm$ 0.0000 & 0.9613 $\pm$ 0.0000 & 0.0006 $\pm$ 0.0000 & 1.3406 $\pm$ 0.0000 \\
- & \texttt{ItemKNN} & 9,154 & \textbf{0.0141} $\pm$ 0.0000 & 0.1289 $\pm$ 0.0000 & 0.7270 $\pm$ 0.0000 & 0.0612 $\pm$ 0.0000 & 3.9977 $\pm$ 0.0000 \\
- & \texttt{ALS-Binary} & 9,154 & 0.0129 $\pm$ 0.0001 & 0.1416 $\pm$ 0.0002 & 0.8075 $\pm$ 0.0001 & 0.0299 $\pm$ 0.0001 & 3.0758 $\pm$ 0.0015 \\
- & \texttt{ALS-Raw} & 9,154 & 0.0128 $\pm$ 0.0001 & 0.1372 $\pm$ 0.0002 & 0.7925 $\pm$ 0.0001 & 0.0382 $\pm$ 0.0001 & 3.2454 $\pm$ 0.0017 \\
- & \texttt{ALS-Log} & 9,154 & 0.0128 $\pm$ 0.0001 & \textbf{0.1419} $\pm$ 0.0003 & 0.8045 $\pm$ 0.0001 & 0.0319 $\pm$ 0.0001 & 3.1094 $\pm$ 0.0015 \\
+ & \multirow{6}{*}{9,154} & \texttt{Random} & 0.0000 $\pm$ 0.0000 & 0.0006 $\pm$ 0.0001 & 0.2094 $\pm$ 0.0005 & 0.2546 $\pm$ 0.0002 & 10.1072 $\pm$ 0.0058 \\
+ & & \texttt{Popularity} & 0.0070 $\pm$ 0.0000 & 0.0775 $\pm$ 0.0000 & 0.9613 $\pm$ 0.0000 & 0.0006 $\pm$ 0.0000 & 1.3406 $\pm$ 0.0000 \\
+ & & \texttt{ItemKNN} & \textbf{0.0141} $\pm$ 0.0000 & 0.1289 $\pm$ 0.0000 & 0.7270 $\pm$ 0.0000 & 0.0612 $\pm$ 0.0000 & 3.9977 $\pm$ 0.0000 \\
+ & & \texttt{ALS-Binary} & 0.0129 $\pm$ 0.0001 & 0.1416 $\pm$ 0.0002 & 0.8075 $\pm$ 0.0001 & 0.0299 $\pm$ 0.0001 & 3.0758 $\pm$ 0.0015 \\
+ & & \texttt{ALS-Raw} & 0.0128 $\pm$ 0.0001 & 0.1372 $\pm$ 0.0002 & 0.7925 $\pm$ 0.0001 & 0.0382 $\pm$ 0.0001 & 3.2454 $\pm$ 0.0017 \\
+ & & \texttt{ALS-Log} & 0.0128 $\pm$ 0.0001 & \textbf{0.1419} $\pm$ 0.0003 & 0.8045 $\pm$ 0.0001 & 0.0319 $\pm$ 0.0001 & 3.1094 $\pm$ 0.0015 \\
 \midrule
 \multirow{6}{*}{\texttt{Music4All} (5s)}
- & \texttt{Random} & 112,358 & 0.0002 $\pm$ 0.0000 & 0.0013 $\pm$ 0.0000 & 0.5265 $\pm$ 0.0002 & 1.0000 $\pm$ 0.0000 & 8.7683 $\pm$ 0.0030 \\
- & \texttt{Popularity} & 112,358 & 0.0069 $\pm$ 0.0000 & 0.0335 $\pm$ 0.0000 & 0.9604 $\pm$ 0.0000 & 0.0020 $\pm$ 0.0000 & 2.9138 $\pm$ 0.0000 \\
- & \texttt{ItemKNN} & 112,358 & \textbf{0.0405} $\pm$ 0.0000 & \textbf{0.0933} $\pm$ 0.0000 & 0.7635 $\pm$ 0.0000 & 0.5432 $\pm$ 0.0000 & 5.5625 $\pm$ 0.0000 \\
- & \texttt{ALS-Binary} & 112,358 & 0.0309 $\pm$ 0.0001 & 0.0926 $\pm$ 0.0001 & 0.8436 $\pm$ 0.0001 & 0.1857 $\pm$ 0.0004 & 4.4849 $\pm$ 0.0012 \\
- & \texttt{ALS-Raw} & 112,358 & 0.0330 $\pm$ 0.0001 & 0.0920 $\pm$ 0.0002 & 0.8288 $\pm$ 0.0001 & 0.2938 $\pm$ 0.0007 & 4.6844 $\pm$ 0.0020 \\
- & \texttt{ALS-Log} & 112,358 & 0.0314 $\pm$ 0.0000 & \textbf{0.0933} $\pm$ 0.0001 & 0.8408 $\pm$ 0.0001 & 0.2051 $\pm$ 0.0003 & 4.5220 $\pm$ 0.0017 \\
+ & \multirow{6}{*}{112,358} & \texttt{Random} & 0.0002 $\pm$ 0.0000 & 0.0013 $\pm$ 0.0000 & 0.5265 $\pm$ 0.0002 & 1.0000 $\pm$ 0.0000 & 8.7683 $\pm$ 0.0030 \\
+ & & \texttt{Popularity} & 0.0069 $\pm$ 0.0000 & 0.0335 $\pm$ 0.0000 & 0.9604 $\pm$ 0.0000 & 0.0020 $\pm$ 0.0000 & 2.9138 $\pm$ 0.0000 \\
+ & & \texttt{ItemKNN} & \textbf{0.0405} $\pm$ 0.0000 & \textbf{0.0933} $\pm$ 0.0000 & 0.7635 $\pm$ 0.0000 & 0.5432 $\pm$ 0.0000 & 5.5625 $\pm$ 0.0000 \\
+ & & \texttt{ALS-Binary} & 0.0309 $\pm$ 0.0001 & 0.0926 $\pm$ 0.0001 & 0.8436 $\pm$ 0.0001 & 0.1857 $\pm$ 0.0004 & 4.4849 $\pm$ 0.0012 \\
+ & & \texttt{ALS-Raw} & 0.0330 $\pm$ 0.0001 & 0.0920 $\pm$ 0.0002 & 0.8288 $\pm$ 0.0001 & 0.2938 $\pm$ 0.0007 & 4.6844 $\pm$ 0.0020 \\
+ & & \texttt{ALS-Log} & 0.0314 $\pm$ 0.0000 & \textbf{0.0933} $\pm$ 0.0001 & 0.8408 $\pm$ 0.0001 & 0.2051 $\pm$ 0.0003 & 4.5220 $\pm$ 0.0017 \\
 \bottomrule
 \multicolumn{8}{@{}l@{}}{\scriptsize Note: On \texttt{Music4All-Onion} (5 seeds), \texttt{ItemKNN} (\texttt{NDCG@10} = 0.093259) and \texttt{ALS-Log} (0.093252) tie at four decimals (both bolded).}
 \end{tabularx}
@@ -464,7 +455,28 @@ This study compared frequency weighting, taste-aware reranking, content-enhanced
 % ============================================================================
 \section*{Author Contributions (CRediT)}
 % ============================================================================
-M.~Sel\c{c}uk: Conceptualization, Writing -- original draft, Visualization, Data curation (local experiment execution). A.~Avc\i: Methodology, Software, Formal analysis, Integration. A.~Terc\"{u}man: Investigation, Validation, Writing -- review \& editing.
+\textbf{Merve Sel\c{c}uk:}
+Conceptualization, % PENDING-TEAM-CONFIRM | evidence: TASKS.md (T-004 external v0.2 ref, T-006 shared lock)
+Data curation, % evidence: TASKS.md (T-014), docs/V10_TEAM_PLAN.md (V10-M3), git log (fa8db10)
+Investigation, % evidence: TASKS.md (T-011, V10-M2), docs/V10_TEAM_PLAN.md (V10-M1/M2), git log (3a70a2c..bb72568)
+Validation, % evidence: TASKS.md (T-014), docs/V10_TEAM_PLAN.md (Sec. 5 numeric verification)
+Writing -- review \& editing. % PENDING-TEAM-CONFIRM | evidence: docs/V10_TEAM_PLAN.md (Sec. 5 final sign-off; no report commit in git log)
+\textbf{Abdullah Avc\i:}
+Conceptualization, % PENDING-TEAM-CONFIRM | evidence: TASKS.md (T-006 shared lock)
+Methodology, % evidence: TASKS.md (T-005, T-006, V10-A1), docs/V10_TEAM_PLAN.md (V10-A1), git log (90322be, fbf550d, aa79c3f)
+Software, % evidence: docs/V10_TEAM_PLAN.md (V10-A1/A2), TASKS.md (T-008, T-009, V10-A1/A2), HANDOFF.md (Devir #22, #24), git log (Avci65)
+Validation, % evidence: docs/V10_TEAM_PLAN.md (V10-A1/A3), HANDOFF.md (Devir #22, #24), git log (1642317, aa79c3f)
+Formal analysis, % evidence: docs/V10_TEAM_PLAN.md (V10-A1/A2), HANDOFF.md (Devir #22, #24), git log (aa79c3f, b67f579, 3786660)
+Visualization, % evidence: docs/V10_TEAM_PLAN.md (Sec. 1), git log (1e252d6, d6b6c6a)
+Writing -- original draft, % evidence: docs/V10_TEAM_PLAN.md (V10-A2), HANDOFF.md (Devir #24), git log (30e9ce3, b67f579)
+Writing -- review \& editing, % evidence: TASKS.md (V10-A2), git log (36e462d, f976d87, ea4ecc1, 3786660)
+Project administration. % evidence: docs/V10_TEAM_PLAN.md (Sec. 1, V10-A4), TASKS.md (T-001), git log (cd45d9c, merge commits)
+\textbf{Asl\i g\"{u}l Terc\"{u}man:}
+Conceptualization, % PENDING-TEAM-CONFIRM | evidence: TASKS.md (T-006 shared lock)
+Investigation, % evidence: TASKS.md (T-011, V10-M1, V10-M2), HANDOFF.md (Devir #23), git log (218ed75)
+Validation, % evidence: docs/V10_TEAM_PLAN.md (V10-S1, V10-S4), TASKS.md (V10-S1), git log (5f658aa)
+Writing -- original draft, % evidence: docs/V10_TEAM_PLAN.md (V10-S1, V10-S2), TASKS.md (V10-S1, V10-S2), git log (5f658aa)
+Writing -- review \& editing. % evidence: docs/V10_TEAM_PLAN.md (V10-S1, V10-S3, V10-S4), TASKS.md (V10-S1, V10-S2), git log (5f658aa)
 
 % ============================================================================
 \section*{AI Usage Statement}

@@ -82,3 +82,17 @@ Row IDs match the audit numbers in `v10_SECTION_V_VI_DRAFT.md` (Section 2) where
 
 - `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`), model code, and the existing result tables. This branch touches only `report/v10_SECTION_V_VI_DRAFT.md` and `report/v10_REVISION_LOG.md`.
 - The headline numbers quoted in the new Abstract, Conclusion, and V-D were checked against the `summary_table` files for all three datasets. A full cell-by-cell check of Tables III and IV is `V10-A3` (Codex cross-check).
+
+## Hoca geri bildirimi 2026-12-20
+
+| ID | Bölüm / Hedef | Ne değişti | Neden | Durum |
+| :-- | :-- | :-- | :-- | :-- |
+| PF-1 | Yazar bloğu (`report/v10_IEEE_REPORT.tex`, `report/build_ieee_docx.py`) | Ayrı `\IEEEauthorblockN`/`\IEEEauthorblockA` blokları (ve Word 3 sütunlu yazar tablosu) kaldırıldı; başlık altında yazar adları tek satırda virgülle ayrıldı (`Merve Selçuk, Abdullah Avcı, Aslıgül Tercüman`), altında tek ortak kurum satırı (`Department of Computer Engineering, I2RS 2627F -- Group A`) kullanıldı. Repoda üniversite/şehir bilgisi bulunmadığı için yeni bilgi eklenmedi (`% PENDING-TEAM-CONFIRM`). | Hoca geri bildirimi: tek yazar bloğu, tek satır virgüllü adlar ve altında ortak "Department of Computer Engineering" kurum satırı. | APPLIED (üniversite/şehir `PENDING-TEAM-CONFIRM`) |
+| PF-2 | Table I (`report/v10_IEEE_REPORT.tex`, `report/build_ieee_docx.py`) | Karşılaştırma tablosundaki `This Study` satır etiketi `Proposed` yapıldı. | Hoca geri bildirimi: Table I'de "This study" etiketinin "Proposed" olması. | APPLIED |
+| PF-3 | Table IV (`report/v10_IEEE_REPORT.tex`, `report/build_ieee_docx.py`) | İlk üç sütun `Dataset`, `N_users`, `Model` sırasına alındı; aynı veri setine ait 6'şar satırda `Dataset` ve `N_users` hücreleri LaTeX'te `\multirow{6}{*}` (`\usepackage{multirow}` preambulda mevcut) ve Word üreticisinde dikey hücre birleştirme (`w:vMerge`) ile birleştirildi. Sayısal değerler değiştirilmedi. | Hoca geri bildirimi: Table IV sütun sırası ve veri seti / kullanıcı sayısı hücre birleştirmesi. | APPLIED |
+| PF-4 | Author Contributions (`report/v10_IEEE_REPORT.tex`, `report/build_ieee_docx.py`) | CRediT taksonomisiyle yeniden yazıldı; roller yalnızca `docs/V10_TEAM_PLAN.md`, `TASKS.md`, `HANDOFF.md` ve `git log` kanıtından çıkarıldı (CRediT dışı `Integration` kaldırıldı). Her rolün yanına kanıt dosyası iç not olarak (`%` / `#`) eklendi; doğrudan repo commit'i bulunmayan atamalar (`Conceptualization` tüm yazarlar, `Writing – review & editing` Merve Selçuk) `% PENDING-TEAM-CONFIRM` ile işaretlendi. | Hoca geri bildirimi: standart CRediT taksonomisi ve kanıta dayalı rol ataması. | APPLIED (bazı roller `PENDING-TEAM-CONFIRM`) |
+
+### Ek Notlar (Hoca geri bildirimi 2026-12-20)
+
+- **(a) Sayfa 5 başındaki denklem kayması:** Ayrı bir görsel inceleme ajanı PDF üzerinden kontrol edecektir.
+- **(b) Spotify verisi:** Hoca verisi gelmezse public oynatma listesi verisi kullanılabilir; bu kapsam dışı demo için ayrıca değerlendirilecektir.
