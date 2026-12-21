@@ -115,3 +115,5 @@ Row IDs match the audit numbers in `v10_SECTION_V_VI_DRAFT.md` (Section 2) where
 - Updated the LaTeX and Word AI Usage Statement and AI log to identify v1.0 models, clarify Codex roles and document team contributions and branch integration.
 
 - **8 sayfa b?t?esinin tamam?n?n kullan?lmas?** ? Expanded related work, split rationale, component comparisons and limitations in both formats. Enlarged Figs. 3?6 and enabled final-column balancing. Pagination and section limits await coordinator verification.
+
+- Merged team AI-use contributions into the final AI log

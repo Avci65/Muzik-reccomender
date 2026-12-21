@@ -1627,7 +1627,7 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
     add_section_heading(doc, "AI Usage Statement")
     add_body_p(
         doc,
-        "Following ChatGPT (v0.1) and Claude Code (v0.2), Claude Code (Claude Opus 5.5) coordinated v1.0 on Avcı's computer and integrated team branches. Selçuk ran LFM-BeyMS and Yambda-50M with Claude Code. Tercüman ran Music4All-Onion experiments and reviewed writing with her own AI assistant. Antigravity used Gemini 4 Carbon for coordination, Gemini 4 Hydrogen for tables and figures, and Gemini 4 Neon for text and layout. OpenAI Codex CLI (GPT-6.3 Astra) verified JSON-derived numbers and edited the report. The authors reviewed interpretations and conclusions and take full responsibility for all content.",
+        "Following ChatGPT (v0.1) and Claude Code (v0.2), Claude Code (Claude Opus 5.5) coordinated v1.0 on Avcı's computer and integrated team branches. Selçuk ran LFM-BeyMS and Yambda-50M with Claude Code. Tercüman ran Music4All-Onion experiments and reviewed writing with Claude (Opus 5.5). Antigravity used Gemini 4 Carbon for coordination, Gemini 4 Hydrogen for tables and figures, and Gemini 4 Neon for text and layout. OpenAI Codex CLI (GPT-6.3 Astra) verified JSON-derived numbers and edited the report. The authors reviewed interpretations and conclusions and take full responsibility for all content.",
         indent=False,
     )
 
