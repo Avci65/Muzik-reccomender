@@ -17,7 +17,9 @@ Packages the course-mandated v1.0 submission hierarchy:
         └─ figures/
            ├─ fig_split_ratios.pdf
            ├─ fig_rq1_results.pdf
-           └─ fig_rq2_rq4.pdf
+           ├─ fig_rq2_rq4.pdf
+           ├─ fig_ablation.pdf
+           └─ fig_significance.pdf
 
 Enforces strict security and privacy gates:
   - Rejects .tex, .docx, .py, raw data extensions (.parquet, .tsv, .csv, .bz2, .npz),
@@ -67,6 +69,8 @@ REQUIRED_FIGURES: tuple[str, ...] = (
     "fig_split_ratios.pdf",
     "fig_rq1_results.pdf",
     "fig_rq2_rq4.pdf",
+    "fig_ablation.pdf",
+    "fig_significance.pdf",
 )
 
 FORBIDDEN_EXTENSIONS: frozenset[str] = frozenset({
