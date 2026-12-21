@@ -1619,11 +1619,7 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
     add_section_heading(doc, "AI Usage Statement")
     add_body_p(
         doc,
-        "ChatGPT assisted with project planning and v0.1 drafting; Claude Code assisted in v0.2 (EDA, splits, leakage detection) "
-        "and v1.0 (local runs, auditing, writing review). In v0.3–v1.0, Antigravity (Gemini models) and OpenAI Codex CLI "
-        "(read-only cross-auditing) assisted with protocol formalization, CSR implementation, tests, programmatic tables/figures, "
-        "and LaTeX/Word formatting. All metrics and references are verified; detailed logs appear in "
-        "`report/I2RS_2627F_GroupA_v10_AI_LOG.md`. The authors take full responsibility for all content.",
+        "Following ChatGPT (v0.1) and Claude Code (v0.2), Claude Code (Claude Opus 5.5) coordinated v1.0 on Avcı's computer and integrated team branches. Selçuk ran LFM-BeyMS and Yambda-50M with Claude Code. Tercüman ran Music4All-Onion experiments and reviewed writing with her own AI assistant. Antigravity used Gemini 4 Carbon for coordination, Gemini 4 Hydrogen for tables and figures, and Gemini 4 Neon for text and layout. OpenAI Codex CLI (GPT-6.3 Astra) verified JSON-derived numbers and edited the report. The authors reviewed interpretations and conclusions and take full responsibility for all content.",
         indent=False,
     )
 

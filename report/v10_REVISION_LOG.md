@@ -110,3 +110,6 @@ Row IDs match the audit numbers in `v10_SECTION_V_VI_DRAFT.md` (Section 2) where
 - Sections IV–V were condensed in LaTeX and the DOCX generator. Fig. 5 displays the ablation results and Fig. 6 displays paired comparisons. RQ4 discovery contrasts were checked separately against the warm JSON files.
 - Table IV uses four decimal places for means and maximum standard deviations across 18 RQ1 rows (NDCG 0.0008, Recall 0.0002, AvgNormPop 0.0010, Cov 0.0007). Bold indicates the highest unrounded accuracy. Music4All-Onion ItemKNN leads ALS-Log by 0.000007 NDCG@10 (Holm p < 0.001). Both round to 0.0933.
 - The coordinator measured 7 pages with MiKTeX 25.12 pdfTeX over two passes and reported zero overfull boxes. The Codex visual audit on 2026-12-20 confirmed that Sections IV+V fit within 3 pages including floats.
+- AI log ve AI Usage Statement: Claude Code v1.0 koordinatör rolü eklendi (ekip geri bildirimi)
+
+- Updated the LaTeX and Word AI Usage Statement and AI log to identify v1.0 models, clarify Codex roles and document team contributions and branch integration.
