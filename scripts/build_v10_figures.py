@@ -671,8 +671,9 @@ def build_fig_rq1_results(
 ) -> tuple[Path, Path]:
     """FIG 2: 1x3 dataset panel (2 stacked rows: NDCG@10 bars + AvgNormPop@10 dots)."""
     configure_ieee_style()
+    plt.rcParams.update({key: 8.5 for key in ("axes.titlesize", "axes.labelsize", "xtick.labelsize", "ytick.labelsize", "legend.fontsize")})
     n_ds = len(datasets)
-    fig = plt.figure(figsize=(IEEE_DOUBLE_COL_WIDTH, 2.95))
+    fig = plt.figure(figsize=(IEEE_DOUBLE_COL_WIDTH, 3.24))
     outer_gs = gridspec.GridSpec(
         2,
         n_ds,
@@ -690,7 +691,7 @@ def build_fig_rq1_results(
                 val = float(entry.get("mean", {}).get("ndcg@10", 0.0))
                 std = float(entry.get("std", {}).get("ndcg@10", 0.0))
                 all_ndcg_max = max(all_ndcg_max, val + std)
-    ndcg_ylim = max(all_ndcg_max * 1.24, 0.05)
+    ndcg_ylim = max(all_ndcg_max * 1.88, 0.05)
 
     panel_letters = ("(a)", "(b)", "(c)")
     for col, (ds_key, ds_name, _) in enumerate(datasets):
@@ -745,8 +746,8 @@ def build_fig_rq1_results(
                     ndcg_ylim * 0.06,
                     "n/a",
                     ha="center",
-                    va="bottom",
-                    fontsize=6.0,
+                    va="bottom", rotation=90,
+                    fontsize=8.5,
                     color=PALETTE["gray"],
                 )
             else:
@@ -756,8 +757,8 @@ def build_fig_rq1_results(
                     val + std + ndcg_ylim * 0.025,
                     f"{val:.4f}",
                     ha="center",
-                    va="bottom",
-                    fontsize=5.5,
+                    va="bottom", rotation=90,
+                    fontsize=8.5,
                     fontweight="bold" if is_best else "normal",
                     color="#111111",
                 )
@@ -799,8 +800,8 @@ def build_fig_rq1_results(
                     min(pval + 0.06, 1.07),
                     f"{pval:.2f}",
                     ha="center",
-                    va="bottom",
-                    fontsize=5.8,
+                    va="bottom", rotation=90,
+                    fontsize=8.5,
                     color="#222222",
                 )
             else:
@@ -809,17 +810,17 @@ def build_fig_rq1_results(
                     0.12,
                     "n/a",
                     ha="center",
-                    va="bottom",
-                    fontsize=6.0,
+                    va="bottom", rotation=90,
+                    fontsize=8.5,
                     color=PALETTE["gray"],
                 )
 
-        ax_bot.set_ylim(0.0, 1.18)
+        ax_bot.set_ylim(0.0, 1.50)
         ax_bot.set_yticks([0.0, 0.5, 1.0])
         ax_bot.grid(axis="y", linestyle="--", linewidth=0.45, alpha=0.35, color=PALETTE["gray"])
         ax_bot.set_axisbelow(True)
         ax_bot.set_xticks(x)
-        ax_bot.set_xticklabels([lbl for _, lbl in RQ1_MODELS], rotation=28, ha="right")
+        ax_bot.set_xticklabels([lbl for _, lbl in RQ1_MODELS], rotation=48, ha="right")
         if col == 0:
             ax_bot.set_ylabel("AvgNormPop@10")
         else:
@@ -848,7 +849,7 @@ def build_fig_rq1_results(
         handlelength=1.4,
         columnspacing=1.5,
     )
-    fig.subplots_adjust(left=0.075, right=0.99, top=0.86, bottom=0.19)
+    fig.subplots_adjust(left=0.075, right=0.99, top=0.89, bottom=0.21)
     return _save_figure(fig, output_dir, "fig_rq1_results")
 
 
@@ -860,7 +861,8 @@ def build_fig_rq2_rq4(
 ) -> tuple[Path, Path]:
     """FIG 3: Panel (a) RQ4 accuracy vs discovery; Panel (b) RQ2/RQ3 comparison."""
     configure_ieee_style()
-    fig = plt.figure(figsize=(IEEE_DOUBLE_COL_WIDTH, 2.90), layout="constrained")
+    plt.rcParams.update({key: 8.5 for key in ("axes.titlesize", "axes.labelsize", "xtick.labelsize", "ytick.labelsize", "legend.fontsize")})
+    fig = plt.figure(figsize=(IEEE_DOUBLE_COL_WIDTH, 3.20), layout="constrained")
     outer = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[1.0, 1.18], wspace=0.06)
 
     # ------------------------------------------------------------------
@@ -979,7 +981,7 @@ def build_fig_rq2_rq4(
             transform=ax_a.transAxes,
             ha="center",
             va="center",
-            fontsize=8.0,
+            fontsize=8.5,
             color=PALETTE["gray"],
         )
 
@@ -1048,10 +1050,10 @@ def build_fig_rq2_rq4(
                 )
 
     valid_top = ndcg_matrix[~np.isnan(ndcg_matrix)]
-    top_ymax = max(float(np.max(valid_top + ndcg_std_matrix[~np.isnan(ndcg_matrix)])) * 1.28, 0.05) if valid_top.size else 0.15
+    top_ymax = max(float(np.max(valid_top + ndcg_std_matrix[~np.isnan(ndcg_matrix)])) * 1.65, 0.05) if valid_top.size else 0.15
 
     valid_bot = pop_matrix[~np.isnan(pop_matrix)]
-    bot_ymax = max(float(np.max(valid_bot + pop_std_matrix[~np.isnan(pop_matrix)])) * 1.22, 0.5) if valid_bot.size else 1.05
+    bot_ymax = max(float(np.max(valid_bot + pop_std_matrix[~np.isnan(pop_matrix)])) * 1.60, 0.5) if valid_bot.size else 1.05
 
     for v_idx, (_, _, color) in enumerate(variants):
         xs = x_groups + offsets[v_idx]
@@ -1091,8 +1093,8 @@ def build_fig_rq2_rq4(
                     top_ymax * 0.06,
                     "n/a",
                     ha="center",
-                    va="bottom",
-                    fontsize=5.8,
+                    va="bottom", rotation=90,
+                    fontsize=8.5,
                     color=PALETTE["gray"],
                     fontstyle="italic",
                 )
@@ -1102,8 +1104,8 @@ def build_fig_rq2_rq4(
                     vt + ndcg_std_matrix[d_idx, v_idx] + top_ymax * 0.025,
                     f"{vt:.4f}",
                     ha="center",
-                    va="bottom",
-                    fontsize=4.8,
+                    va="bottom", rotation=90,
+                    fontsize=8.5,
                     color="#111111",
                 )
 
@@ -1114,8 +1116,8 @@ def build_fig_rq2_rq4(
                     bot_ymax * 0.06,
                     "n/a",
                     ha="center",
-                    va="bottom",
-                    fontsize=5.8,
+                    va="bottom", rotation=90,
+                    fontsize=8.5,
                     color=PALETTE["gray"],
                     fontstyle="italic",
                 )
@@ -1125,8 +1127,8 @@ def build_fig_rq2_rq4(
                     vb + pop_std_matrix[d_idx, v_idx] + bot_ymax * 0.025,
                     f"{vb:.4f}",
                     ha="center",
-                    va="bottom",
-                    fontsize=4.8,
+                    va="bottom", rotation=90,
+                    fontsize=8.5,
                     color="#111111",
                 )
 
@@ -1168,7 +1170,7 @@ def build_fig_rq2_rq4(
         handlelength=1.3,
         handletextpad=0.45,
         columnspacing=1.1,
-        fontsize=6.5,
+        fontsize=8.5,
     )
 
     return _save_figure(fig, output_dir, "fig_rq2_rq4")
@@ -1188,10 +1190,10 @@ CONTRASTS = (
 
 def _difference_axis(ax, labels):
     ax.axvline(0, color=PALETTE["gray"], lw=0.8, zorder=0)
-    ax.set_yticks(range(len(labels)), labels, fontsize=8)
+    ax.set_yticks(range(len(labels)), labels, fontsize=8.5)
     ax.set_ylim(len(labels) - 0.5, -0.5)
     ax.tick_params(axis="y", length=0)
-    ax.tick_params(axis="x", labelsize=8, length=2)
+    ax.tick_params(axis="x", labelsize=8.5, length=2)
     ax.locator_params(axis="x", nbins=4)
     ax.spines[["top", "left", "right"]].set_visible(False)
     ax.grid(False)
@@ -1199,25 +1201,27 @@ def _difference_axis(ax, labels):
 
 def build_fig_ablation(root: Path, output_dir: Path, datasets=DATASETS_ORDER):
     configure_ieee_style()
+    plt.rcParams.update({key: 8.5 for key in ("axes.titlesize", "axes.labelsize", "xtick.labelsize", "ytick.labelsize", "legend.fontsize")})
     fig, axes = plt.subplots(2, len(datasets), squeeze=False, sharex="row",
-                             figsize=(IEEE_DOUBLE_COL_WIDTH, 2.85))
+                             figsize=(IEEE_DOUBLE_COL_WIDTH, 3.05))
     fig.subplots_adjust(left=.14, right=.98, top=.92, bottom=.14, hspace=.55, wspace=.18)
     for col, (key, name, _) in enumerate(datasets):
         data = _load_json(root / key / "ablation_summary.json")["discovery_ablation_summary"]
-        axes[0, col].set_title(name, fontsize=8, weight="bold")
+        axes[0, col].set_title(name, fontsize=8.5, weight="bold")
         for row, (metric, label, color) in enumerate((
             ("ndcg@10", "ΔNDCG@10", "blue"), ("avg_norm_pop@10", "ΔAvgNormPop@10", "orange")
         )):
             ax = axes[row, col]
             _difference_axis(ax, VARIANTS)
             ax.tick_params(labelleft=col == 0)
-            ax.set_xlabel(label, fontsize=8, labelpad=1)
+            ax.locator_params(axis="x", nbins=3)
+            ax.set_xlabel(label, fontsize=8.5, labelpad=1)
             ref = data["full_hybrid"]["mean"][metric]
             for i, variant in enumerate(VARIANTS):
                 entry = data.get("ablation_" + variant if i else variant)
                 if entry is None:
                     ax.text(.95, i, "n/a", transform=ax.get_yaxis_transform(),
-                            ha="right", va="center", fontsize=8)
+                            ha="right", va="center", fontsize=8.5)
                     continue
                 ax.errorbar(entry["mean"][metric] - ref, i, xerr=entry["std"][metric],
                             fmt="o", ms=4, lw=1, capsize=2, color=PALETTE[color if i else "green"])
@@ -1226,7 +1230,8 @@ def build_fig_ablation(root: Path, output_dir: Path, datasets=DATASETS_ORDER):
 
 def build_fig_significance(root: Path, output_dir: Path, datasets=DATASETS_ORDER):
     configure_ieee_style()
-    fig, axes = plt.subplots(len(CONTRASTS), figsize=(IEEE_DOUBLE_COL_WIDTH, 3.65))
+    plt.rcParams.update({key: 8.5 for key in ("axes.titlesize", "axes.labelsize", "xtick.labelsize", "ytick.labelsize", "legend.fontsize")})
+    fig, axes = plt.subplots(len(CONTRASTS), figsize=(IEEE_DOUBLE_COL_WIDTH, 3.97))
     fig.subplots_adjust(left=.15, right=.79, top=.94, bottom=.06, hspace=1.08)
     lookup = {}
     for key, _, _ in datasets:
@@ -1235,7 +1240,7 @@ def build_fig_significance(root: Path, output_dir: Path, datasets=DATASETS_ORDER
                 lookup[key, regime, c["model_a"], c["model_b"], c["metric"]] = c
     for ax, (regime, a, b, metric, title) in zip(axes, CONTRASTS):
         _difference_axis(ax, [name for _, name, _ in datasets])
-        ax.set_title(title, loc="left", fontsize=8, weight="bold", pad=3)
+        ax.set_title(title, loc="left", fontsize=8.5, weight="bold", pad=3)
         for i, (key, _, _) in enumerate(datasets):
             c = lookup[key, regime, a, b, metric]
             color = PALETTE[("blue", "orange", "green")[i]]
@@ -1246,10 +1251,10 @@ def build_fig_significance(root: Path, output_dir: Path, datasets=DATASETS_ORDER
             for x, header, value in ((1.15, "p_Holm", "<0.001" if p < .001 else f"{p:.3f}"),
                                      (1.29, "r", f"{c['rank_biserial_r']:.3f}")):
                 if i == 0:
-                    ax.text(x, 1.08, header, transform=ax.transAxes, ha="right", fontsize=8)
+                    ax.text(x, 1.08, header, transform=ax.transAxes, ha="right", fontsize=8.5)
                 ax.text(x, i, value, transform=ax.get_yaxis_transform(), ha="right",
-                        va="center", fontsize=8)
-            ax.text(1.16, i, mark, transform=ax.get_yaxis_transform(), va="center", fontsize=8)
+                        va="center", fontsize=8.5)
+            ax.text(1.16, i, mark, transform=ax.get_yaxis_transform(), va="center", fontsize=8.5)
     return _save_figure(fig, output_dir, "fig_significance")
 
 

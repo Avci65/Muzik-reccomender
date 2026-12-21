@@ -1263,6 +1263,7 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
         "positions our unified 5-seed benchmark against prior work.",
     )
 
+    add_body_p(doc, "**Comparative design.** Within the confidence framework of Hu et al., we hold binary preference fixed and vary how much each additional play contributes to confidence. We also separate the subgroup analysis motivated by Kowald et al. from the ranking intervention. The former asks how accuracy varies across listeners, while the latter asks whether the same listener receives less popular tracks when we adjust the collaborative scores.")
     switch_columns(doc, 1)
     add_ieee_table(
         doc,
@@ -1340,6 +1341,8 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
         "inventory across all three datasets.",
     )
 
+    add_body_p(doc, "**Why split before filtering?** Each cutoff places the prediction target after the history available for that listener. Keeping repeated events preserves both the counts used to fit ALS and the overlap needed to evaluate replay. A track heard on both sides of the cutoff contributes to the repeat task but drops out of the discovery targets. The chronological constraint applies within each history, so listeners need not share a calendar cutoff.")
+    add_body_p(doc, "The k=5 rule requires support in the history available at fitting time. Filtering the complete log first would let later plays determine which users and tracks survive in training. Removing an infrequent track can leave a listener below the threshold, and removing that listener can in turn reduce support for other tracks. We therefore repeat both checks until membership stabilizes. Repeating this procedure after adding validation events lets newly supported tracks enter the final catalog without consulting test plays.")
     add_ieee_table(
         doc,
         "TABLE II",
@@ -1476,6 +1479,10 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
         indent=False,
     )
 
+    add_body_p(doc, "**Component contrasts.** The discovery ablation keeps the eligible tracks fixed so that each comparison concerns their order. In the artist model, ?_u measures agreement between personal and global artist rankings, while H_u measures how evenly the listener distributes plays across artists. Lower agreement increases the penalty on popular tracks. The interaction-only version uses the play-weighted mean popularity percentile of the tracks in the history, allowing the same calculation across catalogs with different artist metadata.")
+    add_body_p(doc, "Two listeners can have similar mean popularity percentiles even when one concentrates plays on a few tracks and the other spreads them widely. Entropy modulation increases the penalty for the latter listener. Disabling modulation retains the underlying popularity adjustment, whereas disabling taste removes the entire penalty. This distinction separates the contribution of listening diversity from that of popularity preference.")
+    add_body_p(doc, "The content weight ? controls how much the similarity between a track and the listener?s content profile contributes to the score. Setting it to zero leaves the collaborative ranking subject to the same taste adjustment. This comparison tests whether descriptors add information for tracks that already have interaction histories.")
+    add_body_p(doc, "**Separate replay experiment.** Changing ? alters which tracks can occupy the list. A previously heard track can take a reserved slot even when it would be excluded from every discovery variant. We therefore vary the quota separately and evaluate against a target set that includes repeats. Comparing accuracy alongside the discovery share shows how many positions remain available for unfamiliar tracks.")
     add_subsection_heading(doc, "D. Baselines and Offline Evaluation Metrics")
     add_body_p(
         doc,
@@ -1583,6 +1590,7 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
     add_bullet_p(doc, "**Exposure.** Missing plays may reflect non-exposure (MNAR). ALS treats them as low-confidence negatives. Offline metrics measure agreement with logged plays. RQ4 ignores sequence.")
     add_bullet_p(doc, "**Data.** Acoustic imputation and CF fallback, missing tags, and shared Last.fm origins limit generalization. Unlinked Music4All-Onion artists restrict artist subgroups to LFM-BeyMS.")
     add_bullet_p(doc, "**Protocol.** Per-user cutoffs, warm-start pruning and separate Music4All-Onion hardware limit comparability. Standard deviations capture seed variation only.")
+    add_bullet_p(doc, "**Taste coverage.** The universal_mean_pop_pct_u profile omits artist identity. Yambda-50M supports this ablation but lacks the artist-based taste and content conditions.")
     add_bullet_p(doc, "**Offline scope.** Without online tests or user studies, repeat gains cannot establish better completion, satisfaction or perceived diversity.")
     # ==================== SECTION VI ====================
     add_section_heading(doc, "VI. Conclusion")

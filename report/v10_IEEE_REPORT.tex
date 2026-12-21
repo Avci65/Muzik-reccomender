@@ -12,6 +12,7 @@
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit}
 \usepackage{cite}
+\usepackage{balance}
 \usepackage[hidelinks]{hyperref}
 
 \setlength{\textfloatsep}{6pt plus 1.5pt minus 1.5pt}
@@ -26,6 +27,11 @@
 \IEEEauthorblockN{Merve Sel\c{c}uk, Abdullah Avc\i, Asl\i g\"{u}l Terc\"{u}man}%
 \IEEEauthorblockA{Department of Computer Engineering, Eski\c{s}ehir Osmangazi University, Eski\c{s}ehir, T\"{u}rkiye}%
 }
+
+\renewcommand{\dbltopfraction}{0.92}
+\setcounter{dbltopnumber}{2}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
 
 \begin{document}
 \maketitle
@@ -72,6 +78,8 @@ Section~II reviews related work; Section~III describes datasets and methodology;
 
 \textbf{Content Hybrids (RQ3) and Repeat Listening (RQ4).} Deldjoo et al.~\cite{deldjoo2024} organize music descriptors into a five-layer ``onion model'' operationalized by Music4All-Onion~\cite{moscati2022}. Unlike Tamm et al.'s~\cite{tamm2026} artist cold-start study on Yambda-50M and Music4All-Onion, our RQ3 evaluates warm-item content hybridization ($\ge 5$ training events). For repeat consumption, Tran et al.~\cite{tran2024} propose sequential ACT-R Transformers (PISA); our RQ4 evaluates a non-sequential $\delta$-quota controller using aggregated training counts under chronological splitting. Table~\ref{tab:related_work} positions our unified 5-seed benchmark against prior work.
 
+\textbf{Comparative design.} Within the confidence framework of Hu et al., we hold binary preference fixed and vary how much each additional play contributes to confidence. We also separate the subgroup analysis motivated by Kowald et al. from the ranking intervention. The former asks how accuracy varies across listeners, while the latter asks whether the same listener receives less popular tracks when we adjust the collaborative scores.
+
 \begin{table*}[t]
 \centering
 \caption{Comparison of Related Music Recommendation Studies and the Proposed Approach}
@@ -117,6 +125,10 @@ We evaluate three public pseudonymous corpora (Table~\ref{tab:dataset_stats}, Ta
 Because Music4All-Onion and LFM-BeyMS derive from Last.fm crawls (LFM-2b, LFM-1b), comparing them represents sampling-period replication rather than independent platforms; user IDs are never merged. All three corpora exhibit strong long-tail skew: the top 1\% (10\%) of items capture 32.5\% (74.4\%) of training events in Yambda-50M, 14.1\% (52.0\%) in Music4All-Onion, and 16.2\% (51.2\%) in LFM-BeyMS, with pair counts reaching 60,863 in Music4All-Onion (median 2, mean 5.06), motivating frequency compression (RQ1) and temporal splits.
 
 \textbf{Four-Step Per-User Temporal Split:} Each user's events are sorted chronologically without deduplication: (1)~last $\sim$20\% to \texttt{test}, (2)~last $\sim$10\% of remainder to \texttt{val}, (3)~iterative event-based \texttt{k=5} filtering strictly on \texttt{train}, (4)~cold users/items removed from \texttt{val}/\texttt{test}. For final evaluation, raw \texttt{train+val} are merged (\texttt{trainval}), \texttt{k=5} is recomputed, and \texttt{test\_final} is cleaned (verified in \texttt{docs/reports/verify\_*.json}, 0 cold items/inversions; Fig.~\ref{fig:split_ratios}). All indices, artist maps, popularity vectors, scalers, and tertiles are fitted strictly per fit stage. Warm-start pruning removes 15.3\% \texttt{val}, 18.9\% \texttt{test}, and 16.5\% \texttt{test\_final} rows on LFM-BeyMS.
+
+\textbf{Why split before filtering$\gamma$} Each cutoff places the prediction target after the history available for that listener. Keeping repeated events preserves both the counts used to fit ALS and the overlap needed to evaluate replay. A track heard on both sides of the cutoff contributes to the repeat task but drops out of the discovery targets. The chronological constraint applies within each history, so listeners need not share a calendar cutoff.
+
+The $k=5$ rule requires support in the history available at fitting time. Filtering the complete log first would let later plays determine which users and tracks survive in training. Removing an infrequent track can leave a listener below the threshold, and removing that listener can in turn reduce support for other tracks. We therefore repeat both checks until membership stabilizes. Repeating this procedure after adding validation events lets newly supported tracks enter the final catalog without consulting test plays.
 
 \begin{table}[t]
 \centering
@@ -275,6 +287,14 @@ m_{\text{rep}}^{(K)} &= \lfloor \delta K \rfloor, \qquad \tilde{m}_{\text{rep}}^
 \end{equation}
 backfilling shortfalls from the complementary pool and sorting by descending $s_{ui}$ (ascending item\_id tie-break). Two auxiliary software extensions (\texttt{MusicKnowledgeBase}, \texttt{MultiDatasetHybridEngine}) are unit-tested in \texttt{src/} but excluded from Section~IV's offline benchmark (reserved for future work).
 
+\textbf{Component contrasts.} The discovery ablation keeps the eligible tracks fixed so that each comparison concerns their order. In the artist model, $\tau_u$ measures agreement between personal and global artist rankings, while $H_u$ measures how evenly the listener distributes plays across artists. Lower agreement increases the penalty on popular tracks. The interaction-only version uses the play-weighted mean popularity percentile of the tracks in the history, allowing the same calculation across catalogs with different artist metadata.
+
+Two listeners can have similar mean popularity percentiles even when one concentrates plays on a few tracks and the other spreads them widely. Entropy modulation increases the penalty for the latter listener. Disabling modulation retains the underlying popularity adjustment, whereas disabling taste removes the entire penalty. This distinction separates the contribution of listening diversity from that of popularity preference.
+
+The content weight $\gamma$ controls how much the similarity between a track and the listener$\gamma$s content profile contributes to the score. Setting it to zero leaves the collaborative ranking subject to the same taste adjustment. This comparison tests whether descriptors add information for tracks that already have interaction histories.
+
+\textbf{Separate replay experiment.} Changing $\gamma$ alters which tracks can occupy the list. A previously heard track can take a reserved slot even when it would be excluded from every discovery variant. We therefore vary the quota separately and evaluate against a target set that includes repeats. Comparing accuracy alongside the discovery share shows how many positions remain available for unfamiliar tracks.
+
 \subsection{Baselines and Offline Evaluation Metrics}
 We compare five baselines (\texttt{src/models/baselines.py}): Random, Popularity, ItemKNN (sparse batched cosine/BM25), ALS-Binary, and PersonalFreq (RQ4 only). Over active users $\mathcal{U}_{\text{eval}} = \{u \in \mathcal{U}_{\text{fit}} : |\mathcal{G}_u|>0\}$ ($m = \min(K, |\mathcal{C}_u|)$), \texttt{src/metrics.py} computes macro-averaged accuracy:
 \begin{equation}
@@ -346,7 +366,7 @@ ItemKNN led Recall@10 everywhere and narrowly led NDCG@10 on Music4All-Onion bef
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.84\textwidth]{figures/fig_rq1_results.pdf}
+\includegraphics[width=\textwidth]{figures/fig_rq1_results.pdf}
 \caption{(RQ1) Five-seed \texttt{NDCG@10} (top, best highlighted in green) and \texttt{AvgNormPop@10} (bottom) across LFM-BeyMS, Yambda-50M, and Music4All-Onion.}
 \label{fig:rq1_results}
 \end{figure*}
@@ -356,7 +376,7 @@ Fig.~\ref{fig:rq2_rq4} shows small accuracy changes from taste and content reran
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.84\textwidth]{figures/fig_rq2_rq4.pdf}
+\includegraphics[width=\textwidth]{figures/fig_rq2_rq4.pdf}
 \caption{(a)~RQ4 repeat-vs-discovery trade-off (\texttt{NDCG@10} solid, \texttt{DiscoveryProp@10} dashed) across $\delta$ quotas and PersonalFreq; (b)~RQ2 (Taste-Aware) and RQ3 (ContentHybrid) vs.\ base ALS (\texttt{NDCG@10} and \texttt{AvgNormPop@10}) across all three corpora (5 seeds).}
 \label{fig:rq2_rq4}
 \end{figure*}
@@ -407,6 +427,7 @@ Which effects were large enough to matter? Repeat gains came at the cost of disc
 \item \textbf{Exposure.} Missing plays may reflect non-exposure (MNAR). ALS treats them as low-confidence negatives. Offline metrics measure agreement with logged plays. RQ4 ignores sequence.
 \item \textbf{Data.} Acoustic imputation and CF fallback, missing tags, and shared Last.fm origins limit generalization. Unlinked Music4All-Onion artists restrict artist subgroups to LFM-BeyMS.
 \item \textbf{Protocol.} Per-user cutoffs, warm-start pruning and separate Music4All-Onion hardware limit comparability. Standard deviations capture seed variation only.
+\item \textbf{Taste coverage.} The \texttt{universal\_mean\_pop\_pct\_u} profile omits artist identity. Yambda-50M supports this ablation but lacks the artist-based taste and content conditions.
 \item \textbf{Offline scope.} Without online tests or user studies, repeat gains cannot establish better completion, satisfaction or perceived diversity.
 \end{itemize}
 
@@ -434,6 +455,7 @@ All findings are offline, and artist subgroups cover LFM-BeyMS only.
 Following ChatGPT (v0.1) and Claude Code (v0.2), Claude Code (Claude Opus 5.5) coordinated v1.0 on Avc\i{}'s computer and integrated team branches. Sel\c{c}uk ran LFM-BeyMS and Yambda-50M with Claude Code. Terc\"{u}man ran Music4All-Onion experiments and reviewed writing with her own AI assistant. Antigravity used Gemini 4 Carbon for coordination, Gemini 4 Hydrogen for tables and figures, and Gemini 4 Neon for text and layout. OpenAI Codex CLI (GPT-6.3 Astra) verified JSON-derived numbers and edited the report. The authors reviewed interpretations and conclusions and take full responsibility for all content.
 
 % ============================================================================
+\balance
 \begin{thebibliography}{10}
 % ============================================================================
 
