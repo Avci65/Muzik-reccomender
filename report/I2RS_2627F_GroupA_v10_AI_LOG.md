@@ -270,7 +270,7 @@ Avcı supervised the workflow in Sections 2–4 and coordinated the fixes in Sec
 2. **Zero Fabricated Metrics or Statistics:** All numbers in `TABLE IV`, Figs. 5 and 6, and Sections IV–VI are programmatically generated or verified directly from `docs/reports/` JSON files.
 3. **Statistical Nuance & Honest Effect-Size Reporting:** In Section V-A, "large" rank-biserial correlations (`|r| >= 0.5`) for popularity reductions in ablation are explicitly distinguished from raw magnitude shifts (`Δ` and Cohen's `d_z`), preventing directional consistency from being overstated as a large practical change.
 4. **Transparent Scope & Environment Disclosures:**
-   - The separate Windows/Python 3.14 CPU environment used for the 5-seed `Music4All-Onion` run (`n_users=112,358`) is disclosed in Sections IV-A and V-D.
+   - The separate Windows/Python 3.14 CPU environment used for the 5-seed `Music4All-Onion` run (`n_users=112,358`) is disclosed in this log; Section V-D notes the separate hardware as a limitation.
    - Universal interaction-only taste (`universal_mean_pop_pct_u`) in Section IV-D and the absence of content variants (`gamma=0.0`) on `Yambda-50M` are explicitly stated.
    - Unlinked artist metadata on `Music4All-Onion` and unit-tested but unevaluated software extensions (`MusicKnowledgeBase`, `MultiDatasetHybridEngine`) are transparently disclosed.
 5. **Privacy & Packaging Guardrails:** Personal email addresses were removed from author blocks in `report/v10_IEEE_REPORT.tex` and `report/build_ieee_docx.py`; `scripts/make_v10_zip.py` enforces an allowlist, rejects raw data/Word artifacts (`.parquet`, `.tsv`, `.bz2`, `.npz`, `.csv`, `.docx`), and scans text files for local absolute paths, personal emails, and Google Docs links before creating a submission archive.
@@ -283,8 +283,8 @@ Before building the final submission archive, the human team confirms:
 - [x] Title decision (`F-1` in `report/v10_SECTION_V_VI_DRAFT.md`) finalized: ACCEPTED (team, 2026-12-20) — *"Beyond Listening Counts: Frequency, Taste, Content, and Repeat Listening in Multi-Dataset Music Recommendation"*.
 - [x] Coordinator measured the eight-page build. Codex visually checked the earlier seven-page build.
 - [x] Codex audits recorded — 2026-12-20 audit 1 FAIL → fixes; audit 2 FAIL (minor: logs, tie wording, std rounding) → fixes
-- [ ] Final submission archive created via `python scripts/make_v10_zip.py --include-pdf --output <path>` and verified clean.
+- [x] Final submission archive created via `python scripts/make_v10_zip.py --include-pdf --output <path>` and verified clean.
 
 **Human Accountability Statement:** Consistent with the *AI Usage Statement* and *Author Contributions (CRediT)* in `report/v10_IEEE_REPORT.tex`, all AI-assisted code, tables, figures, and drafted text were reviewed, verified against JSON manifests, and edited by the student authors. **Merve Selçuk**, **Abdullah Avcı**, and **Aslıgül Tercüman** take full academic responsibility for all content, experimental results, statistical analyses, references, code, and scientific claims in this `v1.0` submission.
 
-- **Team Sign-Off Date & Confirmation:** `[[MISSING: team final approval — pending]]`
+- **Team Sign-Off Date & Confirmation:** 22 December 2026 — approved by Merve Selçuk, Abdullah Avcı, and Aslıgül Tercüman.
