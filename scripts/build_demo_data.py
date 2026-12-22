@@ -153,7 +153,10 @@ class DemoBuilder:
         self.popularity = compute_item_popularity(model["listeners"])
         self.play_pct = pd.Series(model["plays"]).rank(pct=True).to_numpy()
         self.meta = load_metadata(music4all_dir, self.item_ids)
-        self.genres = [[g.strip() for g in text.split(",") if g.strip()] for text in self.meta["genres"]]
+        self.genres = [
+            list(dict.fromkeys(g.strip() for g in text.split(",") if g.strip()))
+            for text in self.meta["genres"]
+        ]
         self.moods = np.array(
             [
                 MusicKnowledgeBase.derive_mood(e, v) or ""
@@ -209,14 +212,14 @@ class DemoBuilder:
                     else "Already in the playlist (play count unknown)."
                 )
             elif source == "taste":
-                side = "popular" if mean_pop >= 0.5 else "less popular"
+                penalty = LAMBDA1 * (1 - mean_pop) * self.popularity[i]
                 reason = (
-                    f"Popularity {self.popularity[i]:.2f}; popular tracks are penalised by "
-                    f"{LAMBDA1 * (1 - mean_pop):.3f} because the history leans to {side} music."
+                    f"Still ranks high after the taste step, which took {penalty:.3f} off its score "
+                    f"for popularity {self.popularity[i]:.2f}."
                 )
             else:
                 near = int(items[np.argmax(self.unit[items] @ self.unit[i])])
-                reason = f"Listened to by people who also play {self.meta.at[near, 'song']} ({self.meta.at[near, 'artist']})."
+                reason = f"Its listening pattern is closest to {self.meta.at[near, 'song']} ({self.meta.at[near, 'artist']}) in the history."
                 shared = [g for g in self.genres[i] if g in top_genres][:3]
                 if source == "content" and shared:
                     reason = f"Shares genres with the history: {', '.join(shared)}."

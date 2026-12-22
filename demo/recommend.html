@@ -18,6 +18,8 @@
   .moods { display: flex; flex-wrap: wrap; gap: 8px; }
   .moods button { font: inherit; padding: 8px 14px; border: 1px solid #8a94a3; border-radius: 6px; background: #fff; cursor: pointer; }
   .moods button[aria-pressed="true"] { background: #1d4fb8; border-color: #1d4fb8; color: #fff; }
+  .slider { display: flex; align-items: center; gap: 10px; } .slider input { width: 230px; height: 28px; accent-color: #1d4fb8; }
+  .reset { font: inherit; padding: 8px 14px; border: 1px solid #8a94a3; border-radius: 6px; background: #fff; cursor: pointer; }
   .change { background: #f1f4f9; border-radius: 8px; padding: 14px 18px; margin: 16px 0; }
   .scroll { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; } th { text-align: left; border-bottom: 2px solid #1b2330; }
@@ -39,6 +41,9 @@
   <div class="controls">
     <div><label for="user">Listener</label><select id="user"></select></div>
     <div><label id="mood-label">Mood</label><div class="moods" id="moods" role="group" aria-labelledby="mood-label"></div></div>
+    <div><label for="familiar">Familiar tracks: <output id="familiar-value"></output></label>
+      <div class="slider"><span>New</span><input type="range" id="familiar" min="0" max="10" step="1"><span>Familiar</span></div></div>
+    <button type="button" class="reset" id="reset">Reset</button>
   </div>
   <div class="change" id="change" aria-live="polite"></div>
   <div class="scroll"><table>
@@ -48,6 +53,7 @@
   <div id="removed"></div>
   <h2>The four lists behind it</h2>
   <div class="lists" id="lists"></div>
+  <p class="why">What the slider trades off, measured on Music4All-Onion in the repeat test (RQ4): with 0%, 50% and 100% repeat places, NDCG@10 was 0.087, 0.236 and 0.314, while fewer recommended tracks were new.</p>
   <p class="why">These lists illustrate the method. Accuracy is measured separately, on the Evidence page. Spotify links need an internet connection.</p>
 </main>
 <script src="demo_data.js"></script>
@@ -62,7 +68,8 @@ const MOOD = {
   calm_bright: { label: "Relaxed", energy: false, valence: true },
   calm_melancholic: { label: "Melancholic", energy: false, valence: false }
 };
-const state = { user: users.playlist ? "playlist" : Object.keys(users)[0], mood: "any" };
+const K = 10, DEFAULT_FAMILIAR = 2; // the mixed hybrid's own repeat slots at K=10
+const state = { user: users.playlist ? "playlist" : Object.keys(users)[0], mood: "any", familiar: DEFAULT_FAMILIAR };
 const $ = id => document.getElementById(id);
 function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -75,12 +82,44 @@ const rule = m => `energy ${m.energy ? "at least" : "below"} 0.5 and valence ${m
 const values = t => t.energy === null || t.valence === null
   ? "energy or valence is missing" : `energy ${t.energy.toFixed(2)}, valence ${t.valence.toFixed(2)}`;
 
+// Round-robin merge with a chosen number of repeat slots, spread evenly over the list.
+// With DEFAULT_FAMILIAR slots it returns exactly the mixed hybrid's list.
+function merge(lists, familiar) {
+  const slots = new Set();
+  for (let j = 1; j <= familiar; j++) slots.add(Math.round(j * K / (familiar + 0.5)));
+  const at = { cf: 0, taste: 0, content: 0, repeat: 0 }, seen = new Set(), out = [];
+  const take = source => {
+    while (at[source] < lists[source].length) {
+      const t = lists[source][at[source]++];
+      if (!seen.has(key(t))) { seen.add(key(t)); out.push({ ...t, source }); return true; }
+    }
+    return false;
+  };
+  const discovery = ["cf", "taste", "content"];
+  let turn = 0;
+  const takeNew = () => {
+    for (let i = 0; i < 3; i++) if (take(discovery[turn++ % 3])) return true;
+    return false;
+  };
+  for (let pos = 1; pos <= K; pos++) {
+    const placed = slots.has(pos) ? take("repeat") || takeNew() : takeNew() || take("repeat");
+    if (!placed) break;
+  }
+  return out;
+}
+
 function whyRemoved(t, m) {
   if (t.energy === null || t.valence === null) return "Energy or valence is missing, so its mood is unknown.";
   const reasons = [];
   if (t.mood && t.mood.startsWith("energetic") !== m.energy) reasons.push(`energy ${t.energy.toFixed(2)} is too ${m.energy ? "low" : "high"}`);
   if (t.mood && t.mood.endsWith("bright") !== m.valence) reasons.push(`valence ${t.valence.toFixed(2)} is too ${m.valence ? "low" : "high"}`);
-  return reasons.length ? reasons.join(" and ") + "." : "Other tracks took its place in the merge.";
+  if (reasons.length) return reasons.join(" and ") + ".";
+  return whyRemovedBySlots(t);
+}
+function whyRemovedBySlots(t) {
+  if (t.source === "repeat" && state.familiar < DEFAULT_FAMILIAR) return `familiar tracks went down from ${DEFAULT_FAMILIAR} to ${state.familiar} of ${K}.`;
+  if (t.source !== "repeat" && state.familiar > DEFAULT_FAMILIAR) return `new tracks went down from ${K - DEFAULT_FAMILIAR} to ${K - state.familiar} of ${K}.`;
+  return "other tracks took its place in the merge.";
 }
 function trackCell(t) {
   const td = el("td");
@@ -95,7 +134,8 @@ function trackCell(t) {
 }
 function render() {
   const data = users[state.user], mood = MOOD[state.mood], filtered = state.mood !== "any";
-  const before = data.moods.any.mixed, now = data.moods[state.mood].mixed;
+  const adjusted = filtered || state.familiar !== DEFAULT_FAMILIAR;
+  const before = merge(data.moods.any, DEFAULT_FAMILIAR), now = merge(data.moods[state.mood], state.familiar);
   const oldRank = new Map(before.map((t, i) => [key(t), i + 1]));
   const kept = new Set(now.map(key));
   const gone = before.filter(t => !kept.has(key(t)));
@@ -103,12 +143,18 @@ function render() {
   for (const b of $("moods").children) b.setAttribute("aria-pressed", String(b.dataset.mood === state.mood));
   const change = $("change");
   change.replaceChildren();
-  if (filtered) {
-    change.append(el("strong", `${mood.label}: ${gone.length} of ${before.length} tracks changed.`));
-    change.append(el("p", `Each list now keeps only tracks with ${rule(mood)}. The scores stay the same; the best matching tracks move up and are merged again.`));
-    if (now.length < 10) change.append(el("p", `Only ${now.length} tracks match this mood.`));
+  $("familiar").value = state.familiar;
+  $("familiar-value").textContent = `${state.familiar} of ${K}`;
+  if (adjusted) {
+    const added = now.filter(t => !oldRank.has(key(t))).length;
+    change.append(el("strong", `${added} of ${now.length} tracks changed.`));
+    if (filtered) change.append(el("p", `${mood.label}: each list keeps only tracks with ${rule(mood)}. The scores stay the same; the best matching tracks move up. Valence measures how positive a track sounds.`));
+    if (state.familiar !== DEFAULT_FAMILIAR) change.append(el("p", `Familiar tracks: ${state.familiar} of ${K} places now go to tracks this listener already has, instead of ${DEFAULT_FAMILIAR}. The rest go to new tracks.`));
+    const shown = now.filter(t => t.source === "repeat").length;
+    if (shown !== state.familiar) change.append(el("p", `${shown} familiar tracks are shown, because one of the lists ran out of matching tracks.`));
+    if (now.length < K) change.append(el("p", `Only ${now.length} tracks match.`));
   } else {
-    change.append(el("strong", "No mood filter."), el("p", "Choose a mood to see which tracks change and why."));
+    change.append(el("strong", "Standard mixed hybrid."), el("p", "Choose a mood or move the slider to see which tracks change and why."));
   }
 
   $("rows").replaceChildren(...now.map((t, i) => {
@@ -116,16 +162,16 @@ function render() {
     from.append(el("span", SOURCE[t.source], "tag " + t.source));
     why.append(el("div", t.reason));
     if (filtered) why.append(el("div", `Fits the mood: ${values(t)}.`));
-    const move = !filtered ? "" : old === undefined ? "New" : old === i + 1 ? "Same place" : `Was #${old}`;
-    tr.append(el("td", i + 1), trackCell(t), from, why, el("td", move, move === "New" ? "new" : ""));
+    const move = !adjusted ? "" : old === undefined ? "Added" : old === i + 1 ? "Same place" : `Was #${old}`;
+    tr.append(el("td", i + 1), trackCell(t), from, why, el("td", move, move === "Added" ? "new" : ""));
     return tr;
   }));
 
   $("removed").replaceChildren();
-  if (filtered && gone.length) {
+  if (adjusted && gone.length) {
     const ul = el("ul");
-    for (const t of gone) ul.append(el("li", `${t.title} (${t.artist}): ${whyRemoved(t, mood)}`));
-    $("removed").append(el("h2", "Removed by the mood"), ul);
+    for (const t of gone) ul.append(el("li", `${t.title} (${t.artist}): ${filtered ? whyRemoved(t, mood) : whyRemovedBySlots(t)}`));
+    $("removed").append(el("h2", "Removed from the list"), ul);
   }
   $("lists").replaceChildren(...Object.keys(SOURCE).map(s => {
     const box = el("div"), ol = el("ol");
@@ -142,6 +188,8 @@ for (const [id, m] of Object.entries(MOOD)) {
   b.onclick = () => { state.mood = id; render(); };
   $("moods").append(b);
 }
+$("familiar").oninput = e => { state.familiar = Number(e.target.value); render(); };
+$("reset").onclick = () => { state.mood = "any"; state.familiar = DEFAULT_FAMILIAR; render(); };
 render();
 </script>
 </body>

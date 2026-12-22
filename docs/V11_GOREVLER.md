@@ -61,7 +61,7 @@ Veri kaynakları: `docs/reports/verify_*.json`, `docs/reports/dataset_feature_in
 
 | Görev | Dosya | Bitti sayılması için | Tarih |
 |---|---|---|---|
-| **V1. Öneri motoru ve ekranı** | `demo/recommend.html`, `scripts/build_demo_data.py` | Dört liste ve `mixed_hybrid_round_robin` ile karma liste; kaynak, gerekçe, Spotify bağlantısı; ruh hali seçilince liste değişiyor ve nedeni açıklanıyor | 23 Ara |
+| **V1. Öneri motoru ve ekranı** | `demo/recommend.html`, `scripts/build_demo_data.py` | Dört liste ve `mixed_hybrid_round_robin` ile karma liste; kaynak, gerekçe, Spotify bağlantısı; ruh hali ya da tanıdık/yeni şarkı ayarı değişince liste değişiyor ve nedeni açıklanıyor | 23 Ara |
 | **V2. Tek komut** | `scripts/run_all.py` | Tabloları ve deneyleri tek komutla üretiyor | 25 Ara |
 | **V3. Karar kaydı** | `cards/decision_log.md` | Önemli kararlar ve gerekçeleri | 25 Ara |
 | **V4. Rapor** | Bölüm III yöntem, `.tex` birleştirme | Karma hibrit anlatılmış, 8 sayfayı geçmiyor | 26 Ara |
