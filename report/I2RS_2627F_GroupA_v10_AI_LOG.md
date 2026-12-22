@@ -5,7 +5,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Course / Term** | Introduction to Recommender Systems (I2RS 2627F) |
-| **Group & Authors** | **Group A** — Merve Selçuk (`152120211116`), Abdullah Avcı (`152120191104`), Aslıgül Tercüman (`152120231104`) |
+| **Group & Authors** | **Group A** — Merve Selçuk, Abdullah Avcı, Aslıgül Tercüman |
 | **Milestone** | `v1.0` (Final Submission Date: `22 December 2026, 13:59 (LAB-364)`) |
 | **Frozen Experiment Config** | `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`, SHA-256 `16ededef3db1fe0515aeddf4929340a3d1b11cb9cfa813281e53a00016ad2b65`) |
 | **Automated Test Suite** | 103 passed |
@@ -19,7 +19,7 @@
 | Team | ChatGPT (v0.1) | Planning, literature organization and early drafts. The team rewrote the submission. No dataset access or execution. |
 | Abdullah Avcı | Claude Code (v0.2–v1.0), Claude Opus 5.5 in v1.0 | Assigned tasks, integrated branches, applied feedback, tested and measured the PDF under Avcı's supervision. |
 | Merve Selçuk | Claude chat (Sonnet 5 and 5.5), Claude Code (Sonnet 5.5, earlier Opus) | Reviewed methodology and figures, prepared data and supervised LFM-BeyMS and Yambda-50M runs. |
-| Aslıgül Tercüman | Claude app (Opus 5.5) | Drafted and reviewed text with Claude and checked claims against JSON. Tercüman ran Music4All-Onion experiments herself. |
+| Aslıgül Tercüman | Claude app (Opus 5.5) | Drafted and reviewed text with Claude and checked claims against JSON. Tercüman ran the Music4All-Onion five-seed experiments, ablation and significance tests herself. |
 | Avcı | Antigravity (Gemini 4 Carbon, Hydrogen and Neon, v1.0 roles) | Coordinated production, prepared tables, figures and packaging, and revised text and layout following feedback. |
 | Avcı | OpenAI Codex CLI (GPT-6.3 Astra) | Edited Table IV, Figs. 5–6 and Sections IV–V. Separate read-only audits covered numbers, DOIs, figures and page images. Sol and Luna were labels for the same model. |
 
@@ -124,7 +124,7 @@ The following accounts reflect each member's sessions. Draft references describe
 | Pipeline figure (Fig. 2) | Produced three successive versions of the architecture flowchart; corrected an arrow-routing error (Mixed hybrid → Evaluation) flagged by an external review as contradicting the report text | Requested the shape conventions (cylinder for raw data, predefined-process box for the four parallel mechanisms, parallelogram for evaluation); verified the final version matched the report text exactly | `pipeline_flowchart_v3.png` (local file, 8 Dec 2026; not committed to any repository) |
 | Baseline design | Proposed and justified a 5-baseline set (popularity, random, ItemKNN, binary-confidence ALS reuse, personal-frequency); recommended deferring BPR-MF as an optional extension given Music4All-Onion's scale | Made the final decision on which baselines to include and the justification for each | Report text, Section III-F (Baselines) |
 | Submission review (v0.1, v0.2) | Checked two PDF drafts against course roadmap requirements and a critique another AI had produced; flagged typos, a broken DOI, figure-numbering errors, a duplicated sentence fragment, and literal unrendered markdown left in the text | Validated each flagged issue against the actual PDF (text extraction + page rasterization) before confirming it; independently caught one gap the external critique had missed (LFM-BeyMS group-label limitation disclosure) and corrected one of its inaccurate claims (abstract-placeholder status) | Review notes only, no separate file |
-| splits_v2 pipeline (separate Claude Code session) | Implemented train-only k=5 filtering, per-user temporal split (≈72/8/20), corrected density/sparsity calculation (unique pairs, not raw rows), long-tail plot | Approved the corrected methodology and the k=5 threshold after reviewing a k=3/5/10 sensitivity comparison across all three datasets | Commits `3ee7dc2`, `15cb3f1` (8 Dec 2026, author Merve Selçuk, `MERVE` branch of my own `mersell/RecommenderSystem` repository); `DATA_SUMMARY.md`, `README.md`, `figures/` |
+| splits_v2 pipeline (separate Claude Code session) | Implemented train-only k=5 filtering, per-user temporal split (≈72/8/20), corrected density/sparsity calculation (unique pairs, not raw rows), long-tail plot | Approved the corrected methodology and the k=5 threshold after reviewing a k=3/5/10 sensitivity comparison across all three datasets | Commits `3ee7dc2`, `15cb3f1` (8 Dec 2026, author Merve Selçuk, `MERVE` branch of my own `RecommenderSystem` repository); `DATA_SUMMARY.md`, `README.md`, `figures/` |
 | V10-M2: ablation + paired significance on LFM-BeyMS (`merve/v10-experiments`) | Started `python -m src.ablation` (5 seeds), monitored the run, summarised results | Decided what to run, kept the frozen config and repo code unchanged, checked that outputs had no NaN/Inf | `docs/reports/v10_summaries/lfm_beyms/` (JSON/MD), commit `bb72568` |
 | V10-M2: ablation + paired significance on Yambda | Same as above (run took about 1 h 02 min); compared baseline numbers with the earlier t011 summaries | Checked that ItemKNN / ALS-Binary / ALS-Raw / ALS-Log values matched the t011 summaries | `docs/reports/v10_summaries/yambda/`, commit `bb72568` |
 | Music4All-Onion ablation attempt (local) | Started and monitored a 5-seed run | Run was killed after about 11 h by a Windows Update reboot and produced no outputs. It was not rerun because Aslıgül produced the 5-seed Music4All-Onion results and ablation, which are the ones reported | none (not used in the report) |
@@ -199,6 +199,7 @@ Ablation run time: about 1 h 21 min (LFM) and 1 h 02 min (Yambda), plus the fail
 | Revision log | Created the v0.3→v1.0 log with 23 entries (R01–R23), each with Section / What changed / Why / Status, plus a pre-merge checklist. | Updated statuses as Merve's and Abdullah's outputs arrived | `report/v10_REVISION_LOG.md` |
 | Numeric verification of the drafts | Ran a Python script over the three `summary_mean_std.json` files to re-tabulate every metric used, confirmed seed counts and max std values, and corrected table references to LaTeX labels (`tab:rq1_results`, `tab:rq234_results`) to avoid wrong table numbers. | Spot-checked numbers against the report tables | (no separate file; checks reflected in the two drafts) |
 | Music4All-Onion seeds 7 and 999 (support for `V10-M1`) | Explained that the seed runs can be done independently of Merve, listed prerequisites (frozen config hash, package versions, no re-tuning), and gave PowerShell commands as a template plus a verification script (deterministic models must match the 3-seed means exactly). Later, since I had already run all seeds in v0.3, advised verifying them and sharing only lightweight summaries on a separate branch. **The AI did not run any experiment.** | Ran the seed experiments myself during v0.3; verified config hash / deterministic values; shared results with Merve | Seed outputs from `asligul/runs-v03-m4all-5seed` and `asligul/v10-experiments`; files under `docs/reports/v10_summaries/` |
+| `V10-M2`: ablation and paired significance on Music4All-Onion (`asligul/v10-experiments`) | No AI-assisted step is recorded for this run | Ran the five-seed leave-one-out ablation and the paired significance tests on Music4All-Onion and shared the summaries | `docs/reports/v10_summaries/music4all_onion/` (JSON/MD), commit `218ed75` |
 
 #### 3. Workflow Diagram
 
@@ -213,10 +214,11 @@ flowchart TD
     D2 --> R
     R --> B1["asligul/v10-writing-review"]
     D3 --> S["Aslıgül's own v0.3 seed runs<br/>(verified by her)"]
+    A --> E["Aslıgül's Music4All-Onion<br/>ablation + significance runs"]
     S --> B2["asligul/runs-v03-m4all-5seed<br/>asligul/v10-experiments"]
+    E --> B2
     B1 --> I["antigravity/v10-integration<br/>(Abdullah: .tex / .docx)"]
-    B2 -.-> M["Merve: 5-seed aggregation"]
-    M -.-> I
+    B2 --> I
     I --> W["Word check: ≤ 8 pages,<br/>Section VI ≤ 0.5 page"]
 ```
 
@@ -226,6 +228,7 @@ flowchart TD
 - Pushed `report/v10_SECTION_V_VI_DRAFT.md` and `report/v10_REVISION_LOG.md` for Abdullah to integrate into the `.tex`/`.docx` in `V10-A2` (pushed as `5f658aa` on `asligul/v10-writing-review`, integrated in `b67f579`).
 - Every `{{…}}` placeholder in the draft is explicitly reserved for numbers from Merve's `docs/reports/v10_summaries/`, so the team knows which sentences wait on her outputs.
 - Audit IDs (C1–C18) and revision IDs (R01–R23) let Abdullah apply changes one by one and mark them "Applied" with a commit hash.
+- Pushed the Music4All-Onion ablation and paired-significance summaries to `asligul/v10-experiments` (commit `218ed75`), merged into `antigravity/v10-integration` by the coordinator.
 - For Music4All-Onion seeds 7 and 999: told Merve the results already existed so she would not re-run them; shared lightweight summaries only (no raw data, no `runs/` folder) via `asligul/runs-v03-m4all-5seed` and `asligul/v10-experiments`.
 - Feedback channel: WhatsApp (team group) and GitHub (branch pushes and commits).
 

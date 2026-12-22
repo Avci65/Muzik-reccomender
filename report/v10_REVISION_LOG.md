@@ -1,6 +1,6 @@
 # v10_REVISION_LOG.md — v0.3 → v1.0 revision log (Sections I–V)
 
-> **Owner:** Aslıgül Tercüman (`asligultercuman`) · **Branch:** `asligul/v10-writing-review`
+> **Owner:** Aslıgül Tercüman · **Branch:** `asligul/v10-writing-review`
 > **Rule (V10_TEAM_PLAN, Golden Rule):** every change in Sections I–V between v0.3 and v1.0 is logged as *Section / What changed / Why*.
 > **Language note:** written in English because it documents changes to the English report.
 > **Source of truth:** `report/v03_IEEE_REPORT_DRAFT.tex` (v0.3), `docs/reports/t011_summaries/`. No new experimental numbers appear in this log.
