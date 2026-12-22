@@ -19,7 +19,7 @@
 | Team | ChatGPT (v0.1) | Planning, literature organization and early drafts. The team rewrote the submission. No dataset access or execution. |
 | Abdullah Avcı | Claude Code (v0.2–v1.0), Claude Opus 5.5 in v1.0 | Assigned tasks, integrated branches, applied feedback, tested and measured the PDF under Avcı's supervision. |
 | Merve Selçuk | Claude chat (Sonnet 5 and 5.5), Claude Code (Sonnet 5.5, earlier Opus) | Reviewed methodology and figures, prepared data and supervised LFM-BeyMS and Yambda-50M runs. |
-| Aslıgül Tercüman | Claude app (Opus 5.5) | Drafted and reviewed text with Claude and checked claims against JSON. Tercüman ran the Music4All-Onion five-seed experiments, ablation and significance tests herself. |
+| Aslıgül Tercüman | Claude app (Opus 5.5) | Drafted and reviewed text with Claude and checked claims against JSON. Tercüman ran the Music4All-Onion five-seed experiments, and used Claude for the ablation and significance runs. |
 | Avcı | Antigravity (Gemini 4 Carbon, Hydrogen and Neon, v1.0 roles) | Coordinated production, prepared tables, figures and packaging, and revised text and layout following feedback. |
 | Avcı | OpenAI Codex CLI (GPT-6.3 Astra) | Edited Table IV, Figs. 5–6 and Sections IV–V. Separate read-only audits covered numbers, DOIs, figures and page images. Sol and Luna were labels for the same model. |
 
@@ -199,7 +199,7 @@ Ablation run time: about 1 h 21 min (LFM) and 1 h 02 min (Yambda), plus the fail
 | Revision log | Created the v0.3→v1.0 log with 23 entries (R01–R23), each with Section / What changed / Why / Status, plus a pre-merge checklist. | Updated statuses as Merve's and Abdullah's outputs arrived | `report/v10_REVISION_LOG.md` |
 | Numeric verification of the drafts | Ran a Python script over the three `summary_mean_std.json` files to re-tabulate every metric used, confirmed seed counts and max std values, and corrected table references to LaTeX labels (`tab:rq1_results`, `tab:rq234_results`) to avoid wrong table numbers. | Spot-checked numbers against the report tables | (no separate file; checks reflected in the two drafts) |
 | Music4All-Onion seeds 7 and 999 (support for `V10-M1`) | Explained that the seed runs can be done independently of Merve, listed prerequisites (frozen config hash, package versions, no re-tuning), and gave PowerShell commands as a template plus a verification script (deterministic models must match the 3-seed means exactly). Later, since I had already run all seeds in v0.3, advised verifying them and sharing only lightweight summaries on a separate branch. **The AI did not run any experiment.** | Ran the seed experiments myself during v0.3; verified config hash / deterministic values; shared results with Merve | Seed outputs from `asligul/runs-v03-m4all-5seed` and `asligul/v10-experiments`; files under `docs/reports/v10_summaries/` |
-| `V10-M2`: ablation and paired significance on Music4All-Onion (`asligul/v10-experiments`) | No AI-assisted step is recorded for this run | Ran the five-seed leave-one-out ablation and the paired significance tests on Music4All-Onion and shared the summaries | `docs/reports/v10_summaries/music4all_onion/` (JSON/MD), commit `218ed75` |
+| `V10-M2`: ablation and paired significance on Music4All-Onion (`asligul/v10-experiments`) | Assisted Tercüman with the run | Ran the five-seed leave-one-out ablation and the paired significance tests on Music4All-Onion and shared the summaries | `docs/reports/v10_summaries/music4all_onion/` (JSON/MD), commit `218ed75` |
 
 #### 3. Workflow Diagram
 
@@ -214,7 +214,7 @@ flowchart TD
     D2 --> R
     R --> B1["asligul/v10-writing-review"]
     D3 --> S["Aslıgül's own v0.3 seed runs<br/>(verified by her)"]
-    A --> E["Aslıgül's Music4All-Onion<br/>ablation + significance runs"]
+    A --> E["Aslıgül's Music4All-Onion<br/>ablation + significance runs<br/>(with Claude)"]
     S --> B2["asligul/runs-v03-m4all-5seed<br/>asligul/v10-experiments"]
     E --> B2
     B1 --> I["antigravity/v10-integration<br/>(Abdullah: .tex / .docx)"]
