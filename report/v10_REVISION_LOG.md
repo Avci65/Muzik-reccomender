@@ -2,16 +2,14 @@
 
 > **Owner:** Aslıgül Tercüman (`asligultercuman`) · **Branch:** `asligul/v10-writing-review`
 > **Rule (V10_TEAM_PLAN, Golden Rule):** every change in Sections I–V between v0.3 and v1.0 is logged as *Section / What changed / Why*.
-> **Language note:** written in English because it documents changes to the English report. Easy to translate on request.
+> **Language note:** written in English because it documents changes to the English report.
 > **Source of truth:** `report/v03_IEEE_REPORT_DRAFT.tex` (v0.3), `docs/reports/t011_summaries/`. No new experimental numbers appear in this log.
 
 ## Status legend
 
 | Status | Meaning |
 | :-- | :-- |
-| **PROPOSED** | New text is drafted in `report/v10_SECTION_V_VI_DRAFT.md`. It is **not yet in the `.tex`**; Abdullah applies it in `V10-A2`. |
-| **PENDING-DATA** | Depends on Merve's `V10-M1/M2` outputs (`docs/reports/v10_summaries/`). Do not write numbers before they exist. |
-| **PENDING-DECISION** | Needs a team choice (see Section 6 of the draft file). |
+| **ACCEPTED** | Proposed wording approved by the team and used in the final report. |
 | **APPLIED** | Verified present in the final `.tex`/`.docx`. |
 
 Row IDs match the audit numbers in `v10_SECTION_V_VI_DRAFT.md` (Section 2) where applicable.
@@ -65,10 +63,10 @@ Row IDs match the audit numbers in `v10_SECTION_V_VI_DRAFT.md` (Section 2) where
 | ID | Section | What changed | Why | Status |
 | :-- | :-- | :-- | :-- | :-- |
 | V-1 | V title | "Discussion and v1.0 Roadmap" → "Discussion". | Roadmap items completed or moved to Future Work (#16). | APPLIED |
-| V-2 | New V.B (`Preliminary (v0.3) vs. Final (v1.0) Reading`) | Added 4-sentence comparison (marked `% TEAM-REVIEW`) detailing what held (directional rankings, content near CF, RQ4 repeat dominance) and what changed (ItemKNN rising 0.0930→0.0933 to tie ALS-Log on M4A; ALS-Log vs ALS-Raw Holm-significant only on Yambda-50M; tiny hybrid ablation deltas & non-strict M4A Pareto curve prompting F-1 title revision). | **Change of direction forced by results** (`V10-S3` / course requirement). | APPLIED |
+| V-2 | New V.B (`Preliminary (v0.3) vs. Final (v1.0) Reading`) | Added 4-sentence comparison detailing what held (directional rankings, content near CF, RQ4 repeat dominance) and what changed (ItemKNN rising 0.0930→0.0933 to tie ALS-Log on M4A; ALS-Log vs ALS-Raw Holm-significant only on Yambda-50M; tiny hybrid ablation deltas & non-strict M4A Pareto curve prompting F-1 title revision). | **Change of direction forced by results** (`V10-S3` / course requirement). | APPLIED |
 | V-3 | V.A, RQ1 and V.C | Qualified "outperforms" claims with Section IV-E Holm-corrected p-values and effect sizes. | Replaces v0.3 mean-only claims (#17). | APPLIED |
 | V-4 | V.A, RQ4 | Replaced "smooth Pareto frontiers" with empirical accuracy–novelty trade-off and noted M4A `Unconstrained` (0.2690 / 0.3327) dominating $\delta=0.7$ (0.2678 / 0.3061). | Pareto claim was too strong for Music4All-Onion (#4). | APPLIED |
-| V-5 | V.D (`Limitations and Threats to Validity`) | Reorganized (marked `% TEAM-REVIEW`) into three explicit parts: (1) revisiting missing data (MNAR) & modeling assumptions, (2) data & protocol threats (LFM 0.10% acoustic non-finite rows, unlinked M4A artist file, excluded tag block, shared Last.fm lineage, per-user cutoffs, 16.5% LFM pruning, separate Python 3.14 machine), and (3) where offline results stand. Removed v0.3 roadmap. | Required by `V10-S1` and v1.0 course rubric (#16, #17). | APPLIED |
+| V-5 | V.D (`Limitations and Threats to Validity`) | Reorganized into three explicit parts: (1) revisiting missing data (MNAR) & modeling assumptions, (2) data & protocol threats (LFM 0.10% acoustic non-finite rows, unlinked M4A artist file, excluded tag block, shared Last.fm lineage, per-user cutoffs, 16.5% LFM pruning, separate Python 3.14 machine), and (3) where offline results stand. Removed v0.3 roadmap. | Required by `V10-S1` and v1.0 course rubric (#16, #17). | APPLIED |
 | V-6 | V.A, RQ1/RQ3 | Preserved hedged mechanism explanations ("appears", "indicates") and backed tie-breaker interpretation with IV-D ablation deltas. | Keeps interpretation distinct from measured effects (#19). | APPLIED |
 
 ## G. Section VI and other parts (logged for completeness)
@@ -83,39 +81,29 @@ Row IDs match the audit numbers in `v10_SECTION_V_VI_DRAFT.md` (Section 2) where
 - Frozen configuration and model code remain unchanged. Integration revised figures, Tables IV–VI and IEEE page layout.
 - The headline numbers quoted in the new Abstract, Conclusion, and V-D were checked against the `summary_table` files for all three datasets. A full cell-by-cell check of Tables III and IV is `V10-A3` (Codex cross-check).
 
-## Hoca geri bildirimi 2026-12-20
+## I. Instructor feedback (2026-12-20)
 
-| ID | Bölüm / Hedef | Ne değişti | Neden | Durum |
+| ID | Section | What changed | Why | Status |
 | :-- | :-- | :-- | :-- | :-- |
-| PF-1 | Yazar bloğu (`report/v10_IEEE_REPORT.tex`, `report/build_ieee_docx.py`) | Tek yazar bloğu altında tek satır virgüllü adlar (`Merve Selçuk, Abdullah Avcı, Aslıgül Tercüman`) ve altında tek ortak kurum satırı (`Department of Computer Engineering, Eskişehir Osmangazi University, Eskişehir, Türkiye`; LaTeX: `Eski\c{s}ehir`, `T\"{u}rkiye`) kullanıldı. `I2RS 2627F -- Group A` ve `PENDING-TEAM-CONFIRM` kaldırıldı. | Hoca geri bildirimi ve ekip onayı (2026-12-20): tek ortak üniversite/bölüm kurum satırı. | APPLIED |
-| PF-2 | Table I (`report/v10_IEEE_REPORT.tex`, `report/build_ieee_docx.py`) | Karşılaştırma tablosundaki `This Study` satır etiketi `Proposed` yapıldı. | Hoca geri bildirimi: Table I'de "This study" etiketinin "Proposed" olması. | APPLIED |
-| PF-3 | Table IV (`report/v10_IEEE_REPORT.tex`, `report/build_ieee_docx.py`) | İlk üç sütun `Dataset`, `N_users`, `Model` sırasına alındı; aynı veri setine ait 6'şar satırda `Dataset` ve `N_users` hücreleri LaTeX'te `\multirow{6}{*}` (`\usepackage{multirow}` preambulda mevcut) ve Word üreticisinde dikey hücre birleştirme (`w:vMerge`) ile birleştirildi. Sayısal değerler değiştirilmedi. | Hoca geri bildirimi: Table IV sütun sırası ve veri seti / kullanıcı sayısı hücre birleştirmesi. | APPLIED |
-| PF-4 | Author Contributions (`report/v10_IEEE_REPORT.tex`, `report/build_ieee_docx.py`) | CRediT taksonomisiyle kesinleştirildi: `Conceptualization` üç yazara da verildi, `Writing – review & editing` Merve Selçuk için onaylandı; tüm `% PENDING-TEAM-CONFIRM`, `% evidence:` ve `#` iç notları kaldırıldı. | Hoca geri bildirimi ve ekip onayı (2026-12-20): standart CRediT taksonomisi ve temiz çıktı. | APPLIED (team confirmed 2026-12-20) |
+| PF-1 | Author block | Author names are on one comma-separated line, with one shared affiliation line below: Department of Computer Engineering, Eskişehir Osmangazi University, Eskişehir, Türkiye. | Instructor feedback: one shared affiliation. | APPLIED |
+| PF-2 | Table I | The row label "This Study" became "Proposed". | Instructor feedback. | APPLIED |
+| PF-3 | Table IV | The first three columns are now Dataset, N_users and Model. Dataset and N_users cells are merged across the six rows of each dataset. Values did not change. | Instructor feedback on column order and repeated cells. | APPLIED |
+| PF-4 | Author Contributions | Rewritten with the CRediT taxonomy. | Instructor feedback; roles confirmed by the team. | APPLIED |
+| PF-5 | Equations | The shifted equation at the top of page 5 was corrected and the rendered pages were checked visually. | Instructor feedback on the equation layout. | APPLIED |
 
-### Ek Notlar (Hoca geri bildirimi 2026-12-20)
+## J. Layout, figures and length
 
-- **(a) Sayfa 5 başındaki denklem kayması:** Ayrı bir görsel inceleme ajanı PDF üzerinden kontrol edecektir.
-- **(b) Spotify verisi:** Hoca verisi gelmezse public oynatma listesi verisi kullanılabilir; bu kapsam dışı demo için ayrıca değerlendirilecektir.
-
-## Düzen ve sayfa düzeltmesi 2026-12-20
-
-| ID | Bölüm / Hedef | Ne değişti | Neden | Durum |
+| ID | Section | What changed | Why | Status |
 | :-- | :-- | :-- | :-- | :-- |
-| LP-1 | Figürler (`report/v10_IEEE_REPORT.tex`, `report/build_ieee_docx.py`) | `fig_split_ratios.pdf` (tek sütun, Bölüm IV-A; (a) şematik, (b) `docs/reports/verify_*.json` gerçek olay oranları), `fig_rq1_results.pdf` (çift sütun, Bölüm IV-B) ve `fig_rq2_rq4.pdf` (çift sütun, Bölüm IV-C) eklendi. Eski Table V (`tab:rq234_results`) ve eski `fig_rq2_subgroups`/`fig_rq4_pareto` kaldırıldı; Table V'deki temel sayılar Bölüm IV-C metninde 3 cümlede özetlendi (tam tablolar: `docs/reports/t011_summaries/`). | 12 sayfadan ≤ 8 sayfaya inmek ve RQ1–RQ4 sonuçlarını görsel olarak yoğunlaştırmak. | APPLIED |
-| LP-2 | Table IV (`report/v10_IEEE_REPORT.tex`, `report/build_ieee_docx.py`) | `Dataset \| N_users \| Model` sırası ve `\multirow{6}{*}` birleştirmesi korundu; sütunlar `NDCG@10`, `Recall@10`, `AvgNormPop@10`, `Cov@10` ile sınırlandı, `SelfInfo@10` çıkarıldı (tam tablo `docs/reports/t011_summaries/` referanslı), `\footnotesize` ve `\setlength{\tabcolsep}{3pt}` uygulandı. | Hoca geri bildirimini koruyarak tablo genişliğini ve okunabilirliğini iyileştirmek. | APPLIED |
-| LP-3 | Ablation and significance | Table V and Table VI were converted to Fig. 5 and Fig. 6, respectively. | Sections IV–V page budget. | APPLIED |
-| LP-4 | Kısaltma, Denklemler ve Bölüm VI (`report/v10_IEEE_REPORT.tex`, `report/build_ieee_docx.py`) | v0.3 tekrarları temizlendi, Bölüm II (Related Work) sıkıştırıldı, Bölüm III-C EDA özeti III-B içine alındı, Bölüm V-B (`Preliminary vs. Final Reading`), V-C (`Unexpected Results and Beyond Accuracy`) ve V-D (`Limitations and Threats to Validity`) olarak düzenlendi ve Bölüm VI ≤ 0.5 sayfa (~0.27 sayfa) olacak şekilde yapılandırıldı. | Page budget. | APPLIED |
+| LP-1 | Figs. 2–4 | Added the split diagram (Fig. 2), RQ1 results (Fig. 3) and RQ2–RQ4 results (Fig. 4). They replace the former RQ2–RQ4 table and the earlier subgroup and Pareto figures. | Shows the results visually and saves space. | APPLIED |
+| LP-2 | Table IV | Columns are limited to NDCG@10, Recall@10, AvgNormPop@10 and Cov@10. Means have four decimal places and bold marks the best unrounded mean. SelfInfo@10 remains in the supplementary tables. | Readability. | APPLIED |
+| LP-3 | Sections IV-D and IV-E | The ablation and significance tables became Fig. 5 and Fig. 6. Full numerical tables are in the supplementary material. | Readability and the page limit for Sections IV–V. | APPLIED |
+| LP-4 | Sections II–VI | Removed repetition from v0.3, moved the data exploration summary into III-B, and organized Section V into interpretation, preliminary versus final reading, unexpected results and limitations. | Page limits and the v1.0 requirements. | APPLIED |
+| LP-5 | Sections II, III and V-D | Added the comparative design, the reasons for splitting before filtering and for the k=5 rule, the component contrasts, and the taste-coverage limitation. Enlarged the text in Figs. 3–6. | Clarity, using the available space. | APPLIED |
+| LP-6 | Table III | Plain feature names replace file names and data types, and the missing-value column is shorter. Coverage values did not change. | Readability. | APPLIED |
+| LP-7 | Section III | Corrected a wrong symbol (δ, not γ, in the replay paragraph) and two damaged punctuation marks. | Accuracy. | APPLIED |
+| LP-8 | AI Usage Statement and AI log | Named the v1.0 models and roles, and merged each member's AI-use contribution into the log. | Transparency and team feedback. | APPLIED |
 
-### Final space and consistency revision
-- Sections IV–V were condensed in LaTeX and the DOCX generator. Fig. 5 displays the ablation results and Fig. 6 displays paired comparisons. RQ4 discovery contrasts were checked separately against the warm JSON files.
-- Table IV uses four decimal places for means and maximum standard deviations across 18 RQ1 rows (NDCG 0.0008, Recall 0.0002, AvgNormPop 0.0010, Cov 0.0007). Bold indicates the highest unrounded accuracy. Music4All-Onion ItemKNN leads ALS-Log by 0.000007 NDCG@10 (Holm p < 0.001). Both round to 0.0933.
-- The coordinator measured 7 pages with MiKTeX 25.12 pdfTeX over two passes and reported zero overfull boxes. The Codex visual audit on 2026-12-20 confirmed that Sections IV+V fit within 3 pages including floats.
-- AI log and AI Usage Statement: added Claude Code's v1.0 coordinator role (team feedback).
+**Music4All-Onion NDCG@10:** ItemKNN leads ALS-Log by 0.000007 (Holm p < 0.001). Both round to 0.0933, so the report describes them as equal only at four decimal places.
 
-- Updated the LaTeX and Word AI Usage Statement and AI log to identify v1.0 models, clarify Codex roles and document team contributions and branch integration.
-
-- **Use of the full 8-page budget** — Expanded related work, split rationale, component comparisons and limitations in both formats. Enlarged Figs. 3–6 and enabled final-column balancing. The coordinator then measured 8 pages and zero overfull boxes; this replaces the earlier 7-page measurement.
-
-- Merged team AI-use contributions into the final AI log
-
-- **Table III simplified** — Plain feature names replace file names and data types, and the missing-value column is shorter. Coverage values are unchanged; full details remain in `docs/reports/dataset_feature_inventory.json`.
+**Final length:** 8 pages including statements and references, with Sections IV–V within 3 pages and Section VI within 0.5 page.
