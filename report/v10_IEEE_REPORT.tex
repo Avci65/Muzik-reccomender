@@ -126,7 +126,7 @@ Because Music4All-Onion and LFM-BeyMS derive from Last.fm crawls (LFM-2b, LFM-1b
 
 \textbf{Four-Step Per-User Temporal Split:} Each user's events are sorted chronologically without deduplication: (1)~last $\sim$20\% to \texttt{test}, (2)~last $\sim$10\% of remainder to \texttt{val}, (3)~iterative event-based \texttt{k=5} filtering strictly on \texttt{train}, (4)~cold users/items removed from \texttt{val}/\texttt{test}. For final evaluation, raw \texttt{train+val} are merged (\texttt{trainval}), \texttt{k=5} is recomputed, and \texttt{test\_final} is cleaned (verified in \texttt{docs/reports/verify\_*.json}, 0 cold items/inversions; Fig.~\ref{fig:split_ratios}). All indices, artist maps, popularity vectors, scalers, and tertiles are fitted strictly per fit stage. Warm-start pruning removes 15.3\% \texttt{val}, 18.9\% \texttt{test}, and 16.5\% \texttt{test\_final} rows on LFM-BeyMS.
 
-\textbf{Why split before filtering$\gamma$} Each cutoff places the prediction target after the history available for that listener. Keeping repeated events preserves both the counts used to fit ALS and the overlap needed to evaluate replay. A track heard on both sides of the cutoff contributes to the repeat task but drops out of the discovery targets. The chronological constraint applies within each history, so listeners need not share a calendar cutoff.
+\textbf{Why split before filtering?} Each cutoff places the prediction target after the history available for that listener. Keeping repeated events preserves both the counts used to fit ALS and the overlap needed to evaluate replay. A track heard on both sides of the cutoff contributes to the repeat task but drops out of the discovery targets. The chronological constraint applies within each history, so listeners need not share a calendar cutoff.
 
 The $k=5$ rule requires support in the history available at fitting time. Filtering the complete log first would let later plays determine which users and tracks survive in training. Removing an infrequent track can leave a listener below the threshold, and removing that listener can in turn reduce support for other tracks. We therefore repeat both checks until membership stabilizes. Repeating this procedure after adding validation events lets newly supported tracks enter the final catalog without consulting test plays.
 
@@ -151,33 +151,33 @@ Yambda-50M & 9,232 & 311,822 & 36,385,671 & 8,847,758 & 99.63\% \\
 
 \begin{table*}[t]
 \centering
-\caption{Unified Three-Dataset Feature Inventory, Verified \texttt{trainval} Coverage, and Target RQ Roles}
+\caption{Features Available in Each Dataset, Their Coverage, and Where They Are Used}
 \label{tab:feature_inventory}
 \scriptsize
-\renewcommand{\arraystretch}{0.86}
-\setlength{\tabcolsep}{3.0pt}
-\begin{tabularx}{\textwidth}{@{}l l l c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l l l c l l@{}}
 \toprule
-\textbf{Dataset} & \textbf{File / Feature Group} & \textbf{Type / Dim.} & \textbf{Usable Cov.} & \textbf{Verified Missingness (\texttt{trainval})} & \textbf{Target Role} \\
+\textbf{Dataset} & \textbf{Feature} & \textbf{Type} & \textbf{Coverage} & \textbf{Missing} & \textbf{Used in} \\
 \midrule
 \multirow{5}{*}{Music4All}
- & \texttt{user\_id}, item\_id, \texttt{ts} & \texttt{int64}, dict-\texttt{str}, \texttt{int64} & 100.00\% & 0 nulls (202.4M; 1 epoch-0 in fit) & RQ1, RQ3, RQ4, IV-D \\
- & \texttt{id\_information.tsv.bz2} & \texttt{string} (\texttt{artist}) & Not linked & Not linked; univ.\ taste in IV-D & Artist RQ2 (not run) \\
- & \texttt{musicnn} / \texttt{mfcc\_stats} & Dense \texttt{float} (50d/104d) & 99.998\%/100\% & 1 / 0 missing items (0 NaN rows) & Dense content (RQ3, IV-D) \\
- & \texttt{id\_genres\_tf-idf} & Sparse TF-IDF (685d) & 99.975\% & 0 missing; 14 zero-norm rows & Sparse content (RQ3, IV-D) \\
- & \texttt{id\_tags\_tf-idf} (excl.) & Sparse TF-IDF (178,108d) & 80.78\% & 10,839 missing items (19.22\%) & Excluded (high missingness) \\
+ & Listening events & User, track, time & 100\% & None & RQ1, RQ3, RQ4, ablation \\
+ & Artist names & Text & Not linked & -- & Not used \\
+ & Audio (MusiCNN / MFCC) & Dense, 50 / 104 dims & 99.998\% / 100\% & 1 / 0 tracks & RQ3, ablation \\
+ & Genres & Sparse, 685 dims & 99.975\% & 14 empty rows & RQ3, ablation \\
+ & Tags & Sparse, 178,108 dims & 80.78\% & 10,839 tracks & Excluded \\
 \midrule
 \multirow{4}{*}{LFM-BeyMS}
- & \texttt{user\_id}, item\_id, \texttt{ts} & \texttt{int64}, \texttt{int64}, \texttt{int64} & 100.00\% & 0 nulls (12.3M; 0 cold) & RQ1--RQ4, IV-D \\
- & \texttt{events.csv} (\texttt{track}$\to$\texttt{art}) & \texttt{int64} & 100.00\% & 0 missing (393,374/393,374) & Fit-only $\tau_u, H_u$ (RQ2) \\
- & \texttt{acoustic\_features} (11) & Dense \texttt{float} (11d) & 99.995\% & 181 partial, 18 unusable (0.10\% file) & Dense content (RQ3, IV-D) \\
- & \texttt{beyms.csv} / \texttt{ms.csv} & Categorical (user) & 100.00\% & 2,074 beyms / 2,074 ms (0 missing) & Descriptive only \\
+ & Listening events & User, track, time & 100\% & None & RQ1--RQ4, ablation \\
+ & Track-to-artist map & Integer ID & 100\% & None & RQ2 \\
+ & Acoustic features & Dense, 11 dims & 99.995\% & 18 tracks unusable & RQ3, ablation \\
+ & Listener group & Category & 100\% & None & Description only \\
 \midrule
 Yambda-50M
- & \texttt{listens.parquet} & \texttt{int64}, \texttt{int64}, rel.\ 5-s & 100.00\% & 0 nulls (36.4M; 311,822 items; $\approx$300.9d) & RQ1, RQ4, Univ.\ Taste (IV-D) \\
+ & Listening events & User, track, time & 100\% & None & RQ1, RQ4, ablation \\
 \bottomrule
-\multicolumn{6}{@{}l@{}}{\scriptsize Verified from \texttt{docs/reports/dataset\_feature\_inventory.json} and \texttt{docs/reports/verify\_*.json} (all 3 splits \texttt{passed=true}, 0 errors).}
-\end{tabularx}
+\end{tabular*}
+\par\vspace{2pt}{\scriptsize Coverage is measured on the training-plus-validation split. File names and full checks: \texttt{docs/reports/dataset\_feature\_inventory.json}.}
 \end{table*}
 
 \subsection{System Architecture and Numbered Formulations}
@@ -291,12 +291,12 @@ backfilling shortfalls from the complementary pool and sorting by descending $s_
 
 Two listeners can have similar mean popularity percentiles even when one concentrates plays on a few tracks and the other spreads them widely. Entropy modulation increases the penalty for the latter listener. Disabling modulation retains the underlying popularity adjustment, whereas disabling taste removes the entire penalty. This distinction separates the contribution of listening diversity from that of popularity preference.
 
-The content weight $\gamma$ controls how much the similarity between a track and the listener$\gamma$s content profile contributes to the score. Setting it to zero leaves the collaborative ranking subject to the same taste adjustment. This comparison tests whether descriptors add information for tracks that already have interaction histories.
+The content weight $\gamma$ controls how much the similarity between a track and the listener's content profile contributes to the score. Setting it to zero leaves the collaborative ranking subject to the same taste adjustment. This comparison tests whether descriptors add information for tracks that already have interaction histories.
 
-\textbf{Separate replay experiment.} Changing $\gamma$ alters which tracks can occupy the list. A previously heard track can take a reserved slot even when it would be excluded from every discovery variant. We therefore vary the quota separately and evaluate against a target set that includes repeats. Comparing accuracy alongside the discovery share shows how many positions remain available for unfamiliar tracks.
+\textbf{Separate replay experiment.} Changing $\delta$ alters which tracks can occupy the list. A previously heard track can take a reserved slot even when it would be excluded from every discovery variant. We therefore vary the quota separately and evaluate against a target set that includes repeats. Comparing accuracy alongside the discovery share shows how many positions remain available for unfamiliar tracks.
 
 \subsection{Baselines and Offline Evaluation Metrics}
-We compare five baselines (\texttt{src/models/baselines.py}): Random, Popularity, ItemKNN (sparse batched cosine/BM25), ALS-Binary, and PersonalFreq (RQ4 only). Over active users $\mathcal{U}_{\text{eval}} = \{u \in \mathcal{U}_{\text{fit}} : |\mathcal{G}_u|>0\}$ ($m = \min(K, |\mathcal{C}_u|)$), \texttt{src/metrics.py} computes macro-averaged accuracy:
+We compare five baselines (\texttt{baselines.py}): Random, Popularity, ItemKNN (sparse batched cosine/BM25), ALS-Binary, and PersonalFreq (RQ4 only). Over active users $\mathcal{U}_{\text{eval}} = \{u \in \mathcal{U}_{\text{fit}} : |\mathcal{G}_u|>0\}$ ($m = \min(K, |\mathcal{C}_u|)$), \texttt{src/metrics.py} computes macro-averaged accuracy:
 \begin{equation}
 \begin{aligned}
 \text{Recall@}K(u) &= |\hat{L}_u^{(K)} \cap \mathcal{G}_u| / |\mathcal{G}_u|, \\

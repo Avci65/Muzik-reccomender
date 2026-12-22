@@ -110,10 +110,12 @@ Row IDs match the audit numbers in `v10_SECTION_V_VI_DRAFT.md` (Section 2) where
 - Sections IV–V were condensed in LaTeX and the DOCX generator. Fig. 5 displays the ablation results and Fig. 6 displays paired comparisons. RQ4 discovery contrasts were checked separately against the warm JSON files.
 - Table IV uses four decimal places for means and maximum standard deviations across 18 RQ1 rows (NDCG 0.0008, Recall 0.0002, AvgNormPop 0.0010, Cov 0.0007). Bold indicates the highest unrounded accuracy. Music4All-Onion ItemKNN leads ALS-Log by 0.000007 NDCG@10 (Holm p < 0.001). Both round to 0.0933.
 - The coordinator measured 7 pages with MiKTeX 25.12 pdfTeX over two passes and reported zero overfull boxes. The Codex visual audit on 2026-12-20 confirmed that Sections IV+V fit within 3 pages including floats.
-- AI log ve AI Usage Statement: Claude Code v1.0 koordinatör rolü eklendi (ekip geri bildirimi)
+- AI log and AI Usage Statement: added Claude Code's v1.0 coordinator role (team feedback).
 
 - Updated the LaTeX and Word AI Usage Statement and AI log to identify v1.0 models, clarify Codex roles and document team contributions and branch integration.
 
-- **8 sayfa b?t?esinin tamam?n?n kullan?lmas?** ? Expanded related work, split rationale, component comparisons and limitations in both formats. Enlarged Figs. 3?6 and enabled final-column balancing. Pagination and section limits await coordinator verification.
+- **Use of the full 8-page budget** — Expanded related work, split rationale, component comparisons and limitations in both formats. Enlarged Figs. 3–6 and enabled final-column balancing. The coordinator then measured 8 pages and zero overfull boxes; this replaces the earlier 7-page measurement.
 
 - Merged team AI-use contributions into the final AI log
+
+- **Table III simplified** — Plain feature names replace file names and data types, and the missing-value column is shorter. Coverage values are unchanged; full details remain in `docs/reports/dataset_feature_inventory.json`.

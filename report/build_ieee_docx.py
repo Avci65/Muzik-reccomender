@@ -1361,22 +1361,22 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
     add_ieee_table(
         doc,
         "TABLE III",
-        "Unified Three-Dataset Feature Inventory, Verified `trainval` Coverage, and Target RQ Roles",
-        ["Dataset", "File / Feature Group", "Data Type / Dim.", "Usable Cov.", "Verified Missingness (`trainval`)", "Target Role (RQ / Ablation)"],
+        'Features Available in Each Dataset, Their Coverage, and Where They Are Used',
+        ['Dataset', 'Feature', 'Type', 'Coverage', 'Missing', 'Used in'],
         [
-            ["Music4All-Onion", "`user_id`, item_id, `timestamp`", "`int64`, dict-`str`, `int64`", "100.00%", "0 nulls (202.4M rows; 1 epoch-0 row in fit only)", "Core splits (RQ1, RQ3, RQ4, IV-D)"],
-            ["Music4All-Onion", "`id_information.tsv.bz2` (`artist_id`)", "`string`", "Not linked", "Artist file not linked; universal taste used in IV-D", "Fit-only artist RQ2 (not run)"],
-            ["Music4All-Onion", "`id_musicnn` / `id_mfcc_stats`", "Dense `float` (50d / 104d)", "99.998% / 100%", "1 / 0 missing catalog items (0 NaN rows)", "Dense content blocks (RQ3, IV-D)"],
-            ["Music4All-Onion", "`id_genres_tf-idf`", "Sparse TF-IDF (685d)", "99.975%", "0 missing items; 14 zero-norm unusable rows", "Sparse content (RQ3, IV-D)"],
-            ["Music4All-Onion", "`id_tags_tf-idf` (excluded RQ3)", "Sparse TF-IDF (178,108d)", "80.78%", "10,839 missing items (19.22%)", "Excluded RQ3 (high missingness)"],
-            ["LFM-BeyMS", "`user_id`, item_id, `timestamp`", "`int64`, `int64`, `int64`", "100.00%", "0 nulls (12.3M rows; 0 cold items/users)", "Core splits (RQ1–RQ4, IV-D)"],
-            ["LFM-BeyMS", "`events.csv` (`track_id`→`artist_id`)", "`int64`", "100.00%", "0 missing items (393,374/393,374)", "Fit-only τ_u, H_u (RQ2)"],
-            ["LFM-BeyMS", "`acoustic_features_lfm_id.tsv` (11)", "Dense `float` (11d)", "99.995%", "181 partial-NaN, 18 unusable (3,595/3,471,884 [0.10%] full-file)", "Dense content (RQ3, IV-D)"],
-            ["LFM-BeyMS", "`beyms.csv` / `ms.csv`", "Categorical (user)", "100.00%", "2,074 beyms / 2,074 ms (0 missing users)", "Descriptive only (no train/rank)"],
-            ["Yambda-50M", "`listens.parquet` (`uid`, item_id, `ts`)", "`int64`, `int64`, rel. s (5-s gran.)", "100.00%", "0 nulls (36.4M rows; 311,822 items; ~300.9d)", "RQ1, RQ4, Univ. Taste Ablation (IV-D)"],
+            ['Music4All-Onion', 'Listening events', 'User, track, time', '100%', 'None', 'RQ1, RQ3, RQ4, ablation'],
+            ['Music4All-Onion', 'Artist names', 'Text', 'Not linked', '–', 'Not used'],
+            ['Music4All-Onion', 'Audio (MusiCNN / MFCC)', 'Dense, 50 / 104 dims', '99.998% / 100%', '1 / 0 tracks', 'RQ3, ablation'],
+            ['Music4All-Onion', 'Genres', 'Sparse, 685 dims', '99.975%', '14 empty rows', 'RQ3, ablation'],
+            ['Music4All-Onion', 'Tags', 'Sparse, 178,108 dims', '80.78%', '10,839 tracks', 'Excluded'],
+            ['LFM-BeyMS', 'Listening events', 'User, track, time', '100%', 'None', 'RQ1–RQ4, ablation'],
+            ['LFM-BeyMS', 'Track-to-artist map', 'Integer ID', '100%', 'None', 'RQ2'],
+            ['LFM-BeyMS', 'Acoustic features', 'Dense, 11 dims', '99.995%', '18 tracks unusable', 'RQ3, ablation'],
+            ['LFM-BeyMS', 'Listener group', 'Category', '100%', 'None', 'Description only'],
+            ['Yambda-50M', 'Listening events', 'User, track, time', '100%', 'None', 'RQ1, RQ4, ablation'],
         ],
-        col_widths_in=[0.95, 1.55, 1.10, 0.72, 1.63, 1.30],
-        footnote="Verified verbatim from `docs/reports/dataset_feature_inventory.json` and `docs/reports/verify_*.json` (all 3 splits `passed=true`, 0 errors).",
+        col_widths_in=[1.10, 1.60, 1.40, 1.05, 1.15, 0.95],
+        footnote='Coverage is measured on the training-plus-validation split. File names and full checks: `docs/reports/dataset_feature_inventory.json`.',
     )
     switch_columns(doc, 2)
 
@@ -1479,10 +1479,10 @@ def build_docx(output_path: Path | None = None, regenerate_fig1: bool = False) -
         indent=False,
     )
 
-    add_body_p(doc, "**Component contrasts.** The discovery ablation keeps the eligible tracks fixed so that each comparison concerns their order. In the artist model, ?_u measures agreement between personal and global artist rankings, while H_u measures how evenly the listener distributes plays across artists. Lower agreement increases the penalty on popular tracks. The interaction-only version uses the play-weighted mean popularity percentile of the tracks in the history, allowing the same calculation across catalogs with different artist metadata.")
+    add_body_p(doc, "**Component contrasts.** The discovery ablation keeps the eligible tracks fixed so that each comparison concerns their order. In the artist model, τ_u measures agreement between personal and global artist rankings, while H_u measures how evenly the listener distributes plays across artists. Lower agreement increases the penalty on popular tracks. The interaction-only version uses the play-weighted mean popularity percentile of the tracks in the history, allowing the same calculation across catalogs with different artist metadata.")
     add_body_p(doc, "Two listeners can have similar mean popularity percentiles even when one concentrates plays on a few tracks and the other spreads them widely. Entropy modulation increases the penalty for the latter listener. Disabling modulation retains the underlying popularity adjustment, whereas disabling taste removes the entire penalty. This distinction separates the contribution of listening diversity from that of popularity preference.")
-    add_body_p(doc, "The content weight ? controls how much the similarity between a track and the listener?s content profile contributes to the score. Setting it to zero leaves the collaborative ranking subject to the same taste adjustment. This comparison tests whether descriptors add information for tracks that already have interaction histories.")
-    add_body_p(doc, "**Separate replay experiment.** Changing ? alters which tracks can occupy the list. A previously heard track can take a reserved slot even when it would be excluded from every discovery variant. We therefore vary the quota separately and evaluate against a target set that includes repeats. Comparing accuracy alongside the discovery share shows how many positions remain available for unfamiliar tracks.")
+    add_body_p(doc, "The content weight γ controls how much the similarity between a track and the listener's content profile contributes to the score. Setting it to zero leaves the collaborative ranking subject to the same taste adjustment. This comparison tests whether descriptors add information for tracks that already have interaction histories.")
+    add_body_p(doc, "**Separate replay experiment.** Changing δ alters which tracks can occupy the list. A previously heard track can take a reserved slot even when it would be excluded from every discovery variant. We therefore vary the quota separately and evaluate against a target set that includes repeats. Comparing accuracy alongside the discovery share shows how many positions remain available for unfamiliar tracks.")
     add_subsection_heading(doc, "D. Baselines and Offline Evaluation Metrics")
     add_body_p(
         doc,
