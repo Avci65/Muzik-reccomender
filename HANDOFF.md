@@ -51,3 +51,14 @@
 - **Blockers:** `report/AI_LOG_v10.md` içinde ekip tarafından doldurulacak 8 `[[MISSING:...]]` alanı (teslim tarihi, post-merge pytest/Python, PDF sayfa sayıları, `codex_cross_checker` kararı, `F-1` kararı, LaTeX/PDF onayı, ekip imzası) ve derlenmiş `report/v10_IEEE_REPORT.pdf` bekleniyor.
 - **Dependencies:** `codex_cross_checker` salt-okunur denetimi (`antigravity/v10-integration`), LaTeX derlemesi ve IEEE sayfa bütçesi kontrolü (`<= 8` sayfa, `IV+V <= 3` sayfa; 93 satırlık `v10_significance.tex` tablosunun sayfa yerleşimi kontrol edilmeli).
 - **Next action:** `codex_cross_checker` denetimini çalıştır, `F-1` başlık kararını ver, `report/v10_IEEE_REPORT.tex` dosyasını PDF'e derleyip sayfa sınırını doğrula, `report/AI_LOG_v10.md`'deki 8 `[[MISSING:...]]` alanını doldur ve onay sonrası `main`'e birleştirip `scripts/make_v10_zip.py` ile teslim paketini üret.
+
+## Devir #25 — `claude` -> `ekip` (`2026-12-22`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-M`, `V11-A`, `V11-V` — v1.1 iş bölümü
+- **Completed work:** v1.1 görevleri üç kişiye bölündü; agent'ların doğrudan okuyacağı görev dosyası ve ekran geliştirme için örnek veri eklendi.
+- **Files:** `docs/V11_GOREVLER.md`, `docs/V11_TEAM_PLAN.md`, `demo/demo_data.sample.js`, `TASKS.md`, `HANDOFF.md`
+- **Verified results:** Yalnızca belge ve örnek veri; kod değişmedi, test gerekmedi.
+- **Decisions:** Demo internetsiz çalışan üç HTML ekranı; hocanın playlisti repoya eklenmez.
+- **Blockers:** Karma hibritin üç veri setinde ölçülmesi kararı bekleniyor.
+- **Dependencies:** v1.0 geri bildirimi; v0.1 ve v0.3 zip'leri.
+- **Next action:** Merve ve Aslıgül `docs/V11_GOREVLER.md` içindeki kendi bölümlerinden başlar.

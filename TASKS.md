@@ -33,3 +33,12 @@ Durum değerleri: `todo` | `in-progress` | `done` | `blocked`
 | `V10-S1` | `P1` | Bölüm V.D (Limitations & Threats to Validity) ve v0.3→v1.0 Giriş–Sonuç tutarlılık denetimi (`report/v10_SECTION_V_VI_DRAFT.md`, `report/v10_REVISION_LOG.md`) | `asligul + claude` | `done` | `antigravity/v10-integration` içinde düzeltildi (`3,595/3,471,884`, Audit #1/#20, repo yolları) |
 | `V10-S2` | `P1` | v1.0 Final Başlık (`F-1`: `PENDING-DECISION`), Abstract, Index Terms ve Bölüm VI (Conclusion + Future Work) | `asligul + claude` | `done` | `report/v10_SECTION_V_VI_DRAFT.md` → `report/v10_IEEE_REPORT.tex` |
 | `V10-A2` | `P0` | v1.0 tablo üreticisi (`scripts/build_v10_tables.py` + `tests/test_build_v10_tables.py`), `report/tables/v10_{ablation,significance}.{tex,md}`, `report/v10_IEEE_REPORT.tex`, `report/build_ieee_docx.py` senkronu, `report/AI_LOG_v10.md` ve `scripts/make_v10_zip.py` | `antigravity` (Carbon / Hydrogen / Neon) | `done` | `antigravity/v10-integration` (yerel commit; `90 passed, 3 warnings`; `codex_cross_checker` ve PDF sayfa kontrolü bekliyor) |
+
+## v1.1 Final ve Sunum (Hedef: 29 Aralık 2026)
+Ayrıntılı görevler ve agent kuralları: [docs/V11_GOREVLER.md](docs/V11_GOREVLER.md)
+
+| ID | Görev | Sorumlu | Durum | Branch |
+| :--- | :--- | :--- | :---: | :--- |
+| `V11-M` | Kanıt ekranı, metrik kartı, revizyon logu, Bölüm IV-V, temiz ortam denemesi, sonuç slaytları | `merve` | `todo` | `merve/v11` |
+| `V11-A` | Profil ekranı, veri kartı, README'ler, AI log, Bölüm I-III, problem/veri slaytları | `asligul` | `todo` | `asligul/v11` |
+| `V11-V` | Öneri motoru ve ekranı, `run_all`, karar kaydı, yöntem bölümü, birleştirme ve zip | `avci` | `in-progress` | `claude/v11-demo` |
