@@ -664,6 +664,15 @@ def build_fig_split_ratios_bars(
     return _save_figure(fig, output_dir, "fig_split_ratios_bars")
 
 
+def _row_heading(fig: plt.Figure, axes, text: str, offset: float) -> None:
+    """Center a lettered heading above one row of panels."""
+    top = max(ax.get_position().y1 for ax in axes)
+    left = min(ax.get_position().x0 for ax in axes)
+    right = max(ax.get_position().x1 for ax in axes)
+    fig.text((left + right) / 2, top + offset, text, ha="center", va="bottom",
+             fontsize=9, fontweight="bold")
+
+
 def build_fig_rq1_results(
     summary_data: dict[str, dict[str, Any]],
     output_dir: Path,
@@ -673,12 +682,12 @@ def build_fig_rq1_results(
     configure_ieee_style()
     plt.rcParams.update({key: 8.5 for key in ("axes.titlesize", "axes.labelsize", "xtick.labelsize", "ytick.labelsize", "legend.fontsize")})
     n_ds = len(datasets)
-    fig = plt.figure(figsize=(IEEE_DOUBLE_COL_WIDTH, 3.24))
+    fig = plt.figure(figsize=(IEEE_DOUBLE_COL_WIDTH, 3.55))
     outer_gs = gridspec.GridSpec(
         2,
         n_ds,
         height_ratios=[1.35, 0.95],
-        hspace=0.22,
+        hspace=0.36,
         wspace=0.14,
     )
 
@@ -693,11 +702,13 @@ def build_fig_rq1_results(
                 all_ndcg_max = max(all_ndcg_max, val + std)
     ndcg_ylim = max(all_ndcg_max * 1.88, 0.05)
 
-    panel_letters = ("(a)", "(b)", "(c)")
+    top_axes, bottom_axes = [], []
     for col, (ds_key, ds_name, _) in enumerate(datasets):
         idx_map = _index_results(summary_data[ds_key])
         ax_top = fig.add_subplot(outer_gs[0, col])
         ax_bot = fig.add_subplot(outer_gs[1, col], sharex=ax_top)
+        top_axes.append(ax_top)
+        bottom_axes.append(ax_bot)
 
         x = np.arange(len(RQ1_MODELS))
         ndcg_means: list[float] = []
@@ -767,8 +778,7 @@ def build_fig_rq1_results(
         ax_top.grid(axis="y", linestyle="--", linewidth=0.45, alpha=0.35, color=PALETTE["gray"])
         ax_top.set_axisbelow(True)
         ax_top.tick_params(axis="x", labelbottom=False, length=0)
-        label_prefix = panel_letters[col] if col < len(panel_letters) else f"({chr(97 + col)})"
-        ax_top.set_title(f"{label_prefix} {ds_name}", pad=4, fontweight="bold")
+        ax_top.set_title(ds_name, pad=4)
         if col == 0:
             ax_top.set_ylabel("NDCG@10")
         else:
@@ -843,13 +853,15 @@ def build_fig_rq1_results(
     fig.legend(
         handles=legend_handles,
         loc="lower center",
-        bbox_to_anchor=(0.52, 0.98),
+        bbox_to_anchor=(0.52, 0.97),
         ncol=3,
         frameon=False,
         handlelength=1.4,
         columnspacing=1.5,
     )
-    fig.subplots_adjust(left=0.075, right=0.99, top=0.89, bottom=0.21)
+    fig.subplots_adjust(left=0.075, right=0.99, top=0.86, bottom=0.19)
+    _row_heading(fig, top_axes, "(a) Accuracy: NDCG@10", .055)
+    _row_heading(fig, bottom_axes, "(b) Popularity: AvgNormPop@10 (lower is less popular)", .015)
     return _save_figure(fig, output_dir, "fig_rq1_results")
 
 
@@ -998,7 +1010,7 @@ def build_fig_rq2_rq4(
     ax_a.set_xlabel("Repeat Quota / Baseline")
     ax_a.grid(axis="y", linestyle="--", linewidth=0.45, alpha=0.3, color=PALETTE["gray"])
     ax_a.set_axisbelow(True)
-    ax_a.set_title("(a) RQ4: Repeat vs. Discovery", pad=6, fontweight="bold")
+    ax_a.set_title("(a) RQ4: repeat vs. discovery", pad=6, fontweight="bold")
 
     # ------------------------------------------------------------------
     # Panel (b): RQ2/RQ3 grouped bars per dataset (NDCG@10 & AvgNormPop@10)
@@ -1137,7 +1149,8 @@ def build_fig_rq2_rq4(
     ax_b_top.grid(axis="y", linestyle="--", linewidth=0.45, alpha=0.3, color=PALETTE["gray"])
     ax_b_top.set_axisbelow(True)
     ax_b_top.tick_params(axis="x", labelbottom=False, length=0)
-    ax_b_top.set_title("(b) RQ2 & RQ3 vs. Base ALS", pad=6, fontweight="bold")
+    ax_b_top.set_title("(b) RQ2 and RQ3: accuracy", pad=6, fontweight="bold")
+    ax_b_bot.set_title("(c) RQ2 and RQ3: popularity", pad=6, fontweight="bold")
 
     ax_b_bot.set_ylim(0.0, bot_ymax)
     ax_b_bot.set_ylabel("AvgNormPop@10")
@@ -1178,13 +1191,14 @@ def build_fig_rq2_rq4(
 
 
 VARIANTS = ("full_hybrid", "no_taste", "no_entropy", "no_content", "taste_only", "base_cf_only")
+VARIANT_LABELS = ("Full hybrid", "No taste", "No entropy", "No content", "Taste only", "Base CF only")
 CONTRASTS = (
-    ("discovery", "als_log", "als_raw", "ndcg@10", "ALS log − raw   ·   NDCG@10"),
+    ("discovery", "als_log", "als_raw", "ndcg@10", "(a) ALS log − raw   ·   NDCG@10"),
     ("discovery", "full_hybrid", "ablation_base_cf_only", "avg_norm_pop@10",
-     "Full hybrid − base CF   ·   AvgNormPop@10"),
-    ("full_warm", "repeat_delta_10", "repeat_delta_0", "ndcg@10", "δ=1 − δ=0   ·   NDCG@10"),
+     "(b) Full hybrid − base CF   ·   AvgNormPop@10"),
+    ("full_warm", "repeat_delta_10", "repeat_delta_0", "ndcg@10", "(c) δ=1 − δ=0   ·   NDCG@10"),
     ("full_warm", "repeat_delta_10", "repeat_delta_0", "discovery_proportion@10",
-     "δ=1 − δ=0   ·   DiscoveryProp@10"),
+     "(d) δ=1 − δ=0   ·   DiscoveryProp@10"),
 )
 
 
@@ -1203,16 +1217,16 @@ def build_fig_ablation(root: Path, output_dir: Path, datasets=DATASETS_ORDER):
     configure_ieee_style()
     plt.rcParams.update({key: 8.5 for key in ("axes.titlesize", "axes.labelsize", "xtick.labelsize", "ytick.labelsize", "legend.fontsize")})
     fig, axes = plt.subplots(2, len(datasets), squeeze=False, sharex="row",
-                             figsize=(IEEE_DOUBLE_COL_WIDTH, 3.05))
-    fig.subplots_adjust(left=.14, right=.98, top=.92, bottom=.14, hspace=.55, wspace=.18)
+                             figsize=(IEEE_DOUBLE_COL_WIDTH, 3.65))
+    fig.subplots_adjust(left=.14, right=.98, top=.87, bottom=.11, hspace=.85, wspace=.18)
     for col, (key, name, _) in enumerate(datasets):
         data = _load_json(root / key / "ablation_summary.json")["discovery_ablation_summary"]
-        axes[0, col].set_title(name, fontsize=8.5, weight="bold")
         for row, (metric, label, color) in enumerate((
             ("ndcg@10", "ΔNDCG@10", "blue"), ("avg_norm_pop@10", "ΔAvgNormPop@10", "orange")
         )):
             ax = axes[row, col]
-            _difference_axis(ax, VARIANTS)
+            ax.set_title(name, fontsize=8.5, pad=4)
+            _difference_axis(ax, VARIANT_LABELS)
             ax.tick_params(labelleft=col == 0)
             ax.locator_params(axis="x", nbins=3)
             ax.set_xlabel(label, fontsize=8.5, labelpad=1)
@@ -1225,6 +1239,8 @@ def build_fig_ablation(root: Path, output_dir: Path, datasets=DATASETS_ORDER):
                     continue
                 ax.errorbar(entry["mean"][metric] - ref, i, xerr=entry["std"][metric],
                             fmt="o", ms=4, lw=1, capsize=2, color=PALETTE[color if i else "green"])
+    _row_heading(fig, axes[0], "(a) Accuracy: change in NDCG@10 against the full hybrid", .055)
+    _row_heading(fig, axes[1], "(b) Popularity: change in AvgNormPop@10 against the full hybrid", .055)
     return _save_figure(fig, output_dir, "fig_ablation")
 
 

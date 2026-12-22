@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recommendations</title>
+<style>
+  body { margin: 0; font: 18px/1.45 "Segoe UI", Arial, sans-serif; color: #1b2330; background: #fff; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
+  nav { background: #1b2330; padding: 12px 20px; }
+  nav a { color: #fff; margin-right: 24px; text-decoration: none; }
+  nav a[aria-current] { text-decoration: underline; text-underline-offset: 5px; }
+  h1 { font-size: 30px; margin: 0 0 4px; } h2 { font-size: 22px; margin: 32px 0 8px; }
+  p { margin: 4px 0; max-width: 78ch; }
+  .controls { display: flex; flex-wrap: wrap; gap: 20px 32px; margin: 20px 0; align-items: end; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; }
+  select { font: inherit; padding: 8px 10px; border: 1px solid #8a94a3; border-radius: 6px; background: #fff; }
+  .moods { display: flex; flex-wrap: wrap; gap: 8px; }
+  .moods button { font: inherit; padding: 8px 14px; border: 1px solid #8a94a3; border-radius: 6px; background: #fff; cursor: pointer; }
+  .moods button[aria-pressed="true"] { background: #1d4fb8; border-color: #1d4fb8; color: #fff; }
+  .change { background: #f1f4f9; border-radius: 8px; padding: 14px 18px; margin: 16px 0; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; } th { text-align: left; border-bottom: 2px solid #1b2330; }
+  th, td { padding: 9px 10px 9px 0; vertical-align: top; } td { border-bottom: 1px solid #d9dee6; }
+  .artist, .why { color: #4a5566; } .why { font-size: 16px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 4px; color: #fff; font-size: 15px; white-space: nowrap; }
+  .cf { background: #1d4fb8; } .taste { background: #9a4a00; } .content { background: #146c43; } .repeat { background: #6b3fa0; }
+  .new { font-weight: 700; color: #146c43; }
+  .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; font-size: 16px; }
+  .lists ol { padding-left: 24px; margin: 8px 0; }
+  a { color: #1d4fb8; }
+</style>
+</head>
+<body>
+<nav><a href="index.html">Profile</a><a href="recommend.html" aria-current="page">Recommendations</a><a href="results.html">Evidence</a></nav>
+<main>
+  <h1>Top-10 recommendations</h1>
+  <p>The mixed hybrid takes one track in turn from four lists: collaborative filtering, taste, content and repeat.</p>
+  <div class="controls">
+    <div><label for="user">Listener</label><select id="user"></select></div>
+    <div><label id="mood-label">Mood</label><div class="moods" id="moods" role="group" aria-labelledby="mood-label"></div></div>
+  </div>
+  <div class="change" id="change" aria-live="polite"></div>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Track</th><th>From</th><th>Why it is here</th><th>Change</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <div id="removed"></div>
+  <h2>The four lists behind it</h2>
+  <div class="lists" id="lists"></div>
+  <p class="why">These lists illustrate the method. Accuracy is measured separately, on the Evidence page. Spotify links need an internet connection.</p>
+</main>
+<script src="demo_data.js"></script>
+<script src="playlist_data.js"></script>
+<script>
+const users = window.DEMO_DATA.users;
+const SOURCE = { cf: "Collaborative", taste: "Taste", content: "Content", repeat: "Repeat" };
+const MOOD = {
+  any: { label: "Any mood" },
+  energetic_bright: { label: "Happy and energetic", energy: true, valence: true },
+  energetic_intense: { label: "Intense", energy: true, valence: false },
+  calm_bright: { label: "Relaxed", energy: false, valence: true },
+  calm_melancholic: { label: "Melancholic", energy: false, valence: false }
+};
+const state = { user: users.playlist ? "playlist" : Object.keys(users)[0], mood: "any" };
+const $ = id => document.getElementById(id);
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+const key = t => t.spotify_id || t.title + "|" + t.artist;
+const rule = m => `energy ${m.energy ? "at least" : "below"} 0.5 and valence ${m.valence ? "at least" : "below"} 0.5`;
+const values = t => t.energy === null || t.valence === null
+  ? "energy or valence is missing" : `energy ${t.energy.toFixed(2)}, valence ${t.valence.toFixed(2)}`;
+
+function whyRemoved(t, m) {
+  if (t.energy === null || t.valence === null) return "Energy or valence is missing, so its mood is unknown.";
+  const reasons = [];
+  if (t.mood && t.mood.startsWith("energetic") !== m.energy) reasons.push(`energy ${t.energy.toFixed(2)} is too ${m.energy ? "low" : "high"}`);
+  if (t.mood && t.mood.endsWith("bright") !== m.valence) reasons.push(`valence ${t.valence.toFixed(2)} is too ${m.valence ? "low" : "high"}`);
+  return reasons.length ? reasons.join(" and ") + "." : "Other tracks took its place in the merge.";
+}
+function trackCell(t) {
+  const td = el("td");
+  if (t.spotify_id) {
+    const a = el("a", t.title);
+    a.href = "https://open.spotify.com/track/" + encodeURIComponent(t.spotify_id);
+    a.target = "_blank"; a.rel = "noopener";
+    td.append(a);
+  } else td.append(t.title);
+  td.append(el("div", t.artist, "artist"));
+  return td;
+}
+function render() {
+  const data = users[state.user], mood = MOOD[state.mood], filtered = state.mood !== "any";
+  const before = data.moods.any.mixed, now = data.moods[state.mood].mixed;
+  const oldRank = new Map(before.map((t, i) => [key(t), i + 1]));
+  const kept = new Set(now.map(key));
+  const gone = before.filter(t => !kept.has(key(t)));
+
+  for (const b of $("moods").children) b.setAttribute("aria-pressed", String(b.dataset.mood === state.mood));
+  const change = $("change");
+  change.replaceChildren();
+  if (filtered) {
+    change.append(el("strong", `${mood.label}: ${gone.length} of ${before.length} tracks changed.`));
+    change.append(el("p", `Each list now keeps only tracks with ${rule(mood)}. The scores stay the same; the best matching tracks move up and are merged again.`));
+    if (now.length < 10) change.append(el("p", `Only ${now.length} tracks match this mood.`));
+  } else {
+    change.append(el("strong", "No mood filter."), el("p", "Choose a mood to see which tracks change and why."));
+  }
+
+  $("rows").replaceChildren(...now.map((t, i) => {
+    const tr = el("tr"), from = el("td"), why = el("td", undefined, "why"), old = oldRank.get(key(t));
+    from.append(el("span", SOURCE[t.source], "tag " + t.source));
+    why.append(el("div", t.reason));
+    if (filtered) why.append(el("div", `Fits the mood: ${values(t)}.`));
+    const move = !filtered ? "" : old === undefined ? "New" : old === i + 1 ? "Same place" : `Was #${old}`;
+    tr.append(el("td", i + 1), trackCell(t), from, why, el("td", move, move === "New" ? "new" : ""));
+    return tr;
+  }));
+
+  $("removed").replaceChildren();
+  if (filtered && gone.length) {
+    const ul = el("ul");
+    for (const t of gone) ul.append(el("li", `${t.title} (${t.artist}): ${whyRemoved(t, mood)}`));
+    $("removed").append(el("h2", "Removed by the mood"), ul);
+  }
+  $("lists").replaceChildren(...Object.keys(SOURCE).map(s => {
+    const box = el("div"), ol = el("ol");
+    for (const t of data.moods[state.mood][s]) ol.append(el("li", `${t.title} (${t.artist})`));
+    box.append(el("span", SOURCE[s], "tag " + s), ol);
+    return box;
+  }));
+}
+for (const [id, u] of Object.entries(users)) { const o = el("option", u.label); o.value = id; $("user").append(o); }
+$("user").value = state.user;
+$("user").onchange = e => { state.user = e.target.value; render(); };
+for (const [id, m] of Object.entries(MOOD)) {
+  const b = el("button", m.label); b.type = "button"; b.dataset.mood = id;
+  b.onclick = () => { state.mood = id; render(); };
+  $("moods").append(b);
+}
+render();
+</script>
+</body>
+</html>

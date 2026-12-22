@@ -73,3 +73,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Merve (LFM-BeyMS, Yambda) ve Aslıgül (Music4All-Onion) yerel verisi.
 - **Next action:** Koşular `docs/V11_GOREVLER.md` içindeki komutlarla yapılır, özetler gönderilir.
+
+## Devir #27 — `claude` -> `ekip` (`2026-12-22`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — hocanın v1.0 geri bildirimi
+- **Completed work:** Çok grafikli şekiller harflendi; üç dinleyici türü için Top-10 tablosu rapora girdi; demoya ruh hali seçimi ve değişiklik açıklaması eklendi; revizyon logu başlatıldı.
+- **Files:** `report/v11_IEEE_REPORT.tex`, `report/tables/v11_topk_profiles.tex`, `report/v11_REVISION_LOG.md`, `scripts/build_v10_figures.py`, `report/figures/`, `scripts/build_demo_counts.py`, `scripts/train_demo_model.py`, `scripts/build_demo_data.py`, `demo/recommend.html`, `demo/demo_data.js`
+- **Verified results:** Rapor 8 sayfa, taşma yok. Demo tarayıcıda dört kullanıcı ve beş ruh hali seçeneğiyle denendi, konsol hatası yok.
+- **Decisions:** Tablo ve demo listeleri örnektir, doğruluk iddiası taşımaz. Demo modeli tüm dinleme sayılarıyla ve `id_musicnn` olmadan eğitildi. Playlist profili yalnızca yerelde (`demo/playlist_data.js`, gitignore).
+- **Blockers:** Rapor 8 sayfayı dolduruyor; karma hibrit sonuçları için yer açılmalı.
+- **Dependencies:** Karma hibrit koşuları (Merve, Aslıgül).
+- **Next action:** Koşu sonuçları gelince Bölüm III-IV güncellenir.

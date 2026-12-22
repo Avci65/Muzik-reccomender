@@ -3,6 +3,18 @@
 Agent'ına şunu yaz: **"docs/V11_GOREVLER.md dosyasını oku, [Merve / Aslıgül / Avcı] bölümündeki görevleri yap."**
 Genel plan ve takvim: [V11_TEAM_PLAN.md](V11_TEAM_PLAN.md).
 
+## Hocanın v1.0 geri bildirimi (22 Aralık)
+
+| Not | Durum | Sorumlu |
+|---|---|---|
+| Fig. 5'teki iki grafik (a) ve (b) olarak ayrılsın | Yapıldı | Avcı |
+| Birden çok grafik içeren her şekilde (a), (b) kullanılsın | Yapıldı: Fig. 3-6 | Avcı; slaytlarda herkes |
+| Bir kullanıcı türü için Top-K çıktısı tablo olsun | Yapıldı: üç profil, Tablo V | Avcı |
+| Demoda ruh hali değişince liste değişsin, neden ve nasıl değiştiği açıklansın | Yapıldı: `demo/recommend.html` | Avcı |
+| Gerektiğinde materyalle desteklensin | Sürüyor | Merve: kanıt ekranı; Aslıgül: profil ekranı |
+
+Kendi grafiklerinizde ve slaytlarınızda da birden çok grafik varsa (a), (b) harflerini ve ayrı başlıkları kullanın.
+
 ## Agent için ortak kurallar
 
 1. Önce `CLAUDE.md` ve `AGENTS.md` dosyalarını oku.
@@ -25,7 +37,7 @@ Genel plan ve takvim: [V11_TEAM_PLAN.md](V11_TEAM_PLAN.md).
 |---|---|---|---|
 | **M1. Kanıt ekranı** | `demo/results.html` | Üç veri setinde NDCG@10 karşılaştırması; tekrar oranı (δ) arttıkça NDCG@10 ve DiscoveryProp@10; demodaki her bileşenin rapordaki tablo karşılığı; sınırları anlatan kısa bir not | 23 Ara |
 | **M2. Metrik kartı** | `cards/metric_card.md` | Her metrik için tanım, formül, elle hesaplanmış küçük örnek ve sınırı; `src/metrics.py` ile uyumlu | 23 Ara |
-| **M3. Revizyon logu** | `report/v11_REVISION_LOG.md` | v1.0 geri bildiriminin her maddesi: ne değişti, nerede ya da neden değişmedi | 25 Ara |
+| **M3. Revizyon logu** | `report/v11_REVISION_LOG.md` | İlk hali hazır; maddeleri raporla karşılaştır, karma hibrit sonucu gelince ekle | 25 Ara |
 | **M4. Rapor** | Bölüm IV ve V için değişiklik önerileri | Sayılar JSON'larla karşılaştırılmış | 26 Ara |
 | **M5. Temiz ortam denemesi** | Kısa not | Paket boş bir ortamda kurulup tek komutla çalışıyor | 27 Ara |
 | **M6. Slaytlar** | Deney ve sonuçlar | 3 dakikada anlatılıyor | 26 Ara |
@@ -36,7 +48,7 @@ Veri kaynakları: `docs/reports/t011_summaries/<dataset>/summary_mean_std.json`,
 
 | Görev | Dosya | Bitti sayılması için | Tarih |
 |---|---|---|---|
-| **A1. Profil ekranı** | `demo/index.html`, `demo/style.css` | Şarkı sayıları, en çok yer alan 10 sanatçı, türler; üç ekran arasında menü (`index.html`, `recommend.html`, `results.html`); yazılar projeksiyonda okunuyor. Veri: `demo/demo_data.sample.js` | 23 Ara |
+| **A1. Profil ekranı** | `demo/index.html`, `demo/style.css` | Şarkı sayıları, en çok yer alan 10 sanatçı, türler; üç ekran arasında menü (`index.html`, `recommend.html`, `results.html`); yazılar projeksiyonda okunuyor. Veri: `demo/demo_data.js` (gerçek, `window.DEMO_DATA.users` içinde üç kullanıcı türü) | 23 Ara |
 | **A2. Veri kartı** | `cards/dataset_card.md` | Üç veri seti için kaynak, lisans, boyut, bölme, özellikler, sınırlar | 23 Ara |
 | **A3. README'ler** | `README.md` (yeniden üretim bölümü), `demo/README.md` | Kurulum, veri, tek komut, çıktıların yeri; demoyu açma adımları | 25 Ara |
 | **A4. AI log** | `report/I2RS_2627F_GroupA_v11_AI_LOG.md` | Üç kişinin notları tek dosyada, kişisel bilgi yok | 25 Ara |
@@ -49,7 +61,7 @@ Veri kaynakları: `docs/reports/verify_*.json`, `docs/reports/dataset_feature_in
 
 | Görev | Dosya | Bitti sayılması için | Tarih |
 |---|---|---|---|
-| **V1. Öneri motoru ve ekranı** | `demo/recommend.html`, `scripts/build_demo_data.py` | Dört liste ve `mixed_hybrid_round_robin` ile karma liste; kaynak, gerekçe, Spotify bağlantısı; favoriler seçilince güncelleniyor | 23 Ara |
+| **V1. Öneri motoru ve ekranı** | `demo/recommend.html`, `scripts/build_demo_data.py` | Dört liste ve `mixed_hybrid_round_robin` ile karma liste; kaynak, gerekçe, Spotify bağlantısı; ruh hali seçilince liste değişiyor ve nedeni açıklanıyor | 23 Ara |
 | **V2. Tek komut** | `scripts/run_all.py` | Tabloları ve deneyleri tek komutla üretiyor | 25 Ara |
 | **V3. Karar kaydı** | `cards/decision_log.md` | Önemli kararlar ve gerekçeleri | 25 Ara |
 | **V4. Rapor** | Bölüm III yöntem, `.tex` birleştirme | Karma hibrit anlatılmış, 8 sayfayı geçmiyor | 26 Ara |

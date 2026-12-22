@@ -22,3 +22,6 @@ runs/
 *.pdf
 /data/
 /models/
+
+# Local demo profile built from a private playlist
+/demo/playlist_data.js
