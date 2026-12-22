@@ -56,6 +56,43 @@ Veri kaynakları: `docs/reports/verify_*.json`, `docs/reports/dataset_feature_in
 | **V5. Demo birleştirme ve zip** | Paketleyici | Üç ekran birlikte çalışıyor, zip yönergeye uygun | 25-28 Ara |
 | **V6. Slaytlar** | Yöntem ve demo | 3 dakikada anlatılıyor | 26 Ara |
 
-## Karar bekleyen
+## Karma hibrit ölçümü (Merve ve Aslıgül, 24-25 Aralık)
 
-- **Karma hibrit ölçümü:** Üç veri setinde ölçülürse Merve LFM-BeyMS ve Yambda, Aslıgül Music4All-Onion koşusunu yapar. Kod ve komut hazır olmadan bu işe başlamayın.
+Karma liste, dört bileşenin önerilerinden sırayla birer şarkı alır (CF, zevk, içerik, tekrar). Bu koşu onu 5 seed ile ölçer.
+Ayar yapılmaz; doğrulamada seçilmiş parametreler okunur. Kod: `src/mixed_hybrid_eval.py`.
+
+| Veri seti | Kim |
+|---|---|
+| LFM-BeyMS, sonra Yambda | Merve |
+| Music4All-Onion | Aslıgül |
+
+v1.0 ablasyonunda kullandığınız veri yollarını kullanın. Önce PowerShell'de:
+
+```powershell
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+```
+
+**LFM-BeyMS**
+
+```powershell
+python -m src.mixed_hybrid_eval --dataset lfm_beyms --splits-dir <LFM_SPLITS_V2_DIR> --lfm-acoustic-tsv <LFM_ACOUSTIC_TSV_PATH>
+```
+
+**Yambda**
+
+```powershell
+python -m src.mixed_hybrid_eval --dataset yambda --splits-dir <YAMBDA_SPLITS_V2_DIR>
+```
+
+**Music4All-Onion** (saatler sürebilir; gece çalıştırın)
+
+```powershell
+python -m src.mixed_hybrid_eval --dataset music4all_onion --splits-dir <M4A_SPLITS_V2_DIR> --m4a-content-dir <M4A_CONTENT_DIR>
+```
+
+**Kontrol:** Son satırdaki `Difference from v1.0` değerleri 0'a çok yakın olmalı. `Inputs differ from the v1.0 run` hatası çıkarsa
+veri yolları v1.0'dakinden farklıdır; ayarı değiştirmeyin, haber verin.
+
+**Gönderim:** Yalnızca `docs/reports/v11_summaries/<veri seti>/` altındaki `mixed_hybrid.json` ve `mixed_hybrid.md`.
+Sonuç beklenenden kötü çıksa da olduğu gibi gönderilir.

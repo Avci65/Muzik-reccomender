@@ -63,8 +63,8 @@
   - `score_content(u, i)`: Eğitim parçalarından oluşturulan kullanıcı içerik profili ile aday parça vektörü arasındaki kosinüs benzerliği.
 - **Mekanizma (iv) — Repeat-vs-Discovery (RQ4):**
   - Eğitimde dinlenen parçalar `repeat candidate` sayılır; `δ` parametresi öneri listesinde tutulan tekrar oranını kontrol eder (sıralı oturum modeli PISA'nın basitleştirilmiş, oturum-dışı uyarlaması).
-- **Mixed Hybrid (Yalnızca Demo):**
-  - Dört bileşen çıktısı sabit `round-robin` sırasıyla (`CF -> taste -> content -> repeat/discovery`) `K` öğeye kadar birleştirilir. Farklı aday kümeleri nedeniyle çevrimdışı değerlendirme dışı bırakılır; her bileşen kendi metrikleriyle ayrı değerlendirilir.
+- **Mixed Hybrid (Demo ve v1.1 ölçümü):**
+  - Dört bileşen çıktısı sabit `round-robin` sırasıyla (`CF -> taste -> content -> repeat/discovery`) `K` öğeye kadar birleştirilir. v1.1 kararı (2026-12-22): karma liste, tekrar içerdiği için RQ4 (`full_warm`) protokolüyle 5 seed üzerinde ölçülür (`src/mixed_hybrid_eval.py`); ayar yapılmaz.
 - **Baseline'lar:** `Random`, `Popularity` (global play count), `ItemKNN`, `ALS-Binary` (RQ1 ile ortak), `Personal Frequency` (kullanıcının kendi dinleme sayısı).
 - **Değerlendirme Metrikleri:** Tam katalog sıralaması (`full ranking`), `Recall@10/20` ve `NDCG@10/20`; RQ1–RQ3 için aday havuzu ve doğruluk yalnızca fit tarihinde görülmemiş sıcak parçaları kapsar, RQ4 için fit tarihinde görülen parçalar da aday ve ilgili (`relevant`) kabul edilir. RQ2 için ortalama normalize popülerlik; RQ4 için görülmemiş öneri oranı (`discovery proportion`).
 

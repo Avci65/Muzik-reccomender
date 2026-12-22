@@ -62,3 +62,14 @@
 - **Blockers:** Karma hibritin üç veri setinde ölçülmesi kararı bekleniyor.
 - **Dependencies:** v1.0 geri bildirimi; v0.1 ve v0.3 zip'leri.
 - **Next action:** Merve ve Aslıgül `docs/V11_GOREVLER.md` içindeki kendi bölümlerinden başlar.
+
+## Devir #26 — `claude` -> `merve`, `asligul` (`2026-12-22`)
+- **Agent:** Claude Code (kod), Antigravity (`run_all` ilk sürümü)
+- **Task ID:** `V11-V` — karma hibrit ölçümü ve tek komut
+- **Completed work:** Karma hibritin 5 seed ölçüm kodu, koşu komutları ve `scripts/run_all.py` eklendi.
+- **Files:** `src/mixed_hybrid_eval.py`, `scripts/run_all.py`, `tests/test_mixed_hybrid_eval.py`, `tests/test_run_all.py`, `docs/V11_GOREVLER.md`
+- **Verified results:** Testler sentetik veriyle geçti; `run_all --tables-only` v1.0 tablolarını aynen üretti. Gerçek bölmelerle henüz koşulmadı.
+- **Decisions:** Kullanıcı kararıyla karma hibrit artık çevrimdışı da ölçülüyor (SPEC §5'teki "yalnızca demo" kapsamını genişletir). `configs/experiment_v03.yaml` değişmedi.
+- **Blockers:** Yok.
+- **Dependencies:** Merve (LFM-BeyMS, Yambda) ve Aslıgül (Music4All-Onion) yerel verisi.
+- **Next action:** Koşular `docs/V11_GOREVLER.md` içindeki komutlarla yapılır, özetler gönderilir.
