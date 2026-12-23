@@ -2,7 +2,15 @@
 import numpy as np
 import scipy.sparse as sp
 
-from scripts.build_demo_data import fold_in_user, pick_profile_users, recommend, slot_sources
+from scripts.build_demo_data import (
+    LAMBDA1,
+    LAMBDAS,
+    fold_in_user,
+    pick_profile_users,
+    recommend,
+    slot_sources,
+    taste_scores,
+)
 from src.models.als import ImplicitALSModel
 
 
@@ -40,3 +48,32 @@ def test_profile_users_follow_the_rule():
     picked = pick_profile_users(profile, tracks)
     assert picked["niche"] < 10 and picked["mainstream"] >= 88 and picked["repeat_heavy"] < 11
     assert tracks[picked["mainstream"]] >= 50
+
+
+def test_taste_weight_axis_moves_popular_tracks_down():
+    n = 20
+    cf = np.linspace(1.0, 0.0, n, dtype=np.float32)  # most popular tracks score highest
+    popularity = np.linspace(1.0, 0.0, n)
+    history = sp.csr_matrix((np.ones(1, np.float32), ([0], [n - 1])), (1, n))
+    seen = np.zeros(n, bool)
+    seen[n - 1] = True
+    ids = np.arange(n)
+
+    def top(mean_pop, weight):
+        row = taste_scores(cf, history, popularity, mean_pop, weight)
+        return recommend({"cf": cf, "taste": row, "content": cf}, seen, np.ones(n, bool), ids)["taste"]
+
+    assert LAMBDA1 == 0.2 and LAMBDA1 in LAMBDAS and list(LAMBDAS) == sorted(LAMBDAS)
+    assert top(0.0, 0.0) == list(range(10))
+    # The penalty is lambda1 * (1 - mean_pop) * popularity on min-max scaled scores.
+    for mean_pop in (0.1, 0.9):
+        base = taste_scores(cf, history, popularity, mean_pop, 0.0)
+        for weight in LAMBDAS:
+            row = taste_scores(cf, history, popularity, mean_pop, weight)
+            expected = base[:-1] - weight * (1 - mean_pop) * popularity[:-1]
+            np.testing.assert_allclose(row[:-1], expected, atol=1e-6)
+    # Strong enough for a niche listener to reverse the order, too weak for a mainstream one.
+    cf[:] = np.linspace(1.0, 0.5, n)
+    cf[n - 2] = 0.0  # keeps the min-max range wide
+    popularity[n - 2] = 0.0
+    assert popularity[top(0.0, 0.8)].mean() < popularity[top(0.95, 0.8)].mean()
