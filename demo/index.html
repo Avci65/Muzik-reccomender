@@ -42,7 +42,7 @@
     </section>
   </div>
 
-  <p class="note source">Source: Music4All-Onion listening histories, summarised by <code>scripts/build_demo_data.py</code>. These profiles illustrate the input to the recommender; they are not evaluation results. Accuracy is on the Evidence page.</p>
+  <p class="note source">Source: <span id="source-data"></span>, summarised by <code>scripts/build_demo_data.py</code>. These profiles illustrate the input to the recommender; they are not evaluation results. Accuracy is on the Evidence page.</p>
 </main>
 
 <script src="demo_data.js"></script>
@@ -94,9 +94,8 @@
     $("artist-note").textContent = p.known_plays
       ? "Play counts in this listener's history."
       : "Track counts in the playlist (play counts unknown).";
-    $("genre-note").textContent = p.known_plays
-      ? "Play counts by genre tag."
-      : "Track counts by genre tag.";
+    $("genre-note").textContent = "Number of tracks with each genre tag.";
+    $("source-data").textContent = p.known_plays ? "Music4All-Onion listening history" : "public playlist matched to the Music4All-Onion catalogue";
 
     fillBars("artists", p.top_artists || []);
     fillBars("genres", p.top_genres || []);

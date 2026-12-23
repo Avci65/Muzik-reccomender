@@ -3,7 +3,7 @@
 Status: draft for v1.1, 23 December 2026. Owner: Aslıgül (A2).
 Scope: the three datasets used in the study, *Music4All-Onion*, *LFM-BeyMS* and *Yambda-50M*.
 
-Source labels follow the project rules. **Counts** were read from `docs/reports/verify_*.json` and `docs/reports/dataset_feature_inventory.json` (the outputs of the split verifier). **Licences and DOIs** are `bildirilen` (reported in `SPEC.md` §3); they have not been re-checked against the live repository pages.
+Source labels follow the project rules. **Counts** were read from `docs/reports/verify_*.json` and `docs/reports/dataset_feature_inventory.json` (the outputs of the split verifier). **Licences and DOIs** are `reported` (reported in `SPEC.md` §3); they have not been re-checked against the live repository pages.
 
 ## 1. Overview
 
@@ -11,9 +11,9 @@ Source labels follow the project rules. **Counts** were read from `docs/reports/
 |---|---|---|---|---|
 | Music4All-Onion | Zenodo v2, DOI `10.5281/zenodo.15394646` | CC BY 4.0 | 2005-02-14 to 2020-03-20 | RQ1, RQ2, RQ3, RQ4; demo profiles |
 | LFM-BeyMS | Zenodo, concept DOI `10.5281/zenodo.3784764`, version DOI `10.5281/zenodo.3784765` | CC BY 4.0 | 2005-02-14 to 2014-09-01 (UTC) | RQ1, RQ2, RQ3 (acoustic only), RQ4 |
-| Yambda-50M | Hugging Face, `yandex/yambda`, file `flat/50m/listens.parquet` | Apache-2.0 | Relative seconds (5 s resolution, about 300.9 days) | RQ1, RQ4, generalisation check |
+| Yambda-50M | Hugging Face, `yandex/yambda`, file `flat/50m/listens.parquet` | Apache-2.0 | Relative seconds (5 s resolution, about 300.9 days) | RQ1, RQ4, popularity-profile taste ablation (RQ2), generalisation check |
 
-RQ coverage follows `SPEC.md` §2. Music4All-Onion is the only dataset used in the demo. Yambda uses listens only, so it has no content features.
+RQ coverage follows `SPEC.md` §2; the ablation is in `docs/reports/v10_summaries/`. Music4All-Onion is the only dataset used in the demo. Yambda uses listens only, so it has no content features.
 
 ## 2. Size and splits
 
@@ -49,7 +49,7 @@ Per-user temporal split, computed by the split pipeline (`splits_v2`). `Events` 
 | trainval | 36,385,671 | 9,232 | 311,822 |
 | test_final | 8,847,758 | 9,211 | 252,088 |
 
-Sparsity on trainval (unique user-item pairs) is reported as 99.36% (Music4All-Onion), 99.77% (LFM-BeyMS) and 99.63% (Yambda-50M) (`bildirilen`, `SPEC.md` §3).
+Sparsity on trainval (unique user-item pairs) is reported as 99.36% (Music4All-Onion), 99.77% (LFM-BeyMS) and 99.63% (Yambda-50M) (`reported`, `SPEC.md` §3).
 
 ## 3. Split protocol
 
@@ -73,7 +73,7 @@ Verifier results (`verify_*.json`): all three datasets pass (`passed: true`), wi
 | LFM-BeyMS | `events.csv` (track to artist) | 1 | Artist map, fit-only, for τ_u and H_u (RQ2) | 100.0% |
 | LFM-BeyMS | `acoustic_features` | 11 | Dense content (RQ3), mood and tempo rules | 99.995% |
 | LFM-BeyMS | `beyms.csv`, `ms.csv` | 1 | Descriptive user labels only; not used in training or ranking | n/a |
-| Yambda-50M | user_id, item_id, timestamp | 3 | Core interactions (RQ1, RQ4) | 100.0% |
+| Yambda-50M | user_id, item_id, timestamp | 3 | Core interactions (RQ1, RQ4, taste ablation) | 100.0% |
 
 Source: `docs/reports/dataset_feature_inventory.json` (generated 2026-12-11). Yambda content embeddings are outside the RQ3 scope.
 
@@ -82,10 +82,10 @@ Source: `docs/reports/dataset_feature_inventory.json` (generated 2026-12-11). Ya
 - **Not independent platforms.** Music4All-Onion and LFM-BeyMS are two sampling periods of the same Last.fm-derived source (`SPEC.md` §2). They are not two independent platform samples.
 - **No user linkage.** User IDs are not joined across datasets.
 - **No global chronology.** A per-user split does not give a global time ordering; one user's training period can overlap another user's test period (`SPEC.md` §4.5).
-- **Warm-start loss on LFM-BeyMS.** Train-only cleaning removes a large share of rows: 15.3% of validation, 18.9% of test and 16.5% of test_final rows (`bildirilen`, `SPEC.md` §4.5).
+- **Warm-start loss on LFM-BeyMS.** Train-only cleaning removes a large share of rows: 15.3% of validation, 18.9% of test and 16.5% of test_final rows (`reported`, `SPEC.md` §4.5).
 - **Acoustic gaps on LFM-BeyMS.** The acoustic TSV has 3,595 rows with non-finite values, 400 items fail the missing-ratio cutoff, and 13 matched items are unusable (`verify_lfm_beyms.json`). Genre tags cover only about 15.43% of items, so content experiments rely on acoustic features.
 - **Tag coverage on Music4All-Onion.** `id_tags_tf-idf` covers 80.78% of the trainval catalogue and is excluded from RQ3.
-- **Timestamp anomaly.** One Music4All-Onion row in `train` has a timestamp before 1971 (`verify_music4all_onion.json`, `pre_1971_count: 1`); no other partition has one. `SPEC.md` §3 lists the 1970-01-01 anomaly as still to be verified in phase P0, so its handling is open.
+- **Timestamp anomaly.** One Music4All-Onion event has a timestamp before 1971 (`timestamp = 3636`). It is in `train` and therefore also in `trainval`; `val`, `test` and `test_final` have none (`verify_music4all_onion.json`, `pre_1971_count`). It was checked and closed in `SPEC.md` §6.4.
 - **Missing source IDs.** None of the three verifier reports has source row IDs. Event identity and the order of tied timestamps therefore cannot be verified. Boundary ties are 82 (Music4All-Onion, train to val) and 1,634 (Yambda, train to val).
 - **Yambda scope.** Listens only, with relative timestamps. Completion and reaction data are not used in core experiments.
 - **Demo profiles.** Profiles in the demo are built from Music4All-Onion for illustration. They are not evaluation results. Accuracy is reported on the Evidence page.
@@ -102,6 +102,6 @@ Verification runs on local copies of each dataset. Commands and expected inputs 
 
 ## 8. References (dataset sources)
 
-- Music4All-Onion: Zenodo, DOI 10.5281/zenodo.15394646, CC BY 4.0 (`bildirilen`).
-- LFM-BeyMS: Zenodo, concept DOI 10.5281/zenodo.3784764 and version DOI 10.5281/zenodo.3784765, CC BY 4.0 (`bildirilen`).
-- Yambda-50M: Hugging Face, `yandex/yambda`, Apache-2.0 (`bildirilen`).
+- Music4All-Onion: Zenodo, DOI 10.5281/zenodo.15394646, CC BY 4.0 (`reported`).
+- LFM-BeyMS: Zenodo, concept DOI 10.5281/zenodo.3784764 and version DOI 10.5281/zenodo.3784765, CC BY 4.0 (`reported`).
+- Yambda-50M: Hugging Face, `yandex/yambda`, Apache-2.0 (`reported`).

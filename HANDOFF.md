@@ -84,3 +84,14 @@
 - **Blockers:** Rapor 8 sayfayı dolduruyor; karma hibrit sonuçları için yer açılmalı.
 - **Dependencies:** Karma hibrit koşuları (Merve, Aslıgül).
 - **Next action:** Koşu sonuçları gelince Bölüm III-IV güncellenir.
+
+## Devir #28 — `claude` -> `ekip` (`2026-12-23`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V`, `V11-M`, `V11-A` — ekip dallarının birleştirilmesi
+- **Completed work:** `merve/v11-results` (M1, M2, LFM ve Yambda karma hibrit koşuları, IV-V önerileri) ve `asligul/v11` (A1, A2) `claude/v11-demo` dalına birleştirildi. Profil ekranında tür sayısı etiketi ve kaynak notu, veri kartında tarih anomalisi, Yambda kullanımı ve dil düzeltildi. Demoya tanıdık/yeni ve zevk ayarları eklendi.
+- **Files:** `demo/`, `cards/`, `scripts/build_results_data.py`, `docs/reports/v11_summaries/`, `report/v11_REVISION_LOG.md`
+- **Verified results:** CF ve kişisel sıklık sonuçları v1.0 JSON'larıyla birebir aynı (LFM, Yambda). `demo/results_data.js` özetlerden aynı şekilde yeniden üretildi. Üç ekran tarayıcıda hatasız açıldı.
+- **Decisions:** Karma hibrit CF'den yüksek, aynı tekrar paylı CF'den düşük NDCG@10 verdi; raporda ikisi birlikte yazılacak.
+- **Blockers:** Yok.
+- **Dependencies:** Music4All-Onion karma hibrit koşusu (Aslıgül).
+- **Next action:** Koşu gelince kanıt ekranı ve revizyon logu güncellenir, Bölüm III-IV yazılır.
