@@ -23,10 +23,9 @@
     return b;
   }
 
-  // ---- The atlas: valence runs left to right, energy bottom to top. One side is SIZE units long.
-  const SIZE = 600;
-  const px = v => v * SIZE, py = e => (1 - e) * SIZE;
-  const cell = t => "ABCDE"[Math.min(4, Math.floor(t.valence * 5))] + (5 - Math.min(4, Math.floor(t.energy * 5)));
+  // ---- The landscape: valence runs left to right, energy bottom to top.
+  const W = 900, H = 600, SPILL = .2; // SPILL: how far the smoothing is drawn past the ends of the scales
+  const px = v => v * W, py = e => (1 - e) * H;
 
   // One symbol per method, so the methods can be told apart without colour.
   function shape(source, r) {
@@ -43,65 +42,60 @@
   function method(source, name, tag) { const n = el(tag || "span", null, "method " + source); n.append(symbol(source), name); return n; }
 
   // Terrain: a Gaussian density (bandwidth 0.07) of the listener's known tracks, cut at ten shares of its peak.
-  // Contours are lit from the upper left, as on a relief map: the ink of a line depends only on the slope there.
-  const LEVELS = [.05, .12, .2, .29, .38, .48, .58, .68, .79, .9], INKS = 9;
-  function terrain(known, n) {
-    const h = 1 / n, k = 1 / (2 * .07 * .07), z = [];
+  // The smoothing runs past the ends of the scales and fades there, so the landscape has no hard edge.
+  const LEVELS = [.04, .1, .18, .27, .37, .48, .59, .7, .81, .91];
+  function terrain(known, n, spill) {
+    const step = 1 / n, k = 1 / (2 * .07 * .07), m = Math.round(n * (1 + 2 * spill)), at = i => i * step - spill, z = [];
     let peak = 0;
-    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+    for (let j = 0; j <= m; j++) for (let i = 0; i <= m; i++) {
       let d = 0;
-      for (const [v, e] of known) d += Math.exp(-((v - i * h) ** 2 + (e - j * h) ** 2) * k);
+      for (const [v, e] of known) d += Math.exp(-((v - at(i)) ** 2 + (e - at(j)) ** 2) * k);
       z.push(d); if (d > peak) peak = d;
     }
-    const g = svg("g", { class: "terrain", "aria-hidden": "true" }), P = v => (v * SIZE).toFixed(1), at = m => `${P(m[0])} ${P(1 - m[1])}`;
+    const g = svg("g", { class: "terrain", "aria-hidden": "true" }), P = c => `${px(c[0]).toFixed(1)} ${py(c[1]).toFixed(1)}`;
     LEVELS.forEach((share, l) => {
-      const level = share * peak, lines = Array(INKS).fill("");
-      let area = "";
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-        const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => [a * h, b * h, z[b * (n + 1) + a]]), poly = [], cuts = [];
+      const level = share * peak;
+      let area = "", line = "";
+      for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
+        const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => [at(a), at(b), z[b * (m + 1) + a]]), poly = [], cuts = [];
         for (let q = 0; q < 4; q++) {
           const a = c[q], b = c[(q + 1) % 4];
           if (a[2] >= level) poly.push(a);
-          if ((a[2] >= level) !== (b[2] >= level)) { const f = (level - a[2]) / (b[2] - a[2]), m = [a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1])]; poly.push(m); cuts.push(m); }
+          if ((a[2] >= level) !== (b[2] >= level)) { const f = (level - a[2]) / (b[2] - a[2]), x = [a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1])]; poly.push(x); cuts.push(x); }
         }
-        if (poly.length) area += "M" + poly.map(at).join("L") + "Z";
-        if (cuts.length > 1) {
-          const gx = c[1][2] + c[2][2] - c[0][2] - c[3][2], gy = c[2][2] + c[3][2] - c[0][2] - c[1][2], lit = (gx - gy) / (Math.hypot(gx, gy) * Math.SQRT2 || 1);
-          const ink = Math.min(INKS - 1, Math.floor((lit + 1) / 2 * INKS));
-          for (let q = 0; q + 1 < cuts.length; q += 2) lines[ink] += `M${at(cuts[q])}L${at(cuts[q + 1])}`;
-        }
+        if (poly.length) area += "M" + poly.map(P).join("L") + "Z";
+        for (let q = 0; q + 1 < cuts.length; q += 2) line += `M${P(cuts[q])}L${P(cuts[q + 1])}`;
       }
       const tint = `color-mix(in oklab, var(--high) ${Math.round((l + 1) / LEVELS.length * 100)}%, var(--low))`;
-      g.append(svg("path", { d: area, class: "band-fill", style: `fill:${tint};stroke:${tint}` }));
-      lines.forEach((d, ink) => { if (d) g.append(svg("path", { d, class: "contour", style: `stroke:color-mix(in oklab, var(--lit) ${[0, 4, 10, 20, 38, 66, 84, 94, 100][ink]}%, var(--shade));stroke-width:${(1.1 + Math.abs(ink - 4) * .18).toFixed(2)}` })); });
+      g.append(svg("path", { d: area, class: "layer", style: `fill:${tint};stroke:${tint}` }), svg("path", { d: line, class: "contour" }));
     });
     return g;
   }
 
   const MOODS = [["energetic_intense", "Intense", 0, 1], ["energetic_bright", "Happy and energetic", 1, 1], ["calm_melancholic", "Melancholic", 0, 0], ["calm_bright", "Relaxed", 1, 0]];
-  // Draws the frame once and returns the layers that a page fills. Names and axes stay outside the data.
+  // Draws the scales once and returns the layers that a page fills. Names and scales stay outside the data.
   function plate(node, labelled) {
-    node.setAttribute("viewBox", labelled ? "-46 -34 656 672" : "0 0 600 600");
+    node.setAttribute("viewBox", labelled ? "-40 -50 980 704" : `0 0 ${W} ${H}`);
     const layer = { land: svg("g", {}), quads: svg("g", {}), roads: svg("g", {}), ghosts: svg("g", {}), marks: svg("g", {}), names: svg("g", {}), regions: {} }, over = svg("g", {});
-    node.replaceChildren(svg("rect", { width: SIZE, height: SIZE, class: "sea" }), layer.land);
+    node.replaceChildren(layer.land);
     if (labelled) {
-      for (let i = 1; i < 5; i++) over.append(svg("path", { d: `M${i * 120} 0V600M0 ${i * 120}H600`, class: "grid" }));
-      for (let i = 0; i < 5; i++) over.append(svg("text", { x: 8 + i * 120, y: 15, class: "ref" }, "ABCDE"[i]), svg("text", { x: 8, y: 32 + i * 120, class: "ref" }, i + 1));
-      over.append(svg("path", { d: "M300 0V600M0 300H600", class: "border" }), svg("rect", { width: SIZE, height: SIZE, class: "frame" }));
-      over.append(svg("text", { x: 300, y: -9, "text-anchor": "middle", class: "half" }, "0.5"), svg("text", { x: -7, y: 305, "text-anchor": "end" }, "0.5"));
-      over.append(svg("text", { x: 318, y: 625, "text-anchor": "middle" }, "Valence, sad to happy"), svg("text", { x: -14, y: 470, "text-anchor": "middle", transform: "rotate(-90 -14 470)" }, "Energy, calm to energetic"));
-      for (const [id, label, right, top] of MOODS) { const text = svg("text", { x: right ? 600 : 0, y: top ? -10 : 628, "text-anchor": right ? "end" : "start", class: "region" }, label); layer.regions[id] = text; over.append(text); }
+      over.append(svg("path", { d: `M${W / 2} 0V${H}M0 ${H / 2}H${W}`, class: "border" }), svg("rect", { width: W, height: H, class: "frame" }));
+      for (const [v, anchor] of [[0, "start"], [.5, "middle"], [1, "end"]]) over.append(svg("text", { x: px(v), y: H + 17, "text-anchor": anchor, class: "tick" }, v));
+      for (const e of [0, .5, 1]) over.append(svg("text", { x: -8, y: Math.max(11, py(e) + (e ? 4 : 0)), "text-anchor": "end", class: "tick" }, e));
+      over.append(svg("text", { x: W / 2, y: H + 39, "text-anchor": "middle" }, "Valence, sad to happy"), svg("text", { x: -14, y: H * .75, "text-anchor": "middle", transform: `rotate(-90 -14 ${H * .75})` }, "Energy, calm to energetic"));
+      for (const [id, label, right, top] of MOODS) { const text = svg("text", { x: right ? W : 0, y: top ? -14 : H + 46, "text-anchor": right ? "end" : "start", class: "region" }, label); layer.regions[id] = text; over.append(text); }
     }
-    node.append(over, layer.quads, layer.roads, layer.ghosts, layer.marks, layer.names);
+    node.append(layer.quads, over, layer.roads, layer.ghosts, layer.marks, layer.names);
     return layer;
   }
   // A new landscape fades in over the old one, so a change of listener reads as a change of place.
   function land(layer, known, dots) {
-    const g = terrain(known, dots ? 64 : 30), old = [...layer.land.children], calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (dots) for (const [v, e] of known) g.append(svg("circle", { cx: px(v), cy: py(e), r: 2.1, class: "known" }));
+    const g = terrain(known, dots ? 60 : 30, dots ? SPILL : 0), old = [...layer.land.children], calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (dots) for (const [v, e] of known) g.append(svg("circle", { cx: px(v), cy: py(e), r: 2, class: "known" }));
     layer.land.append(g);
     const clear = () => old.forEach(o => o.remove());
     if (!old.length || calm || !g.animate) return clear();
+    for (const o of old) o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, fill: "forwards", easing: "cubic-bezier(.23,1,.32,1)" });
     g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, easing: "cubic-bezier(.23,1,.32,1)" }).onfinish = clear;
   }
 
@@ -171,8 +165,8 @@
       const li = el("li"), head = el("span", label), bar = svg("svg", { "aria-hidden": "true" });
       if (method) head.append(" ", symbol(method, ""));
       bar.append(svg("line", { x1: 0, x2: "100%", y1: 7, y2: 7, class: "ruler" }));
-      if (range) bar.append(svg("rect", { x: at(range[0]) + "%", width: at(range[2]) - at(range[0]) + "%", y: 3, height: 8, class: "usual" }));
-      if (v !== null && v !== undefined) bar.append(svg("rect", { x: at(v) + "%", width: 4, y: 0, height: 14, class: "at", transform: "translate(-2 0)" }));
+      if (range) bar.append(svg("rect", { x: at(range[0]) + "%", width: at(range[2]) - at(range[0]) + "%", y: 3, height: 8, rx: 4, class: "usual" }));
+      if (v !== null && v !== undefined) bar.append(svg("rect", { x: at(v) + "%", width: 4, y: 0, height: 14, rx: 2, class: "at", transform: "translate(-2 0)" }));
       li.append(head, el("b", v === null || v === undefined ? "Unknown" : show(v) + (name === "tempo" ? " BPM" : "")), bar);
       hover(li, [label, tip].concat(range ? `Usual for this listener: ${show(range[0])} to ${show(range[2])}` : []));
       if (range) li.append(el("span", `Usual: ${show(range[0])} to ${show(range[2])}`, "unseen"));
@@ -181,5 +175,5 @@
     return ul;
   }
 
-  window.Demo = { $, el, svg, tip, hover, symbol, shape, method, plate, land, features, cell, px, py, MOODS, hideBubble, remember, users, params, stored, store, link, listenerSelect, setUser, button, get user() { return user; } };
+  window.Demo = { $, el, svg, tip, hover, symbol, shape, method, plate, land, features, px, py, W, H, SPILL, MOODS, hideBubble, remember, users, params, stored, store, link, listenerSelect, setUser, button, get user() { return user; } };
 })();

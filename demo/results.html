@@ -3,20 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#11181a">
+<meta name="theme-color" content="#121315">
 <title>Evidence | Beyond Listening Counts</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="exhibit">
 <nav><b translate="no">Beyond Listening Counts</b><a href="index.html">Profile</a><a href="recommend.html">Recommendations</a><a href="results.html" aria-current="page">Evidence</a></nav>
 <main>
-  <div class="spread">
-    <section class="side">
-      <div id="lead" aria-live="polite"></div>
-      <div class="index-nav"><div id="tabs" role="group" aria-label="Topic"></div><div class="seg" id="langs" role="group" aria-label="Language"></div></div>
-    </section>
-    <section class="sheet" id="view" aria-label="Results"></section>
-  </div>
+  <div class="topics"><div id="tabs" role="group" aria-label="Topic"></div><div class="seg" id="langs" role="group" aria-label="Language"></div></div>
+  <div id="lead" aria-live="polite"></div>
+  <section id="view" aria-label="Results"></section>
 </main>
 <script src="demo_data.js"></script>
 <script src="playlist_data.js"></script>
@@ -27,7 +23,7 @@ const { $, el, svg, hover, params } = Demo;
 const D = window.RESULTS_DATA.datasets, ORDER = window.RESULTS_DATA.order;
 const TABS = ["overview", "rq1", "rq2", "rq3", "rq4", "mixed", "limits"];
 const DELTAS = ["0.0", "0.1", "0.2", "0.3", "0.5", "0.7", "1.0"];
-const COLOR = { cf: "var(--cf)", taste: "var(--taste)", content: "var(--content)", repeat: "var(--repeat)", gray: "var(--edge)", grid: "var(--rule)", ink: "var(--print)" };
+const COLOR = { cf: "var(--cf)", taste: "var(--taste)", content: "var(--content)", repeat: "var(--repeat)", gray: "var(--edge)", grid: "var(--rule)", ink: "var(--text)" };
 const NAMES = { als_binary: "Binary", als_raw: "Raw", als_log: "Log", item_knn: "ItemKNN", popularity: "Popularity", random: "Random" };
 const fmt = (x, n = 4) => x.toFixed(n), signed = (x, n) => (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(n);
 
@@ -141,7 +137,7 @@ function overview() {
   ["cf", "taste", "content", "repeat"].forEach((c, i) => {
     const li = el("li"), what = el("div"), result = el("div", null, "key");
     what.append(el("h2", t("q")[i]), el("p", t("how")[i], "sub"), Demo.button(`${t("see")} RQ${i + 1}`, () => open(TABS[i + 1])));
-    result.append(el("b", key[i]), el("div", t("keys")[i], "sub small"), el("p", t("found")[i]));
+    const figure = el("div"); figure.append(el("b", key[i]), el("div", t("keys")[i], "sub small")); result.append(figure, el("p", t("found")[i]));
     li.append(Demo.method(c, `RQ${i + 1}`), what, result);
     list.append(li);
   });
@@ -241,7 +237,7 @@ function render() {
   $("tabs").replaceChildren(...TABS.map((id, i) => { const b = Demo.button(t("tabs")[i], () => { open(id); $("tabs").children[i].focus(); }); b.setAttribute("aria-pressed", id === state.tab); return b; }));
   $("langs").replaceChildren(...["en", "tr"].map((l, i) => { const b = Demo.button(l.toUpperCase(), () => { state.lang = l; Demo.store("demo_lang", l); render(); $("langs").children[i].focus(); }); b.setAttribute("aria-pressed", l === state.lang); return b; }));
   const v = VIEWS[state.tab]();
-  $("lead").replaceChildren(el("h1", v.title), Object.assign(el("p", v.answer, "lede"), { style: "margin-top:1.1rem" }));
+  $("lead").replaceChildren(el("h1", v.title), el("p", v.answer, "lede"));
   $("view").replaceChildren(...v.sheet);
   if (shownTab !== state.tab && shownTab && !matchMedia("(prefers-reduced-motion: reduce)").matches && $("view").animate) for (const n of $("view").children) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
   shownTab = state.tab;

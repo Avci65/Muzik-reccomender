@@ -3,22 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#11181a">
+<meta name="theme-color" content="#121315">
 <title>Listener profile | Beyond Listening Counts</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="atlas">
+<body class="explore profile">
 <nav><b translate="no">Beyond Listening Counts</b><a href="index.html" aria-current="page">Profile</a><a href="recommend.html">Recommendations</a><a href="results.html">Evidence</a></nav>
 <main>
-  <div class="spread">
-    <section class="sheet" aria-label="Map">
+  <div class="stage">
+    <section class="field" aria-label="Musical landscape">
       <svg id="map" class="map" role="img"></svg>
-      <div class="margin">
-        <div class="legend"><span>Few <i class="relief"></i> many known tracks</span><span><svg viewBox="-6 -6 12 12" aria-hidden="true"><circle r="4" class="known"/></svg>one known track</span></div>
-        <p id="mood-note"></p>
-      </div>
+      <div class="caption"><p id="mood-note"></p><span class="legend"><span>Few <i class="ramp"></i> many known tracks</span></span></div>
     </section>
-    <section class="side">
+    <section class="list">
       <div class="people" id="people" role="group" aria-label="Listener"></div>
       <div aria-live="polite"><h1 class="person" id="name"></h1><p class="voice" id="about"></p></div>
       <div id="scales"></div>
@@ -94,7 +91,7 @@ function show(id) {
   for (const [m] of MOODS) shares[m].textContent = pct(p.mood_tracks[m] / tagged);
   $("map").setAttribute("aria-label", `Map of ${num(u.history.length)} known tracks by valence and energy. ` + MOODS.map(([m, label]) => `${label} ${pct(p.mood_tracks[m] / tagged)}`).join(", "));
   $("traits").replaceChildren(Demo.features(p, null));
-  $("mood-note").textContent = `Relief: where this listener's ${num(u.history.length)} known tracks lie. Mean energy ${p.mean_energy.toFixed(2)}, mean valence ${p.mean_valence.toFixed(2)}.`;
+  $("mood-note").textContent = `Dots: this listener's ${num(u.history.length)} known tracks. Mean energy ${p.mean_energy.toFixed(2)}, mean valence ${p.mean_valence.toFixed(2)}.`;
   $("name").textContent = u.label;
   $("about").textContent = (RULE[id] || `A public playlist matched to the Music4All-Onion catalogue: ${num(p.n_matched)} of ${num(p.n_playlist)} tracks were found. Play counts are not known.`)
     + ` The largest mood group is ${lean[1].toLowerCase()}, and the most common genres are ${p.top_genres.slice(0, 2).map(g => g.name).join(" and ")}.`;

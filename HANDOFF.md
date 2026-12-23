@@ -139,3 +139,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Doğruluk ölçümü istenirse tam Music4All-Onion bölmesi gerekir.
 - **Next action:** Kullanıcı onayıyla commit ve push.
+
+## Devir #33 — `claude` -> `ekip` (`2026-12-24`)
+- **Agent:** Claude Code (tasarım ara sürümünün çapraz kontrolü: Codex)
+- **Task ID:** `COORD-UI-009` — "Nested Sound Worlds": Öneriler ekranında 3D keşif, üç ekranda ortak yeni tasarım
+- **Completed work:** Öneriler ekranı 3D açılır: evren → şarkı → özellik ya da neden → kaynak şarkı → onun dünyası. Zemin, 2D haritadaki energy × valence düzlemidir; yüksekliği bilinen şarkıların yoğunluğudur. Eşlemeler: energy pürüz ve hız, valence renk, danceability lob, tempo atım, popularity yanan nokta payı, tür etiketli uydu. Altı iç dünya: Why this track, Energy, Valence, Rhythm, Popularity, Genres. 2D harita seçenek ve yedek olarak durur (`?view=2d`; WebGL2 yoksa kendiliğinden). Seçili satır liste içinde açılır, yöntem adları vurgulama düğmesidir.
+- **Files:** `demo/worlds-gl.js`, `demo/worlds.js` (yeni), `demo/recommend.html`, `demo/shared.js`, `demo/style.css`, `demo/index.html`, `demo/results.html`
+- **Verified results:** 1.100 ayar birleşiminde listeler önceki sürümle aynı, varsayılan liste karma hibritle aynı. Dört dinleyicinin 40 önerisi, iç dünyaları ve kaynak şarkıları gezildi, hata yok. Bağlı şarkı biçimlerinin sağdaki metne taşması 1920×1080 ve 1366×768'de ölçüldü (312'şer yer). `file://` ile çalışır. Intel UHD Graphics, 1920×1080, Edge (penceresiz): kare süresi ortanca 8,3 ms. 1366×768'de varsayılan ayarlarda on satır da sığar. `120 passed`.
+- **Decisions:** Three.js kurulmadı: bilgisayarda yok ve güncel sürümleri modül olduğu için `file://` ile yüklenmez; küçük bir WebGL2 katmanı yazıldı, yeni bağımlılık yok. Biçimler sanatsal eşlemedir, sesin görüntüsü değildir; ekranda yazar. Başlık ve sanatçı yalnızca deseni çevirir. Kaynak şarkıların katkı payı veride olmadığı için gösterilmez. Sunum modu kullanıcı kararıyla kaldırılmıştı, geri eklenmedi.
+- **Blockers:** Yok. Şarkının içi (bölüm, dalga biçimi, spektrum) için zaman damgalı ses analizi gerekir; projede yok, uydurulmadı.
+- **Dependencies:** Bazı kaynak şarkıların yalnızca energy ve valence değeri demo verisinde vardır; eksik katmanlar gösterilmez ve ekranda belirtilir.
+- **Next action:** Projektörde, Firefox ve Safari'de deneme; ekran okuyucu denemesi; Codex'in son sürümü kontrol etmesi; kullanıcı onayıyla commit ve push.
