@@ -13,29 +13,33 @@ input[type=range]{width:100%;height:28px;accent-color:var(--accent);cursor:point
 @keyframes flash{from{background:var(--flash)}} .fresh{animation:flash 900ms ease-out} @media (prefers-reduced-motion:reduce){.fresh{animation:none}}
 :root{--ink:#f5f7fb;--muted:#b4bfd0;--bg:#10131c;--card:#1b2030;--edge:#4a546b;--nav:#090b11;--accent:#4ade80;--focus:#ffd166;--flash:#35573f}
 main{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:18px;padding:10px 20px;max-width:1500px;margin:auto}
-.top{grid-column:1/-1;display:grid;grid-template-columns:210px 1fr 1fr auto auto;gap:24px;align-items:center} .top select{width:100%} button[aria-pressed=true]{background:var(--accent);color:#08120b;font-weight:600}
+.top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:14px} .top>label{margin:0} .top select{min-width:220px}
+details{border:0} summary{cursor:pointer;color:var(--muted);padding:8px 4px} summary:hover{color:var(--ink)} #settings{margin-left:auto} #settings[open]{flex-basis:100%;margin:0} .sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px;padding:4px 4px 8px;max-width:900px}
 svg{width:100%;display:block} svg text{fill:var(--ink);font-family:inherit} .quad{fill:#1b2030;stroke:#4a546b;cursor:pointer} .quad:hover{fill:#262d42} .quad.on{fill:#1f3a2b;stroke:var(--accent);stroke-width:2}
-.list li{display:grid;grid-template-columns:34px minmax(0,1fr) 112px 60px;gap:10px;align-items:center;height:46px;border-top:1px solid #2b3246;padding:0 8px;cursor:pointer;border-radius:4px} .list li.sel{background:#262d42}
+.list li{display:grid;grid-template-columns:36px minmax(0,1fr) 105px 56px;gap:12px;align-items:center;height:48px;font-size:18px;border-top:1px solid #2b3246;padding:0 8px;cursor:pointer;border-radius:4px} .list li.sel{background:#262d42}
+.src{font-size:16px;color:var(--muted)} .dot{background:#8fb4ff;fill:#8fb4ff}
 .num{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-weight:700;color:#0b0e15} .tag{color:#0b0e15}
 .cf{background:#8fb4ff;fill:#8fb4ff}.taste{background:#ffb866;fill:#ffb866}.content{background:#6ee7a0;fill:#6ee7a0}.repeat{background:#d0a9ff;fill:#d0a9ff}
 .mv{color:var(--muted);font-size:16px}.mv.Added{color:var(--accent);font-weight:700} .panel{background:var(--card);border-radius:10px;padding:10px 14px;margin-top:8px;min-height:80px}
-#say{min-height:46px;margin:6px 0 0} .more{grid-column:1/-1;border-top:1px solid #2b3246;padding-top:16px} .more:empty{display:none} .more p{max-width:95ch} .gone{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:8px 24px}
+#say{min-height:46px;margin:6px 0 0} .more{grid-column:1/-1;border-top:1px solid #2b3246;padding-top:16px} .more section{margin:14px 0 22px} .more p{max-width:95ch} .gone{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:8px 24px}
 .lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin:12px 0 18px;font-size:16px} .lists ol{list-style:decimal;padding-left:26px;margin-top:8px}
-@media(max-width:1000px){main,.top{grid-template-columns:1fr}}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
 </style></head><body>
 <nav><b>Music recommender</b><a href="index.html">Profile</a><a href="recommend.html" aria-current="page">Recommendations</a><a href="results.html">Evidence</a></nav>
 <main>
-<div class="top"><div><label for="user">Listener</label><select id="user"></select></div>
+<div class="top"><label for="user">Listener</label><select id="user"></select><button id="reset" type="button">Reset</button>
+<details id="settings"><summary>More settings</summary><div class="sliders">
 <div><label for="familiar">Familiar tracks: <output id="familiar-value"></output></label><input type="range" id="familiar" min="0" max="10"><div class="ends"><span>All new</span><span>All familiar</span></div></div>
 <div><label for="taste">Taste strength: <output id="taste-value"></output></label><input type="range" id="taste" min="0" max="4"><div class="ends"><span>Off</span><span>Strong</span></div></div>
-<button id="any" type="button">Any mood</button><button id="reset" type="button">Reset</button></div>
-<section><svg id="map" viewBox="0 -18 520 516" role="group" aria-label="Mood map: energy and valence of each track"></svg><p class="sub" id="say" aria-live="polite"></p></section>
+</div></details></div>
+<section><h1>Choose a mood</h1><svg id="map" viewBox="0 -18 520 516" role="group" aria-label="Mood map: energy and valence of each track"></svg><p class="sub" id="say" aria-live="polite"></p></section>
 <section class="list"><h1 id="head"></h1><ol id="rows"></ol><div class="panel" id="panel" aria-live="polite"></div></section>
-<section class="more" id="removed"></section>
-<section class="more"><h2>The four lists behind it</h2><p class="sub">The mixed hybrid takes one track in turn from each list.</p><div class="lists" id="lists"></div>
+<details class="more"><summary>How this list was made</summary>
+<section id="removed"></section>
+<section><h2>The four lists behind it</h2><p class="sub">The mixed hybrid takes one track in turn from each list.</p><div class="lists" id="lists"></div>
 <p class="sub">Familiar tracks, measured on Music4All-Onion in the repeat test (RQ4): with 0%, 50% and 100% repeat places, NDCG@10 was 0.087, 0.236 and 0.314, while fewer recommended tracks were new.</p>
 <p class="sub">Taste strength usually changes few tracks. The reported ablation on Music4All-Onion (RQ2) agrees: at 0.2, NDCG@10 stayed at 0.093 and the average popularity of the list went from 0.841 to 0.840.</p>
-<p class="sub">These lists illustrate the method. Accuracy is measured separately, on the Evidence page. Spotify links need an internet connection.</p></section>
+<p class="sub">These lists illustrate the method. Accuracy is measured separately, on the Evidence page. Spotify links need an internet connection.</p></section></details>
 </main>
 <script src="demo_data.js"></script>
 <script src="playlist_data.js"></script>
@@ -157,7 +161,7 @@ let last = new Set(), sel = null;
 function svg(tag, attrs, text) { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text !== undefined) n.textContent = text; return n; }
 function pick(id) { state.mood = id; sel = null; render(); }
 function render() {
-  const c = compute(), map = $("map"); syncControls(); $("any").setAttribute("aria-pressed", !c.filtered);
+  const c = compute(), map = $("map"); syncControls(); $("reset").hidden = !c.adjusted;
   if (sel === null || sel.i >= c.now.length || (sel.gone && !c.gone.some(t => key(t) === key(sel.gone)))) sel = { i: 0 };
   const labels = [], dots = [];
   map.replaceChildren();
@@ -170,15 +174,15 @@ function render() {
   map.append(svg("text", { x: 275, y: 490, "text-anchor": "middle", "font-size": 16 }, "Valence (how positive it sounds) \u2192"), svg("text", { x: 22, y: 237, "text-anchor": "middle", "font-size": 16, transform: "rotate(-90 22 237)" }, "Energy \u2192"));
   if (c.adjusted) for (const t of c.gone) if (t.energy !== null && t.valence !== null) { const g = svg("circle", { cx: X(t.valence), cy: Y(t.energy), r: 9, fill: "transparent", style: "cursor:pointer", stroke: "#b4bfd0", "stroke-width": 2, "stroke-dasharray": "3 3" }); g.append(svg("title", {}, `Removed: ${t.title}`)); g.onclick = () => { sel = { i: -1, gone: t }; render(); }; map.append(g); }
   c.now.forEach((t, i) => { if (t.energy === null || t.valence === null) return;
-    const g = svg("g", { style: "cursor:pointer" }); g.append(svg("circle", { cx: X(t.valence), cy: Y(t.energy), r: i === sel.i ? 17 : 13, class: t.source, stroke: i === sel.i ? "#fff" : "#10131c", "stroke-width": i === sel.i ? 3 : 1.5 }), svg("text", { x: X(t.valence), y: Y(t.energy) + 5, "text-anchor": "middle", "font-size": 15, "font-weight": 700, style: "fill:#0b0e15" }, i + 1), svg("title", {}, `${t.title} (${t.artist})`));
+    const g = svg("g", { style: "cursor:pointer" }); g.append(svg("circle", { cx: X(t.valence), cy: Y(t.energy), r: i === sel.i ? 17 : 13, class: "dot", stroke: i === sel.i ? "#fff" : "#10131c", "stroke-width": i === sel.i ? 3 : 1.5 }), svg("text", { x: X(t.valence), y: Y(t.energy) + 5, "text-anchor": "middle", "font-size": 15, "font-weight": 700, style: "fill:#0b0e15" }, i + 1), svg("title", {}, `${t.title} (${t.artist})`));
     g.onclick = () => { sel = { i }; render(); }; dots[i === sel.i ? "push" : "unshift"](g); });
   map.append(...labels, ...dots);
-  $("say").textContent = explain(c).join(" ") + (c.adjusted ? " Dashed circles are removed tracks; click one to see why." : " Click a mood on the map.");
-  $("head").textContent = c.adjusted ? `Top 10: ${c.added} added, ${c.gone.length} removed` : "Top 10 recommendations";
+  $("say").textContent = explain(c).join(" ") + (c.adjusted ? " Dashed circles are the removed tracks." : " Each number is a track in the list.");
+  $("head").textContent = c.adjusted ? `${c.filtered ? c.mood.label : "Your settings"}: ${c.added} of ${c.now.length} tracks changed` : "Top 10 recommendations";
   $("rows").replaceChildren(...c.now.map((t, i) => {
     const li = el("li"), l1 = el("div", undefined, "cut"), m = move(c, t, i);
     l1.append(spotify(t), el("span", "  " + t.artist, "sub"));
-    li.append(el("span", i + 1, "num " + t.source), l1, el("span", SOURCE[t.source], "tag " + t.source), el("span", m, "mv " + m));
+    li.append(el("span", i + 1, "num dot"), l1, el("span", SOURCE[t.source], "src"), el("span", m === "Added" ? m : "", "mv Added"));
     li.className = (i === sel.i ? "sel " : "") + (last.size && !last.has(key(t)) ? "fresh" : ""); li.tabIndex = 0;
     li.onclick = () => { sel = { i }; render(); }; li.onkeydown = e => { if (e.key === "Enter" && e.target === li) { sel = { i }; render(); $("rows").children[i].focus(); } };
     return li;
@@ -197,5 +201,5 @@ function render() {
     return box;
   }));
 }
-bind(render); $("any").onclick = () => pick("any"); render();
+bind(render); render();
 </script></body></html>

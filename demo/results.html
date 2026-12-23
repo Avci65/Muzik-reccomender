@@ -30,6 +30,11 @@ nav b { margin-right: auto; } nav a { color: #fff; text-decoration: none; } nav 
   .sw { display:inline-block; width:14px; height:14px; vertical-align:-2px; margin-right:6px; border-radius:2px; }
   .note { font-size:16px; color:var(--muted); }
   .pending { color:#ffd58a; background:#3a2e14; border:1px solid #6b5522; border-radius:6px; padding:4px 10px; }
+  section[hidden] { display:none; }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .tabs button { font:inherit; padding:8px 16px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); cursor:pointer; }
+  .tabs button[aria-pressed="true"] { background:var(--blue); border-color:var(--blue); color:#0b0e15; font-weight:600; }
+  button:focus-visible { outline:3px solid #ffd166; outline-offset:2px; }
   .langsw { position:absolute; top:18px; right:32px; }
   .langsw button { font-size:15px; padding:5px 12px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
   .langsw button:first-child { border-radius:6px 0 0 6px; }
@@ -45,6 +50,7 @@ nav b { margin-right: auto; } nav a { color: #fff; text-decoration: none; } nav 
   <p data-i="subtitle"></p>
 </header>
 <main>
+<div class="tabs" id="tabs" role="group" aria-label="Topic"></div>
 
 <section>
   <h2 data-i="s1_h"></h2>
@@ -113,29 +119,30 @@ nav b { margin-right: auto; } nav a { color: #fff; text-decoration: none; } nav 
     en: {
       title: "Evidence: what the experiments show",
       subtitle: "Main results on three datasets, five seeds. All numbers come from the project's summary files; nothing here is estimated.",
+      tabs: ["Models", "Familiar songs", "Taste and content", "Mixed hybrid", "Sources and limits"],
       nav_profile: "Profile", nav_rec: "Recommendations", nav_ev: "Evidence",
-      s1_h: "1. Which model is more accurate? (NDCG@10)",
+      s1_h: "Which model is more accurate? (NDCG@10)",
       s1_lead: "Higher means the songs the user later listened to are placed higher in the list. Report: Table IV and Fig. 3.",
       s1_leg1: "best NDCG@10", s1_leg2: "other models", s1_leg3: "bars: mean over 5 seeds, thin line: standard deviation",
       s1_take: "There is no single winner. ItemKNN leads on LFM-BeyMS, ALS-Log on Yambda-50M, and on Music4All-Onion ItemKNN and ALS-Log are practically tied. The three ALS weightings (binary, raw, log) are very close: having listened to a song matters more than how often.",
-      s2_h: "2. What happens when the list repeats songs the user already knows? (RQ4)",
+      s2_h: "What happens when the list repeats songs the user already knows? (RQ4)",
       s2_lead: "&delta; is the share of the list reserved for familiar songs. Report: Fig. 4(a).",
       s2_leg1: "NDCG@10, solid line, left axis", s2_leg2: "DiscoveryProp@10, dashed line, right axis",
       s2_take: "More familiar songs make the list much more accurate, and the share of new songs collapses toward zero. Offline accuracy rewards repetition; it does not measure discovery.",
-      s3_h: "3. Does taste or content change the list? (RQ2 and RQ3)",
+      s3_h: "Does taste or content change the list? (RQ2 and RQ3)",
       s3_lead: "Compared with the base ALS list. Report: Fig. 4(b)-(c) (NDCG@10 and AvgNormPop@10) and the ablation in Fig. 5. Two taste methods are shown: the artist-based one (LFM-BeyMS only) and the popularity profile, which needs no artist data and is available on all three datasets (the Taste list in the demo uses it). Content uses audio or genre features (LFM-BeyMS and Music4All-Onion); Yambda-50M has no content features, so it has no content row.",
       s3_take: "Accuracy stays the same and the lists are slightly less popular. The effect is small, and it is consistent in direction.",
-      s4_h: "4. What if the four lists are mixed? (mixed hybrid)",
+      s4_h: "What if the four lists are mixed? (mixed hybrid)",
       s4_lead: "One song from each list in turn: similar listeners, taste, content, repeat. Same settings as the report, no new tuning, five seeds. A reference list with the same share of familiar songs is shown for comparison. Music4All-Onion is not shown here.",
-      s4_take: "Adding familiar songs raises accuracy and lowers the share of new songs, as in section 2. A simple list that reserves the same share for familiar songs is still more accurate than the mixed list, so the mixed list is a balance of several goals, not a more accurate model.",
-      s5_h: "5. From a demo list to a report result",
+      s4_take: "Adding familiar songs raises accuracy and lowers the share of new songs, as in the Familiar songs tab. A simple list that reserves the same share for familiar songs is still more accurate than the mixed list, so the mixed list is a balance of several goals, not a more accurate model.",
+      s5_h: "From a demo list to a report result",
       s5_th1: "Demo list", s5_th2: "What it is", s5_th3: "Where the evidence is",
       s5_r1a: "Similar listeners (CF)", s5_r1b: "ALS collaborative filtering on listening counts",
       s5_r2a: "Taste", s5_r2b: "CF re-ranked by how mainstream the listener is",
       s5_r3a: "Content", s5_r3b: "CF blended with audio or genre similarity",
       s5_r4a: "Repeat", s5_r4b: "Songs the listener already knows, ranked by the base ALS score",
       s5_r5a: "Mixed", s5_r5b: "One song from each of the four lists in turn",
-      s6_h: "6. Limits of this evidence",
+      s6_h: "Limits of this evidence",
       s6_l1: "These are offline results on historical listening, not a study with real listeners.",
       s6_l2: "Coverage values cannot be compared across datasets because catalogue sizes differ widely.",
       s6_l3: "Fig. 5 and Fig. 6 in the report test which parts matter and whether differences are real; large rank-biserial values show a consistent direction, not a large change.",
@@ -146,34 +153,35 @@ nav b { margin-right: auto; } nav a { color: #fff; text-decoration: none; } nav 
       v_base_cf: "Similar listeners only (CF)", v_mixed_no_repeat: "Mixed without the repeat list", v_mixed_hybrid: "Mixed hybrid", v_repeat_delta_matched: "CF with same share of familiar songs",
       tests_intro: "Paired Wilcoxon tests, Holm-corrected within each dataset:",
       minus: "minus", sig: "significant after Holm correction", nosig: "not significant after Holm correction",
-      sec4above: "Section 4 above", notyet: "Not yet evaluated for:"
+      sec4above: "Mixed hybrid tab", notyet: "Not yet evaluated for:"
     },
     tr: {
       title: "Kanıtlar: deneyler ne gösteriyor",
       subtitle: "Üç veri seti, beş tohum üzerinde ana sonuçlar. Buradaki tüm sayılar projenin özet dosyalarından gelir; hiçbiri tahmin değildir.",
+      tabs: ["Modeller", "Tanıdık şarkılar", "Zevk ve içerik", "Karışık hibrit", "Kaynaklar ve sınırlar"],
       nav_profile: "Profil", nav_rec: "Öneriler", nav_ev: "Kanıtlar",
-      s1_h: "1. Hangi model daha doğru? (NDCG@10)",
+      s1_h: "Hangi model daha doğru? (NDCG@10)",
       s1_lead: "Yüksek değer, kullanıcının sonradan dinlediği şarkıların listede daha üst sıralara konduğu anlamına gelir. Rapor: Tablo IV ve Şekil 3.",
       s1_leg1: "en iyi NDCG@10", s1_leg2: "diğer modeller", s1_leg3: "çubuklar: 5 tohumun ortalaması, ince çizgi: standart sapma",
       s1_take: "Tek bir kazanan yok. LFM-BeyMS'de ItemKNN, Yambda-50M'de ALS-Log önde; Music4All-Onion'da ItemKNN ile ALS-Log pratikte eşit. Üç ALS ağırlıklandırması (ikili, ham, log) birbirine çok yakın: bir şarkıyı dinlemiş olmak, kaç kez dinlendiğinden daha önemli.",
-      s2_h: "2. Liste, kullanıcının zaten bildiği şarkıları tekrar ederse ne olur? (RQ4)",
+      s2_h: "Liste, kullanıcının zaten bildiği şarkıları tekrar ederse ne olur? (RQ4)",
       s2_lead: "&delta;, listenin tanıdık şarkılara ayrılan payıdır. Rapor: Şekil 4(a).",
       s2_leg1: "NDCG@10, düz çizgi, sol eksen", s2_leg2: "DiscoveryProp@10, kesikli çizgi, sağ eksen",
       s2_take: "Daha çok tanıdık şarkı listeyi çok daha doğru yapar ve yeni şarkıların payı sıfıra doğru çöker. Çevrimdışı doğruluk tekrarı ödüllendirir; keşfi ölçmez.",
-      s3_h: "3. Zevk ya da içerik listeyi değiştirir mi? (RQ2 ve RQ3)",
+      s3_h: "Zevk ya da içerik listeyi değiştirir mi? (RQ2 ve RQ3)",
       s3_lead: "Temel ALS listesiyle karşılaştırılır. Rapor: Şekil 4(b)-(c) (NDCG@10 ve AvgNormPop@10) ve Şekil 5'teki ablasyon. İki zevk yöntemi gösterilir: sanatçı verisine dayalı olan (yalnızca LFM-BeyMS) ve sanatçı verisi gerektirmeyen, üç veri setinde de bulunan popülerlik profili (demodaki Zevk listesi bunu kullanır). İçerik, ses ya da tür özelliklerini kullanır (LFM-BeyMS ve Music4All-Onion); Yambda-50M'de içerik özelliği yok, bu yüzden içerik satırı da yok.",
       s3_take: "Doğruluk aynı kalır, listeler biraz daha az popülerdir. Etki küçüktür ve yönü tutarlıdır.",
-      s4_h: "4. Dört liste karıştırılırsa ne olur? (karışık hibrit)",
+      s4_h: "Dört liste karıştırılırsa ne olur? (karışık hibrit)",
       s4_lead: "Her listeden sırayla bir şarkı: benzer dinleyiciler, zevk, içerik, tekrar. Raporla aynı ayarlar, yeni ayar yok, beş tohum. Karşılaştırma için tanıdık şarkı payı aynı olan bir referans liste de gösterilir. Music4All-Onion burada gösterilmez.",
-      s4_take: "Tanıdık şarkı eklemek doğruluğu artırır ve yeni şarkı payını düşürür; bölüm 2'deki gibi. Aynı payı tanıdık şarkılara ayıran basit bir liste, karışık listeden hâlâ daha doğrudur. Yani karışık liste birkaç hedef arasında bir denge kurar; daha doğru bir model değildir.",
-      s5_h: "5. Demo listesinden rapor sonucuna",
+      s4_take: "Tanıdık şarkı eklemek doğruluğu artırır ve yeni şarkı payını düşürür; Tanıdık şarkılar sekmesindeki gibi. Aynı payı tanıdık şarkılara ayıran basit bir liste, karışık listeden hâlâ daha doğrudur. Yani karışık liste birkaç hedef arasında bir denge kurar; daha doğru bir model değildir.",
+      s5_h: "Demo listesinden rapor sonucuna",
       s5_th1: "Demo listesi", s5_th2: "Ne olduğu", s5_th3: "Kanıt nerede",
       s5_r1a: "Benzer dinleyiciler (CF)", s5_r1b: "Dinleme sayıları üzerinde ALS işbirlikçi filtreleme",
       s5_r2a: "Zevk", s5_r2b: "Dinleyicinin ne kadar ana akım olduğuna göre yeniden sıralanan CF",
       s5_r3a: "İçerik", s5_r3b: "Ses ya da tür benzerliğiyle harmanlanan CF",
       s5_r4a: "Tekrar", s5_r4b: "Dinleyicinin zaten bildiği şarkılar, temel ALS puanına göre sıralı",
       s5_r5a: "Karışık", s5_r5b: "Dört listenin her birinden sırayla bir şarkı",
-      s6_h: "6. Bu kanıtın sınırları",
+      s6_h: "Bu kanıtın sınırları",
       s6_l1: "Bunlar geçmiş dinlemeler üzerinde çevrimdışı sonuçlardır; gerçek dinleyicilerle yapılmış bir çalışma değildir.",
       s6_l2: "Katalog boyutları çok farklı olduğu için kapsama (coverage) değerleri veri setleri arasında karşılaştırılamaz.",
       s6_l3: "Raporda Şekil 5 ve Şekil 6, hangi parçaların önemli olduğunu ve farkların gerçek olup olmadığını sınar; büyük rank-biserial değerler tutarlı bir yönü gösterir, büyük bir değişimi değil.",
@@ -184,7 +192,7 @@ nav b { margin-right: auto; } nav a { color: #fff; text-decoration: none; } nav 
       v_base_cf: "Yalnızca benzer dinleyiciler (CF)", v_mixed_no_repeat: "Tekrar listesiz karışık", v_mixed_hybrid: "Karışık hibrit", v_repeat_delta_matched: "Aynı tanıdık şarkı paylı CF",
       tests_intro: "Eşleştirilmiş Wilcoxon testleri, her veri seti içinde Holm düzeltmeli:",
       minus: "eksi", sig: "Holm düzeltmesinden sonra anlamlı", nosig: "Holm düzeltmesinden sonra anlamlı değil",
-      sec4above: "Yukarıdaki bölüm 4", notyet: "Henüz değerlendirilmedi:"
+      sec4above: "Karışık hibrit sekmesi", notyet: "Henüz değerlendirilmedi:"
     }
   };
 
@@ -312,6 +320,19 @@ nav b { margin-right: auto; } nav a { color: #fff; text-decoration: none; } nav 
       : t("sec4above");
   }
 
+  var tab = 0;
+  function renderTabs() {
+    var box = document.getElementById("tabs"), secs = document.querySelectorAll("main > section");
+    box.innerHTML = "";
+    T[lang].tabs.forEach(function (name, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = name; b.setAttribute("aria-pressed", String(i === tab));
+      b.onclick = function () { tab = i; renderTabs(); box.children[i].focus(); };
+      box.appendChild(b);
+    });
+    for (var i = 0; i < secs.length; i++) secs[i].hidden = Math.min(i, 4) !== tab;  // sections 5 and 6 share a tab
+  }
+
   function applyText() {
     document.documentElement.lang = lang;
     var nodes = document.querySelectorAll("[data-i]");
@@ -319,7 +340,7 @@ nav b { margin-right: auto; } nav a { color: #fff; text-decoration: none; } nav 
     document.getElementById("lang-en").className = lang === "en" ? "on" : "";
     document.getElementById("lang-tr").className = lang === "tr" ? "on" : "";
     document.title = t("title");
-    renderRq1(); renderRq4(); renderComp(); renderMixed();
+    renderRq1(); renderRq4(); renderComp(); renderMixed(); renderTabs();
   }
   function setLang(l) {
     lang = l;

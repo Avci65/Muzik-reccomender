@@ -15,18 +15,16 @@
 </nav>
 <main>
   <h1>Listener profile</h1>
-  <p class="lead">What a listening history looks like before any recommendation is made.</p>
-
   <div class="controls">
     <label for="user">Listener</label>
     <select id="user"></select>
   </div>
-  <p class="caption" id="caption" aria-live="polite"></p>
+  <p class="lead" id="caption" aria-live="polite" hidden></p>
 
   <section class="stats" aria-label="Profile counts">
     <div class="stat"><span class="value" id="stat-tracks"></span><span class="label">Unique tracks in profile</span></div>
-    <div class="stat"><span class="value" id="stat-matched"></span><span class="label">Tracks matched to the catalogue</span></div>
-    <div class="stat"><span class="value" id="stat-repeat"></span><span class="label">Share of plays that are repeats</span></div>
+    <div class="stat" id="box-matched"><span class="value" id="stat-matched"></span><span class="label">Tracks matched to the catalogue</span></div>
+    <div class="stat" id="box-repeat"><span class="value" id="stat-repeat"></span><span class="label">Share of plays that are repeats</span></div>
     <div class="stat"><span class="value" id="stat-pop"></span><span class="label">Mean popularity (0 to 1)</span></div>
   </section>
 
@@ -43,7 +41,7 @@
     </section>
   </div>
 
-  <p class="note source">Source: <span id="source-data"></span>, summarised by <code>scripts/build_demo_data.py</code>. These profiles illustrate the input to the recommender; they are not evaluation results. Accuracy is on the Evidence page.</p>
+  <p class="note source">Source: <span id="source-data"></span>, summarised by <code>scripts/build_demo_data.py</code>. These profiles are examples, not evaluation results.</p>
 </main>
 
 <script src="demo_data.js"></script>
@@ -86,23 +84,21 @@
     $("stat-repeat").textContent = p.known_plays ? pct(p.repeat_intensity) : "n/a";
     $("stat-pop").textContent = p.mean_popularity === null || p.mean_popularity === undefined ? "n/a" : Number(p.mean_popularity).toFixed(2);
 
-    var caption = u.label + ": " + num(p.n_playlist) + " unique tracks in the profile.";
-    caption += p.known_plays
-      ? " " + pct(p.repeat_intensity) + " of plays are repeats of a track already heard."
-      : " Play counts are not known for this profile.";
-    $("caption").textContent = caption;
-
     $("artist-note").textContent = p.known_plays
       ? "Play counts in this listener's history."
       : "Track counts in the playlist (play counts unknown).";
     $("genre-note").textContent = "Number of tracks with each genre tag.";
     $("source-data").textContent = p.known_plays ? "Music4All-Onion listening history" : "public playlist matched to the Music4All-Onion catalogue";
 
+    $("box-matched").hidden = p.n_matched === p.n_playlist;
+    $("box-repeat").hidden = !p.known_plays;
+
     fillBars("artists", p.top_artists || []);
     fillBars("genres", p.top_genres || []);
   }
 
   if (ids.length === 0) {
+    $("caption").hidden = false;
     $("caption").textContent = "No profile data found. Keep demo_data.js in the same folder as this page.";
     return;
   }
