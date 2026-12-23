@@ -14,5 +14,6 @@
 
 | Change | Reason | Where |
 |---|---|---|
-| Added an offline evaluation of the mixed hybrid (code ready, results pending). | The demo should match what the report evaluates. | `src/mixed_hybrid_eval.py` |
+| Added an offline evaluation of the mixed hybrid on LFM-BeyMS and Yambda-50M (5 seeds, validation-selected settings, no new tuning; Music4All-Onion pending). With the repeat list the mixed hybrid raises NDCG@10 over CF alone (0.0798 to 0.1242 on LFM-BeyMS; 0.1405 to 0.2198 on Yambda-50M) and lowers DiscoveryProp@10 (0.80 and 0.70), but a CF list with the same share of familiar songs is more accurate (0.1664; 0.2776). CF and personal-frequency results match v1.0 exactly (difference 0.0). | The demo should match what the report evaluates. | `src/mixed_hybrid_eval.py`, `docs/reports/v11_summaries/<dataset>/mixed_hybrid.{json,md}` |
 | Added a one-command runner. | v1.1 asks for reproduction with one command. | `scripts/run_all.py` |
+| Pointers to supplementary material now read `supplementary_material_v1.1/`; Fig. 3 and Fig. 4 captions name panels (a), (b), (c). | The package name and the lettered panels changed. | Table IV note, Figs. 3-6 captions |
