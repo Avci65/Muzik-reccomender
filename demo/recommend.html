@@ -43,6 +43,8 @@
     <div><label id="mood-label">Mood</label><div class="moods" id="moods" role="group" aria-labelledby="mood-label"></div></div>
     <div><label for="familiar">Familiar tracks: <output id="familiar-value"></output></label>
       <div class="slider"><span>New</span><input type="range" id="familiar" min="0" max="10" step="1"><span>Familiar</span></div></div>
+    <div><label for="taste">Taste strength: <output id="taste-value"></output></label>
+      <div class="slider"><span>Off</span><input type="range" id="taste" min="0" max="4" step="1"><span>Strong</span></div></div>
     <button type="button" class="reset" id="reset">Reset</button>
   </div>
   <div class="change" id="change" aria-live="polite"></div>
@@ -53,7 +55,8 @@
   <div id="removed"></div>
   <h2>The four lists behind it</h2>
   <div class="lists" id="lists"></div>
-  <p class="why">What the slider trades off, measured on Music4All-Onion in the repeat test (RQ4): with 0%, 50% and 100% repeat places, NDCG@10 was 0.087, 0.236 and 0.314, while fewer recommended tracks were new.</p>
+  <p class="why">What the familiar tracks slider trades off, measured on Music4All-Onion in the repeat test (RQ4): with 0%, 50% and 100% repeat places, NDCG@10 was 0.087, 0.236 and 0.314, while fewer recommended tracks were new.</p>
+  <p class="why">Taste strength usually changes few tracks. The reported ablation on Music4All-Onion (RQ2) agrees: at 0.2, NDCG@10 stayed at 0.093 and the average popularity of the list went from 0.841 to 0.840.</p>
   <p class="why">These lists illustrate the method. Accuracy is measured separately, on the Evidence page. Spotify links need an internet connection.</p>
 </main>
 <script src="demo_data.js"></script>
@@ -69,7 +72,9 @@ const MOOD = {
   calm_melancholic: { label: "Melancholic", energy: false, valence: false }
 };
 const K = 10, DEFAULT_FAMILIAR = 2; // the mixed hybrid's own repeat slots at K=10
-const state = { user: users.playlist ? "playlist" : Object.keys(users)[0], mood: "any", familiar: DEFAULT_FAMILIAR };
+const LAMBDAS = [0, 0.1, 0.2, 0.4, 0.8], DEFAULT_LAMBDA = 0.2; // 0.2 is the weight in the reported ablation
+const LAMBDA_KEY = { 0: "0.0" };
+const state = { user: users.playlist ? "playlist" : Object.keys(users)[0], mood: "any", familiar: DEFAULT_FAMILIAR, lambda: DEFAULT_LAMBDA };
 const $ = id => document.getElementById(id);
 function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -108,6 +113,12 @@ function merge(lists, familiar) {
   return out;
 }
 
+// Only the taste list depends on the taste strength.
+function listsFor(data, mood, lambda) {
+  if (lambda === DEFAULT_LAMBDA) return data.moods[mood];
+  return { ...data.moods[mood], taste: data.taste_by_lambda[LAMBDA_KEY[lambda] || String(lambda)][mood] };
+}
+
 function whyRemoved(t, m) {
   if (t.energy === null || t.valence === null) return "Energy or valence is missing, so its mood is unknown.";
   const reasons = [];
@@ -119,6 +130,7 @@ function whyRemoved(t, m) {
 function whyRemovedBySlots(t) {
   if (t.source === "repeat" && state.familiar < DEFAULT_FAMILIAR) return `familiar tracks went down from ${DEFAULT_FAMILIAR} to ${state.familiar} of ${K}.`;
   if (t.source !== "repeat" && state.familiar > DEFAULT_FAMILIAR) return `new tracks went down from ${K - DEFAULT_FAMILIAR} to ${K - state.familiar} of ${K}.`;
+  if (state.lambda !== DEFAULT_LAMBDA) return `the taste list was reordered with strength ${state.lambda}, so other tracks took its place.`;
   return "other tracks took its place in the merge.";
 }
 function trackCell(t) {
@@ -134,8 +146,9 @@ function trackCell(t) {
 }
 function render() {
   const data = users[state.user], mood = MOOD[state.mood], filtered = state.mood !== "any";
-  const adjusted = filtered || state.familiar !== DEFAULT_FAMILIAR;
-  const before = merge(data.moods.any, DEFAULT_FAMILIAR), now = merge(data.moods[state.mood], state.familiar);
+  const adjusted = filtered || state.familiar !== DEFAULT_FAMILIAR || state.lambda !== DEFAULT_LAMBDA;
+  const lists = listsFor(data, state.mood, state.lambda);
+  const before = merge(data.moods.any, DEFAULT_FAMILIAR), now = merge(lists, state.familiar);
   const oldRank = new Map(before.map((t, i) => [key(t), i + 1]));
   const kept = new Set(now.map(key));
   const gone = before.filter(t => !kept.has(key(t)));
@@ -145,16 +158,24 @@ function render() {
   change.replaceChildren();
   $("familiar").value = state.familiar;
   $("familiar-value").textContent = `${state.familiar} of ${K}`;
+  $("taste").value = LAMBDAS.indexOf(state.lambda);
+  $("taste-value").textContent = `${state.lambda}${state.lambda === DEFAULT_LAMBDA ? " (reported)" : " (illustrative)"}`;
   if (adjusted) {
     const added = now.filter(t => !oldRank.has(key(t))).length;
     change.append(el("strong", `${added} of ${now.length} tracks changed.`));
     if (filtered) change.append(el("p", `${mood.label}: each list keeps only tracks with ${rule(mood)}. The scores stay the same; the best matching tracks move up. Valence measures how positive a track sounds.`));
     if (state.familiar !== DEFAULT_FAMILIAR) change.append(el("p", `Familiar tracks: ${state.familiar} of ${K} places now go to tracks this listener already has, instead of ${DEFAULT_FAMILIAR}. The rest go to new tracks.`));
+    if (state.lambda !== DEFAULT_LAMBDA) {
+      const unit = data.profile.penalty_per_lambda, plain = data.moods[state.mood].taste, tasteKeys = new Set(plain.map(key));
+      const swapped = lists.taste.filter(t => !tasteKeys.has(key(t))).length;
+      change.append(el("p", `Taste strength ${state.lambda} instead of ${DEFAULT_LAMBDA}: the most popular track now loses up to ${(state.lambda * unit).toFixed(3)} of its score, instead of ${(DEFAULT_LAMBDA * unit).toFixed(3)}. This listener's average popularity is ${data.profile.mean_popularity.toFixed(2)}; the lower it is, the larger the penalty. ${swapped} of ${lists.taste.length} tracks in the taste list changed.`));
+      change.append(el("p", "Illustrative: this strength was not selected by validation. It shows the mechanism of RQ2, not its result."));
+    }
     const shown = now.filter(t => t.source === "repeat").length;
     if (shown !== state.familiar) change.append(el("p", `${shown} familiar tracks are shown, because one of the lists ran out of matching tracks.`));
     if (now.length < K) change.append(el("p", `Only ${now.length} tracks match.`));
   } else {
-    change.append(el("strong", "Standard mixed hybrid."), el("p", "Choose a mood or move the slider to see which tracks change and why."));
+    change.append(el("strong", "Standard mixed hybrid."), el("p", "Choose a mood or move a slider to see which tracks change and why."));
   }
 
   $("rows").replaceChildren(...now.map((t, i) => {
@@ -175,7 +196,7 @@ function render() {
   }
   $("lists").replaceChildren(...Object.keys(SOURCE).map(s => {
     const box = el("div"), ol = el("ol");
-    for (const t of data.moods[state.mood][s]) ol.append(el("li", `${t.title} (${t.artist})`));
+    for (const t of lists[s]) ol.append(el("li", `${t.title} (${t.artist})`));
     box.append(el("span", SOURCE[s], "tag " + s), ol);
     return box;
   }));
@@ -189,7 +210,8 @@ for (const [id, m] of Object.entries(MOOD)) {
   $("moods").append(b);
 }
 $("familiar").oninput = e => { state.familiar = Number(e.target.value); render(); };
-$("reset").onclick = () => { state.mood = "any"; state.familiar = DEFAULT_FAMILIAR; render(); };
+$("taste").oninput = e => { state.lambda = LAMBDAS[Number(e.target.value)]; render(); };
+$("reset").onclick = () => { state.mood = "any"; state.familiar = DEFAULT_FAMILIAR; state.lambda = DEFAULT_LAMBDA; render(); };
 render();
 </script>
 </body>

@@ -37,6 +37,7 @@ from src.models.taste_extensions import compute_universal_taste_profile
 K = 10
 PARAMS = Path("docs/reports/t011_summaries/music4all_onion/val_selected_params.json")
 LAMBDA1 = 0.2  # taste weight used in the v1.0 Music4All-Onion ablation
+LAMBDAS = (0.0, 0.1, LAMBDA1, 0.4, 0.8)  # demo slider; only LAMBDA1 was evaluated
 MOODS = ("any", "energetic_bright", "energetic_intense", "calm_bright", "calm_melancholic")
 SOURCES = ("cf", "taste", "content", "repeat")
 
@@ -87,6 +88,15 @@ def recommend(
         ]
     lists["mixed"] = mixed_hybrid_round_robin(*(lists[s] for s in SOURCES), k)
     return lists
+
+
+def taste_scores(
+    cf: np.ndarray, history: sp.csr_matrix, popularity: np.ndarray, mean_pop: float, lambda1: float
+) -> np.ndarray:
+    """Taste-aware scores of one user for one taste weight."""
+    return UnifiedDiscoveryHybrid(
+        lambda users: cf[None, :], history, popularity, np.array([mean_pop]), np.zeros(1), lambda1=lambda1
+    ).score_batch(np.array([0]))[0]
 
 
 def slot_sources(lists: dict[str, list[int]]) -> list[str]:
@@ -185,11 +195,10 @@ class DemoBuilder:
         cf_fn = lambda users: cf
         mean_pop = float(np.average(self.play_pct[items], weights=plays))
         one = np.array([0])
+        taste = {w: taste_scores(cf[0], history, self.popularity, mean_pop, w) for w in LAMBDAS}
         scores = {
             "cf": cf[0],
-            "taste": UnifiedDiscoveryHybrid(
-                cf_fn, history, self.popularity, np.array([mean_pop]), np.zeros(1), lambda1=LAMBDA1
-            ).score_batch(one)[0],
+            "taste": taste[LAMBDA1],
             "content": ContentHybridModel(
                 cf_fn, history, self.features, self.has_content, self.params["rq3"]["gamma"]
             ).score_batch(one)[0],
@@ -203,7 +212,7 @@ class DemoBuilder:
             genre_plays.update({g: 1 for g in self.genres[i]})
         top_genres = [g for g, _ in genre_plays.most_common(10)]
 
-        def describe(i: int, source: str) -> dict:
+        def describe(i: int, source: str, lambda1: float = LAMBDA1) -> dict:
             row = self.meta.iloc[i]
             if source == "repeat":
                 reason = (
@@ -212,8 +221,8 @@ class DemoBuilder:
                     else "Already in the playlist (play count unknown)."
                 )
             elif source == "taste":
-                penalty = LAMBDA1 * (1 - mean_pop) * self.popularity[i]
-                reason = (
+                penalty = lambda1 * (1 - mean_pop) * self.popularity[i]
+                reason = "The taste step is off, so this is the collaborative order." if lambda1 == 0 else (
                     f"Still ranks high after the taste step, which took {penalty:.3f} off its score "
                     f"for popularity {self.popularity[i]:.2f}."
                 )
@@ -232,6 +241,7 @@ class DemoBuilder:
             }
 
         by_mood = {}
+        taste_by_lambda: dict[str, dict] = {str(w): {} for w in LAMBDAS if w != LAMBDA1}
         for mood in MOODS:
             mask = np.ones(n_items, bool) if mood == "any" else self.moods == mood
             lists = recommend(scores, seen, mask, self.ids)
@@ -242,17 +252,26 @@ class DemoBuilder:
                 {**describe(i, s), "source": s, "in_lists": [c for c in SOURCES if i in lists[c]]}
                 for i, s in zip(lists["mixed"], slot_sources(lists))
             ]
+            # The other three lists do not depend on lambda, and the page redoes the merge.
+            for w in LAMBDAS:
+                if w != LAMBDA1:
+                    top = select_top_k_deterministic(taste[w], ~seen & mask, self.ids, K)
+                    taste_by_lambda[str(w)][mood] = [
+                        {**describe(int(i), "taste", w), "source": "taste"} for i in top
+                    ]
         return {
             "label": label,
             "profile": {
                 "n_playlist": len(items), "n_matched": len(items), "known_plays": known_plays,
                 "mean_popularity": round(mean_pop, 2),
+                "penalty_per_lambda": round(1 - mean_pop, 4),
                 "repeat_intensity": round(1 - len(items) / float(plays.sum()), 2) if known_plays else None,
                 "top_artists": [{"name": a, "count": int(c)} for a, c in artists.most_common(10)],
                 "top_genres": [{"name": g, "count": int(c)} for g, c in genre_plays.most_common(10)],
             },
             "lists": by_mood["any"],
             "moods": by_mood,
+            "taste_by_lambda": taste_by_lambda,
         }
 
 
