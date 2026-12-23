@@ -150,6 +150,38 @@ window.RESULTS_DATA = {
    },
    "mixed_hybrid_available": true,
    "n_users": 4117,
+   "popularity_taste": {
+    "base": {
+     "avg_norm_pop@10": {
+      "mean": 0.7452168603174745,
+      "std": 0.00033657485593821464
+     },
+     "ndcg@10": {
+      "mean": 0.08058327961019589,
+      "std": 0.0005552826992430875
+     },
+     "recall@10": {
+      "mean": 0.00784599550768385,
+      "std": 6.952752964845671e-05
+     }
+    },
+    "base_weighting": "binary",
+    "n_seeds": 5,
+    "taste": {
+     "avg_norm_pop@10": {
+      "mean": 0.7411404656075137,
+      "std": 0.00026382766998451834
+     },
+     "ndcg@10": {
+      "mean": 0.08061372432910578,
+      "std": 0.0004437709655308423
+     },
+     "recall@10": {
+      "mean": 0.007857157869955589,
+      "std": 4.091382033415107e-05
+     }
+    }
+   },
    "rq1": {
     "als_binary": {
      "avg_norm_pop@10": {
@@ -445,6 +477,38 @@ window.RESULTS_DATA = {
    "label": "Music4All-Onion",
    "mixed_hybrid_available": false,
    "n_users": 112358,
+   "popularity_taste": {
+    "base": {
+     "avg_norm_pop@10": {
+      "mean": 0.840830833233899,
+      "std": 0.00012768356638055462
+     },
+     "ndcg@10": {
+      "mean": 0.0932521135640043,
+      "std": 0.00011310795713901735
+     },
+     "recall@10": {
+      "mean": 0.03143696235154702,
+      "std": 2.2899964254013108e-05
+     }
+    },
+    "base_weighting": "log",
+    "n_seeds": 5,
+    "taste": {
+     "avg_norm_pop@10": {
+      "mean": 0.8399150724332071,
+      "std": 0.0001373396978022247
+     },
+     "ndcg@10": {
+      "mean": 0.0932691669772667,
+      "std": 0.00011519958004289947
+     },
+     "recall@10": {
+      "mean": 0.03148052465571259,
+      "std": 3.314754180332983e-05
+     }
+    }
+   },
    "rq1": {
     "als_binary": {
      "avg_norm_pop@10": {
@@ -809,6 +873,38 @@ window.RESULTS_DATA = {
    },
    "mixed_hybrid_available": true,
    "n_users": 9154,
+   "popularity_taste": {
+    "base": {
+     "avg_norm_pop@10": {
+      "mean": 0.8074712970625795,
+      "std": 0.00014025066530773034
+     },
+     "ndcg@10": {
+      "mean": 0.14159400272172457,
+      "std": 0.00020252307435272263
+     },
+     "recall@10": {
+      "mean": 0.012857643912875924,
+      "std": 6.215452016294339e-05
+     }
+    },
+    "base_weighting": "binary",
+    "n_seeds": 5,
+    "taste": {
+     "avg_norm_pop@10": {
+      "mean": 0.8056519999254863,
+      "std": 0.00012228971287950508
+     },
+     "ndcg@10": {
+      "mean": 0.14173810109304025,
+      "std": 0.00019405604042244153
+     },
+     "recall@10": {
+      "mean": 0.01287293012570584,
+      "std": 5.3626447449290826e-05
+     }
+    }
+   },
    "rq1": {
     "als_binary": {
      "avg_norm_pop@10": {
@@ -1070,5 +1166,10 @@ window.RESULTS_DATA = {
    ]
   }
  },
+ "order": [
+  "lfm_beyms",
+  "yambda",
+  "music4all_onion"
+ ],
  "source": "docs/reports/t011_summaries/*/summary_mean_std.json"
 };

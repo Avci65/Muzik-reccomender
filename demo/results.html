@@ -8,6 +8,9 @@
   :root { --ink:#1f2933; --muted:#5b6770; --line:#d5dbe0; --blue:#2f6fde; --green:#1fa971; --orange:#e8921a; --bg:#f7f8fa; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--ink); background:var(--bg); font-size:18px; line-height:1.45; }
+  nav { background:#1b2330; padding:12px 20px; }
+  nav a { color:#fff; margin-right:24px; text-decoration:none; }
+  nav a[aria-current] { text-decoration:underline; text-underline-offset:5px; }
   header { background:#fff; border-bottom:1px solid var(--line); padding:18px 32px; position:relative; }
   header h1 { margin:0; font-size:28px; }
   header p { margin:4px 0 0; color:var(--muted); }
@@ -28,7 +31,6 @@
   .sw { display:inline-block; width:14px; height:14px; vertical-align:-2px; margin-right:6px; border-radius:2px; }
   .note { font-size:16px; color:var(--muted); }
   .pending { color:#8a5a00; background:#fff7e0; border:1px solid #f0d89a; border-radius:6px; padding:4px 10px; }
-  nav a { margin-right:16px; color:var(--blue); text-decoration:none; font-weight:bold; }
   .langsw { position:absolute; top:18px; right:32px; }
   .langsw button { font-size:15px; padding:5px 12px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
   .langsw button:first-child { border-radius:6px 0 0 6px; }
@@ -37,11 +39,11 @@
 </style>
 </head>
 <body>
+<nav><a href="index.html" data-i="nav_profile"></a><a href="recommend.html" data-i="nav_rec"></a><a href="results.html" aria-current="page" data-i="nav_ev"></a></nav>
 <header>
   <div class="langsw"><button id="lang-en" type="button">EN</button><button id="lang-tr" type="button">TR</button></div>
   <h1 data-i="title"></h1>
   <p data-i="subtitle"></p>
-  <nav><a href="index.html" data-i="nav_profile"></a><a href="recommend.html" data-i="nav_rec"></a><a href="results.html" data-i="nav_ev"></a></nav>
 </header>
 <main>
 
@@ -81,8 +83,8 @@
   <table>
     <tr><th data-i="s5_th1"></th><th data-i="s5_th2"></th><th data-i="s5_th3"></th></tr>
     <tr><td data-i="s5_r1a"></td><td data-i="s5_r1b"></td><td>Table IV, Fig. 3</td></tr>
-    <tr><td data-i="s5_r2a"></td><td data-i="s5_r2b"></td><td>Fig. 4(b), Fig. 5, Fig. 6</td></tr>
-    <tr><td data-i="s5_r3a"></td><td data-i="s5_r3b"></td><td>Fig. 4(b), Fig. 5</td></tr>
+    <tr><td data-i="s5_r2a"></td><td data-i="s5_r2b"></td><td>Fig. 4(b)-(c), Fig. 5, Fig. 6</td></tr>
+    <tr><td data-i="s5_r3a"></td><td data-i="s5_r3b"></td><td>Fig. 4(b)-(c), Fig. 5</td></tr>
     <tr><td data-i="s5_r4a"></td><td data-i="s5_r4b"></td><td>Fig. 4(a)</td></tr>
     <tr><td data-i="s5_r5a"></td><td data-i="s5_r5b"></td><td id="mixedcell"></td></tr>
   </table>
@@ -103,6 +105,7 @@
 <script>
 (function () {
   var D = window.RESULTS_DATA.datasets;
+  var ORDER = window.RESULTS_DATA.order;  // report order: LFM-BeyMS, Yambda-50M, Music4All-Onion
   var NS = "http://www.w3.org/2000/svg";
   var NAMES = { random:"Random", popularity:"Popularity", item_knn:"ItemKNN", als_binary:"ALS-Bin", als_raw:"ALS-Raw", als_log:"ALS-Log" };
   var C = { blue:"#2f6fde", green:"#1fa971", orange:"#e8921a", grid:"#d5dbe0" };
@@ -121,7 +124,7 @@
       s2_leg1: "NDCG@10, solid line, left axis", s2_leg2: "DiscoveryProp@10, dashed line, right axis",
       s2_take: "More familiar songs make the list much more accurate, and the share of new songs collapses toward zero. Offline accuracy rewards repetition; it does not measure discovery.",
       s3_h: "3. Does taste or content change the list? (RQ2 and RQ3)",
-      s3_lead: "Compared with the base ALS list. Report: Fig. 4(b). Taste uses artist data (LFM-BeyMS only); content uses audio or genre features (LFM-BeyMS and Music4All-Onion). Yambda-50M has neither, so it is not shown.",
+      s3_lead: "Compared with the base ALS list. Report: Fig. 4(b)-(c) (NDCG@10 and AvgNormPop@10) and the ablation in Fig. 5. Two taste methods are shown: the artist-based one (LFM-BeyMS only) and the popularity profile, which needs no artist data and is available on all three datasets (the Taste list in the demo uses it). Content uses audio or genre features (LFM-BeyMS and Music4All-Onion); Yambda-50M has no content features, so it has no content row.",
       s3_take: "Accuracy stays the same and the lists are slightly less popular. The effect is small, and it is consistent in direction.",
       s4_h: "4. What if the four lists are mixed? (mixed hybrid)",
       s4_lead: "One song from each list in turn: similar listeners, taste, content, repeat. Same settings as the report, no new tuning, five seeds. A reference list with the same share of familiar songs is shown for comparison. Music4All-Onion is not shown here.",
@@ -131,7 +134,7 @@
       s5_r1a: "Similar listeners (CF)", s5_r1b: "ALS collaborative filtering on listening counts",
       s5_r2a: "Taste", s5_r2b: "CF re-ranked by how mainstream the listener is",
       s5_r3a: "Content", s5_r3b: "CF blended with audio or genre similarity",
-      s5_r4a: "Repeat", s5_r4b: "Songs the listener already knows, ranked by play count",
+      s5_r4a: "Repeat", s5_r4b: "Songs the listener already knows, ranked by the base ALS score",
       s5_r5a: "Mixed", s5_r5b: "One song from each of the four lists in turn",
       s6_h: "6. Limits of this evidence",
       s6_l1: "These are offline results on historical listening, not a study with real listeners.",
@@ -140,7 +143,7 @@
       s6_l4: "The demo lists on the Recommendations screen are illustrations from a model without a held-out test set; they are not evaluation results.",
       users: "users", share_axis: "share of familiar songs in the list",
       c_dataset: "Dataset", c_list: "List", c_base_ndcg: "Base ALS NDCG@10", c_base_pop: "Base ALS AvgNormPop@10", c_base_w: "Base ALS weighting",
-      taste: "Taste", content: "Content",
+      taste_artist: "Taste (artist-based)", taste_pop: "Taste (popularity profile, used in the demo)", content: "Content",
       v_base_cf: "Similar listeners only (CF)", v_mixed_no_repeat: "Mixed without the repeat list", v_mixed_hybrid: "Mixed hybrid", v_repeat_delta_matched: "CF with same share of familiar songs",
       tests_intro: "Paired Wilcoxon tests, Holm-corrected within each dataset:",
       minus: "minus", sig: "significant after Holm correction", nosig: "not significant after Holm correction",
@@ -159,7 +162,7 @@
       s2_leg1: "NDCG@10, düz çizgi, sol eksen", s2_leg2: "DiscoveryProp@10, kesikli çizgi, sağ eksen",
       s2_take: "Daha çok tanıdık şarkı listeyi çok daha doğru yapar ve yeni şarkıların payı sıfıra doğru çöker. Çevrimdışı doğruluk tekrarı ödüllendirir; keşfi ölçmez.",
       s3_h: "3. Zevk ya da içerik listeyi değiştirir mi? (RQ2 ve RQ3)",
-      s3_lead: "Temel ALS listesiyle karşılaştırılır. Rapor: Şekil 4(b). Zevk sanatçı verisini kullanır (yalnızca LFM-BeyMS); içerik ses ya da tür özelliklerini kullanır (LFM-BeyMS ve Music4All-Onion). Yambda-50M'de ikisi de yok, bu yüzden gösterilmez.",
+      s3_lead: "Temel ALS listesiyle karşılaştırılır. Rapor: Şekil 4(b)-(c) (NDCG@10 ve AvgNormPop@10) ve Şekil 5'teki ablasyon. İki zevk yöntemi gösterilir: sanatçı verisine dayalı olan (yalnızca LFM-BeyMS) ve sanatçı verisi gerektirmeyen, üç veri setinde de bulunan popülerlik profili (demodaki Zevk listesi bunu kullanır). İçerik, ses ya da tür özelliklerini kullanır (LFM-BeyMS ve Music4All-Onion); Yambda-50M'de içerik özelliği yok, bu yüzden içerik satırı da yok.",
       s3_take: "Doğruluk aynı kalır, listeler biraz daha az popülerdir. Etki küçüktür ve yönü tutarlıdır.",
       s4_h: "4. Dört liste karıştırılırsa ne olur? (karışık hibrit)",
       s4_lead: "Her listeden sırayla bir şarkı: benzer dinleyiciler, zevk, içerik, tekrar. Raporla aynı ayarlar, yeni ayar yok, beş tohum. Karşılaştırma için tanıdık şarkı payı aynı olan bir referans liste de gösterilir. Music4All-Onion burada gösterilmez.",
@@ -169,7 +172,7 @@
       s5_r1a: "Benzer dinleyiciler (CF)", s5_r1b: "Dinleme sayıları üzerinde ALS işbirlikçi filtreleme",
       s5_r2a: "Zevk", s5_r2b: "Dinleyicinin ne kadar ana akım olduğuna göre yeniden sıralanan CF",
       s5_r3a: "İçerik", s5_r3b: "Ses ya da tür benzerliğiyle harmanlanan CF",
-      s5_r4a: "Tekrar", s5_r4b: "Dinleyicinin zaten bildiği şarkılar, dinleme sayısına göre sıralı",
+      s5_r4a: "Tekrar", s5_r4b: "Dinleyicinin zaten bildiği şarkılar, temel ALS puanına göre sıralı",
       s5_r5a: "Karışık", s5_r5b: "Dört listenin her birinden sırayla bir şarkı",
       s6_h: "6. Bu kanıtın sınırları",
       s6_l1: "Bunlar geçmiş dinlemeler üzerinde çevrimdışı sonuçlardır; gerçek dinleyicilerle yapılmış bir çalışma değildir.",
@@ -178,7 +181,7 @@
       s6_l4: "Öneriler ekranındaki demo listeleri, ayrılmış bir test kümesi olmayan bir modelin örnekleridir; değerlendirme sonucu değildir.",
       users: "kullanıcı", share_axis: "listedeki tanıdık şarkı payı",
       c_dataset: "Veri seti", c_list: "Liste", c_base_ndcg: "Temel ALS NDCG@10", c_base_pop: "Temel ALS AvgNormPop@10", c_base_w: "Temel ALS ağırlıklandırma",
-      taste: "Zevk", content: "İçerik",
+      taste_artist: "Zevk (sanatçı tabanlı)", taste_pop: "Zevk (popülerlik profili, demoda kullanılan)", content: "İçerik",
       v_base_cf: "Yalnızca benzer dinleyiciler (CF)", v_mixed_no_repeat: "Tekrar listesiz karışık", v_mixed_hybrid: "Karışık hibrit", v_repeat_delta_matched: "Aynı tanıdık şarkı paylı CF",
       tests_intro: "Eşleştirilmiş Wilcoxon testleri, her veri seti içinde Holm düzeltmeli:",
       minus: "eksi", sig: "Holm düzeltmesinden sonra anlamlı", nosig: "Holm düzeltmesinden sonra anlamlı değil",
@@ -211,7 +214,7 @@
   function renderRq1() {
     var rq1 = document.getElementById("rq1");
     rq1.innerHTML = "";
-    Object.keys(D).forEach(function (key, idx) {
+    ORDER.forEach(function (key, idx) {
       var d = D[key], W = 360, H = 290, L = 40, B = 60, Tp = 14, R = 8;
       var names = Object.keys(NAMES), vals = names.map(function (n) { return d.rq1[n]["ndcg@10"]; });
       var max = Math.max.apply(null, vals.map(function (v) { return v.mean + v.std; })) * 1.18;
@@ -239,7 +242,7 @@
     var rq4 = document.getElementById("rq4");
     rq4.innerHTML = "";
     var DEL = ["0.0", "0.1", "0.2", "0.3", "0.5", "0.7", "1.0"];
-    Object.keys(D).forEach(function (key, idx) {
+    ORDER.forEach(function (key, idx) {
       var d = D[key], W = 360, H = 290, L = 46, Rr = 46, Tp = 16, B = 46;
       var svg = el("svg", { viewBox:"0 0 " + W + " " + H, width:"100%" });
       var pw = W - L - Rr, ph = H - Tp - B;
@@ -271,14 +274,15 @@
   function renderComp() {
     var head = "<tr><th>" + t("c_dataset") + "</th><th>" + t("c_list") + "</th><th>NDCG@10</th><th>AvgNormPop@10</th><th>" + t("c_base_ndcg") + "</th><th>" + t("c_base_pop") + "</th><th>" + t("c_base_w") + "</th></tr>";
     var rows = "";
-    Object.keys(D).forEach(function (key) {
-      var d = D[key], base = d.base;
-      ["taste", "content"].forEach(function (tag) {
-        if (!d.components[tag]) return;
-        var c = d.components[tag];
-        rows += "<tr><td>" + d.label + "</td><td>" + t(tag) + "</td><td class='num'>" + fmt(c["ndcg@10"].mean) + "</td><td class='num'>" + fmt(c["avg_norm_pop@10"].mean) +
-          "</td><td class='num'>" + fmt(base["ndcg@10"].mean) + "</td><td class='num'>" + fmt(base["avg_norm_pop@10"].mean) + "</td><td>" + d.base_weighting + "</td></tr>";
-      });
+    function row(d, label, c, base, weighting) {
+      return "<tr><td>" + d.label + "</td><td>" + label + "</td><td class='num'>" + fmt(c["ndcg@10"].mean) + "</td><td class='num'>" + fmt(c["avg_norm_pop@10"].mean) +
+        "</td><td class='num'>" + fmt(base["ndcg@10"].mean) + "</td><td class='num'>" + fmt(base["avg_norm_pop@10"].mean) + "</td><td>" + weighting + "</td></tr>";
+    }
+    ORDER.forEach(function (key) {
+      var d = D[key], pt = d.popularity_taste;
+      if (d.components.taste) rows += row(d, t("taste_artist"), d.components.taste, d.base, d.base_weighting);
+      rows += row(d, t("taste_pop"), pt.taste, pt.base, pt.base_weighting);
+      if (d.components.content) rows += row(d, t("content"), d.components.content, d.base, d.base_weighting);
     });
     document.getElementById("comp").innerHTML = head + rows;
   }
@@ -287,7 +291,7 @@
     var VK = ["base_cf", "mixed_no_repeat", "mixed_hybrid", "repeat_delta_matched"];
     var mhead = "<tr><th>" + t("c_dataset") + "</th><th>" + t("c_list") + "</th><th>NDCG@10</th><th>Recall@10</th><th>AvgNormPop@10</th><th>DiscoveryProp@10</th></tr>";
     var mrows = "", mtests = "";
-    Object.keys(D).forEach(function (key) {
+    ORDER.forEach(function (key) {
       var d = D[key];
       if (!d.mixed) return;
       VK.forEach(function (v) {
@@ -303,7 +307,7 @@
     });
     document.getElementById("mixedtab").innerHTML = mhead + mrows;
     document.getElementById("mixedtests").innerHTML = "<p class='note'>" + t("tests_intro") + "</p><ul class='note'>" + mtests + "</ul>";
-    var pending = Object.keys(D).filter(function (k) { return !D[k].mixed_hybrid_available; });
+    var pending = ORDER.filter(function (k) { return !D[k].mixed_hybrid_available; });
     document.getElementById("mixedcell").innerHTML = pending.length
       ? t("sec4above") + ". " + t("notyet") + " <span class='pending'>" + pending.map(function (k) { return D[k].label; }).join(", ") + "</span>"
       : t("sec4above");

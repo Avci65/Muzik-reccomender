@@ -2,8 +2,8 @@
 
     python -m scripts.build_results_data
 
-Reads only the light JSON summaries under docs/reports/ (t011_summaries and, when present,
-v11_summaries). Every number on the evidence screen comes from these files. The output is a
+Reads only the light JSON summaries under docs/reports/ (t011_summaries, v10_summaries and, when
+present, v11_summaries). Every number on the evidence screen comes from these files. The output is a
 plain script file so the page also works when opened by double click, without a server.
 """
 
@@ -29,6 +29,22 @@ def _cell(entry: dict) -> dict:
         m: {"mean": entry["mean"][m], "std": entry.get("std", {}).get(m, 0.0)}
         for m in METRICS
         if m in entry["mean"]
+    }
+
+
+def _popularity_taste(key: str) -> dict:
+    """Popularity-profile taste (universal mean_pop_pct_u), the method the demo's Taste list uses.
+
+    Source: docs/reports/v10_summaries/<dataset>/ablation_summary.json, variants
+    ablation_taste_only and ablation_base_cf_only (same base ALS, taste step off).
+    """
+    doc = json.loads((REPORTS / "v10_summaries" / key / "ablation_summary.json").read_text("utf-8"))
+    summary = doc["discovery_ablation_summary"]
+    return {
+        "taste": _cell(summary["ablation_taste_only"]),
+        "base": _cell(summary["ablation_base_cf_only"]),
+        "base_weighting": doc["ablation_hyperparams"]["base_cf"],
+        "n_seeds": summary["ablation_taste_only"]["n_seeds"],
     }
 
 
@@ -60,7 +76,7 @@ def _mixed(doc: dict) -> dict:
 
 
 def build() -> dict:
-    data: dict = {"datasets": {}, "source": "docs/reports/t011_summaries/*/summary_mean_std.json"}
+    data: dict = {"order": list(DATASETS), "datasets": {}, "source": "docs/reports/t011_summaries/*/summary_mean_std.json"}
     for key, label in DATASETS.items():
         summary = json.loads(
             (REPORTS / "t011_summaries" / key / "summary_mean_std.json").read_text("utf-8")
@@ -87,6 +103,7 @@ def build() -> dict:
                 weighting = by_name[(rq, name)]["hyperparams"]["base_als_weighting"]
                 entry["base_weighting"] = weighting  # the base ALS used by RQ2/RQ3 in this dataset
                 entry["base"] = _cell(by_name[("rq1", f"als_{weighting}")])
+        entry["popularity_taste"] = _popularity_taste(key)
         mixed_path = REPORTS / "v11_summaries" / key / "mixed_hybrid.json"
         entry["mixed_hybrid_available"] = mixed_path.exists()
         if mixed_path.exists():
