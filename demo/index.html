@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listener profile</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="menu">
+  <a href="index.html" aria-current="page">Profile</a>
+  <a href="recommend.html">Recommendations</a>
+  <a href="results.html">Evidence</a>
+</nav>
+<main>
+  <h1>Listener profile</h1>
+  <p class="lead">What a listening history looks like before any recommendation is made.</p>
+
+  <div class="controls">
+    <label for="user">Listener</label>
+    <select id="user"></select>
+  </div>
+  <p class="caption" id="caption" aria-live="polite"></p>
+
+  <section class="stats" aria-label="Profile counts">
+    <div class="stat"><span class="value" id="stat-tracks"></span><span class="label">Unique tracks in profile</span></div>
+    <div class="stat"><span class="value" id="stat-matched"></span><span class="label">Tracks matched to the catalogue</span></div>
+    <div class="stat"><span class="value" id="stat-repeat"></span><span class="label">Share of plays that are repeats</span></div>
+    <div class="stat"><span class="value" id="stat-pop"></span><span class="label">Mean popularity (0 to 1)</span></div>
+  </section>
+
+  <div class="grid">
+    <section>
+      <h2>Top 10 artists</h2>
+      <p class="note" id="artist-note"></p>
+      <ol class="bars" id="artists"></ol>
+    </section>
+    <section>
+      <h2>Top 10 genres</h2>
+      <p class="note" id="genre-note"></p>
+      <ol class="bars" id="genres"></ol>
+    </section>
+  </div>
+
+  <p class="note source">Source: Music4All-Onion listening histories, summarised by <code>scripts/build_demo_data.py</code>. These profiles illustrate the input to the recommender; they are not evaluation results. Accuracy is on the Evidence page.</p>
+</main>
+
+<script src="demo_data.js"></script>
+<script src="playlist_data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var users = (window.DEMO_DATA && window.DEMO_DATA.users) || {};
+  var ids = Object.keys(users);
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, text, cls) {
+    var n = document.createElement(tag);
+    if (text !== undefined && text !== null) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  }
+  function num(x) { return x === null || x === undefined ? "n/a" : Number(x).toLocaleString("en-US"); }
+  function pct(x) { return x === null || x === undefined ? "n/a" : Math.round(x * 100) + "%"; }
+
+  function fillBars(listId, items) {
+    var list = $(listId);
+    list.replaceChildren();
+    var max = 0;
+    items.forEach(function (it) { if (it.count > max) max = it.count; });
+    items.slice(0, 10).forEach(function (it) {
+      var li = el("li"), name = el("span", it.name, "name");
+      var bar = el("span", null, "bar"), fillEl = el("span", null, "fill");
+      fillEl.style.width = (max ? (it.count / max) * 100 : 0) + "%";
+      bar.append(fillEl);
+      li.append(name, bar, el("span", num(it.count), "count"));
+      list.append(li);
+    });
+  }
+
+  function show(id) {
+    var u = users[id], p = u.profile;
+    $("stat-tracks").textContent = num(p.n_playlist);
+    $("stat-matched").textContent = num(p.n_matched);
+    $("stat-repeat").textContent = p.known_plays ? pct(p.repeat_intensity) : "n/a";
+    $("stat-pop").textContent = p.mean_popularity === null || p.mean_popularity === undefined ? "n/a" : Number(p.mean_popularity).toFixed(2);
+
+    var caption = u.label + ": " + num(p.n_playlist) + " unique tracks in the profile.";
+    caption += p.known_plays
+      ? " " + pct(p.repeat_intensity) + " of plays are repeats of a track already heard."
+      : " Play counts are not known for this profile.";
+    $("caption").textContent = caption;
+
+    $("artist-note").textContent = p.known_plays
+      ? "Play counts in this listener's history."
+      : "Track counts in the playlist (play counts unknown).";
+    $("genre-note").textContent = p.known_plays
+      ? "Play counts by genre tag."
+      : "Track counts by genre tag.";
+
+    fillBars("artists", p.top_artists || []);
+    fillBars("genres", p.top_genres || []);
+  }
+
+  if (ids.length === 0) {
+    $("caption").textContent = "No profile data found. Keep demo_data.js in the same folder as this page.";
+    return;
+  }
+
+  var select = $("user");
+  ids.forEach(function (id) {
+    var o = el("option", users[id].label);
+    o.value = id;
+    select.append(o);
+  });
+  select.onchange = function (e) { show(e.target.value); };
+  show(ids[0]);
+})();
+</script>
+</body>
+</html>

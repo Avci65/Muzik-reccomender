@@ -1,0 +1,79 @@
+/* Shared styles for the demo screens. Readable from the back of a room:
+   large text, high contrast, no external fonts or CDNs (works offline). */
+:root {
+  --ink: #1b2330;
+  --muted: #3d4756;
+  --line: #d9dee6;
+  --accent: #1d4fb8;
+  --paper: #ffffff;
+  --soft: #f1f4f9;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 22px/1.5 "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
+h1 { font-size: 40px; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 28px; margin: 0 0 6px; }
+p { margin: 6px 0; max-width: 80ch; }
+code { font-size: 0.9em; background: var(--soft); padding: 1px 6px; border-radius: 4px; }
+
+/* Navigation shared by all three screens */
+.menu { background: var(--ink); padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 8px 32px; }
+.menu a { color: #fff; text-decoration: none; font-size: 22px; }
+.menu a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; font-weight: 700; }
+.menu a:focus-visible, select:focus-visible { outline: 3px solid #ffb703; outline-offset: 3px; }
+
+.lead { font-size: 24px; color: var(--muted); margin-bottom: 20px; }
+.note { font-size: 19px; color: var(--muted); }
+.source { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 16px; }
+
+/* Listener selector */
+.controls { display: flex; align-items: center; gap: 16px; margin: 20px 0 8px; }
+.controls label { font-weight: 700; font-size: 24px; }
+select {
+  font: inherit;
+  font-size: 22px;
+  padding: 10px 14px;
+  border: 2px solid #8a94a3;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  min-width: 320px;
+}
+.caption { font-size: 24px; font-weight: 600; background: var(--soft); border-radius: 10px; padding: 14px 18px; }
+
+/* Headline counts */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin: 24px 0 8px; }
+.stat { border: 2px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fff; }
+.stat .value { display: block; font-size: 44px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+.stat .label { display: block; font-size: 19px; color: var(--muted); margin-top: 6px; }
+
+/* Top-10 bar lists */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 32px; margin-top: 16px; }
+section h2 { margin-top: 12px; }
+.bars { list-style: none; padding: 0; margin: 10px 0 0; }
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 2fr 64px;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 20px;
+}
+.bars .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bars .bar { display: block; height: 16px; background: var(--soft); border-radius: 8px; overflow: hidden; }
+.bars .fill { display: block; height: 100%; background: var(--accent); border-radius: 8px; }
+.bars .count { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+@media (max-width: 640px) {
+  body { font-size: 18px; }
+  select { min-width: 0; width: 100%; }
+  .controls { flex-direction: column; align-items: stretch; }
+  .bars li { grid-template-columns: 1fr 56px; }
+  .bars .bar { grid-column: 1 / -1; grid-row: 2; }
+}
