@@ -38,6 +38,9 @@ K = 10
 PARAMS = Path("docs/reports/t011_summaries/music4all_onion/val_selected_params.json")
 LAMBDA1 = 0.2  # taste weight used in the v1.0 Music4All-Onion ablation
 LAMBDAS = (0.0, 0.1, LAMBDA1, 0.4, 0.8)  # demo slider; only LAMBDA1 was evaluated
+SOUND_WEIGHTS = (0.5, 0.75, 1.0)  # experimental "Sound match" setting; none of these was evaluated
+SOUND_POOL = 200  # candidates of each ranking that the setting may reorder
+SOUND_NEIGHBOURS = 3
 MOODS = ("any", "energetic_bright", "energetic_intense", "calm_bright", "calm_melancholic")
 SOURCES = ("cf", "taste", "content", "repeat")
 
@@ -172,6 +175,48 @@ def match_playlist(path: Path, meta: pd.DataFrame) -> tuple[int, np.ndarray]:
     return len(rows), np.array(sorted(found), dtype=np.int64)
 
 
+def usual_range(values: np.ndarray) -> list[float] | None:
+    """First quartile, median and third quartile of the values that are present."""
+    values = np.asarray(values, dtype=np.float64)
+    values = values[np.isfinite(values)]
+    return [round(float(q), 3) for q in np.percentile(values, [25, 50, 75])] if len(values) else None
+
+
+def sound_space(mfcc_means: np.ndarray, tempo: np.ndarray, danceability: np.ndarray, energy: np.ndarray) -> np.ndarray:
+    """Timbre (13 MFCC means) and rhythm (log tempo, danceability, energy), with equal weight for both groups."""
+    blocks = []
+    for block in (mfcc_means, np.column_stack([np.log(tempo), danceability, energy])):
+        spread = np.nanstd(block, axis=0)
+        z = (block - np.nanmean(block, axis=0)) / np.where(spread > 0, spread, 1.0)
+        blocks.append(np.nan_to_num(z) / np.sqrt(block.shape[1]))
+    return np.hstack(blocks)
+
+
+def sound_neighbours(space: np.ndarray, items: np.ndarray, k: int = SOUND_NEIGHBOURS) -> tuple[np.ndarray, np.ndarray]:
+    """Mean distance of every track to its k nearest known tracks, and which ones those are."""
+    known = space[items]
+    squared = (space**2).sum(1)[:, None] + (known**2).sum(1)[None, :] - 2 * space @ known.T
+    distance = np.sqrt(np.clip(squared, 0.0, None))
+    near = np.argsort(distance, axis=1, kind="stable")[:, :k]
+    return np.take_along_axis(distance, near, axis=1).mean(axis=1), items[near]
+
+
+def sound_match(
+    scores: np.ndarray, distance: np.ndarray, eligible: np.ndarray, ids: np.ndarray, weight: float, k: int = K
+) -> list[tuple[int, int]]:
+    """Reorder the best candidates by sound. Returns (track, its rank before the reordering)."""
+    pool = np.asarray(select_top_k_deterministic(scores, eligible, ids, min(SOUND_POOL, int(eligible.sum()))), dtype=int)
+
+    def scaled(x: np.ndarray) -> np.ndarray:
+        span = np.ptp(x)
+        return (x - x.min()) / span if span > 0 else np.zeros(len(x))
+
+    if not len(pool):
+        return []
+    mixed = (1 - weight) * scaled(scores[pool].astype(float)) - weight * scaled(distance[pool])
+    return [(int(pool[r]), int(r) + 1) for r in np.argsort(-mixed, kind="stable")[:k]]
+
+
 def load_metadata(music4all_dir: Path, item_ids: list[str]) -> pd.DataFrame:
     meta = pd.DataFrame({"id": item_ids})
     for name in ("id_information", "id_metadata", "id_genres"):
@@ -179,6 +224,7 @@ def load_metadata(music4all_dir: Path, item_ids: list[str]) -> pd.DataFrame:
         meta = meta.merge(table, on="id", how="left", validate="one_to_one")
     for column in ("artist", "song", "genres", "spotify_id"):
         meta[column] = meta[column].fillna("").astype(str)
+    meta["tempo"] = meta["tempo"].astype(float).where(meta["tempo"].astype(float) > 0)  # 0 means not detected
     return meta
 
 
@@ -209,6 +255,8 @@ class DemoBuilder:
             .reindex(self.item_ids)
             .to_numpy(np.float64)
         )
+        audio = self.meta[["tempo", "danceability", "energy"]].astype(float).to_numpy()
+        self.sound = sound_space(mfcc[:, :13], *audio.T)
         # The evaluated hybrid also uses id_musicnn, which is not available locally.
         self.features, self.has_content = preprocess_content_features(
             [(mfcc, np.isfinite(mfcc).any(axis=1))], [genre_block]
@@ -287,6 +335,9 @@ class DemoBuilder:
                 "spotify_id": row["spotify_id"], "reason": reason,
                 "energy": None if pd.isna(row["energy"]) else round(float(row["energy"]), 2),
                 "valence": None if pd.isna(row["valence"]) else round(float(row["valence"]), 2),
+                # Only the experimental Sound match setting reads these two.
+                "danceability": None if pd.isna(row["danceability"]) else round(float(row["danceability"]), 2),
+                "tempo": None if pd.isna(row["tempo"]) else round(float(row["tempo"])),
                 "mood": self.moods[i] or None,
             }
 
@@ -309,6 +360,36 @@ class DemoBuilder:
                     taste_by_lambda[str(w)][mood] = [
                         {**describe(int(i), "taste", w), "source": "taste"} for i in top
                     ]
+        # Experimental: the same rankings, reordered by closeness in sound. Tracks are stored once.
+        distance, nearest = sound_neighbours(self.sound, items)
+        sound_tracks: list[dict] = []
+        slot: dict[int, int] = {}
+
+        def store(pairs: list[tuple[int, int]]) -> list[list[int]]:
+            for i, _ in pairs:
+                if i not in slot:
+                    slot[i] = len(sound_tracks)
+                    track = describe(i, "content")
+                    del track["reason"]
+                    track["sound_like"] = [
+                        {"title": self.meta.at[j, "song"], "artist": self.meta.at[j, "artist"],
+                         "tempo": None if pd.isna(self.meta.at[j, "tempo"]) else round(float(self.meta.at[j, "tempo"])),
+                         "at": self.position(j)}
+                        for j in nearest[i]
+                    ]
+                    sound_tracks.append(track)
+            return [[slot[i], before] for i, before in pairs]
+
+        sound_lists: dict[str, dict] = {}
+        for weight in SOUND_WEIGHTS:
+            sound_lists[str(weight)] = {}
+            for mood in MOODS:
+                eligible = ~seen & (np.ones(n_items, bool) if mood == "any" else self.moods == mood)
+                pick = lambda s: store(sound_match(s, distance, eligible, self.ids, weight))
+                sound_lists[str(weight)][mood] = {
+                    "cf": pick(scores["cf"]), "content": pick(scores["content"]),
+                    "taste": {str(w): pick(taste[w]) for w in LAMBDAS},
+                }
         artist_counts = np.array(list(artists.values()), dtype=np.float64)
         entropy = shannon_entropy(artist_counts)
         track_moods = self.moods[items]
@@ -327,6 +408,12 @@ class DemoBuilder:
                 "artist_evenness": round(entropy / np.log(len(artists)), 2) if len(artists) > 1 else 0.0,
                 "mean_energy": round(float(audio["energy"].mean()), 2),
                 "mean_valence": round(float(audio["valence"].mean()), 2),
+                # Usual range of the known tracks, every track counted once, on the same scale as a single track.
+                "usual": {
+                    "popularity": usual_range(self.popularity[items]),
+                    **{c: usual_range(self.meta.loc[items, c].astype(float).to_numpy())
+                       for c in ("energy", "valence", "danceability", "tempo")},
+                },
                 "mood_tracks": {m: int((track_moods == m).sum()) for m in MOODS[1:]},
                 "play_histogram": play_histogram(plays) if known_plays else None,
                 "top_tracks": [
@@ -341,6 +428,7 @@ class DemoBuilder:
             # [valence, energy] of every known track, for the contour map in the demo.
             "history": [p for p in (self.position(i) for i in items) if p is not None],
             "taste_by_lambda": taste_by_lambda,
+            "sound": {"tracks": sound_tracks, "lists": sound_lists},
         }
 
 

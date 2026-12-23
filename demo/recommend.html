@@ -23,6 +23,7 @@
         <div><label for="user">Listener</label><select id="user" name="user"></select></div>
         <div id="familiar-box" class="repeat"><label for="familiar">Familiar tracks</label><output id="familiar-value" for="familiar"></output><div class="dial" style="--d:.2"><input type="range" id="familiar" name="familiar" min="0" max="10"></div></div>
         <div id="taste-box" class="taste"><label for="taste">Taste strength</label><output id="taste-value" for="taste"></output><div class="dial" style="--d:.5"><input type="range" id="taste" name="taste" min="0" max="4"></div></div>
+        <div id="sound-box" class="sound"><label for="sound">Sound match</label><output id="sound-value" for="sound"></output><div class="dial" style="--d:0"><input type="range" id="sound" name="sound" min="0" max="3"></div></div>
       </div>
       <div class="stop" id="stop" aria-live="polite"></div>
       <div class="headline"><h2 id="head"></h2><button id="any" type="button">Show all moods</button><button id="reset" type="button">Reset</button></div>
@@ -47,9 +48,11 @@
     <div class="block"><h2>Demo and report</h2>
     <ul class="notes">
       <li>With 2 familiar tracks and taste strength 0.2, this is the mixed hybrid of the report: collaborative, taste, content and repeat take turns, and duplicates are skipped.</li>
-      <li>The Familiar tracks slider and the mood areas are demo features. Lists made with them were not evaluated.</li>
+      <li>The Familiar tracks slider, Sound match and the mood areas are demo features. Lists made with them were not evaluated.</li>
       <li>Taste here uses the listener's mean track popularity, which works on all three datasets. The report's main RQ2 test on LFM-BeyMS uses an artist-based score.</li>
       <li>Content here uses genre and MFCC features. The evaluated model on Music4All-Onion also used MusiCNN features, which are not available on this computer.</li>
+      <li>Track features: the taste step uses popularity. Content uses genre and the MFCC sound features, which have no single readable value. Collaborative filtering uses the listener's play counts. Energy and valence are for the map and the mood filter only. Danceability and tempo are used only by Sound match.</li>
+      <li>Sound match is experimental and was not evaluated. It takes the first 200 new tracks of each ranking and moves up those whose timbre (13 MFCC means) and rhythm (tempo, danceability, energy) are closest to three known tracks. MFCC describes the colour of the sound, not the pitch of the notes. When it is off, the list is the one in the report.</li>
       <li>The demo model was trained without a held-out test set, so these lists are examples. Accuracy is on the Evidence page.</li>
       <li>The contours show how densely the listener's known tracks fill each part of the map (Gaussian smoothing, bandwidth 0.07). They do not show a score. Marks that would cover each other are moved apart inside their mood area; the exact values are in the track details.</li>
     </ul>
@@ -73,11 +76,13 @@ const MOOD = {
 const K = 10, DEFAULT_FAMILIAR = 2; // the mixed hybrid's own repeat slots at K=10
 const LAMBDAS = [0, 0.1, 0.2, 0.4, 0.8], DEFAULT_LAMBDA = 0.2; // 0.2 is the weight in the reported ablation
 const LAMBDA_KEY = { 0: "0.0" };
+const SOUNDS = [0, 0.5, 0.75, 1]; // experimental: share of the order that comes from closeness in sound
 const state = {
   user: Demo.user,
   mood: MOOD[params.get("mood")] ? params.get("mood") : "any",
   familiar: /^(\d|10)$/.test(params.get("familiar")) ? +params.get("familiar") : DEFAULT_FAMILIAR,
-  lambda: LAMBDAS.includes(+params.get("taste")) && params.has("taste") ? +params.get("taste") : DEFAULT_LAMBDA
+  lambda: LAMBDAS.includes(+params.get("taste")) && params.has("taste") ? +params.get("taste") : DEFAULT_LAMBDA,
+  sound: SOUNDS.includes(+params.get("sound")) ? +params.get("sound") : 0
 };
 const key = t => t.spotify_id || t.title + "|" + t.artist;
 const known = t => t.energy !== null && t.valence !== null;
@@ -114,8 +119,16 @@ function merge(lists, familiar) {
   return out;
 }
 
-// Only the taste list depends on the taste strength.
+// Only the taste list depends on the taste strength. Sound match reorders the three lists of new tracks.
 function listsFor(data, mood, lambda) {
+  if (state.sound) {
+    const at = data.sound.lists[state.sound === 1 ? "1.0" : String(state.sound)][mood];
+    const list = (pairs, source) => pairs.map(([n, before]) => {
+      const t = data.sound.tracks[n];
+      return { ...t, source, before, because: t.sound_like.map(s => `${s.title} (${s.artist})`), because_at: t.sound_like.map(s => s.at) };
+    });
+    return { cf: list(at.cf, "cf"), taste: list(at.taste[LAMBDA_KEY[lambda] || String(lambda)], "taste"), content: list(at.content, "content"), repeat: data.moods[mood].repeat };
+  }
   if (lambda === DEFAULT_LAMBDA) return data.moods[mood];
   return { ...data.moods[mood], taste: data.taste_by_lambda[LAMBDA_KEY[lambda] || String(lambda)][mood] };
 }
@@ -131,6 +144,7 @@ function whyRemoved(t, m) {
 function whyRemovedBySlots(t) {
   if (t.source === "repeat" && state.familiar < DEFAULT_FAMILIAR) return `Familiar tracks went down from ${DEFAULT_FAMILIAR} to ${state.familiar} of ${K}.`;
   if (t.source !== "repeat" && state.familiar > DEFAULT_FAMILIAR) return `New tracks went down from ${K - DEFAULT_FAMILIAR} to ${K - state.familiar} of ${K}.`;
+  if (state.sound) return "Sound match reordered the new tracks, so tracks that sound closer took its place.";
   if (state.lambda !== DEFAULT_LAMBDA) return `The taste list was reordered with strength ${state.lambda}, so other tracks took its place.`;
   return "Other tracks took its place in the merge.";
 }
@@ -140,7 +154,7 @@ function compute() {
   const lists = listsFor(data, state.mood, state.lambda);
   const before = merge(data.moods.any, DEFAULT_FAMILIAR), now = merge(lists, state.familiar);
   const oldRank = new Map(before.map((t, i) => [key(t), i + 1])), kept = new Set(now.map(key));
-  const adjusted = filtered || state.familiar !== DEFAULT_FAMILIAR || state.lambda !== DEFAULT_LAMBDA;
+  const adjusted = filtered || state.familiar !== DEFAULT_FAMILIAR || state.lambda !== DEFAULT_LAMBDA || state.sound !== 0;
   return { data, mood, filtered, adjusted, lists, now, oldRank,
     gone: before.filter(t => !kept.has(key(t))), added: now.filter(t => !oldRank.has(key(t))).length };
 }
@@ -165,6 +179,11 @@ function why(c, t) {
   const p = c.data.profile, place = s => { const i = c.lists[s].findIndex(x => key(x) === key(t)); return i < 0 ? null : i + 1; };
   const versusCf = s => { const a = place("cf"), b = place(s); return a === b ? `It is number ${b} here and in the collaborative ranking.` : a ? `It is number ${b} here and number ${a} in the collaborative ranking.` : `It is number ${b} here and outside the collaborative top 10.`; };
   const roots = `Its collaborative score comes mostly from ${t.because ? t.because.slice(0, 2).join(", ") + " and " + t.because[2] : ""}.`;
+  if (t.sound_like) {
+    const near = t.sound_like.map(s => `${s.title} (${s.tempo === null ? "tempo unknown" : s.tempo + " BPM"})`);
+    return ["Experimental setting", `It sounds closest to ${near[0]}, ${near[1]} and ${near[2]}. ${t.tempo === null ? "" : `Its own tempo is ${t.tempo} BPM.`}`,
+      t.before === place(t.source) ? `It stays number ${t.before} in the ${SOURCE[t.source].toLowerCase()} order.` : `Sound match moved it from number ${t.before} to ${place(t.source)} in the ${SOURCE[t.source].toLowerCase()} order.`];
+  }
   if (t.source === "cf") return ["Computed from the model", roots, c.filtered ? `Without the mood filter it is number ${t.cf_rank} in the collaborative ranking.` : ""];
   if (t.source === "taste") {
     if (state.lambda === 0) return ["Illustrative setting", "The taste step is off, so this is the collaborative order.", roots];
@@ -256,7 +275,8 @@ function renderMap(c) {
     : `Relief: where this listener's ${c.data.history.length} known tracks lie. Choose an area to filter by mood.`;
 }
 
-// Lines from the selected track to the three known tracks that add most to its collaborative score.
+// Lines from the selected track to three known tracks: those that add most to its collaborative score,
+// or, with Sound match on, those that sound closest.
 let road = "";
 function drawRoads(target, pos) {
   const id = target && target.t.because_at ? key(target.t) + state.user + Math.round(target.at.x) + Math.round(target.at.y) : "";
@@ -283,9 +303,16 @@ function renderStop(c) {
   box.hidden = !t; if (!t) return;
   const [badge, ...text] = gone ? ["Left the list", goneWhy(c, t)] : why(c, t), head = el("div"), story = el("div", null, "story"), title = el("h1", t.title, t.title.length > 34 ? "long" : ""), link = spotify(t, "listen");
   title.title = t.title; link.append("Spotify");
-  head.append(title, el("p", t.artist, "by"));
-  story.append(el("p", text.filter(Boolean).join(" "), "voice"), el("p", `${badge}. ${values(t)}${known(t) ? `, square ${Demo.cell(t)}` : ""}.`, "proof"));
-  box.replaceChildren(rankBadge(t.source, gone ? "" : sel.i + 1), head, link, story);
+  const by = el("p", t.artist, "by"); by.append(el("span", badge + (known(t) ? `, square ${Demo.cell(t)}` : "")));
+  head.append(title, by);
+  const p = c.data.profile, liked = new Set(p.top_genres.map(g => g.name)), tags = el("p", null, "tags"), genre = el("span", "Genre "), plays = el("span", "Plays ");
+  genre.append(Demo.symbol("content", ""), " "); t.genres.forEach((g, i) => genre.append(i ? ", " : "", el(liked.has(g) ? "b" : "span", g))); if (!t.genres.length) genre.append("Unknown");
+  plays.append(Demo.symbol("cf", ""), " ", el(t.source === "repeat" ? "b" : "span", t.source !== "repeat" ? "none yet" : p.known_plays ? plural(t.plays, "time") : "not known"));
+  tags.append(genre, plays);
+  const strip = el("div", null, "strip");
+  strip.append(tags, Demo.features(p, t), el("p", "Band: middle half of their known tracks. Bold genre: in their top 10. Symbol: the method that uses it.", "key"));
+  story.append(el("p", text.filter(Boolean).join(" "), "voice"));
+  box.replaceChildren(rankBadge(t.source, gone ? "" : sel.i + 1), head, link, story, strip);
   const id = key(t) + state.user;
   if (stopOf && stopOf !== id && !still.matches && box.animate) for (const n of [head, story]) n.animate([{ opacity: 0, transform: "translateX(-10px)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" });
   stopOf = id;
@@ -336,6 +363,7 @@ function renderCompare(c) {
   let note = split ? "Repeat contains only known tracks, and the others contain only new ones. This is RQ4 at its two ends: all familiar against all new." : "";
   if (a !== b && !split && !added && !removed && !moved) note = "This is what the models returned; nothing was changed to create a difference.";
   if ((a === "taste" || b === "taste") && a !== b) note += ` At strength ${state.lambda}, the taste step can take at most ${(state.lambda * c.data.profile.penalty_per_lambda).toFixed(3)} off a score that runs from 0 to 1.`;
+  if (state.sound) note += ` Sound match is on (${state.sound}), so both orders also follow closeness in sound.`;
   $("compare-note").textContent = note.trim();
   const pairBox = $("pair"), light = id => { pairBox.classList.toggle("focus", !!id); for (const n of pairBox.querySelectorAll("[data-k]")) n.classList.toggle("hot", n.dataset.k === id); };
   const side = (list, s, left) => {
@@ -400,9 +428,11 @@ function render() {
   $("familiar").value = state.familiar; $("familiar").style.setProperty("--v", state.familiar / K); $("familiar-value").textContent = `${state.familiar} requested, ${shown} shown`;
   $("taste").value = LAMBDAS.indexOf(state.lambda); $("taste").style.setProperty("--v", LAMBDAS.indexOf(state.lambda) / (LAMBDAS.length - 1));
   $("taste-value").textContent = state.lambda + (state.lambda === DEFAULT_LAMBDA ? ", as in the report" : ", illustrative"); $("taste").setAttribute("aria-valuetext", $("taste-value").textContent);
+  $("sound").value = SOUNDS.indexOf(state.sound); $("sound").style.setProperty("--v", SOUNDS.indexOf(state.sound) / (SOUNDS.length - 1));
+  $("sound-value").textContent = state.sound ? `${state.sound}, experimental` : "off, as in the report"; $("sound").setAttribute("aria-valuetext", $("sound-value").textContent);
   $("reset").disabled = !c.adjusted;
   renderMap(c); renderStop(c); renderRows(c); renderCompare(c); renderBuilt(c);
-  Demo.remember({ mood: c.filtered ? state.mood : null, familiar: state.familiar === DEFAULT_FAMILIAR ? null : state.familiar, taste: state.lambda === DEFAULT_LAMBDA ? null : state.lambda });
+  Demo.remember({ mood: c.filtered ? state.mood : null, familiar: state.familiar === DEFAULT_FAMILIAR ? null : state.familiar, taste: state.lambda === DEFAULT_LAMBDA ? null : state.lambda, sound: state.sound || null });
 }
 
 for (const id of ["left", "right"]) { for (const s in LONG) { const o = el("option", LONG[s]); o.value = s; $(id).append(o); } $(id).onchange = () => renderCompare(compute()); }
@@ -410,8 +440,9 @@ $("right").value = "taste";
 Demo.listenerSelect($("user"), u => { state.user = u; sel = { i: 0 }; render(); });
 $("familiar").oninput = e => { state.familiar = +e.target.value; render(); };
 $("taste").oninput = e => { state.lambda = LAMBDAS[+e.target.value]; render(); };
+$("sound").oninput = e => { state.sound = SOUNDS[+e.target.value]; render(); };
 $("any").onclick = () => { pick("any"); $("rows").querySelector("button").focus(); };
-$("reset").onclick = () => { state.mood = "any"; state.familiar = DEFAULT_FAMILIAR; state.lambda = DEFAULT_LAMBDA; sel = { i: 0 }; render(); };
+$("reset").onclick = () => { state.mood = "any"; state.familiar = DEFAULT_FAMILIAR; state.lambda = DEFAULT_LAMBDA; state.sound = 0; sel = { i: 0 }; render(); };
 render();
 </script>
 </body>

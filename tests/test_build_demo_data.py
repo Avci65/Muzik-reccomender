@@ -12,7 +12,11 @@ from scripts.build_demo_data import (
     recommend,
     shannon_entropy,
     slot_sources,
+    sound_match,
+    sound_neighbours,
+    sound_space,
     taste_scores,
+    usual_range,
 )
 from src.models.als import ImplicitALSModel
 
@@ -44,6 +48,31 @@ def test_profile_numbers():
     bins = play_histogram(np.array([1, 1, 2, 4, 10, 11, 300]))
     assert [b["tracks"] for b in bins] == [2, 1, 1, 1, 1, 1]
     assert [b["label"] for b in bins][-1] == "21+"
+
+
+def test_usual_range_skips_missing_values():
+    assert usual_range(np.array([1.0, 2.0, 3.0, 4.0, 5.0, np.nan])) == [2.0, 3.0, 4.0]
+    assert usual_range(np.array([np.nan])) is None
+
+
+def test_sound_match_moves_similar_tracks_up_and_is_neutral_at_zero():
+    rng = np.random.default_rng(2)
+    space = sound_space(rng.normal(size=(40, 13)), rng.uniform(60, 180, 40), rng.random(40), rng.random(40))
+    items = np.array([0, 1, 2, 3])
+    distance, nearest = sound_neighbours(space, items, k=2)
+    full = np.linalg.norm(space[10] - space[items], axis=1)
+    np.testing.assert_allclose(distance[10], np.sort(full)[:2].mean())
+    assert nearest[10].tolist() == items[np.argsort(full)[:2]].tolist()
+    scores, eligible, ids = np.linspace(1, 0, 40, dtype=np.float32), np.ones(40, bool), np.arange(40)
+    eligible[items] = False
+    assert sound_match(scores, distance, eligible, ids, 0.0, k=5) == [(4, 1), (5, 2), (6, 3), (7, 4), (8, 5)]
+    by_sound = [i for i, _ in sound_match(scores, distance, eligible, ids, 1.0, k=5)]
+    assert by_sound == (np.argsort(distance[4:], kind="stable")[:5] + 4).tolist()
+
+
+def test_sound_space_treats_missing_tempo_as_average():
+    space = sound_space(np.ones((3, 13)), np.array([100.0, np.nan, 120.0]), np.full(3, 0.5), np.full(3, 0.5))
+    assert np.isfinite(space).all() and space[1, 13] == 0.0
 
 
 def test_mood_filter_applies_to_every_list_and_repeat_uses_history():

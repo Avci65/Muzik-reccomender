@@ -155,5 +155,31 @@
   decorate();
   const main = document.querySelector("main"), skip = el("a", "Skip to content", "skip");
   main.id = "content"; main.tabIndex = -1; skip.href = "#content"; document.body.prepend(skip);
-  window.Demo = { $, el, svg, tip, hover, symbol, shape, method, plate, land, cell, px, py, MOODS, hideBubble, remember, users, params, stored, store, link, listenerSelect, setUser, button, get user() { return user; } };
+  // Measured features. The band is the middle half of the listener's known tracks; the marker is one track.
+  // [name, label, low, high, method that uses it, explanation]
+  const FEATURES = [
+    ["popularity", "Popularity", 0, 1, "taste", "How many listeners the track has, from 0 to 1. The taste step takes points off popular tracks."],
+    ["energy", "Energy", 0, 1, "", "From calm to energetic. It places the track on the map and drives the mood filter. Sound match also uses it."],
+    ["valence", "Valence", 0, 1, "", "From sad to happy. It places the track on the map and drives the mood filter."],
+    ["danceability", "Danceability", 0, 1, "", "How easy it is to dance to. Only the experimental Sound match uses it."],
+    ["tempo", "Tempo", 50, 210, "", "Beats per minute. Only the experimental Sound match uses it."]
+  ];
+  function features(profile, t) {
+    const ul = el("ul", null, "features");
+    for (const [name, label, low, high, method, tip] of FEATURES) {
+      const range = profile.usual[name], v = t ? t[name] : range && range[1], show = x => name === "tempo" ? `${Math.round(x)}` : x.toFixed(2), at = x => Math.min(100, Math.max(0, (x - low) / (high - low) * 100));
+      const li = el("li"), head = el("span", label), bar = svg("svg", { "aria-hidden": "true" });
+      if (method) head.append(" ", symbol(method, ""));
+      bar.append(svg("line", { x1: 0, x2: "100%", y1: 7, y2: 7, class: "ruler" }));
+      if (range) bar.append(svg("rect", { x: at(range[0]) + "%", width: at(range[2]) - at(range[0]) + "%", y: 3, height: 8, class: "usual" }));
+      if (v !== null && v !== undefined) bar.append(svg("rect", { x: at(v) + "%", width: 4, y: 0, height: 14, class: "at", transform: "translate(-2 0)" }));
+      li.append(head, el("b", v === null || v === undefined ? "Unknown" : show(v) + (name === "tempo" ? " BPM" : "")), bar);
+      hover(li, [label, tip].concat(range ? `Usual for this listener: ${show(range[0])} to ${show(range[2])}` : []));
+      if (range) li.append(el("span", `Usual: ${show(range[0])} to ${show(range[2])}`, "unseen"));
+      ul.append(li);
+    }
+    return ul;
+  }
+
+  window.Demo = { $, el, svg, tip, hover, symbol, shape, method, plate, land, features, cell, px, py, MOODS, hideBubble, remember, users, params, stored, store, link, listenerSelect, setUser, button, get user() { return user; } };
 })();

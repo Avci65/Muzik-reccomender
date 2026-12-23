@@ -117,3 +117,25 @@
 - **Blockers:** Yok.
 - **Dependencies:** Music4All-Onion karma hibrit koşusu (Aslıgül).
 - **Next action:** Kullanıcı onayıyla commit ve push; projektörde, Firefox'ta ve ekran okuyucuyla deneme.
+
+## Devir #31 — `claude` -> `ekip` (`2026-12-23`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — demoda şarkı özellikleri
+- **Completed work:** Öneriler ekranında seçili şarkının türü, dinlenme sayısı, popülerliği, energy, valence, danceability ve tempo değeri dinleyicinin olağan aralığıyla birlikte gösteriliyor. Profil ekranına aynı özelliklerin özeti eklendi. Bir özelliği kullanan yöntem sembolüyle işaretli.
+- **Files:** `scripts/build_demo_data.py`, `tests/test_build_demo_data.py`, `demo/demo_data.js`, `demo/shared.js`, `demo/recommend.html`, `demo/index.html`, `demo/style.css`
+- **Verified results:** Yeniden üretilen demo verisinde eski 43.687 değerin hepsi aynı. 1.100 ayar birleşiminde listeler değişmedi. `118 passed`.
+- **Decisions:** Olağan aralık, bilinen şarkıların ortadaki yarısıdır (25-75. yüzdelik). Danceability ve tempoyu yalnızca deneysel Sound match ayarı kullanır (Devir #32).
+- **Blockers:** Yok.
+- **Dependencies:** Music4All-Onion karma hibrit koşusu (Aslıgül).
+- **Next action:** Kullanıcı onayıyla commit ve push.
+
+## Devir #32 — `claude` -> `ekip` (`2026-12-23`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — demoda deneysel "Sound match" ayarı
+- **Completed work:** Öneriler ekranına sese göre sıralama ayarı eklendi (0, 0,5, 0,75, 1). Her yöntemin ilk 200 yeni şarkısı, tını (13 MFCC ortalaması) ve ritim (tempo, danceability, energy) bakımından bilinen en yakın üç şarkıya göre yeniden sıralanıyor. Açıklama bu üç şarkıyı ve hızlarını yazıyor.
+- **Files:** `scripts/build_demo_data.py`, `tests/test_build_demo_data.py`, `demo/demo_data.js`, `demo/recommend.html`, `demo/shared.js`, `demo/style.css`
+- **Verified results:** Ayar kapalıyken 1.100 birleşimde listeler eskisiyle aynı ve varsayılan liste karma hibritle aynı. Açıkken 3.300 birleşimde tekrar eden veya yanlış ruh hali alanından gelen şarkı yok. `120 passed`.
+- **Decisions:** Varsayılan kapalıdır. Ayar değerlendirilmedi ve ekranda "experimental" yazar; rapordaki RQ1-RQ4 sonuçlarına etkisi yoktur. Kademeler farkın görünmesi için seçildi, doğruluk için ayarlanmadı.
+- **Blockers:** Yok.
+- **Dependencies:** Doğruluk ölçümü istenirse tam Music4All-Onion bölmesi gerekir.
+- **Next action:** Kullanıcı onayıyla commit ve push.

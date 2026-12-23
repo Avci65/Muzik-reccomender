@@ -24,6 +24,11 @@
       <div id="scales"></div>
     </section>
   </div>
+  <section class="band traits">
+    <h2>What their music is like</h2>
+    <p class="sub small">Middle value of the known tracks. The band holds the middle half of them. The symbol marks a feature that the taste step uses.</p>
+    <div id="traits"></div>
+  </section>
   <div class="facts">
     <section><h2>Top artists</h2><p class="sub small" id="artist-note"></p><ol id="artists"></ol></section>
     <section><h2>Most played tracks</h2><p class="sub small" id="track-note"></p><ol id="tracks"></ol></section>
@@ -88,6 +93,7 @@ function show(id) {
   Demo.land(layer, u.history, true);
   for (const [m] of MOODS) shares[m].textContent = pct(p.mood_tracks[m] / tagged);
   $("map").setAttribute("aria-label", `Map of ${num(u.history.length)} known tracks by valence and energy. ` + MOODS.map(([m, label]) => `${label} ${pct(p.mood_tracks[m] / tagged)}`).join(", "));
+  $("traits").replaceChildren(Demo.features(p, null));
   $("mood-note").textContent = `Relief: where this listener's ${num(u.history.length)} known tracks lie. Mean energy ${p.mean_energy.toFixed(2)}, mean valence ${p.mean_valence.toFixed(2)}.`;
   $("name").textContent = u.label;
   $("about").textContent = (RULE[id] || `A public playlist matched to the Music4All-Onion catalogue: ${num(p.n_matched)} of ${num(p.n_playlist)} tracks were found. Play counts are not known.`)
