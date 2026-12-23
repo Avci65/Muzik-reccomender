@@ -42,15 +42,47 @@ MOODS = ("any", "energetic_bright", "energetic_intense", "calm_bright", "calm_me
 SOURCES = ("cf", "taste", "content", "repeat")
 
 
-def fold_in_user(
+PLAY_BINS = ((1, 1), (2, 2), (3, 5), (6, 10), (11, 20), (21, None))
+
+
+def history_weights(
     item_factors: np.ndarray, items: np.ndarray, confidence: np.ndarray, regularization: float
 ) -> np.ndarray:
-    """Solve the ALS user step for one history with fixed item factors."""
+    """Split the ALS user step into one column per history track (Hu et al. 2008, explanations).
+
+    ``item_factors[i] @ history_weights(...)`` gives the part of the score of item i that comes
+    from each history track. The parts add up to the score, and the columns to the user factors.
+    """
     v = item_factors.astype(np.float64)
     vi = v[items]
     a = v.T @ v + (vi * (confidence - 1.0)[:, None]).T @ vi
     a += regularization * np.eye(v.shape[1])
-    return np.linalg.solve(a, vi.T @ confidence)
+    return np.linalg.solve(a, vi.T) * confidence
+
+
+def fold_in_user(
+    item_factors: np.ndarray, items: np.ndarray, confidence: np.ndarray, regularization: float
+) -> np.ndarray:
+    """Solve the ALS user step for one history with fixed item factors."""
+    return history_weights(item_factors, items, confidence, regularization).sum(axis=1)
+
+
+def shannon_entropy(counts: np.ndarray) -> float:
+    """Shannon entropy in nats, the same formula as H_u in src/models/taste.py."""
+    p = np.asarray(counts, dtype=np.float64)
+    p = p[p > 0] / p.sum()
+    return float(-np.dot(p, np.log(p)))
+
+
+def play_histogram(plays: np.ndarray) -> list[dict]:
+    """Number of tracks in each play-count bin."""
+    return [
+        {
+            "label": f"{lo}" if lo == hi else f"{lo}+" if hi is None else f"{lo}\u2013{hi}",
+            "tracks": int(((plays >= lo) & (plays <= (np.inf if hi is None else hi))).sum()),
+        }
+        for lo, hi in PLAY_BINS
+    ]
 
 
 def pick_profile_users(profile: dict[str, np.ndarray], n_tracks: np.ndarray) -> dict[str, int]:
@@ -157,9 +189,6 @@ class DemoBuilder:
         self.ids = np.asarray(self.item_ids)
         model = np.load(build_dir / "model.npz")
         self.factors = model["item_factors"]
-        self.unit = self.factors / np.maximum(
-            np.linalg.norm(self.factors, axis=1, keepdims=True), 1e-12
-        )
         self.popularity = compute_item_popularity(model["listeners"])
         self.play_pct = pd.Series(model["plays"]).rank(pct=True).to_numpy()
         self.meta = load_metadata(music4all_dir, self.item_ids)
@@ -185,12 +214,18 @@ class DemoBuilder:
             [(mfcc, np.isfinite(mfcc).any(axis=1))], [genre_block]
         )
 
+    def position(self, i: int) -> list[float] | None:
+        """Valence and energy of one track, or None when either is missing."""
+        valence, energy = float(self.meta.at[i, "valence"]), float(self.meta.at[i, "energy"])
+        return None if np.isnan(valence) or np.isnan(energy) else [round(valence, 3), round(energy, 3)]
+
     def build_user(self, label: str, items: np.ndarray, plays: np.ndarray, *, known_plays: bool) -> dict:
         n_items = len(self.item_ids)
         history = sp.csr_matrix((plays.astype(np.float32), (np.zeros(len(items), int), items)), (1, n_items))
         als = self.params["best_rq1_als_hyperparams"]
         confidence = 1.0 + als["alpha"] * np.log1p(plays.astype(np.float64))
-        user = fold_in_user(self.factors, items, confidence, als["regularization"])
+        weights = history_weights(self.factors, items, confidence, als["regularization"])
+        user = weights.sum(axis=1)
         cf = (self.factors @ user).astype(np.float32)[None, :]
         cf_fn = lambda users: cf
         mean_pop = float(np.average(self.play_pct[items], weights=plays))
@@ -205,6 +240,10 @@ class DemoBuilder:
         }
         seen = np.zeros(n_items, dtype=bool)
         seen[items] = True
+        # Rank of every new track in the plain collaborative order, without a mood filter.
+        order = np.lexsort((self.ids, -np.where(seen, -np.inf, cf[0])))
+        cf_rank = np.empty(n_items, dtype=np.int64)
+        cf_rank[order] = np.arange(1, n_items + 1)
         play_of = dict(zip(items.tolist(), plays.tolist()))
         artists, genre_plays = Counter(), Counter()
         for i, p in play_of.items():
@@ -214,12 +253,20 @@ class DemoBuilder:
 
         def describe(i: int, source: str, lambda1: float = LAMBDA1) -> dict:
             row = self.meta.iloc[i]
+            extra = {"popularity": round(float(self.popularity[i]), 3)}
+            if source != "repeat":
+                # Taste and content start from the collaborative score, so these tracks explain them too.
+                parts = self.factors[i].astype(np.float64) @ weights
+                top = items[np.argsort(-parts, kind="stable")[:3]]
+                extra["because"] = [f"{self.meta.at[j, 'song']} ({self.meta.at[j, 'artist']})" for j in top]
+                extra["because_at"] = [self.position(j) for j in top]
             if source == "repeat":
                 reason = (
                     f"You already play this track ({int(play_of[i])} plays)."
                     if known_plays
                     else "Already in the playlist (play count unknown)."
                 )
+                extra["plays"] = int(play_of[i]) if known_plays else None
             elif source == "taste":
                 penalty = lambda1 * (1 - mean_pop) * self.popularity[i]
                 reason = "The taste step is off, so this is the collaborative order." if lambda1 == 0 else (
@@ -227,12 +274,15 @@ class DemoBuilder:
                     f"for popularity {self.popularity[i]:.2f}."
                 )
             else:
-                near = int(items[np.argmax(self.unit[items] @ self.unit[i])])
-                reason = f"Its listening pattern is closest to {self.meta.at[near, 'song']} ({self.meta.at[near, 'artist']}) in the history."
+                reason = f"These tracks in the history add most to its score: {', '.join(extra['because'])}."
                 shared = [g for g in self.genres[i] if g in top_genres][:3]
                 if source == "content" and shared:
+                    extra["shared_genres"] = shared
                     reason = f"Shares genres with the history: {', '.join(shared)}."
+            if source != "repeat":
+                extra["cf_rank"] = int(cf_rank[i])
             return {
+                **extra,
                 "title": row["song"], "artist": row["artist"], "genres": self.genres[i][:3],
                 "spotify_id": row["spotify_id"], "reason": reason,
                 "energy": None if pd.isna(row["energy"]) else round(float(row["energy"]), 2),
@@ -259,6 +309,11 @@ class DemoBuilder:
                     taste_by_lambda[str(w)][mood] = [
                         {**describe(int(i), "taste", w), "source": "taste"} for i in top
                     ]
+        artist_counts = np.array(list(artists.values()), dtype=np.float64)
+        entropy = shannon_entropy(artist_counts)
+        track_moods = self.moods[items]
+        audio = self.meta.loc[items, ["energy", "valence"]].astype(float).dropna()
+        most_played = sorted(play_of, key=lambda i: (-play_of[i], self.item_ids[i]))[:5]
         return {
             "label": label,
             "profile": {
@@ -266,11 +321,25 @@ class DemoBuilder:
                 "mean_popularity": round(mean_pop, 2),
                 "penalty_per_lambda": round(1 - mean_pop, 4),
                 "repeat_intensity": round(1 - len(items) / float(plays.sum()), 2) if known_plays else None,
+                "total_plays": int(plays.sum()) if known_plays else None,
+                "n_artists": len(artists),
+                "artist_entropy": round(entropy, 2),
+                "artist_evenness": round(entropy / np.log(len(artists)), 2) if len(artists) > 1 else 0.0,
+                "mean_energy": round(float(audio["energy"].mean()), 2),
+                "mean_valence": round(float(audio["valence"].mean()), 2),
+                "mood_tracks": {m: int((track_moods == m).sum()) for m in MOODS[1:]},
+                "play_histogram": play_histogram(plays) if known_plays else None,
+                "top_tracks": [
+                    {"name": self.meta.at[i, "song"], "artist": self.meta.at[i, "artist"], "count": int(play_of[i])}
+                    for i in most_played
+                ] if known_plays else None,
                 "top_artists": [{"name": a, "count": int(c)} for a, c in artists.most_common(10)],
                 "top_genres": [{"name": g, "count": int(c)} for g, c in genre_plays.most_common(10)],
             },
             "lists": by_mood["any"],
             "moods": by_mood,
+            # [valence, energy] of every known track, for the contour map in the demo.
+            "history": [p for p in (self.position(i) for i in items) if p is not None],
             "taste_by_lambda": taste_by_lambda,
         }
 
@@ -333,7 +402,10 @@ def main() -> None:
     (demo / "demo_data.js").write_text(
         "// Built by scripts/build_demo_data.py from Music4All-Onion. Illustrative lists, not evaluation results.\n"
         "window.DEMO_DATA = " + json.dumps(payload, ensure_ascii=False) + ";\n", encoding="utf-8")
-    Path("report/tables/v11_topk_profiles.tex").write_text(topk_table(users), encoding="utf-8")
+    table, text = Path("report/tables/v11_topk_profiles.tex"), topk_table(users)
+    if not table.exists() or table.read_text(encoding="utf-8") != text:
+        table.write_text(text, encoding="utf-8")
+        print("updated", table)
 
     if args.playlist:
         n_rows, items = match_playlist(args.playlist, builder.meta)

@@ -6,8 +6,11 @@ from scripts.build_demo_data import (
     LAMBDA1,
     LAMBDAS,
     fold_in_user,
+    history_weights,
     pick_profile_users,
+    play_histogram,
     recommend,
+    shannon_entropy,
     slot_sources,
     taste_scores,
 )
@@ -24,6 +27,23 @@ def test_fold_in_matches_implicit_user_step():
     expected = model.model.recalculate_user(0, conf_row)
     actual = fold_in_user(model.item_factors, row.indices, confidence, 0.1)
     np.testing.assert_allclose(actual, np.ravel(expected), rtol=1e-2, atol=1e-3)
+
+
+def test_history_parts_add_up_to_the_score():
+    rng = np.random.default_rng(1)
+    factors = rng.normal(size=(15, 4)).astype(np.float32)
+    items, confidence = np.array([2, 5, 9]), np.array([1.5, 3.0, 2.0])
+    parts = factors[7].astype(np.float64) @ history_weights(factors, items, confidence, 0.1)
+    assert parts.shape == (3,)
+    np.testing.assert_allclose(parts.sum(), factors[7] @ fold_in_user(factors, items, confidence, 0.1))
+
+
+def test_profile_numbers():
+    np.testing.assert_allclose(shannon_entropy(np.array([1, 1, 1, 1])), np.log(4))
+    assert shannon_entropy(np.array([7])) == 0.0
+    bins = play_histogram(np.array([1, 1, 2, 4, 10, 11, 300]))
+    assert [b["tracks"] for b in bins] == [2, 1, 1, 1, 1, 1]
+    assert [b["label"] for b in bins][-1] == "21+"
 
 
 def test_mood_filter_applies_to_every_list_and_repeat_uses_history():

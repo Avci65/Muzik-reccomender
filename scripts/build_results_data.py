@@ -48,6 +48,18 @@ def _popularity_taste(key: str) -> dict:
     }
 
 
+def _params(key: str) -> dict:
+    """Validation-selected settings, plus the taste weight used in the three-dataset ablation."""
+    sel = json.loads((REPORTS / "t011_summaries" / key / "val_selected_params.json").read_text("utf-8"))
+    abl = json.loads((REPORTS / "v10_summaries" / key / "ablation_summary.json").read_text("utf-8"))
+    return {
+        "als": {w: sel["als"][w]["hyperparams"] for w in ("binary", "raw", "log")},
+        "taste_lambda1": sel.get("rq2", {}).get("lambda1"),
+        "content_gamma": sel.get("rq3", {}).get("gamma"),
+        "ablation": abl["ablation_hyperparams"],
+    }
+
+
 MIXED_VARIANTS = ["base_cf", "mixed_no_repeat", "mixed_hybrid", "repeat_delta_matched"]
 MIXED_PAIRS = [("mixed_hybrid", "base_cf"), ("mixed_hybrid", "repeat_delta_matched")]
 
@@ -85,6 +97,7 @@ def build() -> dict:
         entry: dict = {
             "label": label,
             "seeds": summary["seeds"],
+            "params": _params(key),
             "n_users": by_name[("rq1", "als_log")]["n_users"],
             "rq1": {m: _cell(by_name[("rq1", m)]) for m in RQ1_MODELS},
             "rq4": {

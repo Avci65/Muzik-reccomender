@@ -95,3 +95,25 @@
 - **Blockers:** Yok.
 - **Dependencies:** Music4All-Onion karma hibrit koşusu (Aslıgül).
 - **Next action:** Koşu gelince kanıt ekranı ve revizyon logu güncellenir, Bölüm III-IV yazılır.
+
+## Devir #29 — `claude` -> `ekip` (`2026-12-23`)
+- **Agent:** Claude Code
+- **Task ID:** `COORD-UI-004` (`V11-V`) — demo arayüzünün yeniden tasarımı
+- **Completed work:** Üç demo ekranı "müzik keşif atlası" kimliğiyle yeniden tasarlandı. Ortak tasarım sistemi, dinleyicinin bilinen şarkılarından çizilen eş yükselti haritası, yöntem sembolleri, yöntem karşılaştırma çizgileri, liste kurulumunun yeniden oynatılması ve sunum modu eklendi.
+- **Files:** `demo/index.html`, `demo/recommend.html`, `demo/results.html`, `demo/style.css`, `demo/shared.js`, `demo/demo_data.js`, `demo/results_data.js`, `scripts/build_demo_data.py`, `scripts/build_results_data.py`, `tests/test_build_demo_data.py`
+- **Verified results:** 1.100 ayar birleşiminde öneri listeleri önceki sürümle aynı. Varsayılan liste dört profilde de karma hibritle aynı. 11.000 harita noktasının hepsi kendi ruh hali alanında. Ekranlar 1920×1080, 1440×900, 1366×768, 820×1180 ve 390×844 boyutlarında denendi, konsol hatası yok.
+- **Decisions:** Model, veri, protokol ve sonuçlar değişmedi. Demo verisine yalnızca bilinen şarkıların energy/valence konumları ve açıklama şarkıları eklendi. Harita konumları benzerlik değil, energy ve valence değeridir.
+- **Blockers:** Yok.
+- **Dependencies:** Music4All-Onion karma hibrit koşusu (Aslıgül).
+- **Next action:** Kullanıcı onayıyla commit ve push; projektörde deneme.
+
+## Devir #30 — `claude` -> `ekip` (`2026-12-23`)
+- **Agent:** Claude Code
+- **Task ID:** `COORD-UI-005` (`V11-V`) — demonun son tasarım dönüşümü
+- **Completed work:** Üç ekran "karanlık salonda aydınlatılmış harita paftası" düzenine geçti. Veri açık renkli paftada, açıklama ve kontroller koyu alanda duruyor. Harita ışıklı kabartma eş yükseltilerle çiziliyor. Öneriler ekranına seçili şarkı alanı, karşılaştırmaya ortak şarkı vurgusu, liste kurulumuna on yerlik final şeridi ve adım açıklaması eklendi. Kanıt ekranında soru ve yanıt solda, grafikler sağda. Sunum modu kullanıcı kararıyla kaldırıldı; sunum ayrı bir dosya olacak.
+- **Files:** `demo/index.html`, `demo/recommend.html`, `demo/results.html`, `demo/style.css`, `demo/shared.js`
+- **Verified results:** 1.100 ayar birleşiminde listeler ve yöntem kaynakları önceki sürümle aynı. Arayüz 320 birleşimde modelle aynı sırayı gösterdi. 16 yöntem çifti dört profilde ve 14 kanıt görünümü (EN/TR) denendi. Beş ekran boyutunda yatay taşma yok. Azaltılmış harekette uzun animasyon yok. Üç veri dosyasının SHA-256 değeri değişmedi. `117 passed`.
+- **Decisions:** Birleştirme mantığı ve açıklama metinleri olduğu gibi taşındı. Music4All-Onion karma hibrit sonucu sıfır olarak değil "Not evaluated yet" olarak gösteriliyor. Yeni bağımlılık, font veya dış kaynak yok.
+- **Blockers:** Yok.
+- **Dependencies:** Music4All-Onion karma hibrit koşusu (Aslıgül).
+- **Next action:** Kullanıcı onayıyla commit ve push; projektörde, Firefox'ta ve ekran okuyucuyla deneme.

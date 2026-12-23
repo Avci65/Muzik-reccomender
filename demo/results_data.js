@@ -150,6 +150,42 @@ window.RESULTS_DATA = {
    },
    "mixed_hybrid_available": true,
    "n_users": 4117,
+   "params": {
+    "ablation": {
+     "base_cf": "binary",
+     "beta": 0.5,
+     "content_missing_items": 18,
+     "gamma": 0.2,
+     "has_content": true,
+     "lambda1": 0.2,
+     "taste_source": "universal_mean_pop_pct_u"
+    },
+    "als": {
+     "binary": {
+      "alpha": 1.0,
+      "factors": 128,
+      "iterations": 15,
+      "regularization": 0.01,
+      "weighting": "binary"
+     },
+     "log": {
+      "alpha": 1.0,
+      "factors": 128,
+      "iterations": 15,
+      "regularization": 0.1,
+      "weighting": "log"
+     },
+     "raw": {
+      "alpha": 1.0,
+      "factors": 128,
+      "iterations": 15,
+      "regularization": 0.1,
+      "weighting": "raw"
+     }
+    },
+    "content_gamma": 0.2,
+    "taste_lambda1": 0.2
+   },
    "popularity_taste": {
     "base": {
      "avg_norm_pop@10": {
@@ -477,6 +513,42 @@ window.RESULTS_DATA = {
    "label": "Music4All-Onion",
    "mixed_hybrid_available": false,
    "n_users": 112358,
+   "params": {
+    "ablation": {
+     "base_cf": "log",
+     "beta": 0.5,
+     "content_missing_items": 0,
+     "gamma": 0.1,
+     "has_content": true,
+     "lambda1": 0.2,
+     "taste_source": "universal_mean_pop_pct_u"
+    },
+    "als": {
+     "binary": {
+      "alpha": 1.0,
+      "factors": 128,
+      "iterations": 15,
+      "regularization": 0.01,
+      "weighting": "binary"
+     },
+     "log": {
+      "alpha": 1.0,
+      "factors": 128,
+      "iterations": 15,
+      "regularization": 0.01,
+      "weighting": "log"
+     },
+     "raw": {
+      "alpha": 1.0,
+      "factors": 128,
+      "iterations": 15,
+      "regularization": 0.1,
+      "weighting": "raw"
+     }
+    },
+    "content_gamma": 0.1,
+    "taste_lambda1": null
+   },
    "popularity_taste": {
     "base": {
      "avg_norm_pop@10": {
@@ -873,6 +945,42 @@ window.RESULTS_DATA = {
    },
    "mixed_hybrid_available": true,
    "n_users": 9154,
+   "params": {
+    "ablation": {
+     "base_cf": "binary",
+     "beta": 0.5,
+     "content_missing_items": 0,
+     "gamma": 0.0,
+     "has_content": false,
+     "lambda1": 0.2,
+     "taste_source": "universal_mean_pop_pct_u"
+    },
+    "als": {
+     "binary": {
+      "alpha": 1.0,
+      "factors": 128,
+      "iterations": 15,
+      "regularization": 0.1,
+      "weighting": "binary"
+     },
+     "log": {
+      "alpha": 1.0,
+      "factors": 128,
+      "iterations": 15,
+      "regularization": 0.01,
+      "weighting": "log"
+     },
+     "raw": {
+      "alpha": 1.0,
+      "factors": 128,
+      "iterations": 15,
+      "regularization": 0.1,
+      "weighting": "raw"
+     }
+    },
+    "content_gamma": null,
+    "taste_lambda1": null
+   },
    "popularity_taste": {
     "base": {
      "avg_norm_pop@10": {
