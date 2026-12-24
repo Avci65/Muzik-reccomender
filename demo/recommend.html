@@ -28,6 +28,7 @@
     <section class="list" aria-label="Recommendations">
       <h1><span id="count"></span> <select id="user" name="user" aria-label="Listener"></select></h1>
       <div class="methods" id="methods" role="group" aria-label="Highlight a method"></div>
+      <div class="options"><span id="which">List</span><div class="seg" id="lists" role="group" aria-labelledby="which"></div><button type="button" id="varied">Max 2 per artist</button></div>
       <div class="status"><p id="head" aria-live="polite"></p><button id="any" type="button">Show all moods</button><button id="reset" type="button">Reset</button></div>
       <div id="gone" class="more gone" aria-live="polite"></div>
       <ol class="tracks" id="rows"></ol>
@@ -52,13 +53,14 @@
     <div class="block"><h2>Demo and report</h2>
     <ul class="notes" id="notes">
       <li data-main>With 2 familiar tracks, taste strength 0.2, Sound match off and all moods, this is the mixed hybrid of the report: collaborative, taste, content and repeat take turns, and duplicates are skipped.</li>
-      <li data-main>The Familiar tracks slider, Sound match and the mood areas are demo features. Lists made with them were not evaluated.</li>
+      <li data-main>The Familiar tracks slider, Sound match, the mood areas, list 2 and 3 and Max 2 per artist are demo features. Lists made with them were not evaluated.</li>
       <li>Taste here uses the listener's mean track popularity, which works on all three datasets. The report's main RQ2 test on LFM-BeyMS uses an artist-based score.</li>
       <li data-main>Content here uses genre and MFCC features. The evaluated model on Music4All-Onion also used MusiCNN features, which are not available on this computer.</li>
       <li data-main>Track features: the taste step uses popularity. Content uses genre and the MFCC sound features, which have no single readable value. Collaborative filtering uses the listener's play counts. Energy and valence place the track on the map and drive the mood filter. Danceability, tempo and energy are also used by Sound match when it is on.</li>
       <li>In the 3D view, the ground is the same map: valence runs left to right and energy front to back. Its height is the density of the known tracks. The songs float above it so that they stay visible; that distance has no meaning.</li>
       <li>The body of a track is an artistic reading of track-level values: energy sets roughness and speed, valence the colour, danceability the lobes, tempo the pulse and popularity the lit dots. The title only turns the pattern. It is not a picture of the sound, and no part of the recording was analysed for it.</li>
       <li data-main>Sound match is experimental and was not evaluated. It takes the first 200 new tracks of each ranking and moves up those whose timbre (13 MFCC means) and rhythm (tempo, danceability, energy) are closest to three known tracks. MFCC describes the colour of the sound, not the pitch of the notes. When it is off, it changes nothing; with the other settings at their defaults, the list is then the mixed hybrid of the report.</li>
+      <li>List 2 and 3 are the next ten tracks: the tracks of the earlier lists are taken out and the same merge runs again. Max 2 per artist keeps at most two tracks by the same first-named artist in one list. Both are demo features and were not evaluated; the report covers only list 1 without the limit.</li>
       <li data-main>The demo model was trained without a held-out test set, so these lists are examples. Accuracy is on the Evidence page.</li>
       <li>The contours show how densely the listener's known tracks fill each part of the map (Gaussian smoothing, bandwidth 0.07). They do not show a score. The smoothing runs a little past the ends of the scales and fades there; no track lies outside them. Marks that would cover each other are moved apart inside their mood area; the exact values are in the track details.</li>
     </ul>
@@ -90,8 +92,12 @@ const state = {
   mood: MOOD[params.get("mood")] ? params.get("mood") : "any",
   familiar: /^(\d|10)$/.test(params.get("familiar")) ? +params.get("familiar") : DEFAULT_FAMILIAR,
   lambda: LAMBDAS.includes(+params.get("taste")) && params.has("taste") ? +params.get("taste") : DEFAULT_LAMBDA,
-  sound: SOUNDS.includes(+params.get("sound")) ? +params.get("sound") : 0
+  sound: SOUNDS.includes(+params.get("sound")) ? +params.get("sound") : 0,
+  page: /^[23]$/.test(params.get("list")) ? +params.get("list") - 1 : 0,
+  varied: params.get("artist") === "2"
 };
+const LISTS = 3, PER_ARTIST = 2; // both match scripts/build_demo_data.py
+const artistOf = t => t.artist.split(",")[0].trim().toLowerCase();
 const key = t => t.spotify_id || t.title + "|" + t.artist;
 const known = t => t.energy !== null && t.valence !== null;
 const EDGE = 34; // the ring of a selected mark reaches 32 units (the taste diamond)
@@ -104,15 +110,16 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // Round-robin merge with a chosen number of repeat slots, spread evenly over the list.
 // With DEFAULT_FAMILIAR slots it returns exactly the mixed hybrid's list.
-function merge(lists, familiar) {
+function merge(lists, familiar, limit = Infinity) {
   const slots = new Set();
   for (let j = 1; j <= familiar; j++) slots.add(Math.round(j * K / (familiar + 0.5)));
-  const at = { cf: 0, taste: 0, content: 0, repeat: 0 }, seen = new Set(), out = [];
+  const at = { cf: 0, taste: 0, content: 0, repeat: 0 }, seen = new Set(), out = [], by = {};
   let skipped = [];
   const take = source => {
     while (at[source] < lists[source].length) {
       const t = lists[source][at[source]++];
-      if (!seen.has(key(t))) { seen.add(key(t)); out.push({ ...t, source, from: at[source], skipped }); skipped = []; return true; }
+      const who = artistOf(t);
+      if (!seen.has(key(t)) && (by[who] || 0) < limit) { seen.add(key(t)); by[who] = (by[who] || 0) + 1; out.push({ ...t, source, from: at[source], skipped }); skipped = []; return true; }
       skipped.push(`${t.title} (${SOURCE[source]})`);
     }
     return false;
@@ -145,32 +152,56 @@ function listsFor(data, mood, lambda) {
   return { ...data.moods[mood], taste: data.taste_by_lambda[LAMBDA_KEY[lambda] || String(lambda)][mood] };
 }
 
-function whyRemoved(t, m) {
+// The longer rankings behind list 2 and 3 and the artist limit. Every track keeps its real rank.
+function deepLists(data, mood, lambda) {
+  const at = data.deep.lists[state.sound === 1 ? "1.0" : String(state.sound)][mood];
+  const read = (pairs, source) => pairs.map(([n, rank, before]) => {
+    const { sound_like, ...t } = data.sound.tracks[n];
+    return state.sound ? { ...t, sound_like, source, rank, before, because: sound_like.map(s => `${s.title} (${s.artist})`), because_at: sound_like.map(s => s.at), because_id: sound_like.map(s => s.spotify_id) } : { ...t, source, rank };
+  });
+  return { cf: read(at.cf, "cf"), taste: read(at.taste[LAMBDA_KEY[lambda] || String(lambda)], "taste"), content: read(at.content, "content"),
+    repeat: data.deep.lists["0"][mood].repeat.map(([n, rank]) => ({ ...data.deep.known[n], rank })) };
+}
+// List 2 and 3 go on where the lists before them stopped: their tracks are taken out and the same merge runs again.
+function pageOf(data) {
+  const deep = deepLists(data, state.mood, state.lambda), shown = new Set(), limit = state.varied ? PER_ARTIST : Infinity;
+  for (let p = 0; ; p++) {
+    const lists = {};
+    for (const s in deep) { const by = {}; lists[s] = deep[s].filter(t => !shown.has(key(t)) && (by[artistOf(t)] = (by[artistOf(t)] || 0) + 1) <= limit).slice(0, K); }
+    const now = merge(lists, state.familiar, limit);
+    if (p === state.page) return { deep, lists, now };
+    now.forEach(t => shown.add(key(t)));
+  }
+}
+
+function whyRemoved(t, m, c) {
   if (!known(t)) return "Energy or valence is missing, so its mood is unknown.";
   const reasons = [];
   if (t.mood && t.mood.startsWith("energetic") !== m.energy) reasons.push(`energy ${energyOf(t)} is too ${m.energy ? "low" : "high"}`);
   if (t.mood && t.mood.endsWith("bright") !== m.valence) reasons.push(`valence ${valenceOf(t)} is too ${m.valence ? "low" : "high"}`);
   if (reasons.length) return `For ${m.label.toLowerCase()}, ${reasons.join(" and ")}.`;
-  return whyRemovedBySlots(t);
+  return whyRemovedBySlots(t, c);
 }
-function whyRemovedBySlots(t) {
+function whyRemovedBySlots(t, c) {
   if (t.source === "repeat" && state.familiar < DEFAULT_FAMILIAR) return `Familiar tracks went down from ${DEFAULT_FAMILIAR} to ${state.familiar} of ${K}.`;
   if (t.source !== "repeat" && state.familiar > DEFAULT_FAMILIAR) return `New tracks went down from ${K - DEFAULT_FAMILIAR} to ${K - state.familiar} of ${K}.`;
+  if (state.varied && c.now.filter(x => artistOf(x) === artistOf(t)).length >= PER_ARTIST) return "Its artist already has two tracks in the list.";
   if (state.sound) return "Sound match reordered the new tracks, so tracks that sound closer took its place.";
   if (state.lambda !== DEFAULT_LAMBDA) return `The taste list was reordered with strength ${state.lambda}, so other tracks took its place.`;
-  return "Other tracks took its place in the merge.";
+  return state.varied ? "With at most two tracks per artist, other tracks took its place." : "Other tracks took its place in the merge.";
 }
 
 function compute() {
   const data = users[state.user], mood = MOOD[state.mood], filtered = state.mood !== "any";
-  const lists = listsFor(data, state.mood, state.lambda);
-  const before = merge(data.moods.any, DEFAULT_FAMILIAR), now = merge(lists, state.familiar);
+  const longer = state.page || state.varied ? pageOf(data) : null, lists = longer ? longer.lists : listsFor(data, state.mood, state.lambda);
+  const before = merge(data.moods.any, DEFAULT_FAMILIAR), now = longer ? longer.now : merge(lists, state.familiar);
   const oldRank = new Map(before.map((t, i) => [key(t), i + 1])), kept = new Set(now.map(key));
-  const adjusted = filtered || state.familiar !== DEFAULT_FAMILIAR || state.lambda !== DEFAULT_LAMBDA || state.sound !== 0;
-  return { data, mood, filtered, adjusted, lists, now, oldRank,
-    gone: before.filter(t => !kept.has(key(t))), added: now.filter(t => !oldRank.has(key(t))).length };
+  const custom = filtered || state.familiar !== DEFAULT_FAMILIAR || state.lambda !== DEFAULT_LAMBDA || state.sound !== 0 || state.varied;
+  const adjusted = custom && !state.page; // list 2 and 3 hold other tracks by design, so they are not compared with the standard list
+  return { data, mood, filtered, custom, adjusted, lists, deep: longer && longer.deep, now, oldRank,
+    gone: state.page ? [] : before.filter(t => !kept.has(key(t))), added: now.filter(t => !oldRank.has(key(t))).length };
 }
-const goneWhy = (c, t) => c.filtered ? whyRemoved(t, c.mood) : whyRemovedBySlots(t);
+const goneWhy = (c, t) => c.filtered ? whyRemoved(t, c.mood, c) : whyRemovedBySlots(t, c);
 
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -188,8 +219,8 @@ function change(oldRank, newRank) {
 
 // Every statement here uses numbers computed by the demo model or read from the history.
 function why(c, t) {
-  const p = c.data.profile, place = s => { const i = c.lists[s].findIndex(x => key(x) === key(t)); return i < 0 ? null : i + 1; };
-  const versusCf = s => { const a = place("cf"), b = place(s); return a === b ? `It is number ${b} here and in the collaborative ranking.` : a ? `It is number ${b} here and number ${a} in the collaborative ranking.` : `It is number ${b} here and outside the collaborative top 10.`; };
+  const p = c.data.profile, place = s => { const i = (c.deep || c.lists)[s].findIndex(x => key(x) === key(t)); return i < 0 ? null : c.deep ? c.deep[s][i].rank : i + 1; };
+  const versusCf = s => { const a = place("cf"), b = place(s); return c.deep && !a ? `It is number ${b} in the ${SOURCE[s].toLowerCase()} ranking.` : a === b ? `It is number ${b} here and in the collaborative ranking.` : a ? `It is number ${b} here and number ${a} in the collaborative ranking.` : `It is number ${b} here and outside the collaborative top 10.`; };
   const trial = c.data.trial, computed = trial ? "Experimental catalogue" : "Computed from the model"; // the experimental profiles bring their own reasons
   const roots = t.roots || `Its collaborative score comes mostly from ${t.because ? t.because.slice(0, 2).join(", ") + " and " + t.because[2] : ""}.`;
   if (t.sound_like) {
@@ -397,6 +428,7 @@ function renderRows(c) {
   $("any").hidden = !c.filtered;
   $("count").textContent = c.now.length === K ? "Ten tracks for the" : c.now.length ? `${plural(c.now.length, "track")} for the` : "No tracks for the";
   $("head").textContent = !c.now.length ? "No track matches. Choose another mood or press Reset."
+    : state.page ? `List ${state.page + 1} of ${LISTS}: the next best tracks${c.custom ? ", with your settings" : ""}`
     : c.adjusted ? `${c.filtered ? c.mood.label : "Your settings"}: ${plural(c.added, "track")} changed` : c.data.trial ? c.data.trial.head : "The mixed hybrid, with the settings in the report";
   const before = new Map([...rows].map(([id, li]) => [id, li.offsetTop])), keep = new Set();
   let opened = "";
@@ -438,6 +470,8 @@ function renderCompare(c) {
   if ((a === "taste" || b === "taste") && a !== b) note += ` At strength ${state.lambda}, the taste step can take at most ${(state.lambda * c.data.profile.penalty_per_lambda).toFixed(3)} off a score that runs from 0 to 1.`;
   const repeats = [a, b].filter(s => s === "repeat").length; // Sound match never touches the repeat list
   if (state.sound && repeats < 2) note += ` Sound match is on (${state.sound}), so ${repeats ? "the order of the new tracks also follows" : "both orders also follow"} closeness in sound.`;
+  if (state.varied) note += " Both orders keep at most two tracks per artist.";
+  if (state.page) note += ` Tracks of the ${state.page === 1 ? "first list are" : "first two lists are"} left out.`;
   $("compare-note").textContent = note.trim();
   const pairBox = $("pair"), light = id => { pairBox.classList.toggle("focus", !!id); for (const n of pairBox.querySelectorAll("[data-k]")) n.classList.toggle("hot", n.dataset.k === id); };
   const side = (list, s, left) => {
@@ -467,8 +501,8 @@ let replay = 0;
 // "upto" is how many places are filled. Without it the finished list is shown.
 function renderBuilt(c, upto = Infinity) {
   const placeOf = new Map(c.now.map((t, i) => [key(t), i + 1])), shown = c.now.filter(t => t.source === "repeat").length, S = Object.keys(SOURCE), now = c.now[upto - 1];
-  $("beat").textContent = now ? `Place ${upto}: ${LONG[now.source]} gives ${now.title}.` + (now.skipped.length ? ` Skipped, already in the list: ${now.skipped.join(", ")}.` : "")
-    : `${plural(state.familiar, "place")} of ${K} ${state.familiar === 1 ? "is" : "are"} for familiar tracks, spread over the list. In the other places, Collaborative, Taste-aware and Content take turns. A track that is already in the list is skipped.`
+  $("beat").textContent = now ? `Place ${upto}: ${LONG[now.source]} gives ${now.title}.` + (now.skipped.length ? ` Skipped, already in the list${state.varied ? " or artist limit reached" : ""}: ${now.skipped.join(", ")}.` : "")
+    : `${plural(state.familiar, "place")} of ${K} ${state.familiar === 1 ? "is" : "are"} for familiar tracks, spread over the list. In the other places, Collaborative, Taste-aware and Content take turns. A track that is already in the list is skipped.${state.varied ? " So is a third track by the same artist." : ""}${state.page ? ` The tracks of the ${state.page === 1 ? "first list" : "first two lists"} are left out before the merge.` : ""}`
     + (shown !== state.familiar ? ` One ranking ran out of matching tracks, so ${plural(shown, "familiar track")} ${shown === 1 ? "is" : "are"} shown.` : "");
   $("slots").replaceChildren(...c.now.map((t, i) => {
     const full = i < upto, li = el("li", null, full ? `full ${t.source}${i + 1 === upto ? " now" : ""}` : t.source === "repeat" ? "kept" : "");
@@ -483,7 +517,7 @@ function renderBuilt(c, upto = Infinity) {
       const td = el("td"), t = c.lists[s][r]; tr.append(td);
       if (!t) { td.append(el("span", "No more matches", "sub small")); continue; }
       const place = placeOf.get(key(t)), took = place && c.now[place - 1].source === s, read = r < c.now.at[s], box = el("div", null, "cell"), text = el("div", t.title, "t");
-      text.title = `${t.title} (${t.artist})${took ? `, place ${place}` : read ? ", already in the list" : ", not reached"}`;
+      text.title = `${t.title} (${t.artist})${took ? `, place ${place}` : read ? `, already in the list${state.varied ? " or artist limit reached" : ""}` : ", not reached"}`;
       box.classList.add(took ? "took" : read ? "dup" : "rest");
       if (took && place > upto) box.classList.add("wait");
       box.append(took ? rankBadge(s, place) : el("span"), text); td.append(box);
@@ -502,7 +536,7 @@ $("replay").onclick = () => {
   next(); replay = setInterval(next, 900);
 };
 
-function pick(id) { state.mood = id; sel = { i: 0 }; render(); }
+function pick(id) { state.mood = id; state.page = 0; sel = { i: 0 }; render(); }
 function render() {
   Demo.hideBubble(); clearInterval(replay);
   const c = compute(), shown = c.now.filter(t => t.source === "repeat").length;
@@ -512,9 +546,11 @@ function render() {
   $("taste-value").textContent = state.lambda + (state.lambda === DEFAULT_LAMBDA ? ", as in the report" : ", illustrative"); $("taste").setAttribute("aria-valuetext", $("taste-value").textContent);
   $("sound").value = SOUNDS.indexOf(state.sound); $("sound").style.setProperty("--v", SOUNDS.indexOf(state.sound) / (SOUNDS.length - 1));
   $("sound-value").textContent = state.sound ? `${state.sound}, experimental` : "Off, as in the report"; $("sound").setAttribute("aria-valuetext", $("sound-value").textContent);
-  $("reset").disabled = !c.adjusted && !only;
+  [...$("lists").children].forEach((b, i) => b.setAttribute("aria-pressed", i === state.page)); $("varied").setAttribute("aria-pressed", state.varied);
+  $("varied").textContent = state.varied ? "Max 2 per artist, experimental" : "Max 2 per artist";
+  $("reset").disabled = !c.custom && !state.page && !only;
   renderMap(c); renderMethods(c); renderGone(c); renderRows(c); feed(c); drawThread(); renderCompare(c); renderBuilt(c); renderNotes(c);
-  Demo.remember({ mood: c.filtered ? state.mood : null, familiar: state.familiar === DEFAULT_FAMILIAR ? null : state.familiar, taste: state.lambda === DEFAULT_LAMBDA ? null : state.lambda, sound: state.sound || null });
+  Demo.remember({ mood: c.filtered ? state.mood : null, familiar: state.familiar === DEFAULT_FAMILIAR ? null : state.familiar, taste: state.lambda === DEFAULT_LAMBDA ? null : state.lambda, sound: state.sound || null, list: state.page ? state.page + 1 : null, artist: state.varied ? PER_ARTIST : null });
 }
 
 // The 3D view. It reads the computed list; it never changes it. Without WebGL2 the 2D map stays and nothing else is missing.
@@ -548,12 +584,14 @@ if (space) {
 
 for (const id of ["left", "right"]) { for (const s in LONG) { const o = el("option", LONG[s]); o.value = s; $(id).append(o); } $(id).onchange = () => renderCompare(compute()); }
 $("right").value = "taste";
-Demo.listenerSelect($("user"), u => { state.user = u; sel = { i: 0 }; render(); });
+Demo.listenerSelect($("user"), u => { state.user = u; state.page = 0; sel = { i: 0 }; render(); });
 $("familiar").oninput = e => { state.familiar = +e.target.value; render(); };
 $("taste").oninput = e => { state.lambda = LAMBDAS[+e.target.value]; render(); };
 $("sound").oninput = e => { state.sound = SOUNDS[+e.target.value]; render(); };
+for (let i = 0; i < LISTS; i++) { const b = Demo.button(String(i + 1), () => { state.page = i; sel = { i: 0 }; render(); }); b.title = i ? `The next ten tracks, ${i * K + 1} to ${(i + 1) * K}` : "The first ten tracks"; $("lists").append(b); }
+$("varied").onclick = () => { state.varied = !state.varied; sel = { i: 0 }; render(); };
 $("any").onclick = () => { pick("any"); $("rows").querySelector("button").focus(); };
-$("reset").onclick = () => { state.mood = "any"; state.familiar = DEFAULT_FAMILIAR; state.lambda = DEFAULT_LAMBDA; state.sound = 0; only = null; sel = { i: 0 }; render(); };
+$("reset").onclick = () => { state.mood = "any"; state.familiar = DEFAULT_FAMILIAR; state.lambda = DEFAULT_LAMBDA; state.sound = 0; state.page = 0; state.varied = false; only = null; sel = { i: 0 }; render(); };
 if (space && params.get("view") !== "2d") setView(true); else if (space) setView(false); else render();
 </script>
 </body>

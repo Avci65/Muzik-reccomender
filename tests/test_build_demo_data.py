@@ -5,6 +5,7 @@ import scipy.sparse as sp
 from scripts.build_demo_data import (
     LAMBDA1,
     LAMBDAS,
+    deep_ranking,
     fold_in_user,
     history_weights,
     pick_profile_users,
@@ -126,3 +127,21 @@ def test_taste_weight_axis_moves_popular_tracks_down():
     cf[n - 2] = 0.0  # keeps the min-max range wide
     popularity[n - 2] = 0.0
     assert popularity[top(0.0, 0.8)].mean() < popularity[top(0.95, 0.8)].mean()
+
+
+def test_deep_ranking_can_fill_every_list_with_and_without_the_artist_limit():
+    # One artist holds the first 40 places, then come tracks of 20 other artists.
+    artists = np.array(["a"] * 40 + [f"b{i // 2}" for i in range(40)])
+    kept = deep_ranking(list(range(80)), artists, k=10)
+    assert [rank for _, rank in kept] == [item + 1 for item, _ in kept]
+    assert [item for item, _ in kept][:30] == list(range(30))
+    left = [item for item, _ in kept]
+    for _ in range(3):
+        used, one = {}, []
+        for item in left:
+            if len(one) < 10 and used.get(artists[item], 0) < 2:
+                used[artists[item]] = used.get(artists[item], 0) + 1
+                one.append(item)
+        assert len(one) == 10
+        left = [item for item in left if item not in one]
+    assert deep_ranking([3, 1], artists) == [(3, 1), (1, 2)]

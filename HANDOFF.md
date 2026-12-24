@@ -205,3 +205,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Sunum bilgisayarında Spotify uygulaması kurulu ve oturum açık olmalı. Tarayıcı uygulamayı açmak için izin sorabilir.
 - **Next action:** Bağlantıları sunum bilgisayarında denemek; kullanıcı onayıyla push.
+
+## Devir #39 — `claude` -> `ekip` (`2026-12-24`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Demoda sıradaki listeler ve sanatçı sınırı
+- **Completed work:** Öneri ekranına "List 1 / 2 / 3" (sıradaki onar şarkı) ve "Max 2 per artist" (bir listede aynı sanatçıdan en çok iki şarkı) eklendi. İkisi de kapalı başlar.
+- **Files:** `demo/recommend.html`, `demo/style.css`, `demo/demo_data.js`, `scripts/build_demo_data.py`, `tests/test_build_demo_data.py`, `HANDOFF.md`
+- **Verified results:** Eski veri aynı kaldı, yalnız daha uzun sıralamalar eklendi. Sekiz yerel profilde 52.800 ayar birleşiminde her liste on farklı şarkı, listeler arasında ortak şarkı yok, sınır açıkken sanatçı başına en çok iki şarkı. Ayarlar kapalıyken liste raporun karma kuralıyla aynı. `121 passed`.
+- **Decisions:** İki ayar da demo özelliğidir, değerlendirilmedi; rapor yalnız sınırsız ilk listeyi kapsar. Sayfadaki notlar bunu söylüyor.
+- **Blockers:** Yok.
+- **Dependencies:** `demo/playlist_data.js` yerelde yeniden üretildi; sunum bilgisayarına son hâli kopyalanmalı.
+- **Next action:** Kullanıcı onayıyla push.
