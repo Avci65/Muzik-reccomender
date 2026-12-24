@@ -194,3 +194,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Antigravity'nin son bulguları düzeltildi ama düzeltmeler ona yeniden denetletilmedi. Türkçe kısım `demo/playlist_data.js` içinde, GitHub'da değil; sunum bilgisayarına elle kopyalanmalı. #36'da ses değerleri Spotify koşulları yüzünden demoya konmaz denmişti; kullanıcı bu kısmı yerel deneme olarak ekledi. v1.1 zip'ine girip girmeyeceği hâlâ kullanıcı kararı; girerse `cards/dataset_card.md` kaynakları yazmalı.
 - **Next action:** Kullanıcı onayıyla push; ardından karar kaydı ve v1.1 raporu.
+
+## Devir #38 — `claude` -> `ekip` (`2026-12-24`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Gerekçe cümlelerindeki şarkılara Spotify bağlantısı
+- **Completed work:** "Neden bu şarkı" cümlelerinde adı geçen bilinen şarkılar bağlantı oldu (liste ve 3D ekranı). Demodaki bütün Spotify bağlantıları artık web oynatıcıyı değil Spotify uygulamasını açıyor (`spotify:track:`).
+- **Files:** `demo/recommend.html`, `demo/worlds.js`, `demo/style.css`, `demo/demo_data.js`, `scripts/build_demo_data.py`, `HANDOFF.md`
+- **Verified results:** Veri yeniden üretildi; eklenen Spotify kimlikleri dışında eskisiyle aynı. Yedi yerel profilde 60 ayar birleşiminde bağlantı sayısı, adı ve kimliği doğru, cümle metni değişmedi. `120 passed`.
+- **Decisions:** Uygulama bağlantısı kullanıcı isteği. Web'e yedek geçiş yok.
+- **Blockers:** Yok.
+- **Dependencies:** Sunum bilgisayarında Spotify uygulaması kurulu ve oturum açık olmalı. Tarayıcı uygulamayı açmak için izin sorabilir.
+- **Next action:** Bağlantıları sunum bilgisayarında denemek; kullanıcı onayıyla push.

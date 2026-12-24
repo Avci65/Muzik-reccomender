@@ -137,7 +137,7 @@ function listsFor(data, mood, lambda) {
     const at = data.sound.lists[state.sound === 1 ? "1.0" : String(state.sound)][mood];
     const list = (pairs, source) => pairs.map(([n, before]) => {
       const t = data.sound.tracks[n];
-      return { ...t, source, before, because: t.sound_like.map(s => `${s.title} (${s.artist})`), because_at: t.sound_like.map(s => s.at) };
+      return { ...t, source, before, because: t.sound_like.map(s => `${s.title} (${s.artist})`), because_at: t.sound_like.map(s => s.at), because_id: t.sound_like.map(s => s.spotify_id) };
     });
     return { cf: list(at.cf, "cf"), taste: list(at.taste[LAMBDA_KEY[lambda] || String(lambda)], "taste"), content: list(at.content, "content"), repeat: data.moods[mood].repeat };
   }
@@ -248,11 +248,30 @@ function rankBadge(source, place) { const b = el("span", null, "rank " + source)
 function spotify(t, cls) {
   const a = el("a", null, cls), icon = svg("svg", { viewBox: "0 0 16 16", "aria-hidden": "true" });
   icon.append(svg("path", { d: "M6 3H3v10h10v-3M9 3h4v4M13 3 7 9" })); a.append(icon);
-  a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", e => e.stopPropagation());
+  a.addEventListener("click", e => e.stopPropagation());
   if (t) point(a, t);
   return a;
 }
-function point(a, t) { a.hidden = !t.spotify_id; if (t.spotify_id) { a.href = "https://open.spotify.com/track/" + encodeURIComponent(t.spotify_id); a.setAttribute("aria-label", `Open ${t.title} in Spotify`); a.title = "Open in Spotify"; } }
+// spotify: links open the desktop or phone app, not the web player.
+function point(a, t) { a.hidden = !t.spotify_id; if (t.spotify_id) { a.href = "spotify:track:" + encodeURIComponent(t.spotify_id); a.setAttribute("aria-label", `Open ${t.title} in the Spotify app`); a.title = "Open in the Spotify app"; } }
+// A sentence as nodes: the known tracks that it names by title become Spotify links.
+function linked(text, t) {
+  const spots = [], free = (a, b) => spots.every(s => b <= s.at || a >= s.end);
+  const named = (t.because || []).map((name, i) => ({ title: name.slice(0, name.lastIndexOf(" (")), id: (t.because_id || [])[i] }));
+  if (t.sound_like) t.sound_like.forEach((s, i) => { named[i].title = s.title; });
+  for (const { title, id } of named.sort((a, b) => b.title.length - a.title.length)) { // a long title first, it can contain a short one
+    let at = text.indexOf(title + " (");
+    while (at >= 0 && !free(at, at + title.length)) at = text.indexOf(title + " (", at + 1);
+    if (at >= 0) spots.push({ at, end: at + title.length, title, id });
+  }
+  const out = []; let from = 0;
+  for (const s of spots.sort((a, b) => a.at - b.at)) {
+    if (!s.id) continue;
+    const a = el("a", s.title); point(a, { title: s.title, spotify_id: s.id }); a.addEventListener("click", e => e.stopPropagation());
+    out.push(text.slice(from, s.at), a); from = s.end;
+  }
+  return [...out, text.slice(from)];
+}
 // Pointing at a row lights its mark, and pointing at a mark lights its row.
 function pair(node, id) {
   const set = on => { const m = marks.get(id), r = rows.get(id); if (m) m.classList.toggle("hot", on); if (r) r.classList.toggle("hot", on); };
@@ -334,7 +353,7 @@ addEventListener("resize", drawThread); addEventListener("scroll", drawThread, {
 let detailed = false;
 function inspector(c, t, gone) {
   const [badge, ...text] = gone ? ["Left the list", goneWhy(c, t)] : why(c, t), box = el("div", null, "inside");
-  box.append(el("p", text.filter(Boolean).join(" "), "voice"));
+  const voice = el("p", null, "voice"); voice.append(...linked(text.filter(Boolean).join(" "), t)); box.append(voice);
   const bar = el("div", null, "foot"), toggle = Demo.button(detailed ? "Hide track features" : "Track features", () => { detailed = !detailed; render(); const b = document.querySelector(".more .toggle"); if (b) b.focus(); }, "toggle");
   if (space && !gone) bar.append(Demo.button("Enter the track", () => { if (!deep) setView(true); space.enter(t, sel.i); }, "main"));
   toggle.setAttribute("aria-expanded", detailed); bar.append(toggle, el("span", badge)); box.append(bar);
@@ -514,7 +533,7 @@ function setView(on) {
 }
 try {
   space = Worlds.create({
-    canvas: $("space"), labels: $("tags"), panel: $("world"), crumbs: $("crumbs"), method: LONG, explain: t => why(compute(), t),
+    canvas: $("space"), labels: $("tags"), panel: $("world"), crumbs: $("crumbs"), method: LONG, explain: t => why(compute(), t), linked,
     spotify: t => { const a = spotify(t, "listen"); a.append("Open in Spotify"); return a; },
     onSelect: i => { sel = { i }; render(); }, onEnter: (t, i) => space.enter(t, i), onMood: id => pick(state.mood === id ? "any" : id),
     onHover: (t, on) => { const r = rows.get(key(t)); if (r) r.classList.toggle("hot", on); },

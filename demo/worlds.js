@@ -75,7 +75,7 @@
     function source(t, i) {
       const like = t.sound_like && t.sound_like[i], id = t.because[i], cut = id.lastIndexOf(" ("), at = t.because_at[i], found = full(id);
       const T = like || { title: id.slice(0, cut), artist: id.slice(cut + 2, -1) };
-      return { id, known: true, t: found ? { ...found } : { title: T.title, artist: T.artist, valence: at ? at[0] : null, energy: at ? at[1] : null, tempo: like ? like.tempo : undefined, genres: null }, spot: at };
+      return { id, known: true, t: found ? { ...found } : { title: T.title, artist: T.artist, valence: at ? at[0] : null, energy: at ? at[1] : null, tempo: like ? like.tempo : undefined, genres: null, spotify_id: (t.because_id || [])[i] }, spot: at };
     }
     const rec = (t, i) => ({ id: name(t), known: false, t, source: t.source, rank: i + 1, spot: null });
     const has = x => x !== null && x !== undefined;
@@ -223,12 +223,12 @@
       const now = stack[stack.length - 1], n = now.node, t = n.t, h = el("h2", now.layer ? LAYERS[now.layer][0] : t.title); h.tabIndex = -1;
       const head = el("div", null, "world-head " + (n.source || "")), by = el("p", now.layer ? `${t.title}, ${t.artist}` : t.artist, "by"); head.append(h, by);
       if (!now.layer) { const m = el("p", null, "from"); if (n.source) m.append(symbol(n.source), `Number ${n.rank}, ${opt.method[n.source]}`); else m.append(D.data.profile.known_plays ? "In the listener's history" : "One of the known tracks"); head.append(m); }
-      const out = [head];
+      const out = [head], say = (x, cls) => { const p = el("p", null, cls); p.append(...(n.known ? [x] : opt.linked(x, t))); return p; };
       if (now.layer) {
         const v = VALUE[now.layer](t); if (v !== "" && now.layer !== "genre") out.push(el("p", v, "figure"));
-        const w = words(n, now.layer), box = el("div", null, "words"); w.filter(Boolean).forEach((x, i) => box.append(el("p", x, i ? "sub" : "voice"))); out.push(box);
+        const w = words(n, now.layer), box = el("div", null, "words"); w.filter(Boolean).forEach((x, i) => box.append(say(x, i ? "sub" : "voice"))); out.push(box);
       } else {
-        out.push(el("p", words(n, "why")[0], "voice"));
+        out.push(say(words(n, "why")[0], "voice"));
         const lost = ["energy", "valence", "rhythm", "popularity", "genre"].filter(k => !present(n).includes(k)).map(k => LAYERS[k][0].toLowerCase());
         if (lost.length) out.push(el("p", `Not in the demo data for this track: ${lost.join(", ")}.`, "sub"));
       }

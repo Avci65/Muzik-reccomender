@@ -25,7 +25,7 @@ body { margin: 0; font: 400 1rem/1.45 var(--sans); color: var(--text); backgroun
 h1, h2, h3, p, ol, ul, dl, dd { margin: 0; } ol, ul { padding: 0; list-style: none; }
 h1, h2, h3, summary { font-family: var(--serif); font-weight: 400; text-wrap: balance; }
 h1 { font-size: 2.6rem; line-height: 1.08; letter-spacing: -.015em; } h2 { font-size: 1.75rem; line-height: 1.15; letter-spacing: -.008em; } h3 { font-size: 1.3rem; line-height: 1.2; }
-p { text-wrap: pretty; max-width: 70ch; } .voice { font: 400 1.08rem/1.5 var(--read); font-variant-numeric: lining-nums; }
+p { text-wrap: pretty; max-width: 70ch; } .voice { font: 400 1.08rem/1.5 var(--read); font-variant-numeric: lining-nums; } .voice a, .words a { color: inherit; text-underline-offset: .18em; text-decoration-color: var(--text-2); } .voice a:hover, .words a:hover { text-decoration-color: currentColor; }
 .sub { color: var(--text-2); } .small { font-size: .88rem; } .block { margin-top: var(--s5); }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; } main:focus { outline: none; }

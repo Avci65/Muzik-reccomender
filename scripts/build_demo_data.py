@@ -308,6 +308,7 @@ class DemoBuilder:
                 top = items[np.argsort(-parts, kind="stable")[:3]]
                 extra["because"] = [f"{self.meta.at[j, 'song']} ({self.meta.at[j, 'artist']})" for j in top]
                 extra["because_at"] = [self.position(j) for j in top]
+                extra["because_id"] = [self.meta.at[j, "spotify_id"] for j in top]
             if source == "repeat":
                 reason = (
                     f"You already play this track ({int(play_of[i])} plays)."
@@ -373,6 +374,7 @@ class DemoBuilder:
                     del track["reason"]
                     track["sound_like"] = [
                         {"title": self.meta.at[j, "song"], "artist": self.meta.at[j, "artist"],
+                         "spotify_id": self.meta.at[j, "spotify_id"],
                          "tempo": None if pd.isna(self.meta.at[j, "tempo"]) else round(float(self.meta.at[j, "tempo"])),
                          "at": self.position(j)}
                         for j in nearest[i]
