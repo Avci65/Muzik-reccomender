@@ -54,6 +54,7 @@ const T = {
     rq4f: (a, b) => `On Music4All-Onion, going from 0% to 100% familiar tracks raises NDCG@10 from ${a} to ${b}. Offline accuracy rewards repetition; it does not measure discovery.`,
     mh: "What if the four rankings are mixed?", mixm: "Mixed hybrid, its parts and a simple repeat list", mixs: "Same settings as RQ1 to RQ4, no new tuning",
     v: { base_cf: "CF only", mixed_no_repeat: "Mixed, no repeat", mixed_hybrid: "Mixed hybrid", repeat_delta_matched: "CF + same repeats" },
+    mixb: "Known tracks also count as correct here, as in RQ4. RQ1 to RQ3 count only new tracks, so their CF values differ.",
     mixf: "The gain comes from the repeat places. A simple CF list with the same share of familiar tracks is more accurate, so the mixed hybrid is a balance of goals, not a more accurate model.",
     details: "All numbers", tests: "Paired Wilcoxon tests on NDCG@10, Holm-corrected within each dataset", sig: "significant", nosig: "not significant", minus: "minus", pending: "Not evaluated yet",
     srcT: "From the demo to the report", srcH: ["Demo method", "What it is", "Where the evidence is"],
@@ -87,6 +88,7 @@ const T = {
     rq4f: (a, b) => `Music4All-Onion'da tanıdık şarkı payı %0'dan %100'e çıkınca NDCG@10 ${a} değerinden ${b} değerine yükseliyor. Çevrimdışı doğruluk tekrarı ödüllendirir; keşfi ölçmez.`,
     mh: "Dört sıralama karıştırılırsa ne olur?", mixm: "Karma hibrit, parçaları ve basit bir tekrar listesi", mixs: "RQ1–RQ4 ile aynı ayarlar, yeni ayar yok",
     v: { base_cf: "Yalnız CF", mixed_no_repeat: "Karma, tekrarsız", mixed_hybrid: "Karma hibrit", repeat_delta_matched: "CF + aynı tekrar" },
+    mixb: "Burada RQ4'teki gibi bilinen şarkılar da doğru sayılır. RQ1–RQ3 yalnızca yeni şarkıları sayar, bu yüzden oradaki CF değerleri farklıdır.",
     mixf: "Kazanç tekrar yerlerinden geliyor. Aynı tanıdık şarkı payına sahip basit bir CF listesi daha doğru. Yani karma hibrit daha doğru bir model değil, hedefler arasında bir denge.",
     details: "Bütün sayılar", tests: "NDCG@10 üzerinde eşleştirilmiş Wilcoxon testleri, her veri setinde Holm düzeltmeli", sig: "anlamlı", nosig: "anlamlı değil", minus: "eksi", pending: "Henüz ölçülmedi",
     srcT: "Demodan rapora", srcH: ["Demodaki yöntem", "Ne olduğu", "Kanıt nerede"],
@@ -216,7 +218,7 @@ function mixed() {
   for (const k of done) for (const x of D[k].mixed.tests) ul.append(el("li", `${D[k].label}: ${t("v")[x.a]} ${t("minus")} ${t("v")[x.b]}: ${signed(x.mean_diff, 4)}, ${x.significant ? t("sig") : t("nosig")}`));
   wrap.append(table); more.append(el("summary", t("details")), wrap, Object.assign(el("p", t("tests"), "sub"), { style: "margin:.9rem 0 .4rem" }), ul);
   return { title: t("mh"), answer: t("mixf"),
-    sheet: [Object.assign(el("p", t("bars"), "sub"), { style: "margin-bottom:1.2rem" }), charts, meta([[t("dataset"), done.map(k => D[k].label).join(", ")], ["RQ", "RQ1\u2013RQ4"], [t("metric"), "NDCG@10"], [t("methods"), t("mixm")], [t("settings"), t("mixs")]]), more] };
+    sheet: [Object.assign(el("p", `${t("bars")} ${t("mixb")}`, "sub"), { style: "margin-bottom:1.2rem; max-width:none" }), charts, meta([[t("dataset"), done.map(k => D[k].label).join(", ")], ["RQ", "RQ1\u2013RQ4"], [t("metric"), "NDCG@10"], [t("methods"), t("mixm")], [t("settings"), t("mixs")]]), more] };
 }
 
 function limits() {

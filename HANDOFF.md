@@ -150,3 +150,14 @@
 - **Blockers:** Yok. Şarkının içi (bölüm, dalga biçimi, spektrum) için zaman damgalı ses analizi gerekir; projede yok, uydurulmadı.
 - **Dependencies:** Bazı kaynak şarkıların yalnızca energy ve valence değeri demo verisinde vardır; eksik katmanlar gösterilmez ve ekranda belirtilir.
 - **Next action:** Projektörde, Firefox ve Safari'de deneme; ekran okuyucu denemesi; Codex'in son sürümü kontrol etmesi; kullanıcı onayıyla commit ve push.
+
+## Devir #34 — `claude` -> `ekip` (`2026-12-24`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Music4All-Onion karma hibrit sonucu birleştirildi, Evidence ekranı güncellendi
+- **Completed work:** `asligul/v11` (`49b8bde`) birleştirildi. `demo/results_data.js` yeniden üretildi; "Mixed hybrid" sekmesinde üç veri seti de var. Sekmeye, CF değerlerinin RQ1-RQ3'ten neden farklı olduğunu söyleyen bir cümle eklendi.
+- **Files:** `docs/reports/v11_summaries/music4all_onion/mixed_hybrid.{json,md}`, `demo/results_data.js`, `demo/results.html`
+- **Verified results:** NDCG@10: CF 0,0868; karma tekrarsız 0,0869; karma hibrit 0,1323; CF + aynı tekrar 0,1738 (116.322 dinleyici, 5 seed). Config özeti, seed'ler ve protokol diğer iki veri setiyle aynı; CF ve personal_frequency v1.0 ile farksız (dosyanın kendi `difference_from_v10` alanı). Koşu burada tekrarlanmadı. `results_data.js` içinde bu ek dışında hiçbir değer değişmedi. `120 passed`.
+- **Decisions:** Sonuç "daha doğru model" diye sunulmaz: aynı sayıda tekrar içeren CF listesi üç veri setinde de daha doğrudur.
+- **Blockers:** Yok.
+- **Dependencies:** Raporda 0,0868 (full_warm, 116.322 dinleyici) ile 0,0933 (discovery, 112.358 dinleyici) ayrı protokol olarak yazılmalı.
+- **Next action:** Kullanıcı onayıyla push; ardından v1.1 raporunun yöntem ve sonuç bölümleri.
