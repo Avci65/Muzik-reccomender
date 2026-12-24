@@ -95,7 +95,7 @@ function show(id) {
   $("symbol-note").replaceChildren(...p.audio_in_content ? ["The symbols mark what the taste step ", Demo.symbol("taste"), " and the content step ", Demo.symbol("content"), " use."] : ["The symbol marks a feature that the taste step uses."]);
   $("mood-note").textContent = `Dots: this listener's ${num(u.history.length)} known tracks. Mean energy ${p.mean_energy.toFixed(2)}, mean valence ${p.mean_valence.toFixed(2)}.`;
   $("name").textContent = u.label;
-  $("about").textContent = (RULE[id] || (trial ? trial.about : `A public playlist matched to the Music4All-Onion catalogue: ${num(p.n_matched)} of ${num(p.n_playlist)} tracks were found. Play counts are not known.`))
+  $("about").textContent = (RULE[id] || (trial ? trial.about : `${p.n_lists ? `${p.n_lists} public playlists` : "A public playlist"} matched to the Music4All-Onion catalogue: ${num(p.n_matched)} of ${num(p.n_playlist)} tracks were found. Play counts are not known.`))
     + (lean.length > 1 ? ` ${lean.length} mood groups are equally large: ${lean.join(", ")}` : ` The largest mood group is ${lean[0]}`) + (p.top_genres.length ? `, and the most common genres are ${p.top_genres.slice(0, 2).map(g => g.name).join(" and ")}.` : ".");
   for (const { m, h, value, note, self, others } of rulers) {
     h.lastChild.replaceWith(Demo.tip(typeof m.tip === "function" ? m.tip(p) : m.tip));
@@ -117,7 +117,7 @@ function show(id) {
   $("hist").hidden = !p.play_histogram;
   const top = p.play_histogram ? Math.max(...p.play_histogram.map(b => b.tracks)) : 1;
   $("hist").replaceChildren(...(p.play_histogram || []).map(b => { const d = el("div"), i = el("i"); i.style.height = b.tracks / top * 72 + "%"; d.append(el("b", b.tracks), i, el("span", b.label, "sub")); return d; }));
-  $("source").textContent = trial ? `${trial.source}, summarised by ${trial.script}` : `${p.known_plays ? "Music4All-Onion listening history" : "public playlist matched to the Music4All-Onion catalogue"}, summarised by scripts/build_demo_data.py`;
+  $("source").textContent = trial ? `${trial.source}, summarised by ${trial.script}` : `${p.known_plays ? "Music4All-Onion listening history" : `public playlist${p.n_lists ? "s" : ""} matched to the Music4All-Onion catalogue`}, summarised by scripts/build_demo_data.py`;
 }
 show(Demo.user);
 </script>
