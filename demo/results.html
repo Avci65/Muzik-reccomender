@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121315">
+<title>Evidence | Beyond Listening Counts</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="exhibit">
+<nav><b translate="no">Beyond Listening Counts</b><a href="index.html">Profile</a><a href="recommend.html">Recommendations</a><a href="results.html" aria-current="page">Evidence</a></nav>
+<main>
+  <div class="topics"><div id="tabs" role="group" aria-label="Topic"></div><div class="seg" id="langs" role="group" aria-label="Language"></div></div>
+  <div id="lead" aria-live="polite"></div>
+  <section id="view" aria-label="Results"></section>
+</main>
+<script src="demo_data.js"></script>
+<script src="playlist_data.js"></script>
+<script src="shared.js"></script>
+<script src="results_data.js"></script>
+<script>
+const { $, el, svg, hover, params } = Demo;
+const D = window.RESULTS_DATA.datasets, ORDER = window.RESULTS_DATA.order;
+const TABS = ["overview", "rq1", "rq2", "rq3", "rq4", "mixed", "limits"];
+const DELTAS = ["0.0", "0.1", "0.2", "0.3", "0.5", "0.7", "1.0"];
+const COLOR = { cf: "var(--cf)", taste: "var(--taste)", content: "var(--content)", repeat: "var(--repeat)", gray: "var(--edge)", grid: "var(--rule)", ink: "var(--text)" };
+const NAMES = { als_binary: "Binary", als_raw: "Raw", als_log: "Log", item_knn: "ItemKNN", popularity: "Popularity", random: "Random" };
+const fmt = (x, n = 4) => x.toFixed(n), signed = (x, n) => (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(n);
+
+const T = {
+  en: {
+    tabs: ["Overview", "RQ1 Play counts", "RQ2 Taste", "RQ3 Content", "RQ4 Repeat", "Mixed hybrid", "Sources and limits"],
+    title: "What we asked and what we found",
+    protocol: "Three datasets, five random seeds, one protocol: each listener's later plays are the test, and every track in the catalogue is ranked. Settings were chosen on validation data only.",
+    keys: ["Largest NDCG@10 gap between the three", "List popularity on LFM-BeyMS, artist-based", "Largest change in NDCG@10", "NDCG@10 on Music4All-Onion, 0% to 100% familiar"],
+    see: "See the evidence for", dataset: "Dataset", metric: "Metric", methods: "Compared", settings: "Settings", report: "Report", users: "listeners",
+    q: ["Do play counts improve recommendation?", "Does ranking by the listener's taste help?", "Do audio and genre features help?", "What happens when known tracks are repeated?"],
+    how: ["The same model with three ways to use counts: played or not, the raw count, and the log of the count.", "The more niche the listener, the more points a popular track loses.", "Collaborative scores are blended with content similarity.", "A share of the list is reserved for tracks the listener already knows."],
+    found: ["Hardly. The three versions score almost the same.", "Lists get slightly less popular; accuracy stays the same.", "Very little for tracks that already have listening data.", "Accuracy rises strongly, and discovery falls."],
+    higher: "NDCG@10: higher means the tracks the listener later played are nearer the top.",
+    baselines: "Show other models", bars: "Bars: mean of five seeds. Thin line: standard deviation.",
+    als: (p) => `ALS, ${p.factors} factors, alpha ${p.alpha}, ${p.iterations} iterations; regularization chosen on validation`,
+    rq1m: "Binary, raw and log weighting", rq1f: g => `The gap between the best and the worst weighting is only ${g}. Knowing that a track was played matters more than knowing how often.`,
+    rq1b: " No model wins everywhere: ItemKNN leads on LFM-BeyMS and ALS-Log on Yambda-50M; on Music4All-Onion they are practically tied.",
+    artist: "Taste, artist-based", pop: "Taste, popularity profile (used in the demo)", content: "Content-enhanced CF",
+    base: "Base CF", method: "With the method", chg: "Change", accuracy: "Accuracy (NDCG@10)", popularity: "Popularity of the list (AvgNormPop@10)",
+    chart: "Change against the base CF, in percent. All bars use the same scale.",
+    rq2m: "Taste-aware ranking and its base ALS", rq2s: "Taste strength 0.2",
+    rq2f: (a, b) => `The effect is limited. The largest drop in popularity is ${a}, with the artist-based score on LFM-BeyMS. The popularity profile lowers it by at most ${b}. Accuracy does not get worse in a meaningful way.`,
+    rq3m: "Content-enhanced CF and its base ALS", rq3s: (a, b) => `Content weight ${a} (LFM-BeyMS), ${b} (Music4All-Onion)`,
+    rq3f: a => `Content changes accuracy by at most ${a}. This test covers tracks with at least five plays in training, not new tracks. Yambda-50M has no content features.`,
+    rq4m: "Seven shares of familiar tracks", rq4s: "Share of familiar places (\u03b4): 0 to 100%", pick: "Share of familiar places",
+    rq4x: "Share of new tracks (DiscoveryProp@10)", rq4y: "NDCG@10", rq4c: "Every point is a measured result. No values between the points were measured, so they are not connected.",
+    rq4f: (a, b) => `On Music4All-Onion, going from 0% to 100% familiar tracks raises NDCG@10 from ${a} to ${b}. Offline accuracy rewards repetition; it does not measure discovery.`,
+    mh: "What if the four rankings are mixed?", mixm: "Mixed hybrid, its parts and a simple repeat list", mixs: "Same settings as RQ1 to RQ4, no new tuning",
+    v: { base_cf: "CF only", mixed_no_repeat: "Mixed, no repeat", mixed_hybrid: "Mixed hybrid", repeat_delta_matched: "CF + same repeats" },
+    mixf: "The gain comes from the repeat places. A simple CF list with the same share of familiar tracks is more accurate, so the mixed hybrid is a balance of goals, not a more accurate model.",
+    details: "All numbers", tests: "Paired Wilcoxon tests on NDCG@10, Holm-corrected within each dataset", sig: "significant", nosig: "not significant", minus: "minus", pending: "Not evaluated yet",
+    srcT: "From the demo to the report", srcH: ["Demo method", "What it is", "Where the evidence is"],
+    src: [["Collaborative", "ALS collaborative filtering on play counts", "Table IV, Fig. 3"], ["Taste-aware", "CF re-ranked by how mainstream the listener is", "Fig. 4(b)-(c), Fig. 5, Fig. 6"], ["Content", "CF blended with audio or genre similarity", "Fig. 4(b)-(c), Fig. 5"], ["Repeat", "Known tracks, ordered by the base ALS score", "Fig. 4(a)"], ["Mixed hybrid", "The four methods take turns", "Mixed hybrid tab"]],
+    limT: "Limits", lim: ["These are offline results on past listening, not a study with real listeners.", "Coverage cannot be compared across datasets, because the catalogues differ in size.", "A significant difference can still be small. The report gives effect sizes in Fig. 6.", "The demo lists are examples from a model without a held-out test set. The mood filter and the familiar tracks slider are demo features and were not evaluated."],
+    source: "All numbers come from the JSON summaries in docs/reports."
+  },
+  tr: {
+    tabs: ["Genel bakış", "RQ1 Dinleme sayısı", "RQ2 Zevk", "RQ3 İçerik", "RQ4 Tekrar", "Karma hibrit", "Kaynaklar ve sınırlar"],
+    title: "Ne sorduk, ne bulduk",
+    protocol: "Üç veri seti, beş rastgele tohum, tek protokol: her dinleyicinin sonraki dinlemeleri testtir ve katalogdaki bütün şarkılar sıralanır. Ayarlar yalnızca doğrulama verisinde seçildi.",
+    keys: ["Üçü arasındaki en büyük NDCG@10 farkı", "LFM-BeyMS'de liste popülerliği, sanatçı tabanlı", "NDCG@10'daki en büyük değişim", "Music4All-Onion'da NDCG@10, %0'dan %100 tanıdığa"],
+    see: "Kanıtı gör:", dataset: "Veri seti", metric: "Ölçüt", methods: "Karşılaştırılan", settings: "Ayarlar", report: "Rapor", users: "dinleyici",
+    q: ["Dinleme sayısı öneriyi iyileştirir mi?", "Dinleyicinin zevkine göre sıralamak işe yarar mı?", "Ses ve tür özellikleri işe yarar mı?", "Bilinen şarkılar tekrarlanınca ne olur?"],
+    how: ["Aynı model, sayıyı üç farklı biçimde kullanır: dinlendi mi, ham sayı ve sayının logaritması.", "Dinleyici ne kadar niş ise popüler şarkı o kadar çok puan kaybeder.", "İşbirlikçi puanlar içerik benzerliğiyle harmanlanır.", "Listenin bir payı, dinleyicinin zaten bildiği şarkılara ayrılır."],
+    found: ["Neredeyse hiç. Üç sürümün puanı hemen hemen aynı.", "Listeler biraz daha az popüler olur, doğruluk aynı kalır.", "Dinleme verisi olan şarkılarda çok az.", "Doğruluk belirgin artar, keşif azalır."],
+    higher: "NDCG@10: yüksek değer, dinleyicinin sonradan çaldığı şarkıların üst sıralara daha yakın olduğunu gösterir.",
+    baselines: "Diğer modelleri göster", bars: "Çubuklar: beş tohumun ortalaması. İnce çizgi: standart sapma.",
+    als: (p) => `ALS, ${p.factors} faktör, alfa ${p.alpha}, ${p.iterations} yineleme; düzenlileştirme doğrulamada seçildi`,
+    rq1m: "İkili, ham ve log ağırlıklandırma", rq1f: g => `En iyi ve en kötü ağırlıklandırma arasındaki fark yalnızca ${g}. Bir şarkının dinlendiğini bilmek, kaç kez dinlendiğini bilmekten daha önemli.`,
+    rq1b: " Her yerde kazanan bir model yok: LFM-BeyMS'de ItemKNN, Yambda-50M'de ALS-Log önde; Music4All-Onion'da ikisi pratikte eşit.",
+    artist: "Zevk, sanatçı tabanlı", pop: "Zevk, popülerlik profili (demodaki)", content: "İçerik destekli CF",
+    base: "Temel CF", method: "Yöntemle", chg: "Değişim", accuracy: "Doğruluk (NDCG@10)", popularity: "Listenin popülerliği (AvgNormPop@10)",
+    chart: "Temel CF'ye göre yüzde değişim. Bütün çubuklar aynı ölçekte.",
+    rq2m: "Zevke duyarlı sıralama ve temel ALS", rq2s: "Zevk gücü 0.2",
+    rq2f: (a, b) => `Etki sınırlı. Popülerlikteki en büyük düşüş ${a}; LFM-BeyMS'de, sanatçı tabanlı puanla. Popülerlik profili en çok ${b} düşürüyor. Doğruluk kayda değer biçimde kötüleşmiyor.`,
+    rq3m: "İçerik destekli CF ve temel ALS", rq3s: (a, b) => `İçerik ağırlığı ${a} (LFM-BeyMS), ${b} (Music4All-Onion)`,
+    rq3f: a => `İçerik, doğruluğu en çok ${a} değiştiriyor. Bu test, eğitimde en az beş dinlemesi olan şarkıları kapsar; yeni şarkıları kapsamaz. Yambda-50M'de içerik özelliği yok.`,
+    rq4m: "Yedi farklı tanıdık şarkı payı", rq4s: "Tanıdık yer payı (\u03b4): %0 ile %100 arası", pick: "Tanıdık yer payı",
+    rq4x: "Yeni şarkı payı (DiscoveryProp@10)", rq4y: "NDCG@10", rq4c: "Her nokta ölçülmüş bir sonuçtur. Noktaların arası ölçülmediği için çizgiyle bağlanmadı.",
+    rq4f: (a, b) => `Music4All-Onion'da tanıdık şarkı payı %0'dan %100'e çıkınca NDCG@10 ${a} değerinden ${b} değerine yükseliyor. Çevrimdışı doğruluk tekrarı ödüllendirir; keşfi ölçmez.`,
+    mh: "Dört sıralama karıştırılırsa ne olur?", mixm: "Karma hibrit, parçaları ve basit bir tekrar listesi", mixs: "RQ1–RQ4 ile aynı ayarlar, yeni ayar yok",
+    v: { base_cf: "Yalnız CF", mixed_no_repeat: "Karma, tekrarsız", mixed_hybrid: "Karma hibrit", repeat_delta_matched: "CF + aynı tekrar" },
+    mixf: "Kazanç tekrar yerlerinden geliyor. Aynı tanıdık şarkı payına sahip basit bir CF listesi daha doğru. Yani karma hibrit daha doğru bir model değil, hedefler arasında bir denge.",
+    details: "Bütün sayılar", tests: "NDCG@10 üzerinde eşleştirilmiş Wilcoxon testleri, her veri setinde Holm düzeltmeli", sig: "anlamlı", nosig: "anlamlı değil", minus: "eksi", pending: "Henüz ölçülmedi",
+    srcT: "Demodan rapora", srcH: ["Demodaki yöntem", "Ne olduğu", "Kanıt nerede"],
+    src: [["Collaborative", "Dinleme sayıları üzerinde ALS işbirlikçi filtreleme", "Tablo IV, Şekil 3"], ["Taste-aware", "Dinleyicinin ne kadar ana akım olduğuna göre yeniden sıralanan CF", "Şekil 4(b)-(c), Şekil 5, Şekil 6"], ["Content", "Ses ya da tür benzerliğiyle harmanlanan CF", "Şekil 4(b)-(c), Şekil 5"], ["Repeat", "Bilinen şarkılar, temel ALS puanına göre sıralı", "Şekil 4(a)"], ["Mixed hybrid", "Dört yöntem sırayla şarkı seçer", "Karma hibrit sekmesi"]],
+    limT: "Sınırlar", lim: ["Bunlar geçmiş dinlemeler üzerinde çevrimdışı sonuçlardır; gerçek dinleyicilerle yapılmış bir çalışma değildir.", "Kataloglar farklı büyüklükte olduğu için kapsama değerleri veri setleri arasında karşılaştırılamaz.", "Anlamlı bir fark yine de küçük olabilir. Rapor, etki büyüklüklerini Şekil 6'da verir.", "Demo listeleri, ayrılmış test kümesi olmayan bir modelin örnekleridir. Ruh hali filtresi ve tanıdık şarkı kaydırıcısı demo özelliğidir, ölçülmedi."],
+    source: "Bütün sayılar docs/reports içindeki JSON özetlerinden gelir."
+  }
+};
+
+const state = { tab: TABS.includes(params.get("tab")) ? params.get("tab") : "overview", lang: !Demo.step && Demo.stored("demo_lang") === "tr" ? "tr" : "en", all: false, delta: "0.5" };
+const t = k => T[state.lang][k];
+const pct = s => state.lang === "tr" ? "%" + s : s + "%";
+
+// Every view returns { title, answer, sheet }: the words go to the room, the data goes to the sheet.
+function meta(items) {
+  const dl = el("dl", null, "setup");
+  for (const [k, v] of items) { const d = el("div"); d.append(el("dt", k), el("dd", v)); dl.append(d); }
+  return dl;
+}
+const question = n => `RQ${n}: ${t("q")[n - 1]}`;
+function panel(title, node, note) { const d = el("div"); d.append(el("h3", title)); if (note) d.append(el("div", note, "sub small")); d.append(node); return d; }
+function check(label, on, change) { const l = el("label"), i = el("input"); i.type = "checkbox"; i.checked = on; i.onchange = () => change(i.checked); l.append(i, " " + label); return l; }
+const listeners = n => `${n.toLocaleString("en-US")} ${t("users")}`;
+
+// Horizontal bars that start at zero, so names stay readable. rows: {name, mean, std, color}
+function barChart(rows) {
+  const W = 300, step = rows.length > 4 ? 50 : 66, bar = step - 33, H = rows.length * step + 22, max = Math.max(...rows.map(r => r.mean + r.std)) * 1.02, x = v => v / max * W;
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": rows.map(r => `${r.name} ${fmt(r.mean)}`).join(", ") });
+  s.append(svg("line", { x1: .75, x2: .75, y1: 0, y2: H - 20, style: "stroke:var(--text);stroke-width:1.5" }), svg("text", { x: 0, y: H - 4, "font-size": 12, class: "soft" }, "0"), svg("text", { x: W, y: H - 4, "text-anchor": "end", "font-size": 12, class: "soft" }, fmt(max, 3)));
+  rows.forEach((r, i) => {
+    const y = i * step, g = svg("g", {});
+    g.append(svg("rect", { x: 0, y, width: W, height: step, fill: "transparent" }), svg("rect", { x: 0, y: y + 21, width: Math.max(x(r.mean), 1), height: bar, style: `fill:${r.color}` }), svg("line", { x1: x(r.mean - r.std), x2: x(r.mean + r.std), y1: y + 21 + bar / 2, y2: y + 21 + bar / 2, style: "stroke:var(--text);stroke-width:2.5" }),
+      svg("text", { x: 6, y: y + 15, "font-size": 15 }, r.name), svg("text", { x: W, y: y + 15, "text-anchor": "end", "font-size": 16, "font-weight": 700 }, fmt(r.mean)));
+    hover(g, [r.name, `${fmt(r.mean, 5)} \u00b1 ${fmt(r.std, 5)}`]);
+    s.append(g);
+  });
+  return s;
+}
+
+// The measured numbers behind the four answers, taken from the same data as the charts.
+const change = (a, b, m) => (a[m].mean - b[m].mean) / b[m].mean * 100;
+const alsGap = () => Math.max(...ORDER.map(k => { const v = ["als_binary", "als_raw", "als_log"].map(m => D[k].rq1[m]["ndcg@10"].mean); return Math.max(...v) - Math.min(...v); }));
+const contentSets = () => ORDER.filter(k => D[k].components.content);
+const contentMax = () => Math.max(...contentSets().map(k => Math.abs(change(D[k].components.content, D[k].base, "ndcg@10"))));
+function overview() {
+  const list = el("ol", null, "questions"), m = D.music4all_onion.rq4.delta, L = D.lfm_beyms;
+  const key = [fmt(alsGap()), pct(signed(change(L.components.taste, L.base, "avg_norm_pop@10"), 1)), pct(fmt(contentMax(), 2)), `${fmt(m["0.0"]["ndcg@10"].mean, 3)} \u2192 ${fmt(m["1.0"]["ndcg@10"].mean, 3)}`];
+  ["cf", "taste", "content", "repeat"].forEach((c, i) => {
+    const li = el("li"), what = el("div"), result = el("div", null, "key");
+    what.append(el("h2", t("q")[i]), el("p", t("how")[i], "sub"), Demo.button(`${t("see")} RQ${i + 1}`, () => open(TABS[i + 1])));
+    const figure = el("div"); figure.append(el("b", key[i]), el("div", t("keys")[i], "sub small")); result.append(figure, el("p", t("found")[i]));
+    li.append(Demo.method(c, `RQ${i + 1}`), what, result);
+    list.append(li);
+  });
+  return { title: t("title"), answer: t("protocol"), sheet: [list] };
+}
+
+function rq1() {
+  const models = ["als_binary", "als_raw", "als_log"].concat(state.all ? ["item_knn", "popularity", "random"] : []), charts = el("div", null, "charts"), bar = el("div", null, "toolbar");
+  bar.append(el("span", t("bars"), "sub"), check(t("baselines"), state.all, v => { state.all = v; render(); $("view").querySelector("input").focus(); }));
+  for (const k of ORDER) charts.append(panel(D[k].label, barChart(models.map(m => ({ name: NAMES[m], ...D[k].rq1[m]["ndcg@10"], color: m.startsWith("als") ? COLOR.cf : COLOR.gray }))), listeners(D[k].n_users)));
+  return { title: question(1), answer: t("rq1f")(fmt(alsGap())) + (state.all ? t("rq1b") : ""),
+    sheet: [bar, charts, el("p", t("higher"), "sub small block"), meta([[t("dataset"), ORDER.map(k => D[k].label).join(", ")], [t("metric"), "NDCG@10"], [t("methods"), t("rq1m")], [t("settings"), t("als")(D.lfm_beyms.params.als.binary)], [t("report"), "Table IV, Fig. 3"]])] };
+}
+
+function changeTable(rows, color) {
+  const max = Math.max(...rows.flatMap(r => ["ndcg@10", "avg_norm_pop@10"].map(m => Math.abs(change(r.with, r.base, m)))));
+  const wrap = el("div", null, "scroll changes"), table = el("table"), hr = el("tr");
+  for (const h of [t("dataset"), t("accuracy"), t("popularity")]) { const th = el("th", h); th.scope = "col"; hr.append(th); } table.append(hr);
+  for (const r of rows) {
+    const tr = el("tr"), first = el("td"); first.append(el("b", r.label), el("div", r.name, "sub small")); tr.append(first);
+    for (const m of ["ndcg@10", "avg_norm_pop@10"]) {
+      const c = change(r.with, r.base, m), w = Math.abs(c) / max * 62, s = svg("svg", { viewBox: "0 0 250 30", role: "img", "aria-label": `${t("chg")} ${signed(c, 2)}%` });
+      s.append(svg("line", { x1: 125, x2: 125, y1: 0, y2: 30, style: "stroke:var(--text);stroke-width:1.5" }), svg("rect", { x: c < 0 ? 125 - w : 125, y: 6, width: Math.max(w, 1), height: 18, style: `fill:${color}` }),
+        svg("text", { x: c < 0 ? 125 - w - 6 : 125 + w + 6, y: 21, "text-anchor": c < 0 ? "end" : "start", "font-size": 17, "font-weight": 700 }, signed(c, 2) + "%"));
+      hover(s, [`${t("base")}: ${fmt(r.base[m].mean)}`, `${t("method")}: ${fmt(r.with[m].mean)}`]);
+      const td = el("td"); td.append(s, el("div", `${fmt(r.base[m].mean)} \u2192 ${fmt(r.with[m].mean)}`, "sub small")); tr.append(td);
+    }
+    table.append(tr);
+  }
+  wrap.append(table); return wrap;
+}
+function rq2() {
+  const rows = [{ label: D.lfm_beyms.label, name: t("artist"), with: D.lfm_beyms.components.taste, base: D.lfm_beyms.base }].concat(ORDER.map(k => ({ label: D[k].label, name: t("pop"), with: D[k].popularity_taste.taste, base: D[k].popularity_taste.base })));
+  const drop = r => -change(r.with, r.base, "avg_norm_pop@10");
+  return { title: question(2), answer: t("rq2f")(pct(fmt(drop(rows[0]), 1)), pct(fmt(Math.max(...rows.slice(1).map(drop)), 2))),
+    sheet: [changeTable(rows, COLOR.taste), el("p", t("chart"), "sub small"), meta([[t("dataset"), ORDER.map(k => D[k].label).join(", ")], [t("metric"), "NDCG@10, AvgNormPop@10"], [t("methods"), t("rq2m")], [t("settings"), t("rq2s")], [t("report"), "Fig. 4(b)-(c), Fig. 5"]])] };
+}
+function rq3() {
+  const rows = contentSets().map(k => ({ label: D[k].label, name: t("content"), with: D[k].components.content, base: D[k].base }));
+  return { title: question(3), answer: t("rq3f")(pct(fmt(contentMax(), 2))),
+    sheet: [changeTable(rows, COLOR.content), el("p", t("chart"), "sub small"), meta([[t("dataset"), rows.map(r => r.label).join(", ")], [t("metric"), "NDCG@10, AvgNormPop@10"], [t("methods"), t("rq3m")], [t("settings"), t("rq3s")(D.lfm_beyms.params.content_gamma, D.music4all_onion.params.content_gamma)], [t("report"), "Fig. 4(b)-(c), Fig. 5"]])] };
+}
+
+function tradeoff(d) {
+  const W = 300, H = 330, L = 36, B = 44, Tp = 14, R = 12, at = DELTAS.map(x => d.rq4.delta[x]), max = Math.max(...at.map(a => a["ndcg@10"].mean)) * 1.12;
+  const px = v => L + 10 + v * (W - L - R - 10), py = v => Tp + (H - Tp - B) * (1 - v / max), s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": `${d.label}: ${t("rq4y")} / ${t("rq4x")}` });
+  for (const f of [0, .5, 1]) s.append(svg("line", { x1: L, x2: W, y1: py(max * f), y2: py(max * f), style: `stroke:${f ? COLOR.grid : COLOR.ink}` }), svg("text", { x: L - 6, y: py(max * f) + 4, "text-anchor": "end", "font-size": 13, class: "soft" }, fmt(max * f, 2)), svg("text", { x: px(f), y: H - 26, "text-anchor": f === 1 ? "end" : "middle", "font-size": 13, class: "soft" }, f * 100 + "%"));
+  s.append(svg("text", { x: (W + L) / 2, y: H - 6, "text-anchor": "middle", "font-size": 13, class: "soft" }, t("rq4x")));
+  DELTAS.forEach((x, i) => {
+    const on = x === state.delta, n = at[i]["ndcg@10"].mean, p = at[i]["discovery_proportion@10"].mean, g = svg("g", { class: "delta" });
+    g.append(svg("circle", { cx: px(p), cy: py(n), r: 15, fill: "transparent" }), svg("circle", { cx: px(p), cy: py(n), r: on ? 11 : 6.5, style: `fill:${COLOR.repeat};stroke:${on ? COLOR.ink : "none"};stroke-width:3` }));
+    if (on) g.append(svg("text", { x: px(p) + (p > .6 ? -18 : 18), y: py(n) + (p > .6 ? 22 : 4), "text-anchor": p > .6 ? "end" : "start", "font-size": 23, "font-weight": 700 }, fmt(n, 3)));
+    hover(g, [`${t("pick")}: ${pct(Math.round(x * 100))}`, `NDCG@10 ${fmt(n)}`, `DiscoveryProp@10 ${fmt(p)}`]);
+    g.onclick = () => { state.delta = x; render(); };
+    s.append(g);
+  });
+  return s;
+}
+function rq4() {
+  const m = D.music4all_onion.rq4.delta, pickBar = el("div", null, "toolbar"), seg = el("div", null, "seg"), charts = el("div", null, "charts");
+  for (const x of DELTAS) { const b = Demo.button(pct(Math.round(x * 100)), () => { state.delta = x; render(); $("view").querySelectorAll(".seg button")[DELTAS.indexOf(x)].focus(); }); b.setAttribute("aria-pressed", x === state.delta); seg.append(b); }
+  pickBar.append(el("b", t("pick")), seg);
+  for (const k of ORDER) charts.append(panel(D[k].label, tradeoff(D[k]), t("rq4y")));
+  return { title: question(4), answer: t("rq4f")(fmt(m["0.0"]["ndcg@10"].mean, 3), fmt(m["1.0"]["ndcg@10"].mean, 3)),
+    sheet: [pickBar, charts, Object.assign(el("p", t("rq4c"), "sub small"), { style: "margin-top:.8rem;max-width:none" }), meta([[t("dataset"), ORDER.map(k => D[k].label).join(", ")], [t("metric"), "NDCG@10, DiscoveryProp@10"], [t("methods"), t("rq4m")], [t("settings"), t("rq4s")], [t("report"), "Fig. 4(a)"]])] };
+}
+
+function mixed() {
+  const charts = el("div", null, "charts"), V = Object.keys(t("v")), done = ORDER.filter(k => D[k].mixed);
+  const color = { base_cf: COLOR.cf, mixed_no_repeat: COLOR.gray, mixed_hybrid: COLOR.ink, repeat_delta_matched: COLOR.repeat };
+  // A dataset without a run keeps its place and says so; it is never drawn as zero.
+  for (const k of ORDER) charts.append(D[k].mixed ? panel(D[k].label, barChart(V.map(v => ({ name: t("v")[v], ...D[k].mixed.variants[v]["ndcg@10"], color: color[v] }))), listeners(D[k].mixed.n_users)) : panel(D[k].label, el("div", t("pending"), "missing"), listeners(D[k].n_users)));
+  const more = el("details"), table = el("table"), hr = el("tr"), wrap = el("div", null, "scroll"), ul = el("ul", null, "limits plain");
+  ["", "NDCG@10", "Recall@10", "AvgNormPop@10", "DiscoveryProp@10"].forEach((h, i) => hr.append(el("th", h || t("dataset"), i ? "num" : ""))); table.append(hr);
+  for (const k of done) for (const v of V) { const c = D[k].mixed.variants[v], tr = el("tr"); tr.append(el("td", `${D[k].label}: ${t("v")[v]}`)); for (const m of ["ndcg@10", "recall@10", "avg_norm_pop@10", "discovery_proportion@10"]) tr.append(el("td", `${fmt(c[m].mean)} \u00b1 ${fmt(c[m].std)}`, "num")); table.append(tr); }
+  for (const k of done) for (const x of D[k].mixed.tests) ul.append(el("li", `${D[k].label}: ${t("v")[x.a]} ${t("minus")} ${t("v")[x.b]}: ${signed(x.mean_diff, 4)}, ${x.significant ? t("sig") : t("nosig")}`));
+  wrap.append(table); more.append(el("summary", t("details")), wrap, Object.assign(el("p", t("tests"), "sub"), { style: "margin:.9rem 0 .4rem" }), ul);
+  return { title: t("mh"), answer: t("mixf"),
+    sheet: [Object.assign(el("p", t("bars"), "sub"), { style: "margin-bottom:1.2rem" }), charts, meta([[t("dataset"), done.map(k => D[k].label).join(", ")], ["RQ", "RQ1\u2013RQ4"], [t("metric"), "NDCG@10"], [t("methods"), t("mixm")], [t("settings"), t("mixs")]]), more] };
+}
+
+function limits() {
+  const table = el("table"), hr = el("tr"), ul = el("ul", null, "limits"), wrap = el("div", null, "scroll");
+  t("srcH").forEach(h => hr.append(el("th", h))); table.append(hr);
+  for (const r of t("src")) { const tr = el("tr"); r.forEach((x, i) => tr.append(el("td", x))); table.append(tr); }
+  t("lim").forEach(x => ul.append(el("li", x)));
+  wrap.append(table);
+  return { title: t("limT"), answer: t("source"), sheet: [ul, Object.assign(el("h2", t("srcT")), { style: "margin:1.6rem 0 .5rem" }), wrap] };
+}
+
+const VIEWS = { overview, rq1, rq2, rq3, rq4, mixed, limits };
+let shownTab = "";
+function open(tab) { state.tab = tab; render(); scrollTo(0, 0); }
+function render() {
+  Demo.hideBubble();
+  document.documentElement.lang = state.lang;
+  $("tabs").replaceChildren(...TABS.map((id, i) => { const b = Demo.button(t("tabs")[i], () => { open(id); $("tabs").children[i].focus(); }); b.setAttribute("aria-pressed", id === state.tab); return b; }));
+  $("langs").replaceChildren(...["en", "tr"].map((l, i) => { const b = Demo.button(l.toUpperCase(), () => { state.lang = l; Demo.store("demo_lang", l); render(); $("langs").children[i].focus(); }); b.setAttribute("aria-pressed", l === state.lang); return b; }));
+  const v = VIEWS[state.tab]();
+  $("lead").replaceChildren(el("h1", v.title), el("p", v.answer, "lede"));
+  $("view").replaceChildren(...v.sheet);
+  if (shownTab !== state.tab && shownTab && !matchMedia("(prefers-reduced-motion: reduce)").matches && $("view").animate) for (const n of $("view").children) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+  shownTab = state.tab;
+  if (!Demo.step) Demo.remember({ tab: state.tab === "overview" ? null : state.tab });
+}
+render();
+</script>
+</body>
+</html>

@@ -3,69 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recommendations</title>
-<style>
-  body { margin: 0; font: 18px/1.45 "Segoe UI", Arial, sans-serif; color: #1b2330; background: #fff; }
-  main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
-  nav { background: #1b2330; padding: 12px 20px; }
-  nav a { color: #fff; margin-right: 24px; text-decoration: none; }
-  nav a[aria-current] { text-decoration: underline; text-underline-offset: 5px; }
-  h1 { font-size: 30px; margin: 0 0 4px; } h2 { font-size: 22px; margin: 32px 0 8px; }
-  p { margin: 4px 0; max-width: 78ch; }
-  .controls { display: flex; flex-wrap: wrap; gap: 20px 32px; margin: 20px 0; align-items: end; }
-  label { display: block; font-weight: 600; margin-bottom: 4px; }
-  select { font: inherit; padding: 8px 10px; border: 1px solid #8a94a3; border-radius: 6px; background: #fff; }
-  .moods { display: flex; flex-wrap: wrap; gap: 8px; }
-  .moods button { font: inherit; padding: 8px 14px; border: 1px solid #8a94a3; border-radius: 6px; background: #fff; cursor: pointer; }
-  .moods button[aria-pressed="true"] { background: #1d4fb8; border-color: #1d4fb8; color: #fff; }
-  .slider { display: flex; align-items: center; gap: 10px; } .slider input { width: 230px; height: 28px; accent-color: #1d4fb8; }
-  .reset { font: inherit; padding: 8px 14px; border: 1px solid #8a94a3; border-radius: 6px; background: #fff; cursor: pointer; }
-  .change { background: #f1f4f9; border-radius: 8px; padding: 14px 18px; margin: 16px 0; }
-  .scroll { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; } th { text-align: left; border-bottom: 2px solid #1b2330; }
-  th, td { padding: 9px 10px 9px 0; vertical-align: top; } td { border-bottom: 1px solid #d9dee6; }
-  .artist, .why { color: #4a5566; } .why { font-size: 16px; }
-  .tag { display: inline-block; padding: 1px 8px; border-radius: 4px; color: #fff; font-size: 15px; white-space: nowrap; }
-  .cf { background: #1d4fb8; } .taste { background: #9a4a00; } .content { background: #146c43; } .repeat { background: #6b3fa0; }
-  .new { font-weight: 700; color: #146c43; }
-  .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; font-size: 16px; }
-  .lists ol { padding-left: 24px; margin: 8px 0; }
-  a { color: #1d4fb8; }
-</style>
+<meta name="theme-color" content="#121315">
+<title>Recommendations | Beyond Listening Counts</title>
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<nav><a href="index.html">Profile</a><a href="recommend.html" aria-current="page">Recommendations</a><a href="results.html">Evidence</a></nav>
+<body class="explore">
+<nav><b translate="no">Beyond Listening Counts</b><a href="index.html">Profile</a><a href="recommend.html" aria-current="page">Recommendations</a><a href="results.html">Evidence</a></nav>
 <main>
-  <h1>Top-10 recommendations</h1>
-  <p>The mixed hybrid takes one track in turn from four lists: collaborative filtering, taste, content and repeat.</p>
-  <div class="controls">
-    <div><label for="user">Listener</label><select id="user"></select></div>
-    <div><label id="mood-label">Mood</label><div class="moods" id="moods" role="group" aria-labelledby="mood-label"></div></div>
-    <div><label for="familiar">Familiar tracks: <output id="familiar-value"></output></label>
-      <div class="slider"><span>New</span><input type="range" id="familiar" min="0" max="10" step="1"><span>Familiar</span></div></div>
-    <div><label for="taste">Taste strength: <output id="taste-value"></output></label>
-      <div class="slider"><span>Off</span><input type="range" id="taste" min="0" max="4" step="1"><span>Strong</span></div></div>
-    <button type="button" class="reset" id="reset">Reset</button>
+  <div class="stage" id="stage">
+    <section class="field" aria-label="Musical landscape and settings">
+      <canvas id="space" tabindex="0" role="img" aria-label="3D landscape of the listener's music. Arrow keys turn the view, plus and minus zoom." hidden></canvas>
+      <div id="tags" class="tags3d" hidden></div>
+      <nav class="crumbs" id="trail" aria-label="Where you are" hidden><button type="button" id="back">Back</button><ol id="crumbs"></ol></nav>
+      <svg id="map" class="map pickable" role="group" aria-label="Map of the listener's music by valence and energy"></svg>
+      <div class="caption"><p id="say" aria-live="polite"></p><span class="legend"><span>Few <i class="ramp"></i> many known tracks</span><span id="gone-key"><svg viewBox="-11 -11 22 22" aria-hidden="true" class="ghost"><circle r="9"/></svg>left the list</span></span>
+        <div class="view" id="view" hidden><div class="seg" role="group" aria-label="View"><button type="button" id="flat">2D map</button><button type="button" id="deep">3D</button></div><span id="lens"><button type="button" id="out" aria-label="Zoom out">−</button><button type="button" id="in" aria-label="Zoom in">+</button><button type="button" id="recentre">Reset view</button></span></div></div>
+      <div class="controls">
+        <div id="familiar-box" class="repeat"><label for="familiar">Familiar tracks</label><output id="familiar-value" for="familiar"></output><div class="dial" style="--d:.2;--n:10"><input type="range" id="familiar" name="familiar" min="0" max="10"></div><p class="ends"><span>All new</span><span>All familiar</span></p></div>
+        <div id="taste-box" class="taste"><label for="taste">Taste strength</label><output id="taste-value" for="taste"></output><div class="dial" style="--d:.5;--n:4"><input type="range" id="taste" name="taste" min="0" max="4"></div><p class="ends"><span>Off</span><span>Fewer popular tracks</span></p></div>
+        <div id="sound-box" class="sound"><label for="sound">Sound match</label><output id="sound-value" for="sound"></output><div class="dial" style="--d:0;--n:3"><input type="range" id="sound" name="sound" min="0" max="3"></div><p class="ends"><span>Off</span><span>Closest in sound</span></p></div>
+      </div>
+    </section>
+    <svg id="thread" aria-hidden="true"></svg>
+    <section class="list" aria-label="Recommendations">
+      <h1><span id="count"></span> <select id="user" name="user" aria-label="Listener"></select></h1>
+      <div class="methods" id="methods" role="group" aria-label="Highlight a method"></div>
+      <div class="status"><p id="head" aria-live="polite"></p><button id="any" type="button">Show all moods</button><button id="reset" type="button">Reset</button></div>
+      <div id="gone" class="more gone" aria-live="polite"></div>
+      <ol class="tracks" id="rows"></ol>
+    </section>
+    <section class="world" id="world" aria-label="Track world" hidden></section>
   </div>
-  <div class="change" id="change" aria-live="polite"></div>
-  <div class="scroll"><table>
-    <thead><tr><th>#</th><th>Track</th><th>From</th><th>Why it is here</th><th>Change</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table></div>
-  <div id="removed"></div>
-  <h2>The four lists behind it</h2>
-  <div class="lists" id="lists"></div>
-  <p class="why">What the familiar tracks slider trades off, measured on Music4All-Onion in the repeat test (RQ4): with 0%, 50% and 100% repeat places, NDCG@10 was 0.087, 0.236 and 0.314, while fewer recommended tracks were new.</p>
-  <p class="why">Taste strength usually changes few tracks. The reported ablation on Music4All-Onion (RQ2) agrees: at 0.2, NDCG@10 stayed at 0.093 and the average popularity of the list went from 0.841 to 0.840.</p>
-  <p class="why">These lists illustrate the method. Accuracy is measured separately, on the Evidence page. Spotify links need an internet connection.</p>
+
+  <details class="band" id="compare">
+    <summary>Compare two methods</summary>
+    <div class="choose"><label for="left">Compare</label><select id="left" name="left"></select><label for="right">with</label><select id="right" name="right"></select></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <p class="sub" id="compare-note"></p>
+    <div class="slope" id="pair"></div>
+  </details>
+
+  <details class="band" id="built">
+    <summary>How this list was built</summary>
+    <div class="toolbar"><p class="voice" id="beat" aria-live="polite"></p><button type="button" id="replay" class="main">Replay the selection</button></div>
+    <ol class="slots" id="slots" aria-label="Final list"></ol>
+    <div class="scroll"><table class="draft" id="draft"></table></div>
+    <div id="removed"></div>
+    <div class="block"><h2>Demo and report</h2>
+    <ul class="notes">
+      <li>With 2 familiar tracks and taste strength 0.2, this is the mixed hybrid of the report: collaborative, taste, content and repeat take turns, and duplicates are skipped.</li>
+      <li>The Familiar tracks slider, Sound match and the mood areas are demo features. Lists made with them were not evaluated.</li>
+      <li>Taste here uses the listener's mean track popularity, which works on all three datasets. The report's main RQ2 test on LFM-BeyMS uses an artist-based score.</li>
+      <li>Content here uses genre and MFCC features. The evaluated model on Music4All-Onion also used MusiCNN features, which are not available on this computer.</li>
+      <li>Track features: the taste step uses popularity. Content uses genre and the MFCC sound features, which have no single readable value. Collaborative filtering uses the listener's play counts. Energy and valence place the track on the map and drive the mood filter. Danceability, tempo and energy are also used by Sound match when it is on.</li>
+      <li>In the 3D view, the ground is the same map: valence runs left to right and energy front to back. Its height is the density of the known tracks. The songs float above it so that they stay visible; that distance has no meaning.</li>
+      <li>The body of a track is an artistic reading of track-level values: energy sets roughness and speed, valence the colour, danceability the lobes, tempo the pulse and popularity the lit dots. The title only turns the pattern. It is not a picture of the sound, and no part of the recording was analysed for it.</li>
+      <li>Sound match is experimental and was not evaluated. It takes the first 200 new tracks of each ranking and moves up those whose timbre (13 MFCC means) and rhythm (tempo, danceability, energy) are closest to three known tracks. MFCC describes the colour of the sound, not the pitch of the notes. When it is off, it changes nothing; with the other settings at their defaults, the list is then the mixed hybrid of the report.</li>
+      <li>The demo model was trained without a held-out test set, so these lists are examples. Accuracy is on the Evidence page.</li>
+      <li>The contours show how densely the listener's known tracks fill each part of the map (Gaussian smoothing, bandwidth 0.07). They do not show a score. The smoothing runs a little past the ends of the scales and fades there; no track lies outside them. Marks that would cover each other are moved apart inside their mood area; the exact values are in the track details.</li>
+    </ul>
+    </div>
+  </details>
 </main>
 <script src="demo_data.js"></script>
 <script src="playlist_data.js"></script>
+<script src="shared.js"></script>
+<script src="worlds-gl.js"></script>
+<script src="worlds.js"></script>
 <script>
-const users = window.DEMO_DATA.users;
-const SOURCE = { cf: "Collaborative", taste: "Taste", content: "Content", repeat: "Repeat" };
+const { $, el, svg, hover, users, params, px, py } = Demo;
+const SOURCE = { cf: "Collaborative", taste: "Taste-aware", content: "Content", repeat: "Repeat" };
+const LONG = { cf: "Collaborative filtering", taste: "Taste-aware ranking", content: "Content-enhanced CF", repeat: "Repeat (known tracks)" };
 const MOOD = {
-  any: { label: "Any mood" },
+  any: { label: "All moods" },
   energetic_bright: { label: "Happy and energetic", energy: true, valence: true },
   energetic_intense: { label: "Intense", energy: true, valence: false },
   calm_bright: { label: "Relaxed", energy: false, valence: true },
@@ -74,18 +84,19 @@ const MOOD = {
 const K = 10, DEFAULT_FAMILIAR = 2; // the mixed hybrid's own repeat slots at K=10
 const LAMBDAS = [0, 0.1, 0.2, 0.4, 0.8], DEFAULT_LAMBDA = 0.2; // 0.2 is the weight in the reported ablation
 const LAMBDA_KEY = { 0: "0.0" };
-const state = { user: users.playlist ? "playlist" : Object.keys(users)[0], mood: "any", familiar: DEFAULT_FAMILIAR, lambda: DEFAULT_LAMBDA };
-const $ = id => document.getElementById(id);
-function el(tag, text, cls) {
-  const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  if (cls) node.className = cls;
-  return node;
-}
+const SOUNDS = [0, 0.5, 0.75, 1]; // experimental: share of the order that comes from closeness in sound
+const state = {
+  user: Demo.user,
+  mood: MOOD[params.get("mood")] ? params.get("mood") : "any",
+  familiar: /^(\d|10)$/.test(params.get("familiar")) ? +params.get("familiar") : DEFAULT_FAMILIAR,
+  lambda: LAMBDAS.includes(+params.get("taste")) && params.has("taste") ? +params.get("taste") : DEFAULT_LAMBDA,
+  sound: SOUNDS.includes(+params.get("sound")) ? +params.get("sound") : 0
+};
 const key = t => t.spotify_id || t.title + "|" + t.artist;
+const known = t => t.energy !== null && t.valence !== null;
 const rule = m => `energy ${m.energy ? "at least" : "below"} 0.5 and valence ${m.valence ? "at least" : "below"} 0.5`;
-const values = t => t.energy === null || t.valence === null
-  ? "energy or valence is missing" : `energy ${t.energy.toFixed(2)}, valence ${t.valence.toFixed(2)}`;
+const values = t => known(t) ? `Energy ${t.energy.toFixed(2)}, valence ${t.valence.toFixed(2)}` : "Energy or valence is missing";
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // Round-robin merge with a chosen number of repeat slots, spread evenly over the list.
 // With DEFAULT_FAMILIAR slots it returns exactly the mixed hybrid's list.
@@ -93,10 +104,12 @@ function merge(lists, familiar) {
   const slots = new Set();
   for (let j = 1; j <= familiar; j++) slots.add(Math.round(j * K / (familiar + 0.5)));
   const at = { cf: 0, taste: 0, content: 0, repeat: 0 }, seen = new Set(), out = [];
+  let skipped = [];
   const take = source => {
     while (at[source] < lists[source].length) {
       const t = lists[source][at[source]++];
-      if (!seen.has(key(t))) { seen.add(key(t)); out.push({ ...t, source }); return true; }
+      if (!seen.has(key(t))) { seen.add(key(t)); out.push({ ...t, source, from: at[source], skipped }); skipped = []; return true; }
+      skipped.push(`${t.title} (${SOURCE[source]})`);
     }
     return false;
   };
@@ -110,109 +123,403 @@ function merge(lists, familiar) {
     const placed = slots.has(pos) ? take("repeat") || takeNew() : takeNew() || take("repeat");
     if (!placed) break;
   }
+  out.at = at; // how far each ranking was read
   return out;
 }
 
-// Only the taste list depends on the taste strength.
+// Only the taste list depends on the taste strength. Sound match reorders the three lists of new tracks.
 function listsFor(data, mood, lambda) {
+  if (state.sound) {
+    const at = data.sound.lists[state.sound === 1 ? "1.0" : String(state.sound)][mood];
+    const list = (pairs, source) => pairs.map(([n, before]) => {
+      const t = data.sound.tracks[n];
+      return { ...t, source, before, because: t.sound_like.map(s => `${s.title} (${s.artist})`), because_at: t.sound_like.map(s => s.at) };
+    });
+    return { cf: list(at.cf, "cf"), taste: list(at.taste[LAMBDA_KEY[lambda] || String(lambda)], "taste"), content: list(at.content, "content"), repeat: data.moods[mood].repeat };
+  }
   if (lambda === DEFAULT_LAMBDA) return data.moods[mood];
   return { ...data.moods[mood], taste: data.taste_by_lambda[LAMBDA_KEY[lambda] || String(lambda)][mood] };
 }
 
 function whyRemoved(t, m) {
-  if (t.energy === null || t.valence === null) return "Energy or valence is missing, so its mood is unknown.";
+  if (!known(t)) return "Energy or valence is missing, so its mood is unknown.";
   const reasons = [];
   if (t.mood && t.mood.startsWith("energetic") !== m.energy) reasons.push(`energy ${t.energy.toFixed(2)} is too ${m.energy ? "low" : "high"}`);
   if (t.mood && t.mood.endsWith("bright") !== m.valence) reasons.push(`valence ${t.valence.toFixed(2)} is too ${m.valence ? "low" : "high"}`);
-  if (reasons.length) return reasons.join(" and ") + ".";
+  if (reasons.length) return `For ${m.label.toLowerCase()}, ${reasons.join(" and ")}.`;
   return whyRemovedBySlots(t);
 }
 function whyRemovedBySlots(t) {
-  if (t.source === "repeat" && state.familiar < DEFAULT_FAMILIAR) return `familiar tracks went down from ${DEFAULT_FAMILIAR} to ${state.familiar} of ${K}.`;
-  if (t.source !== "repeat" && state.familiar > DEFAULT_FAMILIAR) return `new tracks went down from ${K - DEFAULT_FAMILIAR} to ${K - state.familiar} of ${K}.`;
-  if (state.lambda !== DEFAULT_LAMBDA) return `the taste list was reordered with strength ${state.lambda}, so other tracks took its place.`;
-  return "other tracks took its place in the merge.";
+  if (t.source === "repeat" && state.familiar < DEFAULT_FAMILIAR) return `Familiar tracks went down from ${DEFAULT_FAMILIAR} to ${state.familiar} of ${K}.`;
+  if (t.source !== "repeat" && state.familiar > DEFAULT_FAMILIAR) return `New tracks went down from ${K - DEFAULT_FAMILIAR} to ${K - state.familiar} of ${K}.`;
+  if (state.sound) return "Sound match reordered the new tracks, so tracks that sound closer took its place.";
+  if (state.lambda !== DEFAULT_LAMBDA) return `The taste list was reordered with strength ${state.lambda}, so other tracks took its place.`;
+  return "Other tracks took its place in the merge.";
 }
-function trackCell(t) {
-  const td = el("td");
-  if (t.spotify_id) {
-    const a = el("a", t.title);
-    a.href = "https://open.spotify.com/track/" + encodeURIComponent(t.spotify_id);
-    a.target = "_blank"; a.rel = "noopener";
-    td.append(a);
-  } else td.append(t.title);
-  td.append(el("div", t.artist, "artist"));
-  return td;
-}
-function render() {
+
+function compute() {
   const data = users[state.user], mood = MOOD[state.mood], filtered = state.mood !== "any";
-  const adjusted = filtered || state.familiar !== DEFAULT_FAMILIAR || state.lambda !== DEFAULT_LAMBDA;
   const lists = listsFor(data, state.mood, state.lambda);
   const before = merge(data.moods.any, DEFAULT_FAMILIAR), now = merge(lists, state.familiar);
-  const oldRank = new Map(before.map((t, i) => [key(t), i + 1]));
-  const kept = new Set(now.map(key));
-  const gone = before.filter(t => !kept.has(key(t)));
+  const oldRank = new Map(before.map((t, i) => [key(t), i + 1])), kept = new Set(now.map(key));
+  const adjusted = filtered || state.familiar !== DEFAULT_FAMILIAR || state.lambda !== DEFAULT_LAMBDA || state.sound !== 0;
+  return { data, mood, filtered, adjusted, lists, now, oldRank,
+    gone: before.filter(t => !kept.has(key(t))), added: now.filter(t => !oldRank.has(key(t))).length };
+}
+const goneWhy = (c, t) => c.filtered ? whyRemoved(t, c.mood) : whyRemovedBySlots(t);
 
-  for (const b of $("moods").children) b.setAttribute("aria-pressed", String(b.dataset.mood === state.mood));
-  const change = $("change");
-  change.replaceChildren();
-  $("familiar").value = state.familiar;
-  $("familiar-value").textContent = `${state.familiar} of ${K}`;
-  $("taste").value = LAMBDAS.indexOf(state.lambda);
-  $("taste-value").textContent = `${state.lambda}${state.lambda === DEFAULT_LAMBDA ? " (reported)" : " (illustrative)"}`;
-  if (adjusted) {
-    const added = now.filter(t => !oldRank.has(key(t))).length;
-    change.append(el("strong", `${added} of ${now.length} tracks changed.`));
-    if (filtered) change.append(el("p", `${mood.label}: each list keeps only tracks with ${rule(mood)}. The scores stay the same; the best matching tracks move up. Valence measures how positive a track sounds.`));
-    if (state.familiar !== DEFAULT_FAMILIAR) change.append(el("p", `Familiar tracks: ${state.familiar} of ${K} places now go to tracks this listener already has, instead of ${DEFAULT_FAMILIAR}. The rest go to new tracks.`));
-    if (state.lambda !== DEFAULT_LAMBDA) {
-      const unit = data.profile.penalty_per_lambda, plain = data.moods[state.mood].taste, tasteKeys = new Set(plain.map(key));
-      const swapped = lists.taste.filter(t => !tasteKeys.has(key(t))).length;
-      change.append(el("p", `Taste strength ${state.lambda} instead of ${DEFAULT_LAMBDA}: the most popular track now loses up to ${(state.lambda * unit).toFixed(3)} of its score, instead of ${(DEFAULT_LAMBDA * unit).toFixed(3)}. This listener's average popularity is ${data.profile.mean_popularity.toFixed(2)}; the lower it is, the larger the penalty. ${swapped} of ${lists.taste.length} tracks in the taste list changed.`));
-      change.append(el("p", "Illustrative: this strength was not selected by validation. It shows the mechanism of RQ2, not its result."));
+
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+// Rank change as a node: old rank minus new rank, or Added when there is no old rank.
+function change(oldRank, newRank) {
+  if (oldRank === undefined) return el("span", "Added", "up");
+  const d = oldRank - newRank;
+  if (!d) return el("span", "Same", "same");
+  const node = el("span", null, d > 0 ? "up" : "dn"), tri = svg("svg", { viewBox: "0 0 10 10", class: "tri", "aria-hidden": "true" });
+  tri.append(svg("path", { d: d > 0 ? "M5 1 10 9H0Z" : "M5 9 0 1H10Z" }));
+  node.append(tri, String(Math.abs(d))); node.setAttribute("aria-label", `${d > 0 ? "Up" : "Down"} ${Math.abs(d)}`); node.setAttribute("role", "img");
+  return node;
+}
+
+// Every statement here uses numbers computed by the demo model or read from the history.
+function why(c, t) {
+  const p = c.data.profile, place = s => { const i = c.lists[s].findIndex(x => key(x) === key(t)); return i < 0 ? null : i + 1; };
+  const versusCf = s => { const a = place("cf"), b = place(s); return a === b ? `It is number ${b} here and in the collaborative ranking.` : a ? `It is number ${b} here and number ${a} in the collaborative ranking.` : `It is number ${b} here and outside the collaborative top 10.`; };
+  const roots = `Its collaborative score comes mostly from ${t.because ? t.because.slice(0, 2).join(", ") + " and " + t.because[2] : ""}.`;
+  if (t.sound_like) {
+    const near = t.sound_like.map(s => `${s.title} (${s.tempo === null ? "tempo unknown" : s.tempo + " BPM"})`);
+    return ["Experimental setting", `It sounds closest to ${near[0]}, ${near[1]} and ${near[2]}. ${t.tempo === null ? "" : `Its own tempo is ${t.tempo} BPM.`}`,
+      t.before === place(t.source) ? `It stays number ${t.before} in the ${SOURCE[t.source].toLowerCase()} order.` : `Sound match moved it from number ${t.before} to ${place(t.source)} in the ${SOURCE[t.source].toLowerCase()} order.`];
+  }
+  if (t.source === "cf") return ["Computed from the model", roots, c.filtered ? `Without the mood filter it is number ${t.cf_rank} in the collaborative ranking.` : ""];
+  if (t.source === "taste") {
+    if (state.lambda === 0) return ["Illustrative setting", "The taste step is off, so this is the collaborative order.", roots];
+    const lost = state.lambda * p.penalty_per_lambda * t.popularity;
+    return [state.lambda === DEFAULT_LAMBDA ? "Computed from the model" : "Illustrative setting",
+      `The taste step took ${lost.toFixed(3)} off its score of at most 1, because the listener's mainstreaminess is ${p.mean_popularity.toFixed(2)} and the track's popularity is ${t.popularity.toFixed(2)}.`, versusCf("taste")];
+  }
+  if (t.source === "content") return [t.shared_genres ? "From the genre tags" : "Computed from the model",
+    t.shared_genres ? `It shares genres with the listener's top 10: ${t.shared_genres.join(", ")}.` : "It shares no genre with the listener's top 10, so its place comes mainly from collaborative filtering.", versusCf("content")];
+  return [p.known_plays ? "From the listening history" : "From the playlist",
+    p.known_plays ? `The listener has played it ${plural(t.plays, "time")}.` : "It is already in the playlist. Play counts are not known.", "Known tracks are ordered by their collaborative score, not by play count."];
+}
+
+const layer = Demo.plate($("map"), true), marks = new Map(), rows = new Map();
+let sel = { i: 0 }, landOf = null;
+
+for (const [id, label, right, top] of Demo.MOODS) {
+  const w = Demo.W / 2, h = Demo.H / 2, ox = Demo.SPILL * Demo.W, oy = Demo.SPILL * Demo.H;
+  const dim = svg("rect", { x: right ? w : -ox, y: top ? -oy : h, width: w + ox, height: h + oy, class: "dim" });
+  const q = svg("rect", { x: right * w, y: top ? 0 : h, width: w, height: h, class: "quad", tabindex: 0, role: "button", "aria-label": `${label}: ${rule(MOOD[id])}` });
+  q.dataset.mood = id; q.onclick = () => pick(state.mood === id ? "any" : id); layer.regions[id].onclick = q.onclick;
+  q.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); q.onclick(); } };
+  for (const n of [q, layer.regions[id]]) for (const [type, on] of [["pointerenter", true], ["pointerleave", false]]) n.addEventListener(type, () => { q.classList.toggle("hot", on); layer.regions[id].classList.toggle("hot", on); });
+  layer.quads.append(dim, q);
+}
+
+// Moves marks apart when they would cover each other. A mark never leaves its mood area.
+function spread(tracks) {
+  const pos = tracks.map(t => ({ x: px(t.valence), y: py(t.energy) })), clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const hold = () => tracks.forEach((t, i) => {
+    const right = t.mood.endsWith("bright"), top = t.mood.startsWith("energetic"); // the values are rounded, the mood is not
+    pos[i].x = clamp(pos[i].x, right ? Demo.W / 2 + 25 : 25, right ? Demo.W - 25 : Demo.W / 2 - 25); pos[i].y = clamp(pos[i].y, top ? 25 : Demo.H / 2 + 25, top ? Demo.H / 2 - 25 : Demo.H - 25);
+  });
+  for (let round = 0; round < 80; round++) {
+    for (let a = 0; a < pos.length; a++) for (let b = a + 1; b < pos.length; b++) {
+      let dx = pos[b].x - pos[a].x, dy = pos[b].y - pos[a].y, d = Math.hypot(dx, dy);
+      if (d >= 36) continue;
+      if (d < .01) { dx = 1; dy = 0; d = 1; }
+      const push = (36.5 - Math.min(d, 36)) / 2;
+      pos[a].x -= dx / d * push; pos[a].y -= dy / d * push; pos[b].x += dx / d * push; pos[b].y += dy / d * push;
     }
-    const shown = now.filter(t => t.source === "repeat").length;
-    if (shown !== state.familiar) change.append(el("p", `${shown} familiar tracks are shown, because one of the lists ran out of matching tracks.`));
-    if (now.length < K) change.append(el("p", `Only ${now.length} tracks match.`));
-  } else {
-    change.append(el("strong", "Standard mixed hybrid."), el("p", "Choose a mood or move a slider to see which tracks change and why."));
+    hold();
   }
+  return pos;
+}
 
-  $("rows").replaceChildren(...now.map((t, i) => {
-    const tr = el("tr"), from = el("td"), why = el("td", undefined, "why"), old = oldRank.get(key(t));
-    from.append(el("span", SOURCE[t.source], "tag " + t.source));
-    why.append(el("div", t.reason));
-    if (filtered) why.append(el("div", `Fits the mood: ${values(t)}.`));
-    const move = !adjusted ? "" : old === undefined ? "Added" : old === i + 1 ? "Same place" : `Was #${old}`;
-    tr.append(el("td", i + 1), trackCell(t), from, why, el("td", move, move === "Added" ? "new" : ""));
-    return tr;
+function rankBadge(source, place) { const b = el("span", null, "rank " + source); b.append(Demo.symbol(source, ""), el("b", place)); return b; }
+function spotify(t, cls) {
+  const a = el("a", null, cls), icon = svg("svg", { viewBox: "0 0 16 16", "aria-hidden": "true" });
+  icon.append(svg("path", { d: "M6 3H3v10h10v-3M9 3h4v4M13 3 7 9" })); a.append(icon);
+  a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", e => e.stopPropagation());
+  if (t) point(a, t);
+  return a;
+}
+function point(a, t) { a.hidden = !t.spotify_id; if (t.spotify_id) { a.href = "https://open.spotify.com/track/" + encodeURIComponent(t.spotify_id); a.setAttribute("aria-label", `Open ${t.title} in Spotify`); a.title = "Open in Spotify"; } }
+// Pointing at a row lights its mark, and pointing at a mark lights its row.
+function pair(node, id) {
+  const set = on => { const m = marks.get(id), r = rows.get(id); if (m) m.classList.toggle("hot", on); if (r) r.classList.toggle("hot", on); };
+  node.addEventListener("pointerenter", () => set(true)); node.addEventListener("pointerleave", () => set(false));
+}
+
+function renderMap(c) {
+  if (landOf !== state.user) { Demo.land(layer, c.data.history, true); landOf = state.user; }
+  for (const q of layer.quads.querySelectorAll(".quad")) { const on = q.dataset.mood === state.mood; q.previousSibling.classList.toggle("off", c.filtered && !on); q.setAttribute("aria-pressed", on); layer.regions[q.dataset.mood].classList.toggle("off", c.filtered && !on); }
+  const left = c.adjusted ? c.gone.filter(known) : [];
+  $("gone-key").hidden = !left.length;
+  layer.ghosts.replaceChildren(...left.map(t => {
+    const g = svg("g", { class: "ghost" + (sel.gone && key(sel.gone) === key(t) ? " sel" : ""), transform: `translate(${px(t.valence)} ${py(t.energy)})` });
+    g.append(Demo.shape(t.source, 9)); g.onclick = () => { sel = { gone: t }; render(); };
+    for (const [k, v] of [["tabindex", 0], ["role", "button"], ["aria-label", `${t.title} by ${t.artist} left the list. Show why`]]) g.setAttribute(k, v);
+    g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); g.onclick(); $("gone").querySelector("button").focus(); } };
+    hover(g, [`${t.title} left the list`, t.artist, values(t)]);
+    return g;
   }));
+  const shown = c.now.map((t, i) => ({ t, i })).filter(x => known(x.t)), pos = spread(shown.map(x => x.t)), keep = new Set();
+  let target = null;
+  shown.forEach(({ t, i }, n) => {
+    const id = key(t), move = `translate(${pos[n].x}px, ${pos[n].y}px)`; keep.add(id);
+    let g = marks.get(id);
+    if (!g) {
+      g = svg("g", {}); g.append(svg("g", { class: "ring" }), svg("g", { class: "halo" }), svg("g", { class: "shape" }), svg("text", { y: 5.5, "text-anchor": "middle" }));
+      marks.set(id, g); pair(g, id); hover(g, () => g.lines); g.style.opacity = 0; g.style.transform = move; layer.marks.append(g); g.getBoundingClientRect(); g.style.opacity = 1;
+    }
+    const on = !sel.gone && i === sel.i, r = on ? 19 : 14.5, [ring, halo, body, text] = g.children;
+    g.setAttribute("class", `mark ${t.source}${on ? " sel" : ""}${only && only !== t.source ? " away" : ""}`);
+    ring.replaceChildren(...(on ? [Demo.shape(t.source, r + 7)] : [])); halo.replaceChildren(Demo.shape(t.source, r + 2.4)); body.replaceChildren(Demo.shape(t.source, r)); text.textContent = i + 1; g.style.transform = move;
+    g.lines = [t.title, t.artist, values(t)];
+    g.onclick = () => { sel = { i }; render(); };
+    if (on) { target = { t, at: pos[n], i }; if (layer.marks.lastChild !== g) layer.marks.append(g); }
+  });
+  for (const [id, g] of marks) if (!keep.has(id)) { g.remove(); marks.delete(id); }
+  drawRoads(target, pos); knot = target;
+  $("say").textContent = c.filtered ? `Lit area: ${rule(c.mood)}. A demo feature, not evaluated.`
+    : deep ? `Height and dots: this listener's ${c.data.history.length} known tracks. Drag to turn.` : `Dots: this listener's ${c.data.history.length} known tracks. Choose an area to filter by mood.`;
+}
 
-  $("removed").replaceChildren();
-  if (adjusted && gone.length) {
-    const ul = el("ul");
-    for (const t of gone) ul.append(el("li", `${t.title} (${t.artist}): ${filtered ? whyRemoved(t, mood) : whyRemovedBySlots(t)}`));
-    $("removed").append(el("h2", "Removed from the list"), ul);
+// Lines from the selected track to three known tracks: those that add most to its collaborative score,
+// or, with Sound match on, those that sound closest.
+let road = "";
+function drawRoads(target, pos) {
+  const id = target && target.t.because_at ? key(target.t) + state.user + Math.round(target.at.x) + Math.round(target.at.y) : "";
+  if (id === road) return;
+  road = id; layer.roads.replaceChildren(); layer.names.replaceChildren();
+  if (!id) return;
+  const { t, at } = target, used = [];
+  t.because_at.forEach((p, n) => {
+    if (!p) return;
+    const x = px(p[0]), y = py(p[1]), bend = (n - 1) * 26, mx = (x + at.x) / 2 - (y - at.y) * .1 + bend, my = (y + at.y) / 2 + (x - at.x) * .1;
+    const song = t.because[n].replace(/ \([^()]*\)$/, ""), text = song.length > 24 ? song.slice(0, 23) + "\u2026" : song, right = x > 660 || (at.x > x && at.x - x < 150 && Math.abs(at.y - y) < 26);
+    let ty = Math.min(590, Math.max(20, y + 5)); while (used.some(u => Math.abs(u - ty) < 18)) ty += ty > 570 ? -18 : 18; used.push(ty);
+    const d = `M${at.x} ${at.y}Q${mx} ${my} ${x} ${y}`;
+    layer.roads.append(svg("path", { d, pathLength: 1, class: "road under" }), svg("path", { d, pathLength: 1, class: "road" }), svg("circle", { cx: x, cy: y, r: 4.5, class: "town" }));
+    const gap = pos.some(m => Math.hypot(m.x - x, m.y - y) < 24) ? 26 : 12; // clear a mark that sits on the same place
+    layer.names.append(svg("text", { x: x + (right ? -gap : gap), y: ty, "text-anchor": right ? "end" : "start", class: "place" }, text));
+  });
+}
+
+// The thread: a line from the selected mark to its row, so the map and the list read as one thing.
+let knot = null, threadOf = "";
+function drawThread() {
+  const box = $("thread"), row = knot && rows.get(key(knot.t)), stage = $("stage");
+  if (!row || sel.gone || getComputedStyle(box).display === "none") { box.replaceChildren(); threadOf = ""; return; }
+  const m = $("map").getScreenCTM(), s = stage.getBoundingClientRect(), at = deep && space.screen(space.id(knot.t)), f = $("space").getBoundingClientRect(), list = $("rows").getBoundingClientRect();
+  if (deep && !at) { box.replaceChildren(); threadOf = ""; return; }
+  const x = at ? at[0] + f.left - s.left : m.a * knot.at.x + m.e - s.left, y = at ? at[1] + f.top - s.top : m.d * knot.at.y + m.f - s.top, out = at ? 24 : 27 * m.a;
+  const tx = list.left - s.left, ty = list.top - s.top + row.offsetTop - $("rows").offsetTop + row.firstChild.offsetHeight / 2, mid = x + (tx - x) * .62;
+  const d = `M${x + out} ${y}C${mid} ${y} ${mid} ${ty} ${tx} ${ty}`, id = key(knot.t) + state.user;
+  if (threadOf === id && box.firstChild) { box.firstChild.setAttribute("d", d); return; }
+  threadOf = id; box.setAttribute("class", knot.t.source); box.replaceChildren(svg("path", { d, pathLength: 1 }));
+}
+addEventListener("resize", drawThread); addEventListener("scroll", drawThread, { passive: true });
+
+// The inspector opens inside the selected row: first the reason, then the measured features on request.
+let detailed = false;
+function inspector(c, t, gone) {
+  const [badge, ...text] = gone ? ["Left the list", goneWhy(c, t)] : why(c, t), box = el("div", null, "inside");
+  box.append(el("p", text.filter(Boolean).join(" "), "voice"));
+  const bar = el("div", null, "foot"), toggle = Demo.button(detailed ? "Hide track features" : "Track features", () => { detailed = !detailed; render(); const b = document.querySelector(".more .toggle"); if (b) b.focus(); }, "toggle");
+  if (space && !gone) bar.append(Demo.button("Enter the track", () => { if (!deep) setView(true); space.enter(t, sel.i); }, "main"));
+  toggle.setAttribute("aria-expanded", detailed); bar.append(toggle, el("span", badge)); box.append(bar);
+  if (detailed) {
+    const p = c.data.profile, liked = new Set(p.top_genres.map(g => g.name)), tags = el("p", null, "tags"), genre = el("span", "Genre "), plays = el("span", "Plays ");
+    genre.append(Demo.symbol("content", "sym"), " "); t.genres.forEach((g, i) => genre.append(i ? ", " : "", el(liked.has(g) ? "b" : "span", g))); if (!t.genres.length) genre.append("Unknown");
+    plays.append(Demo.symbol("cf", "sym"), " ", el(t.source === "repeat" ? "b" : "span", t.source !== "repeat" ? "none yet" : p.known_plays ? plural(t.plays, "time") : "not known"));
+    tags.append(genre, plays);
+    const strip = el("div", null, "strip");
+    strip.append(tags, Demo.features(p, t), el("p", "Band: middle half of their known tracks. Bold genre: in their top 10. Symbol: the method that uses it.", "key"));
+    box.append(strip);
   }
-  $("lists").replaceChildren(...Object.keys(SOURCE).map(s => {
-    const box = el("div"), ol = el("ol");
-    for (const t of lists[s]) ol.append(el("li", `${t.title} (${t.artist})`));
-    box.append(el("span", SOURCE[s], "tag " + s), ol);
+  return box;
+}
+function renderGone(c) {
+  const box = $("gone"), t = sel.gone; box.hidden = !t; if (!t) return box.replaceChildren();
+  const top = el("div", null, "row " + t.source), name = el("div", null, "name"), title = el("b", t.title);
+  name.append(title, el("span", t.artist)); top.append(rankBadge(t.source, ""), name, el("span"), el("span"), spotify(t, "go"));
+  box.replaceChildren(top, inspector(c, t, true));
+}
+
+// The key of the four methods. Choosing one keeps its marks and rows lit and dims the others; the list stays the same.
+let only = null;
+function renderMethods(c) {
+  $("methods").replaceChildren(...Object.keys(SOURCE).map((s, i) => {
+    const b = Demo.button("", () => { only = only === s ? null : s; render(); $("methods").children[i].focus(); }, s);
+    b.append(Demo.symbol(s), SOURCE[s], el("span", c.now.filter(t => t.source === s).length)); b.setAttribute("aria-pressed", only === s); b.title = LONG[s];
+    return b;
+  }));
+}
+
+function newRow(id) {
+  const li = el("li"), row = el("div", null, "row"), name = el("div", null, "name");
+  name.append(Demo.button("", () => {}), el("span"));
+  row.append(el("span", null, "rank"), name, el("div", null, "how"), el("span", null, "mv"), spotify(null, "go")); li.append(row); pair(li, id);
+  return li;
+}
+let openRow = "";
+function renderRows(c) {
+  $("any").hidden = !c.filtered;
+  $("count").textContent = c.now.length === K ? "Ten tracks for the" : c.now.length ? `${plural(c.now.length, "track")} for the` : "No tracks for the";
+  $("head").textContent = !c.now.length ? "No track matches. Choose another mood or press Reset."
+    : c.adjusted ? `${c.filtered ? c.mood.label : "Your settings"}: ${plural(c.added, "track")} changed` : "The mixed hybrid, with the settings in the report";
+  const before = new Map([...rows].map(([id, li]) => [id, li.offsetTop])), keep = new Set();
+  let opened = "";
+  c.now.forEach((t, i) => {
+    const id = key(t), on = !sel.gone && i === sel.i; keep.add(id);
+    let li = rows.get(id); const fresh = !li;
+    if (!li) { li = newRow(id); rows.set(id, li); }
+    const [rank, name, how, mv, go] = li.firstChild.children, title = name.firstChild;
+    rank.replaceWith(rankBadge(t.source, i + 1));
+    title.textContent = title.title = t.title; title.setAttribute("aria-expanded", on); name.lastChild.textContent = name.lastChild.title = t.artist;
+    how.replaceChildren(SOURCE[t.source], el("span", t.source === "repeat" ? "Familiar" : "New to them"));
+    mv.replaceChildren(...(c.adjusted ? [change(c.oldRank.get(id), i + 1)] : [])); point(go, t);
+    li.className = `${t.source}${on ? " sel" : ""}${only && only !== t.source ? " away" : ""}`; li.firstChild.onclick = () => { sel = { i }; render(); };
+    if (li.children[1]) li.children[1].remove();
+    if (on) { const more = el("div", null, "more"); more.append(inspector(c, t, false)); li.append(more); opened = id + state.user; if (openRow && openRow !== opened && !still.matches && more.animate) more.firstChild.animate([{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }], { duration: 300, easing: "cubic-bezier(.23,1,.32,1)" }); }
+    if ($("rows").children[i] !== li) { const focused = li.contains(document.activeElement) && document.activeElement; $("rows").insertBefore(li, $("rows").children[i] || null); if (focused) focused.focus(); }
+    if (fresh) li.dataset.fresh = 1;
+  });
+  openRow = opened;
+  for (const [id, li] of rows) if (!keep.has(id)) { li.remove(); rows.delete(id); }
+  if (!still.matches && before.size) { let late = 0; for (const [was, li] of rows) {
+    if (li.dataset.fresh) li.animate([{ opacity: 0, transform: "translateX(18px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: 30 * late++, fill: "backwards", easing: "cubic-bezier(.23,1,.32,1)" });
+    else { const d = before.get(was) - li.offsetTop; if (Math.abs(d) > 1) li.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.23,1,.32,1)" }); }
+  } }
+  for (const li of rows.values()) delete li.dataset.fresh;
+}
+
+function renderCompare(c) {
+  const a = $("left").value, b = $("right").value, A = c.lists[a], B = c.lists[b];
+  const ra = new Map(A.map((t, i) => [key(t), i + 1])), rb = new Map(B.map((t, i) => [key(t), i + 1]));
+  const both = B.filter(t => ra.has(key(t))), moved = both.filter(t => ra.get(key(t)) !== rb.get(key(t))).length, added = B.length - both.length, removed = A.length - both.length;
+  const split = a !== b && (a === "repeat" || b === "repeat");
+  $("verdict").textContent = a === b ? "Both sides show the same method. Choose another one."
+    : split ? "These two lists cannot share a track."
+    : !added && !removed && !moved ? "The two rankings are identical for this listener."
+    : `${both.length} of ${B.length} tracks are in both lists. ${added} added, ${removed} removed, ${moved} moved.`;
+  let note = split ? "Repeat contains only known tracks, and the others contain only new ones. This is RQ4 at its two ends: all familiar against all new." : "";
+  if (a !== b && !split && !added && !removed && !moved) note = "This is what the models returned; nothing was changed to create a difference.";
+  if ((a === "taste" || b === "taste") && a !== b) note += ` At strength ${state.lambda}, the taste step can take at most ${(state.lambda * c.data.profile.penalty_per_lambda).toFixed(3)} off a score that runs from 0 to 1.`;
+  if (state.sound) note += ` Sound match is on (${state.sound}), so both orders also follow closeness in sound.`;
+  $("compare-note").textContent = note.trim();
+  const pairBox = $("pair"), light = id => { pairBox.classList.toggle("focus", !!id); for (const n of pairBox.querySelectorAll("[data-k]")) n.classList.toggle("hot", n.dataset.k === id); };
+  const side = (list, s, left) => {
+    const box = el("div"), ol = el("ol"); box.append(Demo.method(s, LONG[s], "h3"), ol);
+    list.forEach((t, i) => {
+      const li = el("li", null, (left ? rb : ra).has(key(t)) ? "" : "only"), n = el("span", i + 1, "n"), name = el("b", t.title), who = el("span", " " + t.artist + " ", "sub"); li.title = `${t.title} (${t.artist})`; li.dataset.k = key(t);
+      li.addEventListener("pointerenter", () => light(key(t))); li.addEventListener("pointerleave", () => light(null));
+      if (left) li.append(name, who, n); else { const ch = change(ra.get(key(t)), i + 1); ch.classList.add("change"); li.append(n, ch, name, who); }
+      ol.append(li);
+    });
     return box;
+  };
+  const H = 100, lines = svg("svg", { viewBox: `0 0 100 ${H}`, preserveAspectRatio: "none", "aria-hidden": "true", class: b }), y = r => (r - .5) * H / K;
+  for (const t of both) { const p = ra.get(key(t)), q = rb.get(key(t)), line = svg("path", { d: `M0 ${y(p)}C45 ${y(p)} 55 ${y(q)} 100 ${y(q)}`, class: p === q ? "" : "moved" }); line.dataset.k = key(t); lines.append(line); }
+  pairBox.classList.remove("focus"); pairBox.replaceChildren(side(A, a, true), lines, side(B, b, false));
+}
+
+let replay = 0;
+// "upto" is how many places are filled. Without it the finished list is shown.
+function renderBuilt(c, upto = Infinity) {
+  const placeOf = new Map(c.now.map((t, i) => [key(t), i + 1])), shown = c.now.filter(t => t.source === "repeat").length, S = Object.keys(SOURCE), now = c.now[upto - 1];
+  $("beat").textContent = now ? `Place ${upto}: ${LONG[now.source]} gives ${now.title}.` + (now.skipped.length ? ` Skipped, already in the list: ${now.skipped.join(", ")}.` : "")
+    : `${plural(state.familiar, "place")} of ${K} ${state.familiar === 1 ? "is" : "are"} for familiar tracks, spread over the list. In the other places, Collaborative, Taste-aware and Content take turns. A track that is already in the list is skipped.`
+    + (shown !== state.familiar ? ` One ranking ran out of matching tracks, so ${plural(shown, "familiar track")} ${shown === 1 ? "is" : "are"} shown.` : "");
+  $("slots").replaceChildren(...c.now.map((t, i) => {
+    const full = i < upto, li = el("li", null, full ? `full ${t.source}${i + 1 === upto ? " now" : ""}` : t.source === "repeat" ? "kept" : "");
+    if (full) { const name = el("span", t.title, "t"); name.title = `${t.title} (${t.artist})`; li.append(rankBadge(t.source, i + 1), name); } else li.append(el("b", i + 1), el("div", t.source === "repeat" ? "Kept for a familiar track" : ""));
+    return li;
   }));
+  const head = el("tr"); head.append(el("th", "")); for (const s of S) { const th = el("th"); th.scope = "col"; th.append(Demo.method(s, LONG[s])); head.append(th); }
+  const body = [];
+  for (let r = 0; r < K; r++) {
+    const tr = el("tr"); tr.append(el("td", r + 1));
+    for (const s of S) {
+      const td = el("td"), t = c.lists[s][r]; tr.append(td);
+      if (!t) { td.append(el("span", "No more matches", "sub small")); continue; }
+      const place = placeOf.get(key(t)), took = place && c.now[place - 1].source === s, read = r < c.now.at[s], box = el("div", null, "cell"), text = el("div", t.title, "t");
+      text.title = `${t.title} (${t.artist})${took ? `, place ${place}` : read ? ", already in the list" : ", not reached"}`;
+      box.classList.add(took ? "took" : read ? "dup" : "rest");
+      if (took && place > upto) box.classList.add("wait");
+      box.append(took ? rankBadge(s, place) : el("span"), text); td.append(box);
+    }
+    body.push(tr);
+  }
+  $("draft").replaceChildren(head, ...body);
+  const ul = el("ul", null, "notes");
+  for (const g of c.gone) { const li = el("li"); li.append(el("b", g.title), ` (${g.artist}): ${goneWhy(c, g)}`); ul.append(li); }
+  $("removed").className = "block"; $("removed").hidden = !(c.adjusted && c.gone.length);
+  $("removed").replaceChildren(el("h2", "Tracks that left the standard list"), ul);
 }
-for (const [id, u] of Object.entries(users)) { const o = el("option", u.label); o.value = id; $("user").append(o); }
-$("user").value = state.user;
-$("user").onchange = e => { state.user = e.target.value; render(); };
-for (const [id, m] of Object.entries(MOOD)) {
-  const b = el("button", m.label); b.type = "button"; b.dataset.mood = id;
-  b.onclick = () => { state.mood = id; render(); };
-  $("moods").append(b);
+$("replay").onclick = () => {
+  clearInterval(replay); const c = compute(); let n = 0;
+  const next = () => { if (++n > c.now.length) { clearInterval(replay); renderBuilt(c); } else renderBuilt(c, n); };
+  next(); replay = setInterval(next, 900);
+};
+
+function pick(id) { state.mood = id; sel = { i: 0 }; render(); }
+function render() {
+  Demo.hideBubble(); clearInterval(replay);
+  const c = compute(), shown = c.now.filter(t => t.source === "repeat").length;
+  if (sel.gone ? !c.gone.some(t => key(t) === key(sel.gone)) : sel.i >= c.now.length) sel = { i: 0 };
+  $("familiar").value = state.familiar; $("familiar").style.setProperty("--v", state.familiar / K); $("familiar-value").textContent = `${state.familiar} of ${K}` + (shown === state.familiar ? "" : `, ${shown} shown`);
+  $("taste").value = LAMBDAS.indexOf(state.lambda); $("taste").style.setProperty("--v", LAMBDAS.indexOf(state.lambda) / (LAMBDAS.length - 1));
+  $("taste-value").textContent = state.lambda + (state.lambda === DEFAULT_LAMBDA ? ", as in the report" : ", illustrative"); $("taste").setAttribute("aria-valuetext", $("taste-value").textContent);
+  $("sound").value = SOUNDS.indexOf(state.sound); $("sound").style.setProperty("--v", SOUNDS.indexOf(state.sound) / (SOUNDS.length - 1));
+  $("sound-value").textContent = state.sound ? `${state.sound}, experimental` : "Off, as in the report"; $("sound").setAttribute("aria-valuetext", $("sound-value").textContent);
+  $("reset").disabled = !c.adjusted;
+  renderMap(c); renderMethods(c); renderGone(c); renderRows(c); feed(c); drawThread(); renderCompare(c); renderBuilt(c);
+  Demo.remember({ mood: c.filtered ? state.mood : null, familiar: state.familiar === DEFAULT_FAMILIAR ? null : state.familiar, taste: state.lambda === DEFAULT_LAMBDA ? null : state.lambda, sound: state.sound || null });
 }
-$("familiar").oninput = e => { state.familiar = Number(e.target.value); render(); };
-$("taste").oninput = e => { state.lambda = LAMBDAS[Number(e.target.value)]; render(); };
-$("reset").onclick = () => { state.mood = "any"; state.familiar = DEFAULT_FAMILIAR; state.lambda = DEFAULT_LAMBDA; render(); };
-render();
+
+// The 3D view. It reads the computed list; it never changes it. Without WebGL2 the 2D map stays and nothing else is missing.
+let deep = false, space = null;
+function feed(c) {
+  if (!deep) return;
+  const shown = c.now.map((t, i) => ({ t, i })).filter(x => known(x.t)), pos = spread(shown.map(x => x.t)), places = [];
+  shown.forEach((x, n) => { places[x.i] = [pos[n].x / Demo.W, 1 - pos[n].y / Demo.H]; });
+  space.update({ data: c.data, tracks: c.now, places, sel: sel.gone ? -1 : sel.i, mood: c.filtered ? state.mood : null, only });
+}
+function setView(on) {
+  deep = on; document.body.classList.toggle("deep", on);
+  $("space").hidden = $("tags").hidden = $("lens").hidden = !on; $("deep").setAttribute("aria-pressed", on); $("flat").setAttribute("aria-pressed", !on);
+  if (on) space.start(); else { if (space.inside) space.home(); space.stop(); }
+  render();
+}
+try {
+  space = Worlds.create({
+    canvas: $("space"), labels: $("tags"), panel: $("world"), crumbs: $("crumbs"), method: LONG, explain: t => why(compute(), t),
+    spotify: t => { const a = spotify(t, "listen"); a.append("Open in Spotify"); return a; },
+    onSelect: i => { sel = { i }; render(); }, onEnter: (t, i) => space.enter(t, i), onMood: id => pick(state.mood === id ? "any" : id),
+    onHover: (t, on) => { const r = rows.get(key(t)); if (r) r.classList.toggle("hot", on); },
+    onMove: at => { document.body.classList.toggle("within", !!at); $("trail").hidden = !at; $("rows").parentNode.inert = !!at; document.querySelector(".controls").inert = !!at; if (!at) { if (deep) feed(compute()); const b = $("rows").querySelector(".sel .foot button"); if (b) b.focus({ preventScroll: true }); } },
+    onFrame: () => { if (!space.inside) drawThread(); }, onLost: () => { setView(false); $("view").hidden = true; }
+  });
+} catch (e) { console.warn("3D view:", e.message); }
+if (space) {
+  $("view").hidden = false; $("back").onclick = () => space.back(); $("in").onclick = () => space.zoom(.8); $("out").onclick = () => space.zoom(1.25); $("recentre").onclick = () => space.reset();
+  $("flat").onclick = () => { setView(false); Demo.remember({ view: "2d" }); }; $("deep").onclick = () => { setView(true); Demo.remember({ view: null }); };
+}
+
+for (const id of ["left", "right"]) { for (const s in LONG) { const o = el("option", LONG[s]); o.value = s; $(id).append(o); } $(id).onchange = () => renderCompare(compute()); }
+$("right").value = "taste";
+Demo.listenerSelect($("user"), u => { state.user = u; sel = { i: 0 }; render(); });
+$("familiar").oninput = e => { state.familiar = +e.target.value; render(); };
+$("taste").oninput = e => { state.lambda = LAMBDAS[+e.target.value]; render(); };
+$("sound").oninput = e => { state.sound = SOUNDS[+e.target.value]; render(); };
+$("any").onclick = () => { pick("any"); $("rows").querySelector("button").focus(); };
+$("reset").onclick = () => { state.mood = "any"; state.familiar = DEFAULT_FAMILIAR; state.lambda = DEFAULT_LAMBDA; state.sound = 0; only = null; sel = { i: 0 }; render(); };
+if (space && params.get("view") !== "2d") setView(true); else if (space) setView(false); else render();
 </script>
 </body>
 </html>

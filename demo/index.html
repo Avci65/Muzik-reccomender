@@ -3,119 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Listener profile</title>
+<meta name="theme-color" content="#121315">
+<title>Listener profile | Beyond Listening Counts</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<nav class="menu">
-  <a href="index.html" aria-current="page">Profile</a>
-  <a href="recommend.html">Recommendations</a>
-  <a href="results.html">Evidence</a>
-</nav>
+<body class="explore profile">
+<nav><b translate="no">Beyond Listening Counts</b><a href="index.html" aria-current="page">Profile</a><a href="recommend.html">Recommendations</a><a href="results.html">Evidence</a></nav>
 <main>
-  <h1>Listener profile</h1>
-  <p class="lead">What a listening history looks like before any recommendation is made.</p>
-
-  <div class="controls">
-    <label for="user">Listener</label>
-    <select id="user"></select>
+  <div class="stage">
+    <section class="field" aria-label="Musical landscape">
+      <svg id="map" class="map" role="img"></svg>
+      <div class="caption"><p id="mood-note"></p><span class="legend"><span>Few <i class="ramp"></i> many known tracks</span></span></div>
+    </section>
+    <section class="list">
+      <div class="people" id="people" role="group" aria-label="Listener"></div>
+      <div aria-live="polite"><h1 class="person" id="name"></h1><p class="voice" id="about"></p></div>
+      <div id="scales"></div>
+    </section>
   </div>
-  <p class="caption" id="caption" aria-live="polite"></p>
-
-  <section class="stats" aria-label="Profile counts">
-    <div class="stat"><span class="value" id="stat-tracks"></span><span class="label">Unique tracks in profile</span></div>
-    <div class="stat"><span class="value" id="stat-matched"></span><span class="label">Tracks matched to the catalogue</span></div>
-    <div class="stat"><span class="value" id="stat-repeat"></span><span class="label">Share of plays that are repeats</span></div>
-    <div class="stat"><span class="value" id="stat-pop"></span><span class="label">Mean popularity (0 to 1)</span></div>
+  <section class="band traits">
+    <h2>What their music is like</h2>
+    <p class="sub small">Middle value of the known tracks. The band holds the middle half of them. The symbol marks a feature that the taste step uses.</p>
+    <div id="traits"></div>
   </section>
-
-  <div class="grid">
-    <section>
-      <h2>Top 10 artists</h2>
-      <p class="note" id="artist-note"></p>
-      <ol class="bars" id="artists"></ol>
-    </section>
-    <section>
-      <h2>Top 10 genres</h2>
-      <p class="note" id="genre-note"></p>
-      <ol class="bars" id="genres"></ol>
-    </section>
+  <div class="facts">
+    <section><h2>Top artists</h2><p class="sub small" id="artist-note"></p><ol id="artists"></ol></section>
+    <section><h2>Most played tracks</h2><p class="sub small" id="track-note"></p><ol id="tracks"></ol></section>
+    <section><h2>Top genres</h2><p class="sub small">Number of tracks with each genre tag.</p><ol id="genres"></ol></section>
+    <section><h2>How often tracks are played</h2><p class="sub small" id="hist-note"></p><div class="columns" id="hist"></div></section>
   </div>
-
-  <p class="note source">Source: Music4All-Onion listening histories, summarised by <code>scripts/build_demo_data.py</code>. These profiles illustrate the input to the recommender; they are not evaluation results. Accuracy is on the Evidence page.</p>
+  <p class="sub small source">Source: <span id="source"></span>, summarised by scripts/build_demo_data.py. Profiles are examples, not evaluation results.</p>
 </main>
-
 <script src="demo_data.js"></script>
 <script src="playlist_data.js"></script>
+<script src="shared.js"></script>
 <script>
-(function () {
-  "use strict";
-  var users = (window.DEMO_DATA && window.DEMO_DATA.users) || {};
-  var ids = Object.keys(users);
+const { $, el, svg, users, MOODS } = Demo;
+const num = x => Number(x).toLocaleString("en-US"), pct = x => Math.round(x * 100) + "%";
+const RULE = {
+  mainstream: "Plays mostly popular tracks. Picked by a fixed rule: the listener nearest the median of the top 10% by mainstreaminess.",
+  niche: "Plays many less popular tracks. Picked by a fixed rule: the listener nearest the median of the bottom 10% by mainstreaminess. The score looks high because most plays in this dataset go to popular tracks; about 95% of comparable listeners score higher.",
+  repeat_heavy: "Plays the same tracks many times. Picked by a fixed rule: the listener nearest the median of the top 10% by repeat share."
+};
+// One ruler per measure. "at" is the position from 0 to 1, or null when it is not known.
+const SCALES = [
+  { name: "Mainstreaminess", tip: "The average popularity of the listener's tracks, weighted by plays. 0 means only the least played tracks in the catalogue, 1 only the most played. The taste step uses this number.",
+    at: p => p.mean_popularity, value: p => p.mean_popularity.toFixed(2), note: () => "0 is niche, 1 is popular" },
+  { name: "Artist diversity", tip: "How evenly the listener's music is split between artists. 100% means every artist has the same share. Entropy is the Shannon entropy in nats; it also grows with the number of artists.",
+    at: p => p.artist_evenness, value: p => pct(p.artist_evenness), note: p => `Evenness over ${num(p.n_artists)} artists, entropy ${p.artist_entropy.toFixed(2)}` },
+  { name: "Repeat share", tip: "The share of plays that are not the first play of a track.",
+    at: p => p.known_plays ? p.repeat_intensity : null, value: p => p.known_plays ? pct(p.repeat_intensity) : "Not known", note: p => p.known_plays ? `${num(p.total_plays)} plays of ${num(p.n_matched)} tracks` : "A playlist has no play counts" }
+];
 
-  function $(id) { return document.getElementById(id); }
-  function el(tag, text, cls) {
-    var n = document.createElement(tag);
-    if (text !== undefined && text !== null) n.textContent = text;
-    if (cls) n.className = cls;
-    return n;
+const layer = Demo.plate($("map"), true), shares = {};
+for (const [id] of MOODS) { shares[id] = svg("tspan", { dx: 8, class: "share" }); layer.regions[id].append(shares[id]); }
+for (const [id, u] of Object.entries(users)) {
+  const b = Demo.button("", () => { Demo.setUser(id); show(id); }), s = svg("svg", { "aria-hidden": "true" });
+  Demo.land(Demo.plate(s, false), u.history, false);
+  b.dataset.user = id; b.append(s, u.label); $("people").append(b);
+}
+const rulers = SCALES.map(m => {
+  const box = el("div", null, "scale"), h = el("h3", m.name), value = el("b"), note = el("p", null, "sub small"), s = svg("svg", { "aria-hidden": "true" }), self = svg("circle", { cy: 13, r: 9, class: "self" }), others = svg("g", {});
+  h.append(Demo.tip(m.tip));
+  s.append(svg("line", { x1: 0, x2: "100%", y1: 13, y2: 13, class: "ruler" }));
+  for (let i = 0; i <= 10; i++) s.append(svg("line", { x1: i * 10 + "%", x2: i * 10 + "%", y1: i % 5 ? 10 : 6, y2: i % 5 ? 16 : 20, class: "ruler" }));
+  s.append(others, self);
+  box.append(h, value, s, note); $("scales").append(box);
+  return { m, value, note, self, others };
+});
+
+function bars(id, items) {
+  const max = Math.max(...items.map(i => i.count));
+  $(id).replaceChildren(...items.slice(0, 5).map(i => {
+    const li = el("li"), name = el("span", i.name);
+    name.title = i.artist ? `${i.name} (${i.artist})` : i.name;
+    if (i.artist) name.append(el("span", "  " + i.artist, "sub"));
+    li.style.setProperty("--w", i.count / max * 100 + "%");
+    li.append(name, el("span", num(i.count), "num"));
+    return li;
+  }));
+}
+function show(id) {
+  const u = users[id], p = u.profile, tagged = Object.values(p.mood_tracks).reduce((a, b) => a + b, 0);
+  const lean = MOODS.reduce((a, b) => p.mood_tracks[b[0]] > p.mood_tracks[a[0]] ? b : a);
+  for (const b of $("people").children) b.setAttribute("aria-pressed", b.dataset.user === id);
+  Demo.land(layer, u.history, true);
+  for (const [m] of MOODS) shares[m].textContent = pct(p.mood_tracks[m] / tagged);
+  $("map").setAttribute("aria-label", `Map of ${num(u.history.length)} known tracks by valence and energy. ` + MOODS.map(([m, label]) => `${label} ${pct(p.mood_tracks[m] / tagged)}`).join(", "));
+  $("traits").replaceChildren(Demo.features(p, null));
+  $("mood-note").textContent = `Dots: this listener's ${num(u.history.length)} known tracks. Mean energy ${p.mean_energy.toFixed(2)}, mean valence ${p.mean_valence.toFixed(2)}.`;
+  $("name").textContent = u.label;
+  $("about").textContent = (RULE[id] || `A public playlist matched to the Music4All-Onion catalogue: ${num(p.n_matched)} of ${num(p.n_playlist)} tracks were found. Play counts are not known.`)
+    + ` The largest mood group is ${lean[1].toLowerCase()}, and the most common genres are ${p.top_genres.slice(0, 2).map(g => g.name).join(" and ")}.`;
+  for (const { m, value, note, self, others } of rulers) {
+    const at = m.at(p);
+    value.textContent = m.value(p); note.textContent = `${m.note(p)}. Others: ` + Object.entries(users).filter(([k, v]) => k !== id && m.at(v.profile) !== null).map(([, v]) => `${v.label.replace(" listener", "").toLowerCase()} ${m.value(v.profile)}`).join(", ") + ".";
+    self.style.opacity = at === null ? 0 : 1; if (at !== null) self.style.cx = at * 100 + "%";
+    others.replaceChildren(...Object.entries(users).filter(([k, v]) => k !== id && m.at(v.profile) !== null).map(([, v]) => {
+      const c = svg("circle", { cx: m.at(v.profile) * 100 + "%", cy: 13, r: 6, class: "other" });
+      Demo.hover(c, [v.label, `${m.name}: ${m.value(v.profile)}`]); return c;
+    }));
   }
-  function num(x) { return x === null || x === undefined ? "n/a" : Number(x).toLocaleString("en-US"); }
-  function pct(x) { return x === null || x === undefined ? "n/a" : Math.round(x * 100) + "%"; }
-
-  function fillBars(listId, items) {
-    var list = $(listId);
-    list.replaceChildren();
-    var max = 0;
-    items.forEach(function (it) { if (it.count > max) max = it.count; });
-    items.slice(0, 10).forEach(function (it) {
-      var li = el("li"), name = el("span", it.name, "name");
-      var bar = el("span", null, "bar"), fillEl = el("span", null, "fill");
-      fillEl.style.width = (max ? (it.count / max) * 100 : 0) + "%";
-      bar.append(fillEl);
-      li.append(name, bar, el("span", num(it.count), "count"));
-      list.append(li);
-    });
-  }
-
-  function show(id) {
-    var u = users[id], p = u.profile;
-    $("stat-tracks").textContent = num(p.n_playlist);
-    $("stat-matched").textContent = num(p.n_matched);
-    $("stat-repeat").textContent = p.known_plays ? pct(p.repeat_intensity) : "n/a";
-    $("stat-pop").textContent = p.mean_popularity === null || p.mean_popularity === undefined ? "n/a" : Number(p.mean_popularity).toFixed(2);
-
-    var caption = u.label + ": " + num(p.n_playlist) + " unique tracks in the profile.";
-    caption += p.known_plays
-      ? " " + pct(p.repeat_intensity) + " of plays are repeats of a track already heard."
-      : " Play counts are not known for this profile.";
-    $("caption").textContent = caption;
-
-    $("artist-note").textContent = p.known_plays
-      ? "Play counts in this listener's history."
-      : "Track counts in the playlist (play counts unknown).";
-    $("genre-note").textContent = p.known_plays
-      ? "Play counts by genre tag."
-      : "Track counts by genre tag.";
-
-    fillBars("artists", p.top_artists || []);
-    fillBars("genres", p.top_genres || []);
-  }
-
-  if (ids.length === 0) {
-    $("caption").textContent = "No profile data found. Keep demo_data.js in the same folder as this page.";
-    return;
-  }
-
-  var select = $("user");
-  ids.forEach(function (id) {
-    var o = el("option", users[id].label);
-    o.value = id;
-    select.append(o);
-  });
-  select.onchange = function (e) { show(e.target.value); };
-  show(ids[0]);
-})();
+  $("artist-note").textContent = p.known_plays ? "Plays per artist." : "Tracks per artist in the playlist.";
+  bars("artists", p.top_artists); bars("genres", p.top_genres);
+  $("track-note").textContent = p.top_tracks ? "Plays per track." : "Not available: a playlist has no play counts.";
+  if (p.top_tracks) bars("tracks", p.top_tracks); else $("tracks").replaceChildren();
+  $("hist-note").textContent = p.play_histogram ? "Number of tracks, by how many times they were played." : "Not available: a playlist has no play counts.";
+  $("hist").hidden = !p.play_histogram;
+  const top = p.play_histogram ? Math.max(...p.play_histogram.map(b => b.tracks)) : 1;
+  $("hist").replaceChildren(...(p.play_histogram || []).map(b => { const d = el("div"), i = el("i"); i.style.height = b.tracks / top * 72 + "%"; d.append(el("b", b.tracks), i, el("span", b.label, "sub")); return d; }));
+  $("source").textContent = p.known_plays ? "Music4All-Onion listening history" : "public playlist matched to the Music4All-Onion catalogue";
+}
+show(Demo.user);
 </script>
 </body>
 </html>

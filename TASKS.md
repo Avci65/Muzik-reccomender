@@ -39,6 +39,6 @@ Ayrıntılı görevler ve agent kuralları: [docs/V11_GOREVLER.md](docs/V11_GORE
 
 | ID | Görev | Sorumlu | Durum | Branch |
 | :--- | :--- | :--- | :---: | :--- |
-| `V11-M` | Kanıt ekranı, metrik kartı, revizyon logu, Bölüm IV-V, temiz ortam denemesi, sonuç slaytları | `merve` | `todo` | `merve/v11` |
-| `V11-A` | Profil ekranı, veri kartı, README'ler, AI log, Bölüm I-III, problem/veri slaytları | `asligul` | `todo` | `asligul/v11` |
+| `V11-M` | Kanıt ekranı, metrik kartı, revizyon logu, Bölüm IV-V, temiz ortam denemesi, sonuç slaytları | `merve` | `in-progress` | `merve/v11-results` |
+| `V11-A` | Profil ekranı, veri kartı, README'ler, AI log, Bölüm I-III, problem/veri slaytları | `asligul` | `in-progress` | `asligul/v11` |
 | `V11-V` | Öneri motoru ve ekranı, `run_all`, karar kaydı, yöntem bölümü, birleştirme ve zip | `avci` | `in-progress` | `claude/v11-demo` |

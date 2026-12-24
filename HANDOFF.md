@@ -84,3 +84,69 @@
 - **Blockers:** Rapor 8 sayfayı dolduruyor; karma hibrit sonuçları için yer açılmalı.
 - **Dependencies:** Karma hibrit koşuları (Merve, Aslıgül).
 - **Next action:** Koşu sonuçları gelince Bölüm III-IV güncellenir.
+
+## Devir #28 — `claude` -> `ekip` (`2026-12-23`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V`, `V11-M`, `V11-A` — ekip dallarının birleştirilmesi
+- **Completed work:** `merve/v11-results` (M1, M2, LFM ve Yambda karma hibrit koşuları, IV-V önerileri) ve `asligul/v11` (A1, A2) `claude/v11-demo` dalına birleştirildi. Profil ekranında tür sayısı etiketi ve kaynak notu, veri kartında tarih anomalisi, Yambda kullanımı ve dil düzeltildi. Demoya tanıdık/yeni ve zevk ayarları eklendi.
+- **Files:** `demo/`, `cards/`, `scripts/build_results_data.py`, `docs/reports/v11_summaries/`, `report/v11_REVISION_LOG.md`
+- **Verified results:** CF ve kişisel sıklık sonuçları v1.0 JSON'larıyla birebir aynı (LFM, Yambda). `demo/results_data.js` özetlerden aynı şekilde yeniden üretildi. Üç ekran tarayıcıda hatasız açıldı.
+- **Decisions:** Karma hibrit CF'den yüksek, aynı tekrar paylı CF'den düşük NDCG@10 verdi; raporda ikisi birlikte yazılacak.
+- **Blockers:** Yok.
+- **Dependencies:** Music4All-Onion karma hibrit koşusu (Aslıgül).
+- **Next action:** Koşu gelince kanıt ekranı ve revizyon logu güncellenir, Bölüm III-IV yazılır.
+
+## Devir #29 — `claude` -> `ekip` (`2026-12-23`)
+- **Agent:** Claude Code
+- **Task ID:** `COORD-UI-004` (`V11-V`) — demo arayüzünün yeniden tasarımı
+- **Completed work:** Üç demo ekranı "müzik keşif atlası" kimliğiyle yeniden tasarlandı. Ortak tasarım sistemi, dinleyicinin bilinen şarkılarından çizilen eş yükselti haritası, yöntem sembolleri, yöntem karşılaştırma çizgileri, liste kurulumunun yeniden oynatılması ve sunum modu eklendi.
+- **Files:** `demo/index.html`, `demo/recommend.html`, `demo/results.html`, `demo/style.css`, `demo/shared.js`, `demo/demo_data.js`, `demo/results_data.js`, `scripts/build_demo_data.py`, `scripts/build_results_data.py`, `tests/test_build_demo_data.py`
+- **Verified results:** 1.100 ayar birleşiminde öneri listeleri önceki sürümle aynı. Varsayılan liste dört profilde de karma hibritle aynı. 11.000 harita noktasının hepsi kendi ruh hali alanında. Ekranlar 1920×1080, 1440×900, 1366×768, 820×1180 ve 390×844 boyutlarında denendi, konsol hatası yok.
+- **Decisions:** Model, veri, protokol ve sonuçlar değişmedi. Demo verisine yalnızca bilinen şarkıların energy/valence konumları ve açıklama şarkıları eklendi. Harita konumları benzerlik değil, energy ve valence değeridir.
+- **Blockers:** Yok.
+- **Dependencies:** Music4All-Onion karma hibrit koşusu (Aslıgül).
+- **Next action:** Kullanıcı onayıyla commit ve push; projektörde deneme.
+
+## Devir #30 — `claude` -> `ekip` (`2026-12-23`)
+- **Agent:** Claude Code
+- **Task ID:** `COORD-UI-005` (`V11-V`) — demonun son tasarım dönüşümü
+- **Completed work:** Üç ekran "karanlık salonda aydınlatılmış harita paftası" düzenine geçti. Veri açık renkli paftada, açıklama ve kontroller koyu alanda duruyor. Harita ışıklı kabartma eş yükseltilerle çiziliyor. Öneriler ekranına seçili şarkı alanı, karşılaştırmaya ortak şarkı vurgusu, liste kurulumuna on yerlik final şeridi ve adım açıklaması eklendi. Kanıt ekranında soru ve yanıt solda, grafikler sağda. Sunum modu kullanıcı kararıyla kaldırıldı; sunum ayrı bir dosya olacak.
+- **Files:** `demo/index.html`, `demo/recommend.html`, `demo/results.html`, `demo/style.css`, `demo/shared.js`
+- **Verified results:** 1.100 ayar birleşiminde listeler ve yöntem kaynakları önceki sürümle aynı. Arayüz 320 birleşimde modelle aynı sırayı gösterdi. 16 yöntem çifti dört profilde ve 14 kanıt görünümü (EN/TR) denendi. Beş ekran boyutunda yatay taşma yok. Azaltılmış harekette uzun animasyon yok. Üç veri dosyasının SHA-256 değeri değişmedi. `117 passed`.
+- **Decisions:** Birleştirme mantığı ve açıklama metinleri olduğu gibi taşındı. Music4All-Onion karma hibrit sonucu sıfır olarak değil "Not evaluated yet" olarak gösteriliyor. Yeni bağımlılık, font veya dış kaynak yok.
+- **Blockers:** Yok.
+- **Dependencies:** Music4All-Onion karma hibrit koşusu (Aslıgül).
+- **Next action:** Kullanıcı onayıyla commit ve push; projektörde, Firefox'ta ve ekran okuyucuyla deneme.
+
+## Devir #31 — `claude` -> `ekip` (`2026-12-23`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — demoda şarkı özellikleri
+- **Completed work:** Öneriler ekranında seçili şarkının türü, dinlenme sayısı, popülerliği, energy, valence, danceability ve tempo değeri dinleyicinin olağan aralığıyla birlikte gösteriliyor. Profil ekranına aynı özelliklerin özeti eklendi. Bir özelliği kullanan yöntem sembolüyle işaretli.
+- **Files:** `scripts/build_demo_data.py`, `tests/test_build_demo_data.py`, `demo/demo_data.js`, `demo/shared.js`, `demo/recommend.html`, `demo/index.html`, `demo/style.css`
+- **Verified results:** Yeniden üretilen demo verisinde eski 43.687 değerin hepsi aynı. 1.100 ayar birleşiminde listeler değişmedi. `118 passed`.
+- **Decisions:** Olağan aralık, bilinen şarkıların ortadaki yarısıdır (25-75. yüzdelik). Danceability ve tempoyu yalnızca deneysel Sound match ayarı kullanır (Devir #32).
+- **Blockers:** Yok.
+- **Dependencies:** Music4All-Onion karma hibrit koşusu (Aslıgül).
+- **Next action:** Kullanıcı onayıyla commit ve push.
+
+## Devir #32 — `claude` -> `ekip` (`2026-12-23`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — demoda deneysel "Sound match" ayarı
+- **Completed work:** Öneriler ekranına sese göre sıralama ayarı eklendi (0, 0,5, 0,75, 1). Her yöntemin ilk 200 yeni şarkısı, tını (13 MFCC ortalaması) ve ritim (tempo, danceability, energy) bakımından bilinen en yakın üç şarkıya göre yeniden sıralanıyor. Açıklama bu üç şarkıyı ve hızlarını yazıyor.
+- **Files:** `scripts/build_demo_data.py`, `tests/test_build_demo_data.py`, `demo/demo_data.js`, `demo/recommend.html`, `demo/shared.js`, `demo/style.css`
+- **Verified results:** Ayar kapalıyken 1.100 birleşimde listeler eskisiyle aynı ve varsayılan liste karma hibritle aynı. Açıkken 3.300 birleşimde tekrar eden veya yanlış ruh hali alanından gelen şarkı yok. `120 passed`.
+- **Decisions:** Varsayılan kapalıdır. Ayar değerlendirilmedi ve ekranda "experimental" yazar; rapordaki RQ1-RQ4 sonuçlarına etkisi yoktur. Kademeler farkın görünmesi için seçildi, doğruluk için ayarlanmadı.
+- **Blockers:** Yok.
+- **Dependencies:** Doğruluk ölçümü istenirse tam Music4All-Onion bölmesi gerekir.
+- **Next action:** Kullanıcı onayıyla commit ve push.
+
+## Devir #33 — `claude` -> `ekip` (`2026-12-24`)
+- **Agent:** Claude Code (tasarım ara sürümünün çapraz kontrolü: Codex)
+- **Task ID:** `COORD-UI-009` — "Nested Sound Worlds": Öneriler ekranında 3D keşif, üç ekranda ortak yeni tasarım
+- **Completed work:** Öneriler ekranı 3D açılır: evren → şarkı → özellik ya da neden → kaynak şarkı → onun dünyası. Zemin, 2D haritadaki energy × valence düzlemidir; yüksekliği bilinen şarkıların yoğunluğudur. Eşlemeler: energy pürüz ve hız, valence renk, danceability lob, tempo atım, popularity yanan nokta payı, tür etiketli uydu. Altı iç dünya: Why this track, Energy, Valence, Rhythm, Popularity, Genres. 2D harita seçenek ve yedek olarak durur (`?view=2d`; WebGL2 yoksa kendiliğinden). Seçili satır liste içinde açılır, yöntem adları vurgulama düğmesidir.
+- **Files:** `demo/worlds-gl.js`, `demo/worlds.js` (yeni), `demo/recommend.html`, `demo/shared.js`, `demo/style.css`, `demo/index.html`, `demo/results.html`
+- **Verified results:** 1.100 ayar birleşiminde listeler önceki sürümle aynı, varsayılan liste karma hibritle aynı. Dört dinleyicinin 40 önerisi, iç dünyaları ve kaynak şarkıları gezildi, hata yok. Bağlı şarkı biçimlerinin sağdaki metne taşması 1920×1080 ve 1366×768'de ölçüldü (312'şer yer). `file://` ile çalışır. Intel UHD Graphics, 1920×1080, Edge (penceresiz): kare süresi ortanca 8,3 ms. 1366×768'de varsayılan ayarlarda on satır da sığar. `120 passed`.
+- **Decisions:** Three.js kurulmadı: bilgisayarda yok ve güncel sürümleri modül olduğu için `file://` ile yüklenmez; küçük bir WebGL2 katmanı yazıldı, yeni bağımlılık yok. Biçimler sanatsal eşlemedir, sesin görüntüsü değildir; ekranda yazar. Başlık ve sanatçı yalnızca deseni çevirir. Kaynak şarkıların katkı payı veride olmadığı için gösterilmez. Sunum modu kullanıcı kararıyla kaldırılmıştı, geri eklenmedi.
+- **Blockers:** Yok. Şarkının içi (bölüm, dalga biçimi, spektrum) için zaman damgalı ses analizi gerekir; projede yok, uydurulmadı.
+- **Dependencies:** Bazı kaynak şarkıların yalnızca energy ve valence değeri demo verisinde vardır; eksik katmanlar gösterilmez ve ekranda belirtilir.
+- **Next action:** Projektörde, Firefox ve Safari'de deneme; ekran okuyucu denemesi; Codex'in son sürümü kontrol etmesi; kullanıcı onayıyla commit ve push.
