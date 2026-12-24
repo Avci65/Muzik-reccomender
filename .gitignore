@@ -25,3 +25,6 @@ runs/
 
 # Local demo profile built from a private playlist
 /demo/playlist_data.js
+
+# Local track catalogue for "Add a song" (scripts/build_demo_catalog.py)
+/demo/catalog_data.js

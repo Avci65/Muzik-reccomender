@@ -58,6 +58,7 @@
       for (const [v, e] of known) d += Math.exp(-((v - i * h) ** 2 + (e - j * h) ** 2) * k);
       z.push(d); if (d > peak) peak = d;
     }
+    if (!known.length) return svg("g", { class: "terrain", "aria-hidden": "true" });
     const g = svg("g", { class: "terrain", "aria-hidden": "true" }), P = v => (v * SIZE).toFixed(1), at = m => `${P(m[0])} ${P(1 - m[1])}`;
     LEVELS.forEach((share, l) => {
       const level = share * peak, lines = Array(INKS).fill("");

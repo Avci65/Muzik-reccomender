@@ -1,0 +1,36 @@
+/* Search, the added songs and the play buttons. Loaded by features/live.js. */
+.options .fx-add { position: relative; flex: 1 1 13rem; min-width: 11rem; margin-left: .6rem; }
+.fx-no-add .fx-add { display: none; }
+.fx-add input { width: 100%; padding: .32rem .7rem .32rem 2rem; font: inherit; color: var(--text); background: var(--surface) no-repeat .6rem 50% / 1rem; border: 1px solid var(--edge); border-radius: 2px; }
+.fx-add::before { content: ""; position: absolute; left: .7rem; top: .58rem; width: .62rem; height: .62rem; border: 2px solid var(--text-2); border-radius: 50%; pointer-events: none; z-index: 1; }
+.fx-add::after { content: ""; position: absolute; left: 1.34rem; top: 1.2rem; width: .42rem; height: 2px; background: var(--text-2); transform: rotate(45deg); pointer-events: none; }
+.fx-add input::placeholder { color: var(--text-2); opacity: 1; }
+.fx-add ul { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; width: max(100%, 25rem); max-width: calc(100vw - 2rem); margin: 0; padding: .25rem; list-style: none; background: var(--bg); border: 1px solid var(--edge); border-radius: 4px; box-shadow: 0 14px 34px rgb(10 25 50 / .28); }
+.fx-add li { display: flex; align-items: center; gap: .6rem; padding: .3rem .5rem; border-radius: 3px; cursor: pointer; }
+.fx-add li[aria-selected=true] { background: var(--surface); }
+.fx-add li.none { cursor: default; color: var(--text-2); }
+.fx-add .t { flex: 1; min-width: 0; line-height: 1.2; }
+.fx-add .t > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-add .t > b { font-size: 1rem; } .fx-add .t > span, .fx-add small { font-size: .82rem; color: var(--text-2); }
+.fx-add small { white-space: nowrap; }
+.fx-add .plus { width: 1.4rem; text-align: center; font-size: 1.3rem; line-height: 1; }
+.options .fx-play { display: grid; place-items: center; flex: none; width: 1.9rem; height: 1.9rem; margin: 0; padding: 0; border-radius: 50%; }
+.fx-play svg { width: .85rem; fill: currentColor; }
+
+.fx-live { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; margin-top: .45rem; font-size: .88rem; }
+.fx-live[hidden] { display: none; }
+.fx-live > span { color: var(--text-2); }
+.fx-live .chips { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.fx-live .chips button { display: inline-flex; align-items: center; gap: .35rem; max-width: 13rem; padding: .12rem .35rem .12rem .6rem; font-size: .86rem; border-radius: 1rem; background: var(--surface); }
+.fx-live .chips button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-live .chips i { font-style: normal; width: 1.1rem; text-align: center; color: var(--text-2); } .fx-live .chips button:hover i { color: var(--text); }
+.fx-live .seg button { padding: .12rem .55rem; font-size: .82rem; }
+.fx-live p { flex: 1 1 100%; margin: 0; max-width: none; line-height: 1.3; }
+
+.go.fx-go { border-radius: 50%; border: 1px solid var(--edge); color: var(--text); }
+.go.fx-go svg { width: .8rem; height: .8rem; fill: currentColor; stroke: none; }
+.go.fx-go:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
+.fx-from .name > span[data-from]:not([data-from=""])::after { content: ", " attr(data-from); }
+.fx-from .name > button { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+html.fx-simple:has(.fx-live:not([hidden])) .fx-note { display: none; }
+@media (max-width: 640px) { .options .fx-add { flex-basis: 100%; margin-left: 0; } .fx-add ul { width: 100%; } }
