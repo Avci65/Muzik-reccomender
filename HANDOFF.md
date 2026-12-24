@@ -161,3 +161,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Raporda 0,0868 (full_warm, 116.322 dinleyici) ile 0,0933 (discovery, 112.358 dinleyici) ayrı protokol olarak yazılmalı.
 - **Next action:** Kullanıcı onayıyla push; ardından v1.1 raporunun yöntem ve sonuç bölümleri.
+
+## Devir #35 — `claude` -> `ekip` (`2026-12-24`)
+- **Agent:** Claude Code (düzeltme), Codex (çapraz kontrol, `4efb156` üzerinde)
+- **Task ID:** `V11-V` — 3D demonun ve Music4All-Onion sonucunun çapraz kontrolü
+- **Completed work:** Codex kararı `FAIL`: öneri mantığı ve sayılar doğru, 7 açıklama ve arayüz bulgusu var. Yedisi de düzeltildi: Yambda'nın üç yöntemli karışım olduğu ve 3 tekrar yeri kullandığı yazıldı; GLSL `smoothstep` sınırları düzeltildi; 0,50'ye yuvarlanan değerler "just under 0.50" yazılır; seçili işaretin mood sınırı payı 34 birim; varsayılan ayar açıklaması tamamlandı; Reset yalnız yöntem vurgusu varken de çalışır; eksik tür ve özellikler ayrı ayrı bildirilir.
+- **Files:** `demo/results.html`, `demo/recommend.html`, `demo/worlds.js`, `demo/worlds-gl.js`, `demo/style.css`
+- **Verified results:** Codex: 3.300 birleşimde eski sürümle fark yok; `results_data.js` JSON özetlerinden yeniden üretilenle aynı; 60 karşılaştırma tutarlı; gizli bilgi yok. Düzeltmeden sonra Claude: 1.100 birleşim aynı, 200 seçimde sınıra değen işaret yok, `120 passed`.
+- **Decisions:** Demodaki üç anonim dinleyici açık Music4All-Onion verisinden gelir ve kalır.
+- **Blockers:** Yok.
+- **Dependencies:** Rapor, Yambda karışımının üç yöntemli olduğunu yazmalı. Düzeltmeler Codex'e ikinci kez denetletilmedi.
+- **Next action:** Kullanıcı onayıyla push; ardından karar kaydı ve v1.1 raporu.

@@ -51,7 +51,7 @@
     <div id="removed"></div>
     <div class="block"><h2>Demo and report</h2>
     <ul class="notes">
-      <li>With 2 familiar tracks and taste strength 0.2, this is the mixed hybrid of the report: collaborative, taste, content and repeat take turns, and duplicates are skipped.</li>
+      <li>With 2 familiar tracks, taste strength 0.2, Sound match off and all moods, this is the mixed hybrid of the report: collaborative, taste, content and repeat take turns, and duplicates are skipped.</li>
       <li>The Familiar tracks slider, Sound match and the mood areas are demo features. Lists made with them were not evaluated.</li>
       <li>Taste here uses the listener's mean track popularity, which works on all three datasets. The report's main RQ2 test on LFM-BeyMS uses an artist-based score.</li>
       <li>Content here uses genre and MFCC features. The evaluated model on Music4All-Onion also used MusiCNN features, which are not available on this computer.</li>
@@ -94,8 +94,12 @@ const state = {
 };
 const key = t => t.spotify_id || t.title + "|" + t.artist;
 const known = t => t.energy !== null && t.valence !== null;
+const EDGE = 34; // the ring of a selected mark reaches 32 units (the taste diamond)
 const rule = m => `energy ${m.energy ? "at least" : "below"} 0.5 and valence ${m.valence ? "at least" : "below"} 0.5`;
-const values = t => known(t) ? `Energy ${t.energy.toFixed(2)}, valence ${t.valence.toFixed(2)}` : "Energy or valence is missing";
+// The data holds rounded values, the mood was set from the exact ones: 0.50 can stand for a value just under 0.5.
+const level = (v, high) => v.toFixed(2) === "0.50" && !high ? "just under 0.50" : v.toFixed(2);
+const energyOf = t => level(t.energy, !t.mood || t.mood.startsWith("energetic")), valenceOf = t => level(t.valence, !t.mood || t.mood.endsWith("bright"));
+const values = t => known(t) ? `Energy ${energyOf(t)}, valence ${valenceOf(t)}` : "Energy or valence is missing";
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // Round-robin merge with a chosen number of repeat slots, spread evenly over the list.
@@ -144,8 +148,8 @@ function listsFor(data, mood, lambda) {
 function whyRemoved(t, m) {
   if (!known(t)) return "Energy or valence is missing, so its mood is unknown.";
   const reasons = [];
-  if (t.mood && t.mood.startsWith("energetic") !== m.energy) reasons.push(`energy ${t.energy.toFixed(2)} is too ${m.energy ? "low" : "high"}`);
-  if (t.mood && t.mood.endsWith("bright") !== m.valence) reasons.push(`valence ${t.valence.toFixed(2)} is too ${m.valence ? "low" : "high"}`);
+  if (t.mood && t.mood.startsWith("energetic") !== m.energy) reasons.push(`energy ${energyOf(t)} is too ${m.energy ? "low" : "high"}`);
+  if (t.mood && t.mood.endsWith("bright") !== m.valence) reasons.push(`valence ${valenceOf(t)} is too ${m.valence ? "low" : "high"}`);
   if (reasons.length) return `For ${m.label.toLowerCase()}, ${reasons.join(" and ")}.`;
   return whyRemovedBySlots(t);
 }
@@ -223,7 +227,7 @@ function spread(tracks) {
   const pos = tracks.map(t => ({ x: px(t.valence), y: py(t.energy) })), clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const hold = () => tracks.forEach((t, i) => {
     const right = t.mood.endsWith("bright"), top = t.mood.startsWith("energetic"); // the values are rounded, the mood is not
-    pos[i].x = clamp(pos[i].x, right ? Demo.W / 2 + 25 : 25, right ? Demo.W - 25 : Demo.W / 2 - 25); pos[i].y = clamp(pos[i].y, top ? 25 : Demo.H / 2 + 25, top ? Demo.H / 2 - 25 : Demo.H - 25);
+    pos[i].x = clamp(pos[i].x, right ? Demo.W / 2 + EDGE : EDGE, right ? Demo.W - EDGE : Demo.W / 2 - EDGE); pos[i].y = clamp(pos[i].y, top ? EDGE : Demo.H / 2 + EDGE, top ? Demo.H / 2 - EDGE : Demo.H - EDGE);
   });
   for (let round = 0; round < 80; round++) {
     for (let a = 0; a < pos.length; a++) for (let b = a + 1; b < pos.length; b++) {
@@ -477,7 +481,7 @@ function render() {
   $("taste-value").textContent = state.lambda + (state.lambda === DEFAULT_LAMBDA ? ", as in the report" : ", illustrative"); $("taste").setAttribute("aria-valuetext", $("taste-value").textContent);
   $("sound").value = SOUNDS.indexOf(state.sound); $("sound").style.setProperty("--v", SOUNDS.indexOf(state.sound) / (SOUNDS.length - 1));
   $("sound-value").textContent = state.sound ? `${state.sound}, experimental` : "Off, as in the report"; $("sound").setAttribute("aria-valuetext", $("sound-value").textContent);
-  $("reset").disabled = !c.adjusted;
+  $("reset").disabled = !c.adjusted && !only;
   renderMap(c); renderMethods(c); renderGone(c); renderRows(c); feed(c); drawThread(); renderCompare(c); renderBuilt(c);
   Demo.remember({ mood: c.filtered ? state.mood : null, familiar: state.familiar === DEFAULT_FAMILIAR ? null : state.familiar, taste: state.lambda === DEFAULT_LAMBDA ? null : state.lambda, sound: state.sound || null });
 }

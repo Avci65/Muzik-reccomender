@@ -54,11 +54,11 @@ const T = {
     rq4f: (a, b) => `On Music4All-Onion, going from 0% to 100% familiar tracks raises NDCG@10 from ${a} to ${b}. Offline accuracy rewards repetition; it does not measure discovery.`,
     mh: "What if the four rankings are mixed?", mixm: "Mixed hybrid, its parts and a simple repeat list", mixs: "Same settings as RQ1 to RQ4, no new tuning",
     v: { base_cf: "CF only", mixed_no_repeat: "Mixed, no repeat", mixed_hybrid: "Mixed hybrid", repeat_delta_matched: "CF + same repeats" },
-    mixb: "Known tracks also count as correct here, as in RQ4. RQ1 to RQ3 count only new tracks, so their CF values differ.",
+    mixb: "Known tracks also count as correct here, as in RQ4. RQ1 to RQ3 count only new tracks, so their CF values differ. Yambda-50M has no content features: there, three rankings take turns and 3 of 10 places are repeats. The other two datasets use four rankings and 2 repeat places.",
     mixf: "The gain comes from the repeat places. A simple CF list with the same share of familiar tracks is more accurate, so the mixed hybrid is a balance of goals, not a more accurate model.",
     details: "All numbers", tests: "Paired Wilcoxon tests on NDCG@10, Holm-corrected within each dataset", sig: "significant", nosig: "not significant", minus: "minus", pending: "Not evaluated yet",
     srcT: "From the demo to the report", srcH: ["Demo method", "What it is", "Where the evidence is"],
-    src: [["Collaborative", "ALS collaborative filtering on play counts", "Table IV, Fig. 3"], ["Taste-aware", "CF re-ranked by how mainstream the listener is", "Fig. 4(b)-(c), Fig. 5, Fig. 6"], ["Content", "CF blended with audio or genre similarity", "Fig. 4(b)-(c), Fig. 5"], ["Repeat", "Known tracks, ordered by the base ALS score", "Fig. 4(a)"], ["Mixed hybrid", "The four methods take turns", "Mixed hybrid tab"]],
+    src: [["Collaborative", "ALS collaborative filtering on play counts", "Table IV, Fig. 3"], ["Taste-aware", "CF re-ranked by how mainstream the listener is", "Fig. 4(b)-(c), Fig. 5, Fig. 6"], ["Content", "CF blended with audio or genre similarity", "Fig. 4(b)-(c), Fig. 5"], ["Repeat", "Known tracks, ordered by the base ALS score", "Fig. 4(a)"], ["Mixed hybrid", "The methods take turns: four of them, or three on Yambda-50M, which has no content features", "Mixed hybrid tab"]],
     limT: "Limits", lim: ["These are offline results on past listening, not a study with real listeners.", "Coverage cannot be compared across datasets, because the catalogues differ in size.", "A significant difference can still be small. The report gives effect sizes in Fig. 6.", "The demo lists are examples from a model without a held-out test set. The mood filter and the familiar tracks slider are demo features and were not evaluated."],
     source: "All numbers come from the JSON summaries in docs/reports."
   },
@@ -88,11 +88,11 @@ const T = {
     rq4f: (a, b) => `Music4All-Onion'da tanıdık şarkı payı %0'dan %100'e çıkınca NDCG@10 ${a} değerinden ${b} değerine yükseliyor. Çevrimdışı doğruluk tekrarı ödüllendirir; keşfi ölçmez.`,
     mh: "Dört sıralama karıştırılırsa ne olur?", mixm: "Karma hibrit, parçaları ve basit bir tekrar listesi", mixs: "RQ1–RQ4 ile aynı ayarlar, yeni ayar yok",
     v: { base_cf: "Yalnız CF", mixed_no_repeat: "Karma, tekrarsız", mixed_hybrid: "Karma hibrit", repeat_delta_matched: "CF + aynı tekrar" },
-    mixb: "Burada RQ4'teki gibi bilinen şarkılar da doğru sayılır. RQ1–RQ3 yalnızca yeni şarkıları sayar, bu yüzden oradaki CF değerleri farklıdır.",
+    mixb: "Burada RQ4'teki gibi bilinen şarkılar da doğru sayılır. RQ1–RQ3 yalnızca yeni şarkıları sayar, bu yüzden oradaki CF değerleri farklıdır. Yambda-50M'de içerik özelliği yoktur: orada üç sıralama karışır ve 10 yerin 3'ü tekrardır. Diğer iki veri setinde dört sıralama ve 2 tekrar yeri vardır.",
     mixf: "Kazanç tekrar yerlerinden geliyor. Aynı tanıdık şarkı payına sahip basit bir CF listesi daha doğru. Yani karma hibrit daha doğru bir model değil, hedefler arasında bir denge.",
     details: "Bütün sayılar", tests: "NDCG@10 üzerinde eşleştirilmiş Wilcoxon testleri, her veri setinde Holm düzeltmeli", sig: "anlamlı", nosig: "anlamlı değil", minus: "eksi", pending: "Henüz ölçülmedi",
     srcT: "Demodan rapora", srcH: ["Demodaki yöntem", "Ne olduğu", "Kanıt nerede"],
-    src: [["Collaborative", "Dinleme sayıları üzerinde ALS işbirlikçi filtreleme", "Tablo IV, Şekil 3"], ["Taste-aware", "Dinleyicinin ne kadar ana akım olduğuna göre yeniden sıralanan CF", "Şekil 4(b)-(c), Şekil 5, Şekil 6"], ["Content", "Ses ya da tür benzerliğiyle harmanlanan CF", "Şekil 4(b)-(c), Şekil 5"], ["Repeat", "Bilinen şarkılar, temel ALS puanına göre sıralı", "Şekil 4(a)"], ["Mixed hybrid", "Dört yöntem sırayla şarkı seçer", "Karma hibrit sekmesi"]],
+    src: [["Collaborative", "Dinleme sayıları üzerinde ALS işbirlikçi filtreleme", "Tablo IV, Şekil 3"], ["Taste-aware", "Dinleyicinin ne kadar ana akım olduğuna göre yeniden sıralanan CF", "Şekil 4(b)-(c), Şekil 5, Şekil 6"], ["Content", "Ses ya da tür benzerliğiyle harmanlanan CF", "Şekil 4(b)-(c), Şekil 5"], ["Repeat", "Bilinen şarkılar, temel ALS puanına göre sıralı", "Şekil 4(a)"], ["Mixed hybrid", "Yöntemler sırayla şarkı seçer: dört yöntem, içerik özelliği olmayan Yambda-50M'de üç", "Karma hibrit sekmesi"]],
     limT: "Sınırlar", lim: ["Bunlar geçmiş dinlemeler üzerinde çevrimdışı sonuçlardır; gerçek dinleyicilerle yapılmış bir çalışma değildir.", "Kataloglar farklı büyüklükte olduğu için kapsama değerleri veri setleri arasında karşılaştırılamaz.", "Anlamlı bir fark yine de küçük olabilir. Rapor, etki büyüklüklerini Şekil 6'da verir.", "Demo listeleri, ayrılmış test kümesi olmayan bir modelin örnekleridir. Ruh hali filtresi ve tanıdık şarkı kaydırıcısı demo özelliğidir, ölçülmedi."],
     source: "Bütün sayılar docs/reports içindeki JSON özetlerinden gelir."
   }
@@ -218,7 +218,7 @@ function mixed() {
   for (const k of done) for (const x of D[k].mixed.tests) ul.append(el("li", `${D[k].label}: ${t("v")[x.a]} ${t("minus")} ${t("v")[x.b]}: ${signed(x.mean_diff, 4)}, ${x.significant ? t("sig") : t("nosig")}`));
   wrap.append(table); more.append(el("summary", t("details")), wrap, Object.assign(el("p", t("tests"), "sub"), { style: "margin:.9rem 0 .4rem" }), ul);
   return { title: t("mh"), answer: t("mixf"),
-    sheet: [Object.assign(el("p", `${t("bars")} ${t("mixb")}`, "sub"), { style: "margin-bottom:1.2rem; max-width:none" }), charts, meta([[t("dataset"), done.map(k => D[k].label).join(", ")], ["RQ", "RQ1\u2013RQ4"], [t("metric"), "NDCG@10"], [t("methods"), t("mixm")], [t("settings"), t("mixs")]]), more] };
+    sheet: [Object.assign(el("p", `${t("bars")} ${t("mixb")}`, "sub"), { style: "margin-bottom:1.2rem; max-width:92ch" }), charts, meta([[t("dataset"), done.map(k => D[k].label).join(", ")], ["RQ", "RQ1\u2013RQ4"], [t("metric"), "NDCG@10"], [t("methods"), t("mixm")], [t("settings"), t("mixs")]]), more] };
 }
 
 function limits() {

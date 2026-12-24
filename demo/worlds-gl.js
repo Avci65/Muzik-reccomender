@@ -44,7 +44,7 @@
   float shade(vec4 a, vec3 p) {
     float s = 1.;
     if (u_mode == 1) { vec3 q = p * vec3(1., .55, 1.); s = mix(.13, 1., smoothstep(-.35, .55, dot(normalize(q + 1e-5), normalize(u_eye - u_at)))) * (.62 + .75 * beat(a)); }
-    if (u_mode == 3) { float r = (a.y + fract(u_time * u_beat)) / 12.; s = smoothstep(0., .06, r) * smoothstep(1., .55, r); }
+    if (u_mode == 3) { float r = (a.y + fract(u_time * u_beat)) / 12.; s = smoothstep(0., .06, r) * (1. - smoothstep(.55, 1., r)); }
     if (u_mode == 4) s = .3 + .7 * smoothstep(.55, 1., fract(a.w * 3. - u_time * .35));
     if (u_mask.x != 0.) s *= (p.x * u_mask.x >= 0. && -p.z * u_mask.y >= 0.) ? 1. : .13;
     return s;
@@ -86,7 +86,7 @@
     col = vec4(mix(b0.rgb, u_tint.rgb, u_tint.a), b0.a * u_alpha * s);
   }`;
   const DOT_F = `#version 300 es
-  precision highp float; in vec4 col; out vec4 o; void main() { float d = length(gl_PointCoord - .5) * 2.; o = vec4(col.rgb, col.a * smoothstep(1., .55, d)); }`;
+  precision highp float; in vec4 col; out vec4 o; void main() { float d = length(gl_PointCoord - .5) * 2.; o = vec4(col.rgb, col.a * (1. - smoothstep(.55, 1., d))); }`;
 
   function program(gl, vs, fs) {
     const p = gl.createProgram();

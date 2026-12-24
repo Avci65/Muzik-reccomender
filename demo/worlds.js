@@ -179,7 +179,7 @@
         t.genres.forEach((g, i) => {
           const a = i / t.genres.length * TAU + .5, p = [Math.cos(a) * 1.15, .15, Math.sin(a) * 1.15], c = liked.has(g) ? METHOD.content : GREY; extra.path([[0, 0, 0], p], c, .9); dots.dot(p, liked.has(g) ? 1.5 : 1, c);
           tags.push(() => { const s = el("span", g, "genre-text"); s.append(el("i", liked.has(g) ? `${liked.get(g)} of their tracks` : "not in their top 10")); tag(V(p), s, { left: true, dx: 10 }); });
-          const same = D.tracks.map((x, j) => ({ x, j })).filter(({ x }) => !used.has(name(x)) && x.genres.includes(g)).slice(0, 2);
+          const same = D.tracks.map((x, j) => ({ x, j })).filter(({ x }) => !used.has(name(x)) && (x.genres || []).includes(g)).slice(0, 2);
           same.forEach(({ x, j }, q) => { used.add(name(x)); const b = a + (q - (same.length - 1) / 2) * .5, w = [Math.cos(b) * 2.15, .55 - q * .8, Math.sin(b) * 2.15]; extra.path([p, w], GREY, .55); rel.push({ m: rec(x, j), w }); });
         });
         const dm = gl.mesh("dot", dots.data); own.push(dm);
@@ -226,7 +226,8 @@
         const w = words(n, now.layer), box = el("div", null, "words"); w.filter(Boolean).forEach((x, i) => box.append(el("p", x, i ? "sub" : "voice"))); out.push(box);
       } else {
         out.push(el("p", words(n, "why")[0], "voice"));
-        if (n.known && !present(n).includes("genre")) out.push(el("p", "Only its place on the map is in the demo data. Popularity, danceability and genres are not, so those layers are missing.", "sub"));
+        const lost = ["energy", "valence", "rhythm", "popularity", "genre"].filter(k => !present(n).includes(k)).map(k => LAYERS[k][0].toLowerCase());
+        if (lost.length) out.push(el("p", `Not in the demo data for this track: ${lost.join(", ")}.`, "sub"));
       }
       const ul = el("ul", null, now.layer ? "layers short" : "layers");
       for (const k of present(n)) { const li = el("li"), b = press("", () => enter(k)); b.append(el("b", LAYERS[k][0])); if (!now.layer) b.append(el("span", k !== "why" ? LAYERS[k][1] : !n.known ? t.because ? LAYERS.why[1] : "How the list chose it" : "Portals to the tracks it stands behind")); b.append(el("i", VALUE[k](t))); if (k === now.layer) b.setAttribute("aria-current", "true"); li.append(b); ul.append(li); }
