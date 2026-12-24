@@ -115,7 +115,7 @@
       at.forEach((p, i) => { const q = []; for (let k = 0; k <= 40; k++) { const f = k / 40, a = n.known ? 1 - f : f; q.push([p[0] * (1 - f) , p[1] * (1 - f) + Math.sin(f * Math.PI) * .22, p[2] * (1 - f), a]); } lines.path(q, n.known ? METHOD[list[i].source] : n.source ? METHOD[n.source] : PALE, .95); });
       const mesh = list.length ? gl.mesh("line", lines.data) : null, base = where(n);
       return { at, bodies: () => at.map(p => ({ at: add(base, p, s), r: s * size * 1.1 })), free() { if (mesh) mesh.free(); }, draw(a) { gl.draw(mesh, { u_mode: 4, u_at: base, u_size: [s, s, s], u_alpha: a, u_width: 1.3 }); list.forEach((m, i) => organism(m.t, add(base, at[i], s), s * size, a, true)); },
-        tags() { list.forEach((m, i) => { const b = press("", () => travel(m), "portal"); b.append(el("b", m.t.title), el("span", m.known ? `${m.t.artist}, in their history` : `${m.t.artist}, number ${m.rank}`)); b.setAttribute("aria-label", `Travel to ${m.t.title} by ${m.t.artist}`); tag(add(base, add(at[i], [0, -size * 1.3, 0]), s), b, { dy: 16 }); }); },
+        tags() { list.forEach((m, i) => { const b = press("", () => travel(m), "portal"); b.append(el("b", m.t.title), el("span", m.known ? `${m.t.artist}, ${D.data.profile.known_plays ? "in their history" : "a known track"}` : `${m.t.artist}, number ${m.rank}`)); b.setAttribute("aria-label", `Travel to ${m.t.title} by ${m.t.artist}`); tag(add(base, add(at[i], [0, -size * 1.3, 0]), s), b, { dy: 16 }); }); },
         // The side from which the connected tracks cover each other least and stay clear of the text on the right.
         // SIDE is the room right of the centre in a 16:9 window, as a share of the distance; fit() handles other shapes.
         face(near, dist) {
@@ -204,11 +204,14 @@
       if (k === "energy") return ["From calm (0) to energetic (1).", against("energy", t.energy), "The height of the field is the value. A higher value also makes the field rougher and faster. The pink frames hold the usual range."];
       if (k === "valence") return ["From sad (0) to happy (1).", against("valence", t.valence), "Walk along the scale from cold to warm. The large ring is this track. The wider, brighter rings are the usual range."];
       if (k === "rhythm") return [has(t.tempo) ? `${t.tempo} beats per minute, one beat every ${(60 / t.tempo).toFixed(2)} seconds. ${against("tempo", t.tempo, whole)}` : "The tempo is not in the demo data.", has(t.danceability) ? `Danceability is ${two(t.danceability)}. ${against("danceability", t.danceability)}` : "Danceability is not in the demo data.", "One ring leaves the centre on every beat. Deeper and more numerous lobes mean higher danceability. Only the tempo and one danceability value are known, not the real beats of the recording."];
-      if (k === "popularity") return ["How many listeners the track has, on a scale from 0 to 1.", against("popularity", t.popularity), `The lit share of the ${G.cloudSize} dots is the value. The taste step takes points off popular tracks.`];
+      if (k === "popularity") return [D.data.profile.popularity_note || "How many listeners the track has, on a scale from 0 to 1.", against("popularity", t.popularity), `The lit share of the ${G.cloudSize} dots is the value. The taste step takes points off popular tracks.`];
       if (k === "genre") return ["The genre tags of the track. Green tags are in this listener's top 10.", "Outside them are other tracks of the current ten that carry the same tag. A shared tag is the only link shown here; it is not a similarity score."];
-      if (n.known) { const l = links(n); return ["This track is in the listener's history.", l.length ? `It is one of the three tracks named for ${l.map(m => m.t.title).join(", ")} in the current list.` : "No track of the current ten names it among its three sources."]; }
+      if (n.known) { const l = links(n); return [D.data.profile.known_plays ? "This track is in the listener's history." : "This is one of the known tracks.", l.length ? `It is one of the tracks named for ${l.map(m => m.t.title).join(", ")} in the current list.` : "No track of the current ten names it among its sources."]; }
       const [badge, ...text] = opt.explain(t), out = [text.filter(Boolean).join(" ")];
-      if (t.because) out.push(t.sound_like ? "The connected tracks are the three known tracks that are closest in sound." : "The connected tracks are the three known tracks that add most to its collaborative score. The size of each share is not shown, because the demo data does not hold it.");
+      if (t.because && t.roots && !t.sound_like) { // an experimental profile: a track can have one, two, three or no links
+        if (!out[0].includes(t.roots)) out.push(t.roots);
+        if (t.because.length) out.push(t.because.length > 1 ? "The connected tracks are the known tracks behind its co-listening links. The strength of a link is not shown." : "The connected track is the known track behind its co-listening link. The strength of the link is not shown.");
+      } else if (t.because) out.push(t.sound_like ? "The connected tracks are the three known tracks that are closest in sound." : "The connected tracks are the three known tracks that add most to its collaborative score. The size of each share is not shown, because the demo data does not hold it.");
       else out.push(D.data.profile.known_plays ? "Each pink dot around it is one play." : "There are no source tracks for a repeat.");
       return [...out, badge + "."];
     }
@@ -219,7 +222,7 @@
       step("All tracks", home); stack.forEach((s, i) => step(s.layer ? LAYERS[s.layer][0] : s.node.t.title, () => go(stack.slice(0, i + 1)), i === stack.length - 1));
       const now = stack[stack.length - 1], n = now.node, t = n.t, h = el("h2", now.layer ? LAYERS[now.layer][0] : t.title); h.tabIndex = -1;
       const head = el("div", null, "world-head " + (n.source || "")), by = el("p", now.layer ? `${t.title}, ${t.artist}` : t.artist, "by"); head.append(h, by);
-      if (!now.layer) { const m = el("p", null, "from"); if (n.source) m.append(symbol(n.source), `Number ${n.rank}, ${opt.method[n.source]}`); else m.append("In the listener's history"); head.append(m); }
+      if (!now.layer) { const m = el("p", null, "from"); if (n.source) m.append(symbol(n.source), `Number ${n.rank}, ${opt.method[n.source]}`); else m.append(D.data.profile.known_plays ? "In the listener's history" : "One of the known tracks"); head.append(m); }
       const out = [head];
       if (now.layer) {
         const v = VALUE[now.layer](t); if (v !== "" && now.layer !== "genre") out.push(el("p", v, "figure"));
@@ -230,7 +233,7 @@
         if (lost.length) out.push(el("p", `Not in the demo data for this track: ${lost.join(", ")}.`, "sub"));
       }
       const ul = el("ul", null, now.layer ? "layers short" : "layers");
-      for (const k of present(n)) { const li = el("li"), b = press("", () => enter(k)); b.append(el("b", LAYERS[k][0])); if (!now.layer) b.append(el("span", k !== "why" ? LAYERS[k][1] : !n.known ? t.because ? LAYERS.why[1] : "How the list chose it" : "Portals to the tracks it stands behind")); b.append(el("i", VALUE[k](t))); if (k === now.layer) b.setAttribute("aria-current", "true"); li.append(b); ul.append(li); }
+      for (const k of present(n)) { const li = el("li"), b = press("", () => enter(k)); b.append(el("b", LAYERS[k][0])); if (!now.layer) b.append(el("span", k !== "why" ? LAYERS[k][1] : !n.known ? t.because && t.because.length ? t.because.length > 1 ? LAYERS.why[1] : "Portal to the track behind it" : "How the list chose it" : "Portals to the tracks it stands behind")); b.append(el("i", VALUE[k](t))); if (k === now.layer) b.setAttribute("aria-current", "true"); li.append(b); ul.append(li); }
       out.push(ul); if (!now.layer) out.push(el("p", ART, "sub small")); if (!now.layer && t.spotify_id) out.push(opt.spotify(t));
       panel.replaceChildren(...out);
       if (opt.quiet) opt.quiet = false; else h.focus({ preventScroll: true });

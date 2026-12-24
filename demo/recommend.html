@@ -50,16 +50,16 @@
     <div class="scroll"><table class="draft" id="draft"></table></div>
     <div id="removed"></div>
     <div class="block"><h2>Demo and report</h2>
-    <ul class="notes">
-      <li>With 2 familiar tracks, taste strength 0.2, Sound match off and all moods, this is the mixed hybrid of the report: collaborative, taste, content and repeat take turns, and duplicates are skipped.</li>
-      <li>The Familiar tracks slider, Sound match and the mood areas are demo features. Lists made with them were not evaluated.</li>
+    <ul class="notes" id="notes">
+      <li data-main>With 2 familiar tracks, taste strength 0.2, Sound match off and all moods, this is the mixed hybrid of the report: collaborative, taste, content and repeat take turns, and duplicates are skipped.</li>
+      <li data-main>The Familiar tracks slider, Sound match and the mood areas are demo features. Lists made with them were not evaluated.</li>
       <li>Taste here uses the listener's mean track popularity, which works on all three datasets. The report's main RQ2 test on LFM-BeyMS uses an artist-based score.</li>
-      <li>Content here uses genre and MFCC features. The evaluated model on Music4All-Onion also used MusiCNN features, which are not available on this computer.</li>
-      <li>Track features: the taste step uses popularity. Content uses genre and the MFCC sound features, which have no single readable value. Collaborative filtering uses the listener's play counts. Energy and valence place the track on the map and drive the mood filter. Danceability, tempo and energy are also used by Sound match when it is on.</li>
+      <li data-main>Content here uses genre and MFCC features. The evaluated model on Music4All-Onion also used MusiCNN features, which are not available on this computer.</li>
+      <li data-main>Track features: the taste step uses popularity. Content uses genre and the MFCC sound features, which have no single readable value. Collaborative filtering uses the listener's play counts. Energy and valence place the track on the map and drive the mood filter. Danceability, tempo and energy are also used by Sound match when it is on.</li>
       <li>In the 3D view, the ground is the same map: valence runs left to right and energy front to back. Its height is the density of the known tracks. The songs float above it so that they stay visible; that distance has no meaning.</li>
       <li>The body of a track is an artistic reading of track-level values: energy sets roughness and speed, valence the colour, danceability the lobes, tempo the pulse and popularity the lit dots. The title only turns the pattern. It is not a picture of the sound, and no part of the recording was analysed for it.</li>
-      <li>Sound match is experimental and was not evaluated. It takes the first 200 new tracks of each ranking and moves up those whose timbre (13 MFCC means) and rhythm (tempo, danceability, energy) are closest to three known tracks. MFCC describes the colour of the sound, not the pitch of the notes. When it is off, it changes nothing; with the other settings at their defaults, the list is then the mixed hybrid of the report.</li>
-      <li>The demo model was trained without a held-out test set, so these lists are examples. Accuracy is on the Evidence page.</li>
+      <li data-main>Sound match is experimental and was not evaluated. It takes the first 200 new tracks of each ranking and moves up those whose timbre (13 MFCC means) and rhythm (tempo, danceability, energy) are closest to three known tracks. MFCC describes the colour of the sound, not the pitch of the notes. When it is off, it changes nothing; with the other settings at their defaults, the list is then the mixed hybrid of the report.</li>
+      <li data-main>The demo model was trained without a held-out test set, so these lists are examples. Accuracy is on the Evidence page.</li>
       <li>The contours show how densely the listener's known tracks fill each part of the map (Gaussian smoothing, bandwidth 0.07). They do not show a score. The smoothing runs a little past the ends of the scales and fades there; no track lies outside them. Marks that would cover each other are moved apart inside their mood area; the exact values are in the track details.</li>
     </ul>
     </div>
@@ -190,23 +190,25 @@ function change(oldRank, newRank) {
 function why(c, t) {
   const p = c.data.profile, place = s => { const i = c.lists[s].findIndex(x => key(x) === key(t)); return i < 0 ? null : i + 1; };
   const versusCf = s => { const a = place("cf"), b = place(s); return a === b ? `It is number ${b} here and in the collaborative ranking.` : a ? `It is number ${b} here and number ${a} in the collaborative ranking.` : `It is number ${b} here and outside the collaborative top 10.`; };
-  const roots = `Its collaborative score comes mostly from ${t.because ? t.because.slice(0, 2).join(", ") + " and " + t.because[2] : ""}.`;
+  const trial = c.data.trial, computed = trial ? "Experimental catalogue" : "Computed from the model"; // the experimental profiles bring their own reasons
+  const roots = t.roots || `Its collaborative score comes mostly from ${t.because ? t.because.slice(0, 2).join(", ") + " and " + t.because[2] : ""}.`;
   if (t.sound_like) {
     const near = t.sound_like.map(s => `${s.title} (${s.tempo === null ? "tempo unknown" : s.tempo + " BPM"})`);
     return ["Experimental setting", `It sounds closest to ${near[0]}, ${near[1]} and ${near[2]}. ${t.tempo === null ? "" : `Its own tempo is ${t.tempo} BPM.`}`,
       t.before === place(t.source) ? `It stays number ${t.before} in the ${SOURCE[t.source].toLowerCase()} order.` : `Sound match moved it from number ${t.before} to ${place(t.source)} in the ${SOURCE[t.source].toLowerCase()} order.`];
   }
-  if (t.source === "cf") return ["Computed from the model", roots, c.filtered ? `Without the mood filter it is number ${t.cf_rank} in the collaborative ranking.` : ""];
+  if (t.source === "cf") return [computed, roots, c.filtered ? `Without the mood filter it is number ${t.cf_rank} in the collaborative ranking.` : ""];
   if (t.source === "taste") {
     if (state.lambda === 0) return ["Illustrative setting", "The taste step is off, so this is the collaborative order.", roots];
     const lost = state.lambda * p.penalty_per_lambda * t.popularity;
-    return [state.lambda === DEFAULT_LAMBDA ? "Computed from the model" : "Illustrative setting",
+    return [state.lambda === DEFAULT_LAMBDA ? computed : "Illustrative setting",
       `The taste step took ${lost.toFixed(3)} off its score of at most 1, because the listener's mainstreaminess is ${p.mean_popularity.toFixed(2)} and the track's popularity is ${t.popularity.toFixed(2)}.`, versusCf("taste")];
   }
+  if (t.source === "content" && trial) return [computed, `The content step adds audio values and the artist to the collaborative score. ${t.same_artist ? "This artist is already among the known tracks." : "This artist is not among the known tracks."}`, versusCf("content")];
   if (t.source === "content") return [t.shared_genres ? "From the genre tags" : "Computed from the model",
     t.shared_genres ? `It shares genres with the listener's top 10: ${t.shared_genres.join(", ")}.` : "It shares no genre with the listener's top 10, so its place comes mainly from collaborative filtering.", versusCf("content")];
-  return [p.known_plays ? "From the listening history" : "From the playlist",
-    p.known_plays ? `The listener has played it ${plural(t.plays, "time")}.` : "It is already in the playlist. Play counts are not known.", "Known tracks are ordered by their collaborative score, not by play count."];
+  return [trial ? computed : p.known_plays ? "From the listening history" : "From the playlist",
+    p.known_plays ? `The listener has played it ${plural(t.plays, "time")}.` : `It is ${trial ? "one of the known tracks" : "already in the playlist"}. Play counts are not known.`, "Known tracks are ordered by their collaborative score, not by play count."];
 }
 
 const layer = Demo.plate($("map"), true), marks = new Map(), rows = new Map();
@@ -338,11 +340,12 @@ function inspector(c, t, gone) {
   toggle.setAttribute("aria-expanded", detailed); bar.append(toggle, el("span", badge)); box.append(bar);
   if (detailed) {
     const p = c.data.profile, liked = new Set(p.top_genres.map(g => g.name)), tags = el("p", null, "tags"), genre = el("span", "Genre "), plays = el("span", "Plays ");
-    genre.append(Demo.symbol("content", "sym"), " "); t.genres.forEach((g, i) => genre.append(i ? ", " : "", el(liked.has(g) ? "b" : "span", g))); if (!t.genres.length) genre.append("Unknown");
-    plays.append(Demo.symbol("cf", "sym"), " ", el(t.source === "repeat" ? "b" : "span", t.source !== "repeat" ? "none yet" : p.known_plays ? plural(t.plays, "time") : "not known"));
+    if (!c.data.trial) genre.append(Demo.symbol("content", "sym"), " "); t.genres.forEach((g, i) => genre.append(i ? ", " : "", el(liked.has(g) ? "b" : "span", g))); if (!t.genres.length) genre.append(c.data.trial ? "not in this catalogue" : "Unknown");
+    if (p.known_plays) plays.append(Demo.symbol("cf", "sym"), " ");
+    plays.append(el(t.source === "repeat" ? "b" : "span", !p.known_plays ? "not known" : t.source === "repeat" ? plural(t.plays, "time") : "none yet"));
     tags.append(genre, plays);
     const strip = el("div", null, "strip");
-    strip.append(tags, Demo.features(p, t), el("p", "Band: middle half of their known tracks. Bold genre: in their top 10. Symbol: the method that uses it.", "key"));
+    strip.append(tags, Demo.features(p, t), el("p", `Band: middle half of their known tracks.${liked.size ? " Bold genre: in their top 10." : ""} Symbol: the method that uses it.`, "key"));
     box.append(strip);
   }
   return box;
@@ -375,7 +378,7 @@ function renderRows(c) {
   $("any").hidden = !c.filtered;
   $("count").textContent = c.now.length === K ? "Ten tracks for the" : c.now.length ? `${plural(c.now.length, "track")} for the` : "No tracks for the";
   $("head").textContent = !c.now.length ? "No track matches. Choose another mood or press Reset."
-    : c.adjusted ? `${c.filtered ? c.mood.label : "Your settings"}: ${plural(c.added, "track")} changed` : "The mixed hybrid, with the settings in the report";
+    : c.adjusted ? `${c.filtered ? c.mood.label : "Your settings"}: ${plural(c.added, "track")} changed` : c.data.trial ? c.data.trial.head : "The mixed hybrid, with the settings in the report";
   const before = new Map([...rows].map(([id, li]) => [id, li.offsetTop])), keep = new Set();
   let opened = "";
   c.now.forEach((t, i) => {
@@ -414,7 +417,8 @@ function renderCompare(c) {
   let note = split ? "Repeat contains only known tracks, and the others contain only new ones. This is RQ4 at its two ends: all familiar against all new." : "";
   if (a !== b && !split && !added && !removed && !moved) note = "This is what the models returned; nothing was changed to create a difference.";
   if ((a === "taste" || b === "taste") && a !== b) note += ` At strength ${state.lambda}, the taste step can take at most ${(state.lambda * c.data.profile.penalty_per_lambda).toFixed(3)} off a score that runs from 0 to 1.`;
-  if (state.sound) note += ` Sound match is on (${state.sound}), so both orders also follow closeness in sound.`;
+  const repeats = [a, b].filter(s => s === "repeat").length; // Sound match never touches the repeat list
+  if (state.sound && repeats < 2) note += ` Sound match is on (${state.sound}), so ${repeats ? "the order of the new tracks also follows" : "both orders also follow"} closeness in sound.`;
   $("compare-note").textContent = note.trim();
   const pairBox = $("pair"), light = id => { pairBox.classList.toggle("focus", !!id); for (const n of pairBox.querySelectorAll("[data-k]")) n.classList.toggle("hot", n.dataset.k === id); };
   const side = (list, s, left) => {
@@ -430,6 +434,14 @@ function renderCompare(c) {
   const H = 100, lines = svg("svg", { viewBox: `0 0 100 ${H}`, preserveAspectRatio: "none", "aria-hidden": "true", class: b }), y = r => (r - .5) * H / K;
   for (const t of both) { const p = ra.get(key(t)), q = rb.get(key(t)), line = svg("path", { d: `M0 ${y(p)}C45 ${y(p)} 55 ${y(q)} 100 ${y(q)}`, class: p === q ? "" : "moved" }); line.dataset.k = key(t); lines.append(line); }
   pairBox.classList.remove("focus"); pairBox.replaceChildren(side(A, a, true), lines, side(B, b, false));
+}
+
+// The notes that describe Music4All-Onion and its model make room for the notes of an experimental profile.
+function renderNotes(c) {
+  const box = $("notes"), trial = c.data.trial;
+  box.querySelectorAll(".trial").forEach(li => li.remove());
+  for (const li of box.querySelectorAll("[data-main]")) li.hidden = !!trial;
+  if (trial) box.prepend(...trial.notes.map(text => el("li", text, "trial")));
 }
 
 let replay = 0;
@@ -482,7 +494,7 @@ function render() {
   $("sound").value = SOUNDS.indexOf(state.sound); $("sound").style.setProperty("--v", SOUNDS.indexOf(state.sound) / (SOUNDS.length - 1));
   $("sound-value").textContent = state.sound ? `${state.sound}, experimental` : "Off, as in the report"; $("sound").setAttribute("aria-valuetext", $("sound-value").textContent);
   $("reset").disabled = !c.adjusted && !only;
-  renderMap(c); renderMethods(c); renderGone(c); renderRows(c); feed(c); drawThread(); renderCompare(c); renderBuilt(c);
+  renderMap(c); renderMethods(c); renderGone(c); renderRows(c); feed(c); drawThread(); renderCompare(c); renderBuilt(c); renderNotes(c);
   Demo.remember({ mood: c.filtered ? state.mood : null, familiar: state.familiar === DEFAULT_FAMILIAR ? null : state.familiar, taste: state.lambda === DEFAULT_LAMBDA ? null : state.lambda, sound: state.sound || null });
 }
 
