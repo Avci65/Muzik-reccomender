@@ -172,3 +172,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Rapor, Yambda karışımının üç yöntemli olduğunu yazmalı. Düzeltmeler Codex'e ikinci kez denetletilmedi.
 - **Next action:** Kullanıcı onayıyla push; ardından karar kaydı ve v1.1 raporu.
+
+## Devir #36 — `claude` -> `ekip` (`2026-12-24`)
+- **Agent:** Claude Code (aday veri seti araması: Codex, Gemini, Opus alt ajanı)
+- **Task ID:** `COORD-DATA-014` — Türkçe müzik için API tabanlı fizibilite
+- **Completed work:** Herkese açık Spotify Türkiye Top 200 kataloğu (2017-2019) MusicBrainz ile eşleştirildi. ListenBrainz labs üzerindeki benzer kayıt, MLHD benzer kayıt ve benzer sanatçı servisleri ölçüldü. Küçük bir yerel şarkı ve sanatçı grafı kuruldu; altı yöntem ve üç kişisiz kontrol aynı testte karşılaştırıldı.
+- **Files:** `HANDOFF.md`. Yerel, repoya girmez: `data/turkish_trial/COORD-DATA-014.md` (tam rapor), `data/turkish_trial/tr_musicgraph/`
+- **Verified results:** 30 şarkılık örneklemde 26'sı MusicBrainz'de bulundu, 24'ünün süresi 3 saniye içinde tuttu. Dinleme temelli komşusu olan 4 şarkı. Katalogda 1.420 aday şarkının 107'sinde (%7,5) şarkı komşusu, eşleşen 202 sanatçının 130'unda benzer sanatçı var. 2014 ve sonrasında çıkan 714 şarkının MLHD'de hiç komşusu yok. Tek yerel listeyle AUC: rastgele 0,502; popülerlik 0,565; ses 0,593; dinleme benzerliği 0,819; ses + dinleme 0,767; ses + dinleme + aynı sanatçı 0,806. Kişisiz kontrol (sanatçı tanınmışlığı ve bağ varlığı) 0,779. `120 passed`.
+- **Decisions:** Şarkı düzeyinde devam edilmez. Sanatçı benzerliği yalnız deneysel etiketle kullanılabilir; tek kişiyle ölçüldü ve kişisel katkısı küçük. Bu bir tutulmuş zaman testi değildir. Rapora, üç veri setine, sonuçlara, modele ve demoya dokunulmadı. Büyük veri seti ve Last.fm verisi indirilmedi.
+- **Blockers:** Spotify anahtarının kotası doldu (25 Aralık akşamına kadar); ISRC karşılaştırması yapılamadı. `api.listenbrainz.org` otomatik istemciye tarayıcı doğrulaması çıkarıyor, atlatılmadı.
+- **Dependencies:** MLHD+ yalnız ticari olmayan kullanıma açık. Top 200 dosyasının ses değerleri Spotify kaynaklı; Spotify koşulları modele verilmesine izin vermediği için demoya konmaz. Labs servisi toplu sorguda ortak komşuları yanlış dağıtıyor: her istekte tek şarkı sorulmalı.
+- **Next action:** Kullanıcı kararı: sanatçı düzeyinde küçük bir deneysel Türkçe liste hazırlansın mı. Ardından karar kaydı ve v1.1 raporu.
