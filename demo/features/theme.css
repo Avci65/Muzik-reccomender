@@ -1,0 +1,54 @@
+/* The two looks: white with a blue map, dark with a violet-pink map. Each is one surface, so the map side and the
+   list side no longer read as two pages. Loaded by features/theme.js.
+   tools/contrast.py reads the hex tokens below, so keep them as #rrggbb. */
+:root[data-theme=white] {
+  --room: #ffffff; --room-2: #f1f5f9; --paper: #ffffff; --paper-2: #f1f5f9;
+  --cream: #eaf2fb; --print: #111418; --print-2: #4a5560;
+  --t-rule: #d5dde6; --t-edge: #66737f; --t-loss: #a02f18; --t-focus: #1d4e9e;
+  /* Terrain: the two ends, the contour inks, and one colour for each of the ten levels */
+  --low: #e6f1f8; --high: #3a85c6; --lit: #ffffff; --shade: #0e3c70; --dot-ring: #0e3c70;
+  --band0: #e6f1f8; --band1: #d2e7f5; --band2: #b9d9f0; --band3: #9cc9e9; --band4: #7bb5e0;
+  --band5: #589ed5; --band6: #3a85c6; --band7: #256db0; --band8: #175492; --band9: #0e3c70;
+  /* The four methods */
+  --cf: #1a5cb0; --taste: #a34300; --content: #156b39; --repeat: #7a35ad;
+  color-scheme: light;
+}
+:root[data-theme=dark] {
+  --room: #0d0f12; --room-2: #181a21; --paper: #0d0f12; --paper-2: #181a21;
+  --cream: #262433; --print: #f2f1f6; --print-2: #b4b1c2;
+  --t-rule: #2b2b37; --t-edge: #77748a; --t-loss: #ff9f88; --t-focus: #ffd75e;
+  --low: #221c33; --high: #d24d8f; --lit: #ffd9f0; --shade: #1a1030; --dot-ring: #1a1030;
+  --band0: #221c33; --band1: #302450; --band2: #43296c; --band3: #5b2d84; --band4: #763095;
+  --band5: #94339c; --band6: #b43c99; --band7: #d24d8f; --band8: #ec6f86; --band9: #ffa58a;
+  --cf: #2874d6; --taste: #c05608; --content: #1e8549; --repeat: #8f4fd0;
+  color-scheme: dark;
+}
+
+/* style.css gives the sheet and the room their own inks; here both use the theme's. */
+:root[data-theme] { --cream-2: var(--print-2); --text: var(--print); --text-2: var(--print-2); }
+:root[data-theme], :root[data-theme] .sheet { --rule: var(--t-rule); --edge: var(--t-edge); --loss: var(--t-loss); --focus: var(--t-focus); }
+:root[data-theme] .sheet { color-scheme: inherit; }
+:root[data-theme] .tracks li.sel { --loss: var(--t-loss); }
+:root[data-theme] ::selection { background: var(--high); color: #ffffff; }
+
+/* The map: paper behind it, a thin frame, and dots that show on light and dark levels. */
+:root[data-theme] .sea { fill: var(--paper); }
+:root[data-theme] .map .frame { stroke: var(--edge); }
+:root[data-theme] .known { fill: #ffffff; fill-opacity: 1; stroke: var(--dot-ring); stroke-width: 1; }
+
+/* Colours that style.css writes outside its tokens, or that assumed a dark room. */
+:root[data-theme] .self { fill: var(--print); }
+:root[data-theme] .people [aria-pressed=true] svg { outline-color: var(--print); }
+:root[data-theme] .tip::after { border: 1px solid var(--rule); }
+:root[data-theme=white] .tip::after { box-shadow: 0 8px 22px rgb(20 40 70 / .2); }
+:root[data-theme=white] .bubble { box-shadow: 0 6px 18px rgb(20 40 70 / .25); }
+:root[data-theme=white] .people svg { opacity: .7; }
+:root[data-theme=white] .people button:hover svg { opacity: .9; }
+:root[data-theme=white] .people [aria-pressed=true] svg { opacity: 1; }
+:root[data-theme] .fx-intro { color: var(--print); --text: var(--print); --text-2: var(--print-2); }
+
+@media (max-width: 1080px) {
+  :root[data-theme] .exhibit nav a { color: var(--print-2); }
+  :root[data-theme] .exhibit nav a:hover, :root[data-theme] .exhibit nav a[aria-current] { color: var(--print); }
+  :root[data-theme] .exhibit .fx-bar > button, :root[data-theme] .exhibit .fx-drop > button { color: var(--print); border-color: var(--print-2); }
+}

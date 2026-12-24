@@ -3,19 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#121315">
+<meta name="theme-color" content="#11181a">
 <title>Listener profile | Beyond Listening Counts</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="features/anim.css">
+<script src="fx_config.js"></script>
+<script src="features/theme.js"></script>
 </head>
-<body class="explore profile">
+<body class="atlas">
 <nav><b translate="no">Beyond Listening Counts</b><a href="index.html" aria-current="page">Profile</a><a href="recommend.html">Recommendations</a><a href="results.html">Evidence</a></nav>
 <main>
-  <div class="stage">
-    <section class="field" aria-label="Musical landscape">
+  <div class="spread">
+    <section class="sheet" aria-label="Map">
       <svg id="map" class="map" role="img"></svg>
-      <div class="caption"><p id="mood-note"></p><span class="legend"><span>Few <i class="ramp"></i> many known tracks</span></span></div>
+      <div class="margin">
+        <div class="legend"><span>Few <i class="relief"></i> many known tracks</span><span><svg viewBox="-6 -6 12 12" aria-hidden="true"><circle r="4" class="known"/></svg>one known track</span></div>
+        <p id="mood-note"></p>
+      </div>
     </section>
-    <section class="list">
+    <section class="side">
       <div class="people" id="people" role="group" aria-label="Listener"></div>
       <div aria-live="polite"><h1 class="person" id="name"></h1><p class="voice" id="about"></p></div>
       <div id="scales"></div>
@@ -23,16 +29,16 @@
   </div>
   <section class="band traits">
     <h2>What their music is like</h2>
-    <p class="sub small">Middle value of the known tracks. The band holds the middle half of them. <span id="symbol-note"></span></p>
+    <p class="sub small">Middle value of the known tracks. The band holds the middle half of them. The symbol marks a feature that the taste step uses.</p>
     <div id="traits"></div>
   </section>
   <div class="facts">
     <section><h2>Top artists</h2><p class="sub small" id="artist-note"></p><ol id="artists"></ol></section>
     <section><h2>Most played tracks</h2><p class="sub small" id="track-note"></p><ol id="tracks"></ol></section>
-    <section><h2>Top genres</h2><p class="sub small" id="genre-note"></p><ol id="genres"></ol></section>
+    <section><h2>Top genres</h2><p class="sub small">Number of tracks with each genre tag.</p><ol id="genres"></ol></section>
     <section><h2>How often tracks are played</h2><p class="sub small" id="hist-note"></p><div class="columns" id="hist"></div></section>
   </div>
-  <p class="sub small source">Source: <span id="source"></span>. Profiles are examples, not evaluation results.</p>
+  <p class="sub small source">Source: <span id="source"></span>, summarised by scripts/build_demo_data.py. Profiles are examples, not evaluation results.</p>
 </main>
 <script src="demo_data.js"></script>
 <script src="playlist_data.js"></script>
@@ -47,12 +53,12 @@ const RULE = {
 };
 // One ruler per measure. "at" is the position from 0 to 1, or null when it is not known.
 const SCALES = [
-  { name: "Mainstreaminess", tip: p => `The average popularity of the listener's tracks, weighted by plays when they are known. 0 means only the least popular tracks ${p.popularity_note ? "of their own lists" : "in the catalogue"}, 1 only the most popular. The taste step uses this number.`,
+  { name: "Mainstreaminess", tip: "The average popularity of the listener's tracks, weighted by plays. 0 means only the least played tracks in the catalogue, 1 only the most played. The taste step uses this number.",
     at: p => p.mean_popularity, value: p => p.mean_popularity.toFixed(2), note: () => "0 is niche, 1 is popular" },
   { name: "Artist diversity", tip: "How evenly the listener's music is split between artists. 100% means every artist has the same share. Entropy is the Shannon entropy in nats; it also grows with the number of artists.",
     at: p => p.artist_evenness, value: p => pct(p.artist_evenness), note: p => `Evenness over ${num(p.n_artists)} artists, entropy ${p.artist_entropy.toFixed(2)}` },
   { name: "Repeat share", tip: "The share of plays that are not the first play of a track.",
-    at: p => p.known_plays ? p.repeat_intensity : null, value: p => p.known_plays ? pct(p.repeat_intensity) : "Not known", note: p => p.known_plays ? `${num(p.total_plays)} plays of ${num(p.n_matched)} tracks` : "This list has no play counts" }
+    at: p => p.known_plays ? p.repeat_intensity : null, value: p => p.known_plays ? pct(p.repeat_intensity) : "Not known", note: p => p.known_plays ? `${num(p.total_plays)} plays of ${num(p.n_matched)} tracks` : "A playlist has no play counts" }
 ];
 
 const layer = Demo.plate($("map"), true), shares = {};
@@ -64,12 +70,12 @@ for (const [id, u] of Object.entries(users)) {
 }
 const rulers = SCALES.map(m => {
   const box = el("div", null, "scale"), h = el("h3", m.name), value = el("b"), note = el("p", null, "sub small"), s = svg("svg", { "aria-hidden": "true" }), self = svg("circle", { cy: 13, r: 9, class: "self" }), others = svg("g", {});
-  h.append(Demo.tip(""));
+  h.append(Demo.tip(m.tip));
   s.append(svg("line", { x1: 0, x2: "100%", y1: 13, y2: 13, class: "ruler" }));
   for (let i = 0; i <= 10; i++) s.append(svg("line", { x1: i * 10 + "%", x2: i * 10 + "%", y1: i % 5 ? 10 : 6, y2: i % 5 ? 16 : 20, class: "ruler" }));
   s.append(others, self);
   box.append(h, value, s, note); $("scales").append(box);
-  return { m, h, value, note, self, others };
+  return { m, value, note, self, others };
 });
 
 function bars(id, items) {
@@ -83,43 +89,44 @@ function bars(id, items) {
     return li;
   }));
 }
-const brief = u => u.trial ? u.trial.short : u.label.replace(" listener", "").toLowerCase();
 function show(id) {
-  const u = users[id], p = u.profile, trial = u.trial, tagged = Object.values(p.mood_tracks).reduce((a, b) => a + b, 0);
+  const u = users[id], p = u.profile, tagged = Object.values(p.mood_tracks).reduce((a, b) => a + b, 0);
   const most = Math.max(...Object.values(p.mood_tracks)), lean = MOODS.filter(([m]) => p.mood_tracks[m] === most).map(([, label]) => label.toLowerCase());
   for (const b of $("people").children) b.setAttribute("aria-pressed", b.dataset.user === id);
   Demo.land(layer, u.history, true);
   for (const [m] of MOODS) shares[m].textContent = pct(p.mood_tracks[m] / tagged);
   $("map").setAttribute("aria-label", `Map of ${num(u.history.length)} known tracks by valence and energy. ` + MOODS.map(([m, label]) => `${label} ${pct(p.mood_tracks[m] / tagged)}`).join(", "));
   $("traits").replaceChildren(Demo.features(p, null));
-  $("symbol-note").replaceChildren(...p.audio_in_content ? ["The symbols mark what the taste step ", Demo.symbol("taste"), " and the content step ", Demo.symbol("content"), " use."] : ["The symbol marks a feature that the taste step uses."]);
-  $("mood-note").textContent = `Dots: this listener's ${num(u.history.length)} known tracks. Mean energy ${p.mean_energy.toFixed(2)}, mean valence ${p.mean_valence.toFixed(2)}.`;
+  $("mood-note").textContent = `Relief: where this listener's ${num(u.history.length)} known tracks lie. Mean energy ${p.mean_energy.toFixed(2)}, mean valence ${p.mean_valence.toFixed(2)}.`;
   $("name").textContent = u.label;
-  $("about").textContent = (RULE[id] || (trial ? trial.about : `${p.n_lists ? `${p.n_lists} public playlists` : "A public playlist"} matched to the Music4All-Onion catalogue: ${num(p.n_matched)} of ${num(p.n_playlist)} tracks were found. Play counts are not known.`))
-    + (lean.length > 1 ? ` ${lean.length} mood groups are equally large: ${lean.join(", ")}` : ` The largest mood group is ${lean[0]}`) + (p.top_genres.length ? `, and the most common genres are ${p.top_genres.slice(0, 2).map(g => g.name).join(" and ")}.` : ".");
-  for (const { m, h, value, note, self, others } of rulers) {
-    h.lastChild.replaceWith(Demo.tip(typeof m.tip === "function" ? m.tip(p) : m.tip));
-    // Only listeners of the same catalogue are compared: popularity and diversity depend on the catalogue.
-    const at = m.at(p), peers = Object.entries(users).filter(([k, v]) => k !== id && !v.trial === !trial && m.at(v.profile) !== null).map(([, v]) => v);
-    value.textContent = m.value(p); note.textContent = `${m.note(p)}.` + (peers.length ? ` ${peers.length > 1 ? "Others" : "Other"}: ${peers.map(v => `${brief(v)} ${m.value(v.profile)}`).join(", ")}.` : "");
+  $("about").textContent = (RULE[id] || `A public playlist matched to the Music4All-Onion catalogue: ${num(p.n_matched)} of ${num(p.n_playlist)} tracks were found. Play counts are not known.`)
+    + (lean.length > 1 ? ` ${lean.length} mood groups are equally large: ${lean.join(", ")}` : ` The largest mood group is ${lean[0]}`) + `, and the most common genres are ${p.top_genres.slice(0, 2).map(g => g.name).join(" and ")}.`;
+  for (const { m, value, note, self, others } of rulers) {
+    const at = m.at(p);
+    value.textContent = m.value(p); note.textContent = `${m.note(p)}. Others: ` + Object.entries(users).filter(([k, v]) => k !== id && m.at(v.profile) !== null).map(([, v]) => `${v.label.replace(" listener", "").toLowerCase()} ${m.value(v.profile)}`).join(", ") + ".";
     self.style.opacity = at === null ? 0 : 1; if (at !== null) self.style.cx = at * 100 + "%";
-    others.replaceChildren(...peers.map(v => {
+    others.replaceChildren(...Object.entries(users).filter(([k, v]) => k !== id && m.at(v.profile) !== null).map(([, v]) => {
       const c = svg("circle", { cx: m.at(v.profile) * 100 + "%", cy: 13, r: 6, class: "other" });
       Demo.hover(c, [v.label, `${m.name}: ${m.value(v.profile)}`]); return c;
     }));
   }
-  $("artist-note").textContent = p.known_plays ? "Plays per artist." : "Tracks per artist.";
+  $("artist-note").textContent = p.known_plays ? "Plays per artist." : "Tracks per artist in the playlist.";
   bars("artists", p.top_artists); bars("genres", p.top_genres);
-  $("track-note").textContent = p.top_tracks ? "Plays per track." : "Not available: this list has no play counts.";
-  $("genre-note").textContent = p.top_genres.length ? "Number of tracks with each genre tag." : "Not available: this catalogue has no genre tags.";
+  $("track-note").textContent = p.top_tracks ? "Plays per track." : "Not available: a playlist has no play counts.";
   if (p.top_tracks) bars("tracks", p.top_tracks); else $("tracks").replaceChildren();
-  $("hist-note").textContent = p.play_histogram ? "Number of tracks, by how many times they were played." : "Not available: this list has no play counts.";
+  $("hist-note").textContent = p.play_histogram ? "Number of tracks, by how many times they were played." : "Not available: a playlist has no play counts.";
   $("hist").hidden = !p.play_histogram;
   const top = p.play_histogram ? Math.max(...p.play_histogram.map(b => b.tracks)) : 1;
   $("hist").replaceChildren(...(p.play_histogram || []).map(b => { const d = el("div"), i = el("i"); i.style.height = b.tracks / top * 72 + "%"; d.append(el("b", b.tracks), i, el("span", b.label, "sub")); return d; }));
-  $("source").textContent = trial ? `${trial.source}, summarised by ${trial.script}` : `${p.known_plays ? "Music4All-Onion listening history" : `public playlist${p.n_lists ? "s" : ""} matched to the Music4All-Onion catalogue`}, summarised by scripts/build_demo_data.py`;
+  $("source").textContent = p.known_plays ? "Music4All-Onion listening history" : "public playlist matched to the Music4All-Onion catalogue";
 }
 show(Demo.user);
 </script>
+<script src="features/intro.js"></script>
+<script src="features/profile-cta.js"></script>
+<script src="features/toolbar.js"></script>
+<script src="features/i18n.tr.js"></script>
+<script src="features/i18n.js"></script>
+<script src="features/holo.js"></script>
 </body>
 </html>

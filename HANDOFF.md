@@ -216,3 +216,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** `demo/playlist_data.js` yerelde yeniden üretildi; sunum bilgisayarına son hâli kopyalanmalı.
 - **Next action:** Kullanıcı onayıyla push.
+
+## Devir #40 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — İki demonun birleştirilmesi
+- **Completed work:** `merve` tarafından hazırlanan demo sürümü (`mersell/RecommenderSystem`, `demo` dalı, `975e6df`) temel alındı: açık/koyu tema, Türkçe/İngilizce, sade görünüm ve "How it works", kart dağıtma, yöntem karşılaştırma paneli, 3D harita ve yıldız biçimli şarkı görünümü, yeni Kanıtlar sayfası. Üzerine `claude/v11-demo` dalındakiler taşındı: List 1/2/3, Max 2 per artist, gerekçedeki şarkı bağlantıları, Spotify uygulaması bağlantıları, Music4All-Onion karma hibrit sonucu, Yambda-50M'nin üç sıralama açıklaması ve Codex düzeltmeleri. Kanıtlar girişi artık iki ayrı ölçüm biçimini söylüyor.
+- **Files:** `demo/` (`features/` ve `fx_config.js` yeni; `worlds.js` ve `worlds-gl.js` kaldırıldı), `HANDOFF.md`
+- **Verified results:** Dört profilde 26.400 ayar birleşiminde listeler ve gerekçeler birleştirme öncesiyle aynı. Türkçede çevrilmemiş gerekçe cümlesi yok. Üç sayfa 1366x768'de, öneri sayfası 375 px'te ve koyu temada açıldı; konsolda hata yok. `121 passed`.
+- **Decisions:** "New list" düğmesinin yerini List 1/2/3 aldı. "Not for me" ve "Rank by" uzun sıralamaları kullanır; demo özelliğidir, değerlendirilmedi. Model dosyası ve yerel sunucu isteyen Lab alınmadı, çünkü demo çift tıklamayla açılmalı. "Rank by" tek yöntemdeyken üçüncü liste on şarkıdan kısa kalabilir.
+- **Blockers:** Yok.
+- **Dependencies:** Demo tek yerden sürmeli; yeni değişiklikler bu dal üzerinden yapılmalı. Spotify bağlantıları için bilgisayarda uygulama gerekir.
+- **Next action:** Kullanıcı onayıyla push ve ekibe haber vermek; sunum bilgisayarında dosyadan açıp denemek.

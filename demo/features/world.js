@@ -1,41 +1,64 @@
-// Nested sound worlds: the 3D view of the recommendations page.
-// Universe -> track -> one feature or the reason -> a source track -> its own world.
+// One track as a 3D world: the track, its features, and the known tracks behind it. Opened by features/track.js.
+// Adapted from the team's demo (Avci, branch claude/v11-demo, demo/worlds.js): both themes, Turkish, own overlay.
 // It only reads what the page hands over; the lists, the ranks and the explanations are computed in recommend.html.
 //
 // Data to form (artistic mappings of track-level values, not a picture of the sound):
 //   valence and energy  place on the ground, as on the 2D map       height of the ground  density of the known tracks
-//   energy              how rough the body is and how fast it moves  valence               colour, from cold to warm
-//   danceability        depth and number of the regular lobes        tempo                 one pulse of light per beat
-//   popularity          share of a fixed cloud of dots that is lit   genres                labelled satellites
-//   title and artist    only turn the pattern (a seed); no meaning
+//   a crystal with five arms: energy, popularity, tempo, danceability, valence; a longer arm is a higher value
+//   the outer ring is 1 (200 BPM for the tempo), a value that is not in the data has no arm
+//   valence also gives the colour, from cold to warm; the crystal beats at the tempo of the track
 (function () {
   "use strict";
-  const { el, svg, symbol, shape: glyph, hover, features } = Demo, { shape, camera } = WorldsGL;
-  const GROUND = [.07, .073, .082], PALE = [.945, .937, .914], GREY = [.6, .61, .64];
-  const METHOD = { cf: [1, .831, .376], taste: [1, .616, .467], content: [.486, .91, .71], repeat: [.961, .663, .925] };
+  const { el, symbol } = Demo, { shape, camera } = WorldsGL;
+  const turkish = () => !!(window.DemoFx && window.DemoFx.i18n && window.DemoFx.i18n.lang === "tr"), L_ = (en, tr) => turkish() ? tr : en;
+  // The colours of the scene, one set for each theme. They are baked into the meshes, so a new theme builds a new scene.
+  const DYES = {
+    dark: { GROUND: [.051, .059, .071], PALE: [.95, .94, .965], GREY: [.6, .58, .68], COLD: [.42, .6, .9], MID: [.86, .83, .82], WARM: [1, .66, .3],
+      METHOD: { cf: [.28, .58, 1], taste: [1, .52, .2], content: [.25, .78, .47], repeat: [.72, .47, 1] } },
+    white: { GROUND: [1, 1, 1], PALE: [.09, .27, .47], GREY: [.36, .42, .48], COLD: [.08, .33, .69], MID: [.36, .38, .44], WARM: [.76, .34, .02],
+      METHOD: { cf: [.1, .36, .69], taste: [.64, .26, 0], content: [.08, .42, .22], repeat: [.48, .21, .68] } }
+  };
+  let GROUND, PALE, GREY, METHOD, COLD, MID, WARM;
+  const dye = theme => { ({ GROUND, PALE, GREY, METHOD, COLD, MID, WARM } = DYES[theme === "white" ? "white" : "dark"]); };
   const WX = 3.6, WZ = 2.4, HIGH = .62, S = .15, L = S * .42, LIFT = .27, TAU = Math.PI * 2;
   const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), add = (a, b, k = 1) => a.map((x, i) => x + b[i] * k), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const smooth = x => x * x * x * (x * (x * 6 - 15) + 10), two = x => x.toFixed(2);
-  const COLD = [.42, .6, .9], MID = [.86, .83, .79], WARM = [1, .66, .3];
   const warmth = v => v < .5 ? mix(COLD, MID, v * 2) : mix(MID, WARM, v * 2 - 1);
   const seedOf = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h / 9973 * 40; };
   const lobes = d => 3 + Math.round(d * 6);
   const LAYERS = {
-    why: ["Why this track", "Portals to the tracks behind it"], energy: ["Energy", "Roughness and speed of the body"], valence: ["Valence", "Colour, from cold to warm"],
-    rhythm: ["Rhythm", "Lobes: danceability. Pulse: tempo"], popularity: ["Popularity", "Share of the dots that is lit"], genre: ["Genres", "Satellites"]
+    why: [L_("Why this track", "Neden bu şarkı"), L_("The known tracks behind it", "Arkasındaki bilinen şarkılar")], energy: [L_("Energy", "Enerji"), L_("Length of the arm", "Kolun uzunluğu")], valence: [L_("Valence", "Valans"), L_("Length of the arm, and the colour", "Kolun uzunluğu ve renk")],
+    rhythm: [L_("Rhythm", "Ritim"), L_("Two arms: tempo and danceability", "İki kol: tempo ve dans")], popularity: [L_("Popularity", "Popülerlik"), L_("Length of the arm", "Kolun uzunluğu")], genre: [L_("Genres", "Türler"), L_("Its tags", "Etiketleri")]
   };
-  const ART = "The form is an artistic reading of these values. It is not a picture of the sound.";
+  const READ = L_("The longer an arm, the higher the value. The outer ring is 1; for the tempo it is 200 BPM.", "Kol ne kadar uzunsa değer o kadar yüksektir. Dış halka 1'dir, tempo için 200 BPM.");
+  const ART = L_("The form is an artistic reading of these values. It is not a picture of the sound.", "Şekil, bu değerlerin sanatsal bir gösterimidir. Sesin resmi değildir.");
+
+  // The five arms, clockwise from the top. "of" gives 0 to 1, or null when the demo data does not hold the value.
+  const share = x => x === null || x === undefined ? null : Math.min(1, Math.max(0, x));
+  const ARMS = [
+    { layer: "energy", name: LAYERS.energy[0], of: t => share(t.energy), text: t => two(t.energy) }, { layer: "popularity", name: LAYERS.popularity[0], of: t => share(t.popularity), text: t => two(t.popularity) },
+    { layer: "rhythm", name: L_("Tempo", "Tempo"), of: t => t.tempo ? share(t.tempo / 200) : null, text: t => `${t.tempo} BPM` }, { layer: "rhythm", name: L_("Danceability", "Dans"), of: t => share(t.danceability), text: t => two(t.danceability) },
+    { layer: "valence", name: LAYERS.valence[0], of: t => share(t.valence), text: t => two(t.valence) }
+  ];
+  const CORE = .3, REACH = 1.05, DEEP = .46, tip = (i, r) => [Math.sin(i / 5 * TAU) * r, Math.cos(i / 5 * TAU) * r, 0];
+  function crystal(gl, t) {
+    const rim = []; ARMS.forEach((arm, i) => { const v = arm.of(t); rim.push(tip(i, v === null ? CORE * .9 : CORE + REACH * v), tip(i + .5, CORE)); });
+    const front = [0, 0, DEEP], back = [0, 0, -DEEP], d = [], x = [], s = shape(), W1 = [1, 1, 1];
+    for (const p of [...rim, front, back]) d.push(...p, 0, 1, 1, 1, 1);
+    rim.forEach((p, i) => { const j = (i + 1) % 10; x.push(i, j, 10, j, i, 11); s.path([p, rim[j]], W1).path([p, front], W1, i % 2 ? .45 : 1).path([p, back], W1, i % 2 ? .45 : 1); });
+    return { skin: gl.mesh("fill", d, x), edges: gl.mesh("line", s.data) };
+  }
 
   function build(gl) {
-    const rings = (n, m, mode) => { const s = shape(); for (let i = 0; i < n; i++) { const v = mode ? -1 + 2 * (i + .5) / n : i, p = []; for (let j = 0; j <= m; j++) p.push([j / m * TAU, v, 0, 0]); s.path(p, PALE, .95); } return gl.mesh("line", s.data); };
-    const skin = (n, m) => { const d = [], x = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) d.push(j / m * TAU, -Math.cos(i / n * Math.PI) * .999, 0, 0, 1, 1, 1, 1); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; x.push(a, b, a + 1, a + 1, b, b + 1); } return gl.mesh("fill", d, x); };
+    const rings = (n, m) => { const s = shape(); for (let i = 0; i < n; i++) { const p = []; for (let j = 0; j <= m; j++) p.push([j / m * TAU, i, 0, 0]); s.path(p, PALE, .95); } return gl.mesh("line", s.data); };
+    const guide = shape(); for (const v of [.5, 1]) { const p = []; for (let i = 0; i <= 96; i++) p.push(tip(i / 96 * 5, CORE + REACH * v)); guide.path(p, GREY, v === 1 ? .55 : .28); }
     const cloud = shape(), N = 1400, order = [...Array(N).keys()]; let r = 17;
     for (let i = N - 1; i > 0; i--) { r = (r * 16807) % 2147483647; const j = r % (i + 1); [order[i], order[j]] = [order[j], order[i]]; }
     for (const i of order) { const y = 1 - 2 * (i + .5) / N, a = i * 2.39996, q = Math.sqrt(1 - y * y); cloud.dot([q * Math.cos(a), y, q * Math.sin(a)], 1, PALE); }
     const outline = { cf: 48, taste: 4, content: 4, repeat: 6 }, glyphs = {};
     for (const k in outline) { const n = outline[k], p = []; for (let i = 0; i <= n; i++) { const a = (i / n + (k === "content" ? .125 : 0)) * TAU; p.push([Math.cos(a), 0, Math.sin(a)]); } glyphs[k] = gl.mesh("line", shape().path(p, METHOD[k]).data); }
     const field = shape(); for (let i = 0; i <= 34; i++) { const p = []; for (let j = 0; j <= 110; j++) p.push([(j / 55 - 1) * 1.7, 0, (i / 17 - 1) * 1.1, 0]); field.path(p, PALE, .75); }
-    return { high: rings(64, 150, 1), low: rings(20, 64, 1), skin: skin(44, 90), skinLow: skin(20, 48), beats: rings(12, 160, 0), cloud: gl.mesh("dot", cloud.data), cloudSize: N, glyphs, field: gl.mesh("line", field.data),
+    return { guide: gl.mesh("line", guide.data), beats: rings(12, 160), cloud: gl.mesh("dot", cloud.data), cloudSize: N, glyphs, field: gl.mesh("line", field.data),
       stem: gl.mesh("line", shape().path([[0, 0, 0], [0, 1, 0]], PALE).data) };
   }
 
@@ -62,10 +85,11 @@
   }
 
   function create(opt) {
-    const { canvas, labels, panel, crumbs } = opt, calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const { canvas, labels, panel, crumbs } = opt, reduced = matchMedia("(prefers-reduced-motion: reduce)"), calm = { get matches() { return reduced.matches || !!opt.still; } };
+    dye(opt.theme);
     let gl; try { gl = WorldsGL.create(canvas); } catch (e) { console.warn("3D view:", e.message); gl = null; }
     if (!gl) return null;
-    const G = build(gl), nodes = new Map();
+    const G = build(gl), nodes = new Map(), crystals = new Map();
     let D = null, land = null, landOf = null, stack = [], view = null, old = null, items = [], running = false, dirty = true, clock = 3, last = 0, ratio = Math.min(devicePixelRatio || 1, 1.5), slow = 0, W = 1, H = 1, cam, eye = [0, 0, 1], VP = null, tween = null, lost = false;
     const wide = () => innerWidth > 1080, stats = { frames: 0, ms: 0 };
 
@@ -75,7 +99,7 @@
     function source(t, i) {
       const like = t.sound_like && t.sound_like[i], id = t.because[i], cut = id.lastIndexOf(" ("), at = t.because_at[i], found = full(id);
       const T = like || { title: id.slice(0, cut), artist: id.slice(cut + 2, -1) };
-      return { id, known: true, t: found ? { ...found } : { title: T.title, artist: T.artist, valence: at ? at[0] : null, energy: at ? at[1] : null, tempo: like ? like.tempo : undefined, genres: null, spotify_id: (t.because_id || [])[i] }, spot: at };
+      return { id, known: true, t: found ? { ...found } : { title: T.title, artist: T.artist, valence: at ? at[0] : null, energy: at ? at[1] : null, tempo: like ? like.tempo : undefined, genres: null }, spot: at };
     }
     const rec = (t, i) => ({ id: name(t), known: false, t, source: t.source, rank: i + 1, spot: null });
     const has = x => x !== null && x !== undefined;
@@ -84,14 +108,17 @@
       const v = n.spot ? n.spot[0] : has(n.t.valence) ? n.t.valence : .5, e = n.spot ? n.spot[1] : has(n.t.energy) ? n.t.energy : .5;
       return [(v - .5) * WX, land.h(v, e) + LIFT, (.5 - e) * WZ];
     }
-    const form = (t, extra) => ({ u_mode: 1, u_energy: has(t.energy) ? t.energy : 0, u_dance: t.danceability || 0, u_lobes: lobes(t.danceability || 0), u_beat: t.tempo ? t.tempo / 60 : 0, u_seed: seedOf(name(t)), u_tint: [...(has(t.valence) ? warmth(t.valence) : GREY), 1], ...extra });
+    const form = (t, extra) => ({ u_energy: has(t.energy) ? t.energy : 0, u_dance: t.danceability || 0, u_lobes: lobes(t.danceability || 0), u_beat: t.tempo ? t.tempo / 60 : 0, u_seed: seedOf(name(t)), u_tint: [...(has(t.valence) ? warmth(t.valence) : GREY), 1], ...extra });
 
-    function organism(t, at, size, alpha, small) {
-      const f = form(t, { u_at: at, u_size: [size, size, size] });
-      if (small) { gl.draw(G.skinLow, { ...f, u_alpha: alpha, u_rim: .8 }); gl.draw(G.low, { ...f, u_alpha: alpha, u_width: .75 }); return; }
-      gl.draw(G.skinLow, { ...f, u_size: [size * .42, size * .42, size * .42], u_alpha: alpha, u_rim: 1.5 });
-      gl.draw(G.skin, { ...f, u_alpha: alpha * .62, u_rim: .85, glass: 1 });
-      gl.draw(G.high, { ...f, u_alpha: alpha * .95, u_width: .72 });
+    // One track. "yaw" is the side it faces; it sways a little around it and beats at the tempo of the track.
+    const sway = yaw => yaw + (calm.matches ? 0 : Math.sin(clock * .55) * .3);
+    function organism(t, at, size, alpha, yaw, small) {
+      const id = name(t); if (!crystals.has(id)) crystals.set(id, crystal(gl, t));
+      const c = crystals.get(id), k = size * (1 + (t.tempo && !calm.matches ? .045 * Math.pow(.5 + .5 * Math.cos(TAU * clock * t.tempo / 60), 5) : 0));
+      const f = { u_mode: 5, u_at: at, u_size: [k, k, k], u_turn: sway(yaw), u_alpha: alpha, u_tint: [...(has(t.valence) ? warmth(t.valence) : GREY), 1] }, e = k * 1.012;
+      gl.draw(c.skin, { ...f, u_flat: 1 });
+      gl.draw(c.edges, { ...f, u_size: [e, e, e], u_width: small ? 1 : 1.7 });
+      if (!small) gl.draw(G.guide, { ...f, u_size: [size, size, size], u_tint: [0, 0, 0, 0], u_width: 1 });
     }
 
     // ---- Labels: real buttons and text that follow points in space.
@@ -109,43 +136,50 @@
       const o = where(n), a = list.map(m => { const p = where(m); return Math.atan2(p[2] - o[2], p[0] - o[0]); });
       return spread(a).map(x => [Math.cos(x), 0, Math.sin(x)]);
     }
-    function portals(n, list, reach, size, s) {
+    function portals(n, list, reach, size, s, seats) {
       const dir = around(n, list), lines = shape();
-      const at = dir.map((d, i) => [d[0] * reach, (i % 2 ? -.28 : .24) * reach * .5, d[2] * reach]);
+      let yaw = seats ? .3 : 0; const at = seats ? list.map((_, i) => [seats[i][0] * Math.cos(yaw), seats[i][1], -seats[i][0] * Math.sin(yaw)]) : dir.map((d, i) => [d[0] * reach, (i % 2 ? -.28 : .24) * reach * .5, d[2] * reach]);
       at.forEach((p, i) => { const q = []; for (let k = 0; k <= 40; k++) { const f = k / 40, a = n.known ? 1 - f : f; q.push([p[0] * (1 - f) , p[1] * (1 - f) + Math.sin(f * Math.PI) * .22, p[2] * (1 - f), a]); } lines.path(q, n.known ? METHOD[list[i].source] : n.source ? METHOD[n.source] : PALE, .95); });
       const mesh = list.length ? gl.mesh("line", lines.data) : null, base = where(n);
-      return { at, bodies: () => at.map(p => ({ at: add(base, p, s), r: s * size * 1.1 })), free() { if (mesh) mesh.free(); }, draw(a) { gl.draw(mesh, { u_mode: 4, u_at: base, u_size: [s, s, s], u_alpha: a, u_width: 1.3 }); list.forEach((m, i) => organism(m.t, add(base, at[i], s), s * size, a, true)); },
-        tags() { list.forEach((m, i) => { const b = press("", () => travel(m), "portal"); b.append(el("b", m.t.title), el("span", m.known ? `${m.t.artist}, ${D.data.profile.known_plays ? "in their history" : "a known track"}` : `${m.t.artist}, number ${m.rank}`)); b.setAttribute("aria-label", `Travel to ${m.t.title} by ${m.t.artist}`); tag(add(base, add(at[i], [0, -size * 1.3, 0]), s), b, { dy: 16 }); }); },
+      return { at, bodies: () => at.map(p => ({ at: add(base, p, s), r: s * size * 1.1 })), free() { if (mesh) mesh.free(); }, draw(a) { gl.draw(mesh, { u_mode: 4, u_at: base, u_size: [s, s, s], u_alpha: a, u_width: 1.3 }); list.forEach((m, i) => organism(m.t, add(base, at[i], s), s * size, a, yaw, true)); },
+        tags() { list.forEach((m, i) => { const b = press("", () => travel(m), "portal"); b.append(el("b", m.t.title), el("span", m.known ? L_(`${m.t.artist}, in their history`, `${m.t.artist}, geçmişinde var`) : L_(`${m.t.artist}, number ${m.rank}`, `${m.t.artist}, ${m.rank}. sırada`))); b.setAttribute("aria-label", L_(`Travel to ${m.t.title} by ${m.t.artist}`, `${m.t.title} (${m.t.artist}) şarkısına git`)); tag(add(base, add(at[i], [0, -size * 1.3, 0]), s), b, { dy: 16 }); }); },
         // The side from which the connected tracks cover each other least and stay clear of the text on the right.
         // SIDE is the room right of the centre in a 16:9 window, as a share of the distance; fit() handles other shapes.
         face(near, dist) {
+          if (seats) return { yaw, dist };
           const SIDE = .262, r = size * 1.2; let best = null;
           for (let i = -32; i <= 32; i++) {
             const y = near + i * TAU / 65, c = Math.cos(y), k = Math.sin(y), x = [0, ...at.map(p => p[0] * c - p[2] * k)], z = at.map(p => p[0] * k + p[2] * c);
-            let gap = 1.7; for (let a = 0; a < x.length; a++) for (let b = a + 1; b < x.length; b++) gap = Math.min(gap, Math.abs(x[a] - x[b]));
+            let gap = 2.3; for (let a = 0; a < x.length; a++) for (let b = a + 1; b < x.length; b++) gap = Math.min(gap, Math.abs(x[a] - x[b]));
             const need = Math.max(dist, ...z.map((q, j) => q + (x[j + 1] + r) / SIDE)), score = gap - Math.abs(i) * .012 - (need / dist - 1) * 6;
             if (!best || score > best.score) best = { score, yaw: y, dist: need };
           }
-          return { yaw: best.yaw, dist: best.dist };
+          yaw = best.yaw; return { yaw, dist: best.dist };
         } };
     }
     const scaled = (g, s) => ({ yaw: g.yaw, dist: g.dist * s });
     const present = n => Object.keys(LAYERS).filter(k => k === "why" || (k === "rhythm" ? has(n.t.danceability) || has(n.t.tempo) : k === "genre" ? n.t.genres && n.t.genres.length : has(n.t[k])));
 
+    const SEATS = [[-2.6, 1.05], [-2.6, -1.05], [2.05, -1.2], [2.05, 1.5], [0, -2.35]]; // beside the crystal, clear of its labels
     function trackView(n) {
-      const base = where(n), list = links(n).slice(0, 5), P = portals(n, list, 2.75, .4, S), sat = shape(), genres = (n.t.genres || []).slice(0, 5), gat = [];
-      genres.forEach((g, i) => { const a = 2.3 + i / Math.max(genres.length, 1) * TAU, p = [Math.cos(a) * 1.72, 1.15 - i * .12, Math.sin(a) * 1.72]; gat.push(p); sat.path([[p[0] * .5, p[1] * .75, p[2] * .5], p], GREY, .5); });
-      const wires = genres.length ? gl.mesh("line", sat.data) : null, beads = shape(); gat.forEach(p => beads.dot(p, 1, PALE)); const bm = genres.length ? gl.mesh("dot", beads.data) : null;
+      const base = where(n), list = links(n).slice(0, 5), P = portals(n, list, 0, .5, S, SEATS), goal = { target: add(base, [0, -.05 * S, 0]), pitch: .14, ...scaled(P.face(.3, 8.6), S) };
       return {
-        type: "track", node: n, bodies: P.bodies, goal: { target: add(base, [0, -.05 * S, 0]), pitch: .24, ...scaled(P.face(.3, 8.6), S) },
+        type: "track", node: n, bodies: P.bodies, goal,
         draw(a) {
-          organism(n.t, base, S, a);
-          if (has(n.t.popularity)) gl.draw(G.cloud, { u_at: base, u_size: [S * 1.5, S * 1.5, S * 1.5], u_alpha: a * .5, u_width: 1.7 }, n.t.popularity * .6);
-          if (n.source) gl.draw(G.glyphs[n.source], { u_at: add(base, [0, -1.22 * S, 0]), u_size: [S * 1.25, S, S * 1.25], u_alpha: a, u_width: 1.6 });
-          gl.draw(wires, { u_at: base, u_size: [S, S, S], u_alpha: a }); gl.draw(bm, { u_at: base, u_size: [S, S, S], u_alpha: a, u_width: 7 }); P.draw(a);
+          organism(n.t, base, S, a, goal.yaw);
+          if (n.source) gl.draw(G.glyphs[n.source], { u_at: add(base, [0, -1.8 * S, 0]), u_size: [S * 1.25, S, S * 1.25], u_alpha: a, u_width: 1.6 });
+          P.draw(a);
         },
-        tags() { P.tags(); genres.forEach((g, i) => tag(add(base, gat[i], S), press(g, () => enter("genre"), "bead"), { dx: 8, left: true })); },
-        free() { P.free(); if (wires) wires.free(); if (bm) bm.free(); }
+        // The name and the value at the end of every arm; they follow it when it turns.
+        tags() {
+          ARMS.forEach((arm, i) => {
+            if (arm.of(n.t) === null) return;
+            const p = tip(i, CORE + REACH + .2), b = press("", () => enter(arm.layer), "arm"); b.append(el("b", arm.name), el("span", arm.text(n.t)));
+            tag(() => { const y = sway(goal.yaw); return add(base, [p[0] * Math.cos(y), p[1], -p[0] * Math.sin(y)], S); }, b);
+          });
+          P.tags();
+        },
+        free() { P.free(); }
       };
     }
 
@@ -159,14 +193,14 @@
         const y = v => (v - .5) * 2.3, r = usual.energy, x = 1.72, z = 1.12;
         extra.path([[-x, y(0), -z], [-x, y(1), -z]], GREY, .9); for (const v of [0, .5, 1]) { extra.path([[-x, y(v), -z], [-x + .09, y(v), -z]], GREY, .9); text([-x + .1, y(v), -z], String(v)); }
         if (r) for (const v of [r[0], r[2]]) extra.path([[-x, y(v), -z], [x, y(v), -z], [x, y(v), z], [-x, y(v), z], [-x, y(v), -z]], METHOD.repeat, .85);
-        if (r) text([x, y((r[0] + r[2]) / 2), -z], `Their usual range, ${two(r[0])} to ${two(r[2])}`, "usual");
-        text([x, y(t.energy), z], `This track, ${two(t.energy)}`, "this");
+        if (r) text([x, y((r[0] + r[2]) / 2), -z], L_(`Their usual range, ${two(r[0])} to ${two(r[2])}`, `Alışılmış aralığı: ${two(r[0])} ile ${two(r[2])}`), "usual");
+        text([x, y(t.energy), z], L_(`This track, ${two(t.energy)}`, `Bu şarkı: ${two(t.energy)}`), "this");
         goal = { yaw: .42, pitch: .2, dist: L * 7.4 }; body = a => gl.draw(G.field, { ...here, u_mode: 2, u_energy: t.energy, u_level: y(t.energy), u_seed: seedOf(name(t)), u_tint: [...PALE, 0], u_alpha: a, u_width: .9 });
       } else if (k === "valence") {
         const r = usual.valence, X = v => (v - .5) * 4.4, hoop = (v, R, c, a) => { const p = []; for (let i = 0; i <= 72; i++) p.push([X(v), Math.sin(i / 72 * TAU) * R, Math.cos(i / 72 * TAU) * R]); extra.path(p, c, a); };
         for (let i = 0; i <= 60; i++) { const v = i / 60, inside = r && v >= r[0] && v <= r[2]; hoop(v, inside ? .92 : .74, warmth(v), inside ? .85 : .3); }
         const hot = shape(), p = []; for (let i = 0; i <= 90; i++) p.push([X(t.valence), Math.sin(i / 90 * TAU) * 1.2, Math.cos(i / 90 * TAU) * 1.2]); hot.path(p, warmth(t.valence)); const ring = gl.mesh("line", hot.data); own.push(ring);
-        text([X(0), -.85, 0], "0, sad"); text([X(1), -.85, 0], "1, happy"); text([X(t.valence), 1.24, 0], `This track, ${two(t.valence)}`, "this"); if (r) text([X((r[0] + r[2]) / 2), -1.02, 0], `Their usual range, ${two(r[0])} to ${two(r[2])}`, "usual");
+        text([X(0), -.85, 0], L_("0, sad", "0, üzgün")); text([X(1), -.85, 0], L_("1, happy", "1, mutlu")); text([X(t.valence), 1.24, 0], L_(`This track, ${two(t.valence)}`, `Bu şarkı: ${two(t.valence)}`), "this"); if (r) text([X((r[0] + r[2]) / 2), -1.02, 0], L_(`Their usual range, ${two(r[0])} to ${two(r[2])}`, `Alışılmış aralığı: ${two(r[0])} ile ${two(r[2])}`), "usual");
         goal = { yaw: .62, pitch: .16, dist: L * 8.8 }; body = a => gl.draw(ring, { ...here, u_alpha: a, u_width: 4 });
       } else if (k === "rhythm") {
         goal = { yaw: .3, pitch: .8, dist: L * 6.6 }; const f = form(t, here);
@@ -178,18 +212,18 @@
         const liked = new Map(D.data.profile.top_genres.map(g => [g.name, g.count])), used = new Set([n.id]), dots = shape(), rel = [];
         t.genres.forEach((g, i) => {
           const a = i / t.genres.length * TAU + .5, p = [Math.cos(a) * 1.15, .15, Math.sin(a) * 1.15], c = liked.has(g) ? METHOD.content : GREY; extra.path([[0, 0, 0], p], c, .9); dots.dot(p, liked.has(g) ? 1.5 : 1, c);
-          tags.push(() => { const s = el("span", g, "genre-text"); s.append(el("i", liked.has(g) ? `${liked.get(g)} of their tracks` : "not in their top 10")); tag(V(p), s, { left: true, dx: 10 }); });
-          const same = D.tracks.map((x, j) => ({ x, j })).filter(({ x }) => !used.has(name(x)) && (x.genres || []).includes(g)).slice(0, 2);
+          tags.push(() => { const s = el("span", g, "genre-text"); s.append(el("i", liked.has(g) ? L_(`${liked.get(g)} of their tracks`, `${liked.get(g)} şarkısında var`) : L_("not in their top 10", "ilk 10 türünde yok"))); tag(V(p), s, { left: true, dx: 10 }); });
+          const same = D.tracks.map((x, j) => ({ x, j })).filter(({ x }) => !used.has(name(x)) && x.genres.includes(g)).slice(0, 2);
           same.forEach(({ x, j }, q) => { used.add(name(x)); const b = a + (q - (same.length - 1) / 2) * .5, w = [Math.cos(b) * 2.15, .55 - q * .8, Math.sin(b) * 2.15]; extra.path([p, w], GREY, .55); rel.push({ m: rec(x, j), w }); });
         });
         const dm = gl.mesh("dot", dots.data); own.push(dm);
-        for (const { m, w } of rel) tags.push(() => { const b = press("", () => travel(m), "portal"); b.append(el("b", m.t.title), el("span", `${m.t.artist}, number ${m.rank}`)); b.setAttribute("aria-label", `Travel to ${m.t.title} by ${m.t.artist}`); tag(V(add(w, [0, -.36, 0])), b, { dy: 16 }); });
-        goal = { yaw: .25, pitch: .42, dist: L * 9.2 }; bodies = () => rel.map(({ w }) => ({ at: V(w), r: L * .26 })); body = a => { organism(t, base, L * .5, a, true); gl.draw(dm, { ...here, u_alpha: a, u_width: 12 }); for (const { m, w } of rel) organism(m.t, V(w), L * .24, a, true); };
+        for (const { m, w } of rel) tags.push(() => { const b = press("", () => travel(m), "portal"); b.append(el("b", m.t.title), el("span", L_(`${m.t.artist}, number ${m.rank}`, `${m.t.artist}, ${m.rank}. sırada`))); b.setAttribute("aria-label", L_(`Travel to ${m.t.title} by ${m.t.artist}`, `${m.t.title} (${m.t.artist}) şarkısına git`)); tag(V(add(w, [0, -.36, 0])), b, { dy: 16 }); });
+        goal = { yaw: .25, pitch: .42, dist: L * 9.2 }; bodies = () => rel.map(({ w }) => ({ at: V(w), r: L * .26 })); body = a => { organism(t, base, L * .5, a, goal.yaw, true); gl.draw(dm, { ...here, u_alpha: a, u_width: 12 }); for (const { m, w } of rel) organism(m.t, V(w), L * .24, a, goal.yaw, true); };
       } else {
         const list = links(n).slice(0, 5), P = portals(n, list, 1.9, .5, L), plays = shape(); own.push(P);
         if (n.source === "repeat" && t.plays) { for (let i = 0; i < Math.min(t.plays, 1500); i++) { const a = i * 2.39996, r = 1.15 + .045 * Math.sqrt(i); plays.dot([Math.cos(a) * r, 0, Math.sin(a) * r], 1, METHOD.repeat); } const pm = gl.mesh("dot", plays.data); own.push(pm); P.plays = pm; }
         bodies = P.bodies; tags.push(() => P.tags()); goal = { pitch: .3, ...scaled(P.face(.2, 8.2), L) };
-        body = a => { organism(t, base, L * .8, a); if (n.source) gl.draw(G.glyphs[n.source], { u_at: add(base, [0, -L, 0]), u_size: [L * 1.05, L, L * 1.05], u_alpha: a, u_width: 1.8 }); gl.draw(P.plays, { ...here, u_alpha: a, u_width: 6 }); P.draw(a); };
+        body = a => { organism(t, base, L * .8, a, goal.yaw); if (n.source) gl.draw(G.glyphs[n.source], { u_at: add(base, [0, -L * 1.15, 0]), u_size: [L * 1.05, L, L * 1.05], u_alpha: a, u_width: 1.8 }); gl.draw(P.plays, { ...here, u_alpha: a, u_width: 6 }); P.draw(a); };
       }
       const mesh = extra.data.length ? gl.mesh("line", extra.data) : null; if (mesh) own.push(mesh);
       goal.target = base;
@@ -198,43 +232,45 @@
 
     // ---- The panel beside the scene: the same values as text, and buttons for every place.
     const VALUE = { why: () => "", energy: t => two(t.energy), valence: t => two(t.valence), rhythm: t => [has(t.tempo) ? `${t.tempo} BPM` : "", has(t.danceability) ? two(t.danceability) : ""].filter(Boolean).join(", "), popularity: t => two(t.popularity), genre: t => t.genres.length };
-    function against(key, v, f = two) { const r = D.data.profile.usual[key]; return r ? `The middle half of this listener's known tracks lies between ${f(r[0])} and ${f(r[2])}. This track is ${v < r[0] ? "below that range" : v > r[2] ? "above that range" : "inside that range"}.` : ""; }
+    function against(key, v, f = two) {
+      const r = D.data.profile.usual[key]; if (!r) return "";
+      return L_(`The middle half of this listener's known tracks lies between ${f(r[0])} and ${f(r[2])}. This track is ${v < r[0] ? "below that range" : v > r[2] ? "above that range" : "inside that range"}.`,
+        `Dinleyicinin bildiği şarkıların ortadaki yarısı ${f(r[0])} ile ${f(r[2])} arasında. Bu şarkı ${v < r[0] ? "o aralığın altında" : v > r[2] ? "o aralığın üstünde" : "o aralığın içinde"}.`);
+    }
     function words(n, k) {
       const t = n.t, whole = x => String(Math.round(x));
-      if (k === "energy") return ["From calm (0) to energetic (1).", against("energy", t.energy), "The height of the field is the value. A higher value also makes the field rougher and faster. The pink frames hold the usual range."];
-      if (k === "valence") return ["From sad (0) to happy (1).", against("valence", t.valence), "Walk along the scale from cold to warm. The large ring is this track. The wider, brighter rings are the usual range."];
-      if (k === "rhythm") return [has(t.tempo) ? `${t.tempo} beats per minute, one beat every ${(60 / t.tempo).toFixed(2)} seconds. ${against("tempo", t.tempo, whole)}` : "The tempo is not in the demo data.", has(t.danceability) ? `Danceability is ${two(t.danceability)}. ${against("danceability", t.danceability)}` : "Danceability is not in the demo data.", "One ring leaves the centre on every beat. Deeper and more numerous lobes mean higher danceability. Only the tempo and one danceability value are known, not the real beats of the recording."];
-      if (k === "popularity") return [D.data.profile.popularity_note || "How many listeners the track has, on a scale from 0 to 1.", against("popularity", t.popularity), `The lit share of the ${G.cloudSize} dots is the value. The taste step takes points off popular tracks.`];
-      if (k === "genre") return ["The genre tags of the track. Green tags are in this listener's top 10.", "Outside them are other tracks of the current ten that carry the same tag. A shared tag is the only link shown here; it is not a similarity score."];
-      if (n.known) { const l = links(n); return [D.data.profile.known_plays ? "This track is in the listener's history." : "This is one of the known tracks.", l.length ? `It is one of the tracks named for ${l.map(m => m.t.title).join(", ")} in the current list.` : "No track of the current ten names it among its sources."]; }
+      if (k === "energy") return [L_("From calm (0) to energetic (1).", "Sakinden (0) enerjiğe (1)."), against("energy", t.energy), L_("The height of the field is the value. A higher value also makes the field rougher and faster. The purple frames hold the usual range.", "Yüzeyin yüksekliği değerdir. Değer arttıkça yüzey daha pürüzlü ve hızlı olur. Mor çerçeveler alışılmış aralığı gösterir.")];
+      if (k === "valence") return [L_("From sad (0) to happy (1).", "Üzgünden (0) mutluya (1)."), against("valence", t.valence), L_("The scale runs from cold to warm. The large ring is this track. The wider, brighter rings are the usual range.", "Ölçek soğuktan sıcağa gider. Büyük halka bu şarkıdır. Daha geniş ve parlak halkalar alışılmış aralıktır.")];
+      if (k === "rhythm") return [has(t.tempo) ? L_(`${t.tempo} beats per minute, one beat every ${(60 / t.tempo).toFixed(2)} seconds.`, `Dakikada ${t.tempo} vuruş, her ${(60 / t.tempo).toFixed(2)} saniyede bir.`) + " " + against("tempo", t.tempo, whole) : L_("The tempo is not in the demo data.", "Tempo demo verisinde yok."),
+        has(t.danceability) ? L_(`Danceability is ${two(t.danceability)}.`, `Dans edilebilirlik ${two(t.danceability)}.`) + " " + against("danceability", t.danceability) : L_("Danceability is not in the demo data.", "Dans edilebilirlik demo verisinde yok."),
+        L_("One ring leaves the centre on every beat. Deeper and more numerous lobes mean higher danceability. Only the tempo and one danceability value are known, not the real beats of the recording.", "Her vuruşta merkezden bir halka çıkar. Dilimler derinleşip çoğaldıkça dans edilebilirlik artar. Yalnızca tempo ve tek bir dans değeri bilinir, kaydın gerçek vuruşları bilinmez.")];
+      if (k === "popularity") return [L_("How many listeners the track has, on a scale from 0 to 1.", "Şarkının kaç dinleyicisi olduğu, 0 ile 1 arasında."), against("popularity", t.popularity), L_(`The lit share of the ${G.cloudSize} dots is the value. The taste step takes points off popular tracks.`, `${G.cloudSize} noktanın yanan payı değerdir. Zevk adımı popüler şarkılardan puan düşer.`)];
+      if (k === "genre") return [L_("The genre tags of the track. Green tags are in this listener's top 10.", "Şarkının tür etiketleri. Yeşil olanlar dinleyicinin ilk 10 türü içinde."), L_("Outside them are other tracks of the current ten that carry the same tag. A shared tag is the only link shown here; it is not a similarity score.", "Dış tarafta, listedeki on şarkıdan aynı etiketi taşıyanlar var. Burada gösterilen tek bağ ortak etikettir; benzerlik puanı değildir.")];
+      if (n.known) { const l = links(n), names = l.map(m => m.t.title).join(", "); return [L_("This track is in the listener's history.", "Bu şarkı dinleyicinin geçmişinde var."), l.length ? L_(`It is one of the three tracks named for ${names} in the current list.`, `Listedeki şu önerilerin üç kaynağından biri: ${names}.`) : L_("No track of the current ten names it among its three sources.", "Listedeki on şarkının hiçbiri onu üç kaynağı arasında saymıyor.")]; }
       const [badge, ...text] = opt.explain(t), out = [text.filter(Boolean).join(" ")];
-      if (t.because && t.roots && !t.sound_like) { // an experimental profile: a track can have one, two, three or no links
-        if (!out[0].includes(t.roots)) out.push(t.roots);
-        if (t.because.length) out.push(t.because.length > 1 ? "The connected tracks are the known tracks behind its co-listening links. The strength of a link is not shown." : "The connected track is the known track behind its co-listening link. The strength of the link is not shown.");
-      } else if (t.because) out.push(t.sound_like ? "The connected tracks are the three known tracks that are closest in sound." : "The connected tracks are the three known tracks that add most to its collaborative score. The size of each share is not shown, because the demo data does not hold it.");
-      else out.push(D.data.profile.known_plays ? "Each pink dot around it is one play." : "There are no source tracks for a repeat.");
+      if (t.because) out.push(t.sound_like ? L_("The connected tracks are the three known tracks that are closest in sound.", "Bağlı şarkılar, sesçe en yakın üç bilinen şarkıdır.") : L_("The connected tracks are the three known tracks that add most to its collaborative score. The size of each share is not shown, because the demo data does not hold it.", "Bağlı şarkılar, işbirlikçi puanına en çok katkı veren üç bilinen şarkıdır. Her birinin payı gösterilmez, çünkü demo verisinde yok."));
+      else out.push(D.data.profile.known_plays ? L_("Each purple dot around it is one play.", "Çevresindeki her mor nokta bir dinlemedir.") : L_("There are no source tracks for a repeat.", "Tekrar için kaynak şarkı yoktur."));
       return [...out, badge + "."];
     }
     function paint() {
       crumbs.replaceChildren(); panel.hidden = !stack.length;
       if (!stack.length) return;
       const step = (text, fn, now) => { const li = el("li"), b = press(text, fn); if (now) b.setAttribute("aria-current", "location"); li.append(b); crumbs.append(li); };
-      step("All tracks", home); stack.forEach((s, i) => step(s.layer ? LAYERS[s.layer][0] : s.node.t.title, () => go(stack.slice(0, i + 1)), i === stack.length - 1));
+      step(L_("All tracks", "Tüm şarkılar"), home); stack.forEach((s, i) => step(s.layer ? LAYERS[s.layer][0] : s.node.t.title, () => go(stack.slice(0, i + 1)), i === stack.length - 1));
       const now = stack[stack.length - 1], n = now.node, t = n.t, h = el("h2", now.layer ? LAYERS[now.layer][0] : t.title); h.tabIndex = -1;
       const head = el("div", null, "world-head " + (n.source || "")), by = el("p", now.layer ? `${t.title}, ${t.artist}` : t.artist, "by"); head.append(h, by);
-      if (!now.layer) { const m = el("p", null, "from"); if (n.source) m.append(symbol(n.source), `Number ${n.rank}, ${opt.method[n.source]}`); else m.append(D.data.profile.known_plays ? "In the listener's history" : "One of the known tracks"); head.append(m); }
-      const out = [head], say = (x, cls) => { const p = el("p", null, cls); p.append(...(n.known ? [x] : opt.linked(x, t))); return p; };
+      if (!now.layer) { const m = el("p", null, "from"); if (n.source) m.append(symbol(n.source), L_(`Number ${n.rank}, ${opt.method(n.source)}`, `${n.rank}. sıra, ${opt.method(n.source)}`)); else m.append(L_("In the listener's history", "Dinleyicinin geçmişinde")); head.append(m); }
+      const out = [head];
       if (now.layer) {
         const v = VALUE[now.layer](t); if (v !== "" && now.layer !== "genre") out.push(el("p", v, "figure"));
-        const w = words(n, now.layer), box = el("div", null, "words"); w.filter(Boolean).forEach((x, i) => box.append(say(x, i ? "sub" : "voice"))); out.push(box);
+        const w = words(n, now.layer), box = el("div", null, "words"); w.filter(Boolean).forEach((x, i) => box.append(el("p", x, i ? "sub" : "voice"))); out.push(box);
       } else {
-        out.push(say(words(n, "why")[0], "voice"));
-        const lost = ["energy", "valence", "rhythm", "popularity", "genre"].filter(k => !present(n).includes(k)).map(k => LAYERS[k][0].toLowerCase());
-        if (lost.length) out.push(el("p", `Not in the demo data for this track: ${lost.join(", ")}.`, "sub"));
+        const said = el("p", null, "voice"), what = words(n, "why")[0]; said.append(...n.known || !opt.linked ? [what] : opt.linked(what, t)); out.push(said);
+        if (n.known && !present(n).includes("genre")) out.push(el("p", L_("Only its place on the map is in the demo data. Popularity, danceability and genres are not, so those layers are missing.", "Demo verisinde yalnızca haritadaki yeri var. Popülerlik, dans edilebilirlik ve türler olmadığı için o bölümler gösterilmiyor."), "sub"));
       }
       const ul = el("ul", null, now.layer ? "layers short" : "layers");
-      for (const k of present(n)) { const li = el("li"), b = press("", () => enter(k)); b.append(el("b", LAYERS[k][0])); if (!now.layer) b.append(el("span", k !== "why" ? LAYERS[k][1] : !n.known ? t.because && t.because.length ? t.because.length > 1 ? LAYERS.why[1] : "Portal to the track behind it" : "How the list chose it" : "Portals to the tracks it stands behind")); b.append(el("i", VALUE[k](t))); if (k === now.layer) b.setAttribute("aria-current", "true"); li.append(b); ul.append(li); }
-      out.push(ul); if (!now.layer) out.push(el("p", ART, "sub small")); if (!now.layer && t.spotify_id) out.push(opt.spotify(t));
+      for (const k of present(n)) { const li = el("li"), b = press("", () => enter(k)); b.append(el("b", LAYERS[k][0])); if (!now.layer) b.append(el("span", k === "genre" ? t.genres.join(", ") : k !== "why" ? LAYERS[k][1] : !n.known ? t.because ? LAYERS.why[1] : L_("How the list chose it", "Liste onu nasıl seçti") : L_("The recommendations it stands behind", "Arkasında durduğu öneriler"))); b.append(el("i", VALUE[k](t))); if (k === now.layer) b.setAttribute("aria-current", "true"); li.append(b); ul.append(li); }
+      out.push(ul); if (!now.layer) out.push(el("p", `${READ} ${ART}`, "sub small")); if (!now.layer && t.spotify_id) out.push(opt.spotify(t));
       panel.replaceChildren(...out);
       if (opt.quiet) opt.quiet = false; else h.focus({ preventScroll: true });
     }
@@ -243,14 +279,16 @@
     const overview = () => ({ target: [0, .1, .08], yaw: 0, pitch: .98, dist: 6 });
     function fit(g) { const a = W / H, need = wide() ? 1.62 : 1.02; return { ...g, dist: g.dist * Math.max(1, need / a), shift: wide() ? (stack.length ? -.225 : -.262) : 0, lift: wide() && !stack.length ? .05 : 0 }; }
     function go(next, jump) {
+      if (!next.length) { leave(); opt.onClose(); return; }
       stack = next; if (old) old.free && old.free();
       const s = stack[stack.length - 1]; old = view; view = s ? (s.layer ? layerView(s.node, s.layer) : trackView(s.node)) : null;
-      clearTags(); paint(); opt.onMove(stack.length ? s : null);
+      clearTags(); paint();
       const to = fit(view ? view.goal : overview()), from = { ...cam }, far = Math.hypot(...to.target.map((x, i) => x - from.target[i]));
       from.yaw = Math.atan2(Math.sin(from.yaw), Math.cos(from.yaw));
       tween = { from, to, t: 0, time: jump || calm.matches ? 0 : 900 + Math.min(500, far * 260), rise: view && old && far > .05 ? Math.min(2.4, far * .9) : 0, was: gone, will: stack.length ? 1 : 0 };
       tagged = false; dirty = true;
     }
+    function leave() { stack = []; if (old && old.free) old.free(); if (view) view.free(); old = view = tween = null; clearTags(); gone = 0; tagged = true; }
     let gone = 0, tagged = false; // gone: 0 in the universe, 1 inside a track
     const same = (a, b) => a.id === b.id && a.known === b.known;
     function travel(n) { const at = stack.findIndex(s => !s.layer && same(s.node, n)); go(at >= 0 ? stack.slice(0, at + 1) : [...stack, { node: n }]); }
@@ -259,19 +297,7 @@
     function back() { if (stack.length) go(stack.slice(0, -1)); }
     function finish() { if (tween) tween.t = tween.time; }
 
-    // ---- The universe
-    let axes = [];
-    function universeTags() {
-      for (const [id, label, right, top] of Demo.MOODS) { const b = press(label, () => opt.onMood(id), "region"); b.setAttribute("aria-pressed", D.mood === id); tag([(right ? .5 : -.5) * WX, 0, (top ? -.66 : .5) * WZ], b, { dy: top ? -14 : 20, edge: right ? 1 : -1 }); }
-      tag([0, 0, .5 * WZ], el("span", "Valence, sad to happy", "axis"), { dy: 20 }); tag([-.5 * WX, 0, 0], el("span", "Energy, calm to energetic", "axis"), { dx: -14, turn: true });
-      D.tracks.forEach((t, i) => {
-        const id = name(t), b = press("", () => { if (D.sel === i) opt.onEnter(t, i); else opt.onSelect(i); }, `song ${t.source}`), rank = el("span", null, "rank " + t.source); rank.append(symbol(t.source, ""), el("b", i + 1)); b.append(rank, el("em", t.title));
-        b.setAttribute("aria-label", `${i + 1}, ${t.title} by ${t.artist}${D.sel === i ? ", selected. Press to enter the track" : ""}`); if (D.sel === i) b.classList.add("sel");
-        if (D.only && D.only !== t.source) b.classList.add("away");
-        b.onpointerenter = () => opt.onHover(t, true); b.onpointerleave = () => opt.onHover(t, false);
-        tag(() => { const q = nodes.get(id); return q ? [q.pos[0], q.pos[1] + S * .95, q.pos[2]] : null; }, b, { dy: -13, song: id, sel: D.sel === i });
-      });
-    }
+    // ---- The ground with all tracks: seen while the camera flies in
     function update(d) {
       const fresh = !D; D = { ...d, index: D && D.data === d.data ? D.index : null };
       if (landOf !== d.data) { if (land) land.free(); land = ground(gl, d.data.history); landOf = d.data; }
@@ -296,7 +322,7 @@
         if (on) gl.draw(G.stem, { u_at: [q.pos[0], q.floor, q.pos[2]], u_size: [1, Math.max(.01, tall), 1], u_tint: [...c, 1], u_alpha: s * dim, u_width: 1.6 });
         gl.draw(G.glyphs[q.t.source], { u_at: [q.pos[0], q.floor + .012, q.pos[2]], u_size: [.105, 1, .105], u_alpha: s * dim, u_width: on ? 2.4 : 1.5 });
         if (on) gl.draw(G.glyphs[q.t.source], { u_at: [q.pos[0], q.floor + .012, q.pos[2]], u_size: [.15, 1, .15], u_alpha: s * .7, u_width: 1.2 });
-        const k = S * q.size * (on ? .82 : .62); organism(q.t, q.pos, k, a * dim, true);
+        const k = S * q.size * (on ? .82 : .62); organism(q.t, q.pos, k, a * dim, 0, true);
       }
     }
 
@@ -329,8 +355,8 @@
       gl.begin({ u_vp: VP, u_eye: eye, u_time: clock, ratio }, GROUND);
       drawUniverse(1 - gone);
       if (old && old.draw) old.draw(clamp(1 - mixv * 2, 0, 1)); if (view) view.draw(clamp(mixv * 2 - .8, 0, 1));
-      if (!tween && !tagged) { tagged = true; if (view) view.tags(); else universeTags(); }
-      placeTags(); opt.onFrame(); dirty = false;
+      if (!tween && !tagged) { tagged = true; if (view) view.tags(); }
+      placeTags(); dirty = false;
     }
     function placeTags() {
       labels.classList.toggle("ready", tagged && !tween); if (!tagged) return;
@@ -354,26 +380,22 @@
     function zoom(k) { finish(); const g = fit(view ? view.goal : overview()).dist; cam.dist = clamp(cam.dist * k, g * .42, g * 1.8); dirty = true; }
     canvas.addEventListener("pointerdown", e => { finish(); drag = { x: e.clientX, y: e.clientY, far: 0 }; canvas.setPointerCapture(e.pointerId); });
     canvas.addEventListener("pointermove", e => { if (!drag || tween) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.far += Math.abs(dx) + Math.abs(dy); turn(dx, dy); });
-    canvas.addEventListener("pointerup", e => {
-      const tap = drag && drag.far < 5; drag = null; if (!tap || stack.length) return;
-      const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, near = 34;
-      for (const [, q] of nodes) { const s = !q.leave && project(q.pos), d = s ? Math.hypot(s[0] - x, s[1] - y) : 99; if (d < near) { near = d; best = q; } }
-      if (best) { if (best.i === D.sel) opt.onEnter(best.t, best.i); else opt.onSelect(best.i); }
-    });
+    canvas.addEventListener("pointerup", () => { drag = null; });
     canvas.addEventListener("pointercancel", () => { drag = null; });
     canvas.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -120, 120) * .0012)); }, { passive: false });
     canvas.addEventListener("keydown", e => { const k = { ArrowLeft: [-14, 0], ArrowRight: [14, 0], ArrowUp: [0, 14], ArrowDown: [0, -14] }[e.key]; if (k) { e.preventDefault(); finish(); turn(...k); } else if (e.key === "+" || e.key === "=") zoom(.85); else if (e.key === "-") zoom(1.18); });
     addEventListener("keydown", e => { if (running && e.key === "Escape" && stack.length) back(); });
-    canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; opt.onLost(); });
+    canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); if (!lost) { lost = true; opt.onLost(); } });
     addEventListener("resize", () => { if (!running || !cam) return; resize(); cam = fit(view ? view.goal : overview()); for (const it of items) it.w = 0; dirty = true; });
 
     return {
-      update, back, home, zoom, travel, finish,
-      enter(t, i, layer) { const n = rec(t, i); go(layer ? [{ node: n }, { node: n, layer }] : [{ node: n }]); }, layer: enter,
+      update, back, zoom, finish,
+      // Starts above all tracks and flies to one of them.
+      open(t, i) { leave(); tagged = false; cam = fit(overview()); go([{ node: rec(t, i) }]); },
+      close: leave, destroy() { running = false; lost = true; leave(); const x = gl.gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); },
+      layer: enter,
       reset() { finish(); const to = fit(view ? view.goal : overview()); tween = { from: { ...cam }, to, t: 0, time: calm.matches ? 0 : 500, rise: 0, was: gone, will: gone }; dirty = true; },
       start() { if (!running) { running = true; last = 0; dirty = true; requestAnimationFrame(frame); } }, stop() { running = false; },
-      extents() { return view && view.bodies && VP ? view.bodies().map(b => { const q = project(b.at); return q ? [q[0], q[1], b.r * H / (2 * Math.tan(.36) * q[2])] : null; }) : []; },
-      screen(id) { const q = nodes.get(id), p = q && VP && !stack.length && project(q.pos); return p ? [p[0], p[1]] : null; },
       get inside() { return stack.length > 0; }, get place() { return stack.map(s => s.layer || s.node.t.title); }, get stats() { return { ...stats, ratio, calls: gl.calls, meshes: gl.meshes, moving: !!tween }; }, id: name
     };
   }

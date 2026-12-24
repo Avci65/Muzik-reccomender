@@ -1,0 +1,29 @@
+/* Simple and detailed view of the recommendations page. Loaded by features/view.js. */
+
+/* Simple view */
+html.fx-simple :is(#taste-box, #sound-box, .row .how, .stop .features, .stop .key, .stop .tags, .legend, details.band, .fx-tabs) { display: none !important; }
+html.fx-simple .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.fx-simple .row { grid-template-columns: 2rem minmax(0, 1fr) 3.7rem 1.8rem; }
+html.fx-simple .stop { min-height: 8rem; }
+.fx-note { margin-top: .6rem; max-width: none; }
+html:not(.fx-simple) .fx-note { display: none; }
+@media (max-width: 640px) { html.fx-simple .controls { grid-template-columns: minmax(0, 1fr); } }
+
+/* Detailed view: research question tags (CSS only, so the page text stays as it is) */
+html.fx-explain label[for=familiar]::after { content: " \00B7  RQ4"; font-weight: 400; color: var(--text-2); }
+html.fx-explain label[for=taste]::after { content: " \00B7  RQ2"; font-weight: 400; color: var(--text-2); }
+html.fx-explain #compare:has(option[value=content]:checked) > summary::after { content: " \00B7  RQ3"; font-weight: 400; }
+@media (min-width: 641px) { html.fx-explain .controls { grid-template-columns: 1.3fr 1.2fr 1fr 1.05fr; } }
+
+/* Top bar buttons that open the former bottom sections */
+.fx-tabs { display: flex; gap: .4rem; margin-right: auto; }
+html.fx-explain nav b { margin-right: 0; }
+.atlas .fx-tabs button { color: var(--print); border-color: var(--print-2); }
+.atlas .fx-tabs button:hover { background: rgb(128 128 128 / .22); }
+.atlas .fx-tabs button[aria-pressed=true] { background: var(--print); border-color: var(--print); color: var(--paper); }
+
+/* The sections themselves: hidden until opened, then a panel under the top bar */
+html.fx-explain details.band:not(.fx-open) { display: none; }
+html.fx-explain details.band.fx-open { position: fixed; inset: 3.1rem 0 0 0; z-index: 4; overflow: auto; margin: 0; background: var(--bg); border-top: 1px solid var(--rule); box-shadow: 0 -1px 0 var(--edge); }
+.fx-close { float: right; margin-top: -3.2rem; padding: .25rem .8rem; }
+@media (max-width: 640px) { html.fx-explain details.band.fx-open { inset: 0; } }

@@ -1,29 +1,21 @@
+// From the team's demo (Avci, branch claude/v11-demo, demo/worlds-gl.js); the WebGL options and the form of a track differ.
 // Drawing layer for the 3D view: a small WebGL2 renderer, with no library, so it also runs from file://.
 // It draws three things: lines of constant width, soft points and closed bodies. It knows nothing about recommendations.
 (function () {
   "use strict";
-  // One organism for every track. th is the angle around it and v runs from its foot (-1) to its top (1).
-  // Danceability gives the regular lobes, energy the irregular swelling and its speed. The seed only turns the pattern.
+  // A track is a crystal (mode 5): its corners come from world.js, u_turn is the side it faces.
   const COMMON = `#version 300 es
   precision highp float;
   uniform mat4 u_vp; uniform vec3 u_at, u_size, u_eye; uniform int u_mode;
-  uniform float u_time, u_energy, u_dance, u_lobes, u_beat, u_seed, u_level;
+  uniform float u_time, u_energy, u_dance, u_lobes, u_beat, u_seed, u_level, u_turn;
   float wave(vec3 p) {
     p += u_seed * vec3(1.7, 2.3, .9);
     float a = sin(p.x * 1.7 + 1.3 * sin(p.y * 1.1 + p.z * .7)) + sin(p.y * 2.1 + 1.1 * sin(p.z * 1.5 - p.x * .6)) + sin(p.z * 1.9 + 1.2 * sin(p.x * 1.2 + p.y * .8));
     float b = sin(p.x * 3.7 + p.y * 2.1) * sin(p.z * 3.3 - p.y * 1.9);
     return a * .27 + b * .22;
   }
-  vec3 body(float th, float v) {
-    float prof = pow(max(1. - v * v, 0.), .43);
-    vec3 dir = vec3(cos(th) * prof, v, sin(th) * prof);
-    float n = u_energy * u_energy * .4 * wave(dir * (.9 + 1.1 * u_energy) + vec3(0., u_time * u_energy * .55, 0.));
-    float lobe = u_dance * .42 * cos(u_lobes * th + v * 2.4) * prof;
-    float r = prof * max(.14, .84 + lobe + n);
-    return vec3(r * cos(th), v * 1.14 + n * .22, r * sin(th));
-  }
   vec3 place(vec4 a) {
-    if (u_mode == 1) return body(a.x, a.y);
+    if (u_mode == 5) { float c = cos(u_turn), s = sin(u_turn); return vec3(a.x * c + a.z * s, a.y, a.z * c - a.x * s); }
     if (u_mode == 2) { // energy: a field whose height is the value and whose swell grows with it
       float n = wave(vec3(a.x * (1.1 + 1.6 * u_energy), u_time * (.15 + u_energy * .8), a.z * (1.1 + 1.6 * u_energy)));
       return vec3(a.x, u_level + n * .3 * u_energy, a.z);
@@ -35,7 +27,6 @@
     }
     return a.xyz;
   }
-  float beat(vec4 a) { return pow(.5 + .5 * cos(6.2832 * (a.y * 1.1 - u_time * u_beat)), 6.); }
   `;
   const LINE_V = COMMON + `
   layout(location=0) in vec4 a0; layout(location=1) in vec4 b0; layout(location=2) in vec4 a1; layout(location=3) in vec4 b1;
@@ -43,7 +34,6 @@
   out vec4 col; out float side;
   float shade(vec4 a, vec3 p) {
     float s = 1.;
-    if (u_mode == 1) { vec3 q = p * vec3(1., .55, 1.); s = mix(.13, 1., smoothstep(-.35, .55, dot(normalize(q + 1e-5), normalize(u_eye - u_at)))) * (.62 + .75 * beat(a)); }
     if (u_mode == 3) { float r = (a.y + fract(u_time * u_beat)) / 12.; s = smoothstep(0., .06, r) * (1. - smoothstep(.55, 1., r)); }
     if (u_mode == 4) s = .3 + .7 * smoothstep(.55, 1., fract(a.w * 3. - u_time * .35));
     if (u_mask.x != 0.) s *= (p.x * u_mask.x >= 0. && -p.z * u_mask.y >= 0.) ? 1. : .13;
@@ -66,16 +56,20 @@
   precision highp float; in vec4 col; in float side; uniform float u_width; out vec4 o;
   void main() { float k = clamp(u_width + .5 - abs(side), 0., 1.) * min(1., u_width + .35); o = vec4(col.rgb, col.a * k); }`;
   const FILL_V = COMMON + `
-  layout(location=0) in vec4 a0; layout(location=1) in vec4 b0; out vec3 nor; out vec3 pos; out float up;
+  layout(location=0) in vec4 a0; layout(location=1) in vec4 b0; out vec3 nor; out vec3 pos;
   void main() {
-    vec3 p = place(a0); up = a0.y;
-    if (u_mode == 1) { float e = .02; vec3 t = body(a0.x + e, a0.y) - p, s = body(a0.x, a0.y + (a0.y > 0. ? -e : e)) - p; nor = cross(t, s) * (a0.y > 0. ? 1. : -1.); if (dot(nor, p) < 0.) nor = -nor; } else nor = vec3(0., 1., 0.);
+    vec3 p = place(a0); nor = vec3(0., 1., 0.);
     pos = u_at + u_size * p; gl_Position = u_vp * vec4(pos, 1.);
   }`;
   const FILL_F = `#version 300 es
-  precision highp float; in vec3 nor; in vec3 pos; in float up; uniform vec3 u_eye; uniform vec4 u_tint; uniform vec3 u_ground; uniform float u_alpha, u_rim; out vec4 o;
+  precision highp float; in vec3 nor; in vec3 pos; uniform vec3 u_eye; uniform vec4 u_tint; uniform vec3 u_ground; uniform float u_alpha, u_rim, u_flat; out vec4 o;
   void main() {
-    vec3 n = normalize(nor + 1e-6), v = normalize(u_eye - pos); float f = pow(1. - abs(dot(n, v)), 2.2), l = max(0., dot(n, normalize(vec3(-.45, .8, .4))));
+    vec3 n = normalize(nor + 1e-6), v = normalize(u_eye - pos);
+    if (u_flat > 0.) { // a crystal: every face has one tone
+      n = normalize(cross(dFdx(pos), dFdy(pos))); if (dot(n, v) < 0.) n = -n;
+      o = vec4(mix(u_ground, u_tint.rgb, .16 + .6 * pow(max(0., dot(n, normalize(v * .7 + vec3(-.35, .75, .2)))), 1.6)), u_alpha); return;
+    }
+    float f = pow(1. - abs(dot(n, v)), 2.2), l = max(0., dot(n, normalize(vec3(-.45, .8, .4))));
     o = vec4(mix(u_ground, u_tint.rgb, u_rim * (.1 + .3 * l * l + .75 * f)), u_alpha);
   }`;
   const DOT_V = COMMON + `
@@ -112,7 +106,7 @@
   }
 
   function create(canvas) {
-    const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !/[?&]view=3d/.test(location.search) });
+    const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: false });
     if (!gl) return null;
     const line = program(gl, LINE_V, LINE_F), fill = program(gl, FILL_V, FILL_F), dots = program(gl, DOT_V, DOT_F);
     let frame = {}, alive = 0;
@@ -126,7 +120,7 @@
       gl.bindVertexArray(null); alive++;
       return { kind, vao, count: index ? index.length : kind === "line" ? n - 1 : n, index: !!index, free() { gl.deleteVertexArray(vao); gl.deleteBuffer(vbo); if (ibo) gl.deleteBuffer(ibo); alive--; } };
     }
-    const DEFAULTS = { u_mode: 0, u_at: [0, 0, 0], u_size: [1, 1, 1], u_energy: 0, u_dance: 0, u_lobes: 5, u_beat: 0, u_seed: 0, u_level: 0, u_alpha: 1, u_width: 1, u_tint: [1, 1, 1, 0], u_mask: [0, 0], u_rim: 1 };
+    const DEFAULTS = { u_mode: 0, u_at: [0, 0, 0], u_size: [1, 1, 1], u_energy: 0, u_dance: 0, u_lobes: 5, u_beat: 0, u_seed: 0, u_level: 0, u_turn: 0, u_flat: 0, u_alpha: 1, u_width: 1, u_tint: [1, 1, 1, 0], u_mask: [0, 0], u_rim: 1 };
     // One draw call. "set" holds the values that differ from the defaults.
     function draw(m, set, part = 1) {
       if (!m || !m.count || set.u_alpha === 0) return;
