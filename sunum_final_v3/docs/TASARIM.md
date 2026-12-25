@@ -1,12 +1,13 @@
 # Sunum v3: çalışan sistem
 
-v2 yeterli bulunmadı: tablo ve düz çubuk gibi duruyordu, hareketi azdı. v3'te her sahnede gerçek veriyle çalışan bir düzenek var. Üç sahne hazır (1, 8, 12); kalan 13 sahne onay bekliyor. `sunum_final/` ve `sunum_final_v2/` değişmedi.
+v2 yeterli bulunmadı: tablo ve düz çubuk gibi duruyordu, hareketi azdı. v3'te her sahnede gerçek veriyle çalışan bir düzenek var. Dört sahne hazır (1, 2, 8, 12); kalan 12 sahne onay bekliyor. `sunum_final/` ve `sunum_final_v2/` değişmedi.
 
 Açmak için `index.html` dosyasına çift tıklayın. Resimler: `compare/`.
 
 | Sahne | Hareket neyi anlatıyor | Akademik içerik |
 |---|---|---|
-| 1. Açılış | 3.421 gerçek dinleme akar, her biri kendi şarkısının ışınını uzatır. Halka döner, okuma çizgisi sıradaki şarkının dinleme sayısını söyler | 307 şarkı; uzunluk dinleme sayısı, sıra sakinden enerjiğe |
+| 1. Açılış | Gerçek dinlemeler akıp dönen bir halka oluşturur; ekranda sayı yok | Halkanın gerçek dinleme verisi olduğu yazar |
+| 2. Sorun | Aynı halka açıklamasıyla döner: 3.421 dinleme, 307 şarkı, bir şarkı 127 kez. Ardından iki kolay liste sırayla dizilir | Tekrar payı üç sette %70 ile %79; yalnız favoriler NDCG 0,472 ve %2 yeni şarkı, yalnız yeni şarkılar 0,087 ve %100 |
 | 8. Mixed hybrid | Şarkılar dört hattan seçiciye gelir. Listede olan kırmızı olur ve düşer, seçilen yerine uçar | Her yöntemin puan formülü, atlanan aday sayısı, tekrar yerleri |
 | 12. Sonuçlar | Hücreler yanar (biri 0,01 NDCG). Tekrar yerleri çıkınca mor hücreler kopar ve düşer | Eşleştirilmiş farklar, %95 güven aralığı, Wilcoxon ve Holm, dinleyici sayıları |
 

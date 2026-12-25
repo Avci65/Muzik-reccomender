@@ -293,3 +293,14 @@
 - **Blockers:** Kalan 13 sahne için kullanıcı onayı gerekiyor.
 - **Dependencies:** `sunum_final/` onaya kadar kullanılacak sürümdür.
 - **Next action:** Onaydan sonra tasarımın 16 sahneye yayılması ve süreli prova.
+
+## Devir #47 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` (`COORD-PRES-018`) — Sunum v3, açılış ve 2. sahne
+- **Completed work:** Kullanıcı isteğiyle açılıştaki dinleme sayıları kaldırıldı. Halka, açıklaması ve sayılarıyla 2. sahneye taşındı.
+- **Files:** `sunum_final_v3/`, `HANDOFF.md`
+- **Verified results:** Dört sahne dört çözünürlükte 0 sorun; ağ kapalıyken Chrome ve Edge'de açıldı. `126 passed` (üç grup hâlinde).
+- **Decisions:** Açılış 10 saniyeye indi, 2. sahne 40 saniyeye çıktı; toplam 11 dakika aynı.
+- **Blockers:** Kalan 12 sahne için kullanıcı onayı gerekiyor.
+- **Dependencies:** Yok.
+- **Next action:** Onaydan sonra kalan sahneler ve süreli prova.

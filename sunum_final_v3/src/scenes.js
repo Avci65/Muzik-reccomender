@@ -10,27 +10,39 @@ const wire = (g, p, q, col, a, w = 2) => { const m = (p[0] + q[0]) / 2; g.beginP
 // A canvas that keeps moving. With reduced motion it is drawn once more after every change.
 const living = (c, fn) => { const g = canvas(c.root); let t = 0; c.loop((now, dt) => { t = now; g.clearRect(0, 0, 1920, 1080); fn(g, now, dt); }); return () => { if (calm) { g.clearRect(0, 0, 1920, 1080); fn(g, t, 0); } }; };
 
+// The 3,421 plays of one real listener arrive one by one and build a ring: one ray per song, calm to energetic, length = plays.
+// o: { cx, cy, r, k: pixels per play, spin: turns with time, aim: fixed angle of the most played song, onCount }
+function ring(c, o) {
+  const { cx, cy, r: R0, k: K } = o, songs = PLAYS.map((n, i) => ({ n, e: HV.history[i][1] })).sort((a, b) => a.e - b.e), N = songs.length, sum = songs.reduce((a, q) => a + q.n, 0), top = songs.reduce((m, q, i) => q.n > songs[m].n ? i : m, 0), rnd = rng(8);
+  const col = i => i < N / 2 ? blend(RGB.calm, RGB.lime, i * 2 / N) : blend(RGB.lime, RGB.warm, i * 2 / N - 1), plays = songs.flatMap((q, i) => range(q.n).map(k => ({ i, k, o: rnd() }))).sort((a, b) => a.o - b.o); plays.forEach((p, j) => { p.at = j / sum; p.from = rnd() * 1.1 - .55; p.far = 620 + rnd() * 380; });
+  const S = { p: 0 }, FLY = .14, start = o.aim == null ? -Math.PI / 2 : o.aim - top / N * TAU;
+  const paint = living(c, (g, t) => { const run = S.p * (1 + FLY), have = new Uint16Array(N), A = i => i / N * TAU + start + (o.spin && !calm ? t * .035 : 0); let first = plays.length, got = 0;
+    for (let j = 0; j < plays.length; j++) { if (run >= plays[j].at + FLY) { have[plays[j].i]++; got++; } else { first = j; break; } }
+    g.globalCompositeOperation = "lighter"; light(g, cx, cy, R0 * 3.3, RGB.calm, .1 + .2 * S.p); g.lineWidth = 1.5; g.strokeStyle = rgba(RGB.sage, .4); g.beginPath(); g.arc(cx, cy, R0 - 10, 0, TAU); g.stroke(); g.lineCap = "round";
+    for (let i = 0; i < N; i++) { const a = A(i), x = Math.cos(a), y = Math.sin(a), L = 3 + have[i] * K, hot = i === top, cc = hot ? RGB.lime : col(i); g.lineWidth = (hot ? 6 : 4) * Math.min(1, R0 / 210); g.strokeStyle = rgba(cc, hot ? 1 : .72 + .28 * Math.sin(t * 1.5 - i / N * TAU * 3)); g.beginPath(); g.moveTo(cx + x * R0, cy + y * R0); g.lineTo(cx + x * (R0 + L), cy + y * (R0 + L)); g.stroke(); if (have[i] > 18) light(g, cx + x * (R0 + L), cy + y * (R0 + L), hot ? 34 : 14 + have[i] * .3, cc, .95); }
+    for (let j = first; j < plays.length; j++) { const p = plays[j], q = (run - p.at) / FLY; if (q <= 0) break; const e = q * q * (3 - 2 * q), r = lerp(p.far, R0 + p.k * K, e), a = A(p.i) + p.from * (1 - e) ** 2; light(g, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 9, col(p.i), Math.min(1, q * 3)); }
+    if (o.onCount) o.onCount(got); g.globalCompositeOperation = "source-over"; });
+  c.tween(o.dur || 3400, p => { S.p = p; paint(); }, { delay: o.delay || 250 }); return { songs: N, sum, most: songs[top].n, tip: R0 + 3 + songs[top].n * K };
+}
+
 const scenes = {
-  // 1. The 3,421 plays of one real listener arrive one by one and build a ring: one ray per song, calm to energetic, length = plays.
+  // 1. Title. The ring is real data, but it is explained in the next scene, not here.
   title(c) {
-    const cx = 1386, cy = 504, R0 = 232, K = 1.92, songs = PLAYS.map((n, i) => ({ n, e: HV.history[i][1] })).sort((a, b) => a.e - b.e), N = songs.length, sum = songs.reduce((a, q) => a + q.n, 0), top = songs.reduce((m, q, i) => q.n > songs[m].n ? i : m, 0), rnd = rng(8);
-    const col = i => i < N / 2 ? blend(RGB.calm, RGB.lime, i * 2 / N) : blend(RGB.lime, RGB.warm, i * 2 / N - 1), plays = songs.flatMap((q, i) => range(q.n).map(k => ({ i, k }))).map(p => ({ ...p, o: rnd() })).sort((a, b) => a.o - b.o); plays.forEach((p, j) => { p.at = j / sum; p.from = rnd() * 1.1 - .55; p.far = 620 + rnd() * 380; });
-    const S = { p: 0 }, sum0 = h("b", "", "0"), read = h("b", "", songs[top].n); let turn = 0;
-    const FLY = .14, paint = living(c, (g, t, dt) => { // S.p from 0 to 1 plays the whole arrival
-      const run = S.p * (1 + FLY), have = new Uint16Array(N); let first = plays.length; turn = calm ? 0 : t * .035; const A = i => i / N * TAU - Math.PI / 2 + turn;
-      for (let j = 0; j < plays.length; j++) { if (run >= plays[j].at + FLY) have[plays[j].i]++; else { first = j; break; } }
-      g.globalCompositeOperation = "lighter"; light(g, cx, cy, 760, RGB.calm, .1 + .2 * S.p);
-      g.lineWidth = 1.5; g.strokeStyle = rgba(RGB.sage, .4); g.beginPath(); g.arc(cx, cy, R0 - 10, 0, TAU); g.stroke();
-      const mark0 = ((Math.PI / 4 + Math.PI / 2 - turn) % TAU + TAU) % TAU, now = Math.floor(mark0 / TAU * N) % N; // the song under the reading line, lower right
-      for (let i = 0; i < N; i++) { const a = A(i), x = Math.cos(a), y = Math.sin(a), L = 3 + have[i] * K, hot = i === now, cc = i === top || hot ? RGB.lime : col(i), wave = .72 + .28 * Math.sin(t * 1.5 - i / N * TAU * 3); g.lineCap = "round"; g.lineWidth = hot || i === top ? 6 : 4; g.strokeStyle = rgba(cc, hot || i === top ? 1 : wave); g.beginPath(); g.moveTo(cx + x * R0, cy + y * R0); g.lineTo(cx + x * (R0 + L), cy + y * (R0 + L)); g.stroke(); if (have[i] > 18) light(g, cx + x * (R0 + L), cy + y * (R0 + L), i === top ? 34 : 14 + have[i] * .3, cc, .95); }
-      for (let j = first; j < plays.length; j++) { const p = plays[j], q = (run - p.at) / FLY; if (q <= 0) break; const e = q * q * (3 - 2 * q), r = lerp(p.far, R0 + p.k * K, e), a = A(p.i) + p.from * (1 - e) ** 2; light(g, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 9, col(p.i), Math.min(1, q * 3)); }
-      const a = Math.PI / 4; g.setLineDash([3, 9]); g.lineWidth = 2; g.strokeStyle = rgba(RGB.lime, .7 * S.p); g.beginPath(); g.moveTo(cx + Math.cos(a) * (R0 + songs[now].n * K + 18), cy + Math.sin(a) * (R0 + songs[now].n * K + 18)); g.lineTo(cx + Math.cos(a) * 480, cy + Math.sin(a) * 480); g.stroke(); g.setLineDash([]);
-      sum0.textContent = fmt(Math.min(sum, have.reduce((x, y) => x + y, 0))); read.textContent = songs[now].n; g.globalCompositeOperation = "source-over"; });
+    ring(c, { cx: 1386, cy: 516, r: 232, k: 1.92, spin: true });
     const lines = ["Beyond", "Listening", "Counts"].map(w => h("span", { style: "display:block" }, w)), sub = txt(98, 660, 42, h("span", "", "A multi-dataset study of", h("br"), "taste-aware hybrid music recommendation"), "dim"), who = txt(98, 836, 31, h("span", "", h("b", "", "Group A"), h("br"), "Merve Selçuk, Abdullah Avcı, Aslıgül Tercüman"));
-    const core = h("div", "core", sum0, h("span", "", "plays of one listener")), rd = h("div", { class: "read", "data-qa": "skip" }, read, h("span", "", "plays of this song"));
-    c.root.append(h("h1", "hero", lines), sub, who, core, rd, txt(98, 962, 26, "One ray is one song, 307 in total. Length is plays; around the ring from calm to energetic.", "dim"));
-    c.in(lines, { x: -60, dur: 900, gap: 110 }); c.in([sub, who], { dur: 700, delay: 600, gap: 150 }); c.in(rd, { delay: 3000, dur: 500 });
-    c.tween(3400, p => { S.p = p; paint(); }, { ease: "inout", delay: 250 });
+    c.root.append(h("h1", "hero", lines), sub, who, txt(98, 962, 26, "The ring is drawn from real listening data.", "dim")); c.in(lines, { x: -60, dur: 900, gap: 110 }); c.in([sub, who], { dur: 700, delay: 600, gap: 150 });
+  },
+
+  // 2. The same ring, now explained; then the two easy lists that both miss something.
+  problem(c) {
+    head(c, "Plays are not ratings", "One real listener: a ray is a song, its length is the number of plays, calm to energetic around the ring");
+    const aim = -.62, cx = 456, cy = 592, count = h("b", ""), core = h("div", { class: "core", style: `left:${cx - 150}px;top:${cy - 62}px;width:300px` }, count, h("span", "", "plays")); c.root.append(core);
+    const R = ring(c, { cx, cy, r: 172, k: 1.32, aim, dur: 2400, delay: 150, onCount: n => { count.textContent = fmt(n); } }), most = h("div", { class: "most", style: `left:${Math.round(cx + Math.cos(aim) * R.tip + 24)}px;top:${Math.round(cy + Math.sin(aim) * R.tip - 62)}px` }, h("b", "", R.most), "plays of", h("br"), "one song"); c.root.append(most, txt(98, 962, 26, `This listener played ${R.songs} different songs.`, "dim")); c.in(most, { delay: 2300, dur: 400 });
+    const X = 1040, shares = SETS.map(d => d.replay_share), lo = Math.round(Math.min(...shares) * 100), hi = Math.round(Math.max(...shares) * 100), big = h("div", { class: "share", style: `left:${X}px;top:212px` }, h("b", "", `${lo} to ${hi}%`), h("span", "", "of all plays are repeats", h("br"), SETS.map(d => `${d.name} ${Math.round(d.replay_share * 100)}%`).join(", "))); c.root.append(big); c.in(big, { delay: 900, dur: 600, y: 20 });
+    const row = (y, name, kinds, a, b, cls = "") => { const marks = kinds.map(k => mark(k, 36)), e = h("div", { class: "pick " + cls, style: `left:${X}px;top:${y}px` }, h("h2", "", name), h("p", "", marks), a && h("b", { style: "left:488px" }, a), b && h("b", { style: "left:652px" }, b)); c.root.append(e); c.in(e, { dur: 400 }); c.in(marks, { x: -40, z: .5, dur: 450, gap: 45, delay: 150 }); };
+    const heads = () => { const e = [txt(X + 488, 486, 26, "NDCG@10", "dim"), txt(X + 652, 486, 26, "New songs", "dim"), txt(X, 962, 26, `Music4All-Onion, ${fmt(M4.mixed.listeners)} listeners`, "dim")]; c.root.append(...e); c.in(e, { dur: 300 }); }, all = k => Array(10).fill(k);
+    c.step(() => { heads(); row(528, "Only favourites", all("repeat"), f3(M4.favourites.ndcg), pct(M4.favourites.disc)); });
+    c.step(() => { row(676, "Only new songs", all("cf"), f3(M4.mixed.base_cf.ndcg), pct(M4.mixed.base_cf.disc)); row(824, "We want both in one list", range(10).map(i => i === 3 || i === 7 ? "repeat" : "cf"), null, null, "want"); });
   },
 
   // 8. The merge as a running machine. Input, candidate lists, order, duplicates and places are the real ones of the niche listener.
@@ -100,4 +112,4 @@ const scenes = {
   }
 };
 
-Deck.start({ scenes, tone: { title: "dark", merge: "dark", mixed: "dark" } });
+Deck.start({ scenes, tone: { title: "dark", problem: "dark", merge: "dark", mixed: "dark" } });
