@@ -282,3 +282,14 @@
 - **Blockers:** Kalan 13 sahne için kullanıcı onayı gerekiyor.
 - **Dependencies:** `sunum_final/` onaya kadar kullanılacak sürümdür.
 - **Next action:** Üç sahne onaylanırsa tasarımın 16 sahneye yayılması, ardından süreli prova.
+
+## Devir #46 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` (`COORD-PRES-018`) — Sunum v3, üç imza sahne
+- **Completed work:** v2 görsel, akademik ve animasyon olarak yetersiz bulundu. Açılış, mixed hybrid ve sonuç sahneleri gerçek veriyle çalışan düzenekler olarak yeniden yapıldı.
+- **Files:** `sunum_final_v3/`, `HANDOFF.md`, `TASKS.md`
+- **Verified results:** Dört çözünürlükte 0 sorun. Ağ kapalıyken Chrome ve Edge'de açıldı. En uzun adım 6 saniye. `126 passed` (üç grup hâlinde).
+- **Decisions:** Koyu zemin, yöntem formülleri ve %95 güven aralıkları sahnede. Mor, tekrar yerlerinin kattığı puandır.
+- **Blockers:** Kalan 13 sahne için kullanıcı onayı gerekiyor.
+- **Dependencies:** `sunum_final/` onaya kadar kullanılacak sürümdür.
+- **Next action:** Onaydan sonra tasarımın 16 sahneye yayılması ve süreli prova.

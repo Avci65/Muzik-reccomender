@@ -1,0 +1,24 @@
+# Sunum v3: çalışan sistem
+
+v2 yeterli bulunmadı: tablo ve düz çubuk gibi duruyordu, hareketi azdı. v3'te her sahnede gerçek veriyle çalışan bir düzenek var. Üç sahne hazır (1, 8, 12); kalan 13 sahne onay bekliyor. `sunum_final/` ve `sunum_final_v2/` değişmedi.
+
+Açmak için `index.html` dosyasına çift tıklayın. Resimler: `compare/`.
+
+| Sahne | Hareket neyi anlatıyor | Akademik içerik |
+|---|---|---|
+| 1. Açılış | 3.421 gerçek dinleme akar, her biri kendi şarkısının ışınını uzatır. Halka döner, okuma çizgisi sıradaki şarkının dinleme sayısını söyler | 307 şarkı; uzunluk dinleme sayısı, sıra sakinden enerjiğe |
+| 8. Mixed hybrid | Şarkılar dört hattan seçiciye gelir. Listede olan kırmızı olur ve düşer, seçilen yerine uçar | Her yöntemin puan formülü, atlanan aday sayısı, tekrar yerleri |
+| 12. Sonuçlar | Hücreler yanar (biri 0,01 NDCG). Tekrar yerleri çıkınca mor hücreler kopar ve düşer | Eşleştirilmiş farklar, %95 güven aralığı, Wilcoxon ve Holm, dinleyici sayıları |
+
+Işık yalnız veriden gelir: dinleme, yoldaki şarkı veya puan. Dekor olarak parçacık, arazi ya da harita yok. Mor, tekrar yerlerinin kattığı puandır.
+
+## İçerik denetimi
+
+- Sayılar `docs/reports/` içinden derlenir; güven aralıkları `v11_summaries/*/mixed_hybrid.json` dosyasından okunur. İddia veriyle uyuşmazsa derleme durur.
+- Formüller rapordaki 3 ile 5. eşitliklerin ve `src/mixed_hybrid_eval.py` dosyasının sade yazımıdır. Karışımda `t_u` dinleyicinin ortalama popülerlik yüzdesidir, `beta` sıfırdır.
+- Mor bölüm 12. sahnede "Mixed hybrid" için tekrarsız karışıma, "CF + same repeats" için yalın CF'ye göre ölçülür.
+- Yalın CF ile tekrarsız karışım arasındaki fark yaklaşık 0,0001'dir. Yambda'da anlamlı değildir ve sahnede anlamlı diye gösterilmez.
+
+## Sınırlar
+
+Projektörde, sunum bilgisayarında ve süreli provada denenmedi. Koyu zemin aydınlık sınıfta sönük kalabilir; önceden bakılmalı. `Q` tuşu ilgili sahne eklenene kadar çalışmaz.
