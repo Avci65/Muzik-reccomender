@@ -271,3 +271,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** `demo/catalog_data.js` ve `demo/playlist_data.js` sunum bilgisayarına elle kopyalanmalı.
 - **Next action:** Ekiple süreli prova, sunum bilgisayarında deneme, teslim adıyla dışa aktarma.
+
+## Devir #45 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` (`COORD-PRES-018`) — Akademik görünümlü sunum, ilk aşama
+- **Completed work:** Ada ve hat benzetmeleri olmadan yeni tasarım dili kuruldu ve üç imza sahne yapıldı: açılış, mixed hybrid şeması, mixed hybrid sonuçları. Altı kaynak sunum erişilebildiği kadar incelendi.
+- **Files:** `sunum_final_v2/`, `HANDOFF.md`, `TASKS.md`
+- **Verified results:** Üç sahne dört çözünürlükte ve ağ kapalıyken Chrome ile Edge'de sorunsuz. Sonuç sahnesindeki değerler `docs/reports/v11_summaries/` ile aynı. `126 passed` (üç grup hâlinde).
+- **Decisions:** Sunum motoru, soru panosu ve demo bağlantısı korundu. Açılıştaki çubuklar gerçek dinleme sayılarıdır, ses dalgası değildir. Yambda-50M'deki karışımın üç yöntemli olduğu artık sahnede yazıyor.
+- **Blockers:** Kalan 13 sahne için kullanıcı onayı gerekiyor.
+- **Dependencies:** `sunum_final/` onaya kadar kullanılacak sürümdür.
+- **Next action:** Üç sahne onaylanırsa tasarımın 16 sahneye yayılması, ardından süreli prova.

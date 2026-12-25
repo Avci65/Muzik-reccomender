@@ -1,0 +1,5 @@
+// Frames per second while every scene runs, in the installed Chrome (a window opens): node qa/speed.js [WxH] [hidden]
+const { chromium } = require(process.env.PLAYWRIGHT || "playwright-core"), path = require("path"), [size = "1920x1080", mode] = process.argv.slice(2), [W, H] = size.split("x").map(Number);
+(async () => { const b = await chromium.launch({ channel: "chrome", headless: mode === "hidden" }), p = await b.newPage({ viewport: { width: W, height: H } }); await p.goto("file:///" + path.resolve(__dirname, "../index.html").replace(/\\/g, "/")); const o = [];
+  for (let i = 0; i < (process.env.SCENES || 3); i++) { const r = await p.evaluate(i => new Promise(r => { Deck.go(i); const d = []; let l = performance.now(); const t0 = l, f = t => { d.push(t - l); l = t; if (t - t0 < 2200) requestAnimationFrame(f); else { d.sort((a, b) => a - b); r([Math.round(d.length / 2.2), Math.round(d[Math.floor(d.length * .95)])]); } }; requestAnimationFrame(f); }), i); o.push(`${i + 1}: ${r[0]} (${r[1]} ms)`); }
+  console.log(size, "frames/s (95% of frames under):", o.join("  ")); await b.close(); })();
