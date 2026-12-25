@@ -28,3 +28,6 @@ runs/
 
 # Local track catalogue for "Add a song" (scripts/build_demo_catalog.py)
 /demo/catalog_data.js
+
+# Local Turkish model for the demo (scripts/build_turkish_catalog.py)
+/demo/turkish_data.js

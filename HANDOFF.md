@@ -326,3 +326,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** `demo/` klasörü.
 - **Next action:** Süreli prova, projektörde ve sunum bilgisayarında deneme, teslim adıyla dışa aktarma.
+
+## Devir #50 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Demoya deneysel Türkçe model
+- **Completed work:** `merve`'nin ayrı Türkçe modeli demoya eklendi, sunucusuz çalışıyor. İki modelin puanları karıştırılmıyor; sıralamaları, bilinen şarkılardaki Türkçe oranına göre sırayla birleşiyor. Türkçe modelden gelen satırlar işaretli ve ekranda "Experimental, not in the report" yazıyor.
+- **Files:** `demo/features/{turkish-model.js,turkish.js,turkish.css,live-model.js}`, `demo/{fx_config.js,index.html,recommend.html}`, `scripts/{turkish_engine.py,build_turkish_model.py,build_turkish_catalog.py}`, `tests/test_build_turkish_catalog.py`, `.gitignore`
+- **Verified results:** Beş deneme listesinde tarayıcı ile Python 538 yerde 534 aynı şarkıyı verdi (507'si aynı sırada). Denenen üç açık profilde, Türkçe şarkı yokken sayfa eskisiyle birebir aynı; seçenek kapalıyken veya veri dosyası yokken de aynı. Ağ kapalıyken Chromium, Chrome ve Edge'de hata yok. `127 passed` (üç grup hâlinde).
+- **Decisions:** Bu özellik raporda ve sunumda yer almaz; raporun protokolüyle ölçülmedi. `demo/fx_config.js` içinde `turkish: false` yazınca kapanır.
+- **Blockers:** Yok.
+- **Dependencies:** Yerel `demo/turkish_data.js` (3,6 MB, repoda yok). Üretmek için: `python -m scripts.build_turkish_catalog <Türkçe model klasörü>`; önce `demo/catalog_data.js` gerekir ve o yeniden üretilirse bu da üretilmelidir.
+- **Next action:** Sunum bilgisayarına `turkish_data.js` dosyasını da kopyalamak; AI log'a Türkçe veri ve kaynaklarını eklemek.

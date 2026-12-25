@@ -19,5 +19,6 @@ window.DemoFxConfig = {
   upload: true,      // "Add a listener" on the Profile page: Spotify history or playlist files; needs catalog_data.js
   person_compare: true, // playlist against history of one person; only with both in the local playlist_data.js
   live_songs: true,  // search, add and play songs; needs the local file catalog_data.js
+  turkish: true,     // second model for Turkish songs, woven into the lists by rank; not evaluated; needs turkish_data.js
   track_world: true // details open in the list row, "Enter the track" (3D), small bodies on the map, 2D/3D and zoom
 };

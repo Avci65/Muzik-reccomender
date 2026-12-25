@@ -35,7 +35,7 @@
   const plain = s => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
   // Every word has to start a word of the title or the artist. A full title or artist name comes first, then listeners.
-  function search(text, limit) {
+  function scored(text) {
     const m = model(), words = plain(text).split(" ").filter(Boolean), hits = [];
     if (!words.length) return hits;
     const whole = words.join(" ");
@@ -43,8 +43,9 @@
       const s = " " + m.find[i];
       if (words.every(w => s.includes(" " + w))) hits.push([i, m.pop[i] + (plain(m.first[i]) === whole || plain(m.title[i]) === whole ? 2 : s.startsWith(" " + whole) ? 1 : 0)]);
     }
-    return hits.sort((x, y) => y[1] - x[1] || x[0] - y[0]).slice(0, limit).map(h => h[0]);
+    return hits;
   }
+  const search = (text, limit) => scored(text).sort((x, y) => y[1] - x[1] || x[0] - y[0]).slice(0, limit).map(h => h[0]);
 
   // Inverse of a symmetric positive definite matrix (Gauss-Jordan without pivoting).
   function inverse(a, d) {
@@ -89,7 +90,10 @@
   // base: { label, items, plays, known }, known = false when the play counts of the history are not known.
   // added: [{ item, plays }]. share: what the added songs weigh together. "plays" gives every added song only its own
   // plays, as the model does for all others; a number between 0 and 1 is that share of the whole profile.
-  function build(base, added, share) {
+  const build = (base, added, share) => page(rank(base, added, share), base, share);
+
+  // The rankings of one listener, and what is known about each track.
+  function rank(base, added, share) {
     const m = model(), n = C.n, d = C.dims, old = base.items.length;
     const plays = new Map(base.items.map((it, i) => [it, base.known ? base.plays[i] : 1]));
     const extra = new Map(added.map(a => [a.item, a.plays]));
@@ -135,10 +139,11 @@
     })();
 
     // ---- What the page shows about one track
+    const facts = i => ({ title: m.title[i], artist: m.artist[i], pop: m.pop[i], at: at(i), dance: m.dance[i] === 255 ? null : m.dance[i] / 100, tempo: m.tempo[i] || null, mood: m.mood[i], genres: genres(i) });
     const song = i => `${m.title[i]} (${m.artist[i]})`, unit = x => x === 65535 ? null : x / 1000, at = i => m.valence[i] === 65535 || m.energy[i] === 65535 ? null : [unit(m.valence[i]), unit(m.energy[i])];
     const genres = i => Array.from(m.shown.subarray(m.shownAt[i], m.shownAt[i + 1]), g => C.genres[g]);
-    const genreCount = new Map(), artistCount = new Map();
-    items.forEach((i, h) => { for (const g of genres(i)) genreCount.set(g, (genreCount.get(g) || 0) + 1); artistCount.set(m.artist[i], (artistCount.get(m.artist[i]) || 0) + (base.known ? count[h] : 1)); });
+    const genreCount = new Map();
+    for (const i of items) for (const g of genres(i)) genreCount.set(g, (genreCount.get(g) || 0) + 1);
     const topGenres = top(genreCount, 10).map(g => g[0]);
     let cfRank = null;
     const rankOf = i => { if (!cfRank) { cfRank = new Uint32Array(n); best(cf, fresh, n).forEach((x, r) => { cfRank[x] = r + 1; }); } return cfRank[i]; };
@@ -162,14 +167,10 @@
       return t;
     }
 
-    // ---- The lists, each made when the page first asks for it
+    // ---- The rankings
     const inMood = (use, mood) => mood === "any" ? use : use.map((x, i) => x && MOODS[m.mood[i]] === mood ? 1 : 0);
     const scoreOf = (s, l) => s === "cf" || s === "repeat" ? cf : s === "content" ? content : taste[l];
     const list = (s, l, mood, k) => best(scoreOf(s, l), inMood(s === "repeat" ? seen : fresh, mood), k);
-    const moods = {}, taste_by_lambda = {};
-    for (const mood of MOODS) lazy(moods, mood, () => { const o = {}; for (const s of SOURCES) lazy(o, s, () => list(s, "0.2", mood, K).map(i => describe(i, s))); return o; });
-    for (const l of LAMBDAS) if (+l !== REPORT_LAMBDA) { taste_by_lambda[l] = {}; for (const mood of MOODS) lazy(taste_by_lambda[l], mood, () => list("taste", l, mood, K).map(i => describe(i, "taste"))); }
-
     // Sound match: the best 200 of a ranking, reordered by the distance to the nearest known tracks.
     let space = null;
     function near(i) {
@@ -184,8 +185,20 @@
       const a = scale(pool.map(i => scoreOf(s, l)[i])), b = scale(pool.map(i => nearTo(i).far)), v = a.map((x, r) => (1 - w) * x - w * b[r]);
       return pool.map((_, r) => r).sort((p, q) => v[q] - v[p] || p - q).slice(0, k).map(r => [pool[r], r + 1]);
     }
+    const like = i => nearTo(i).like.map(j => ({ title: m.title[j], artist: m.artist[j], spotify_id: m.spotify[j], tempo: m.tempo[j] || null, at: at(j) }));
+    return { items, count, old, added: extra.size, meanPop, facts, describe, like, list, bySound, first: i => m.first[i] };
+  }
+
+  // The data object of the page. R is what rank() returns, from one model or from two (features/turkish-model.js).
+  // The lists are made when the page first asks for them.
+  function page(R, base, share) {
+    const { items, count, old, meanPop, facts, describe, list, bySound } = R, song = items.map(facts);
+    const moods = {}, taste_by_lambda = {};
+    for (const mood of MOODS) lazy(moods, mood, () => { const o = {}; for (const s of SOURCES) lazy(o, s, () => list(s, "0.2", mood, K).map(i => describe(i, s))); return o; });
+    for (const l of LAMBDAS) if (+l !== REPORT_LAMBDA) { taste_by_lambda[l] = {}; for (const mood of MOODS) lazy(taste_by_lambda[l], mood, () => list("taste", l, mood, K).map(i => describe(i, "taste"))); }
+
     const tracks = [], slots = new Map(), knownTracks = [], knownSlots = new Map();
-    const slot = i => { if (!slots.has(i)) { slots.set(i, tracks.length); const t = describe(i, "content"); delete t.source; t.sound_like = nearTo(i).like.map(j => ({ title: m.title[j], artist: m.artist[j], spotify_id: m.spotify[j], tempo: m.tempo[j] || null, at: at(j) })); tracks.push(t); } return slots.get(i); };
+    const slot = i => { if (!slots.has(i)) { slots.set(i, tracks.length); const t = describe(i, "content"); delete t.source; t.sound_like = R.like(i); tracks.push(t); } return slots.get(i); };
     const knownSlot = i => { if (!knownSlots.has(i)) { knownSlots.set(i, knownTracks.length); knownTracks.push(describe(i, "repeat")); } return knownSlots.get(i); };
     // What three lists of ten need, with and without at most two tracks per artist.
     function keep(ranked) {
@@ -193,7 +206,7 @@
       let left = [...ranked.keys()];
       for (let p = 0; p < LISTS; p++) {
         const used = {}, taken = new Set();
-        for (const r of left) { if (taken.size === K) break; const a = m.first[ranked[r]]; if ((used[a] || 0) < PER_ARTIST) { used[a] = (used[a] || 0) + 1; taken.add(r); } }
+        for (const r of left) { if (taken.size === K) break; const a = R.first(ranked[r]); if ((used[a] || 0) < PER_ARTIST) { used[a] = (used[a] || 0) + 1; taken.add(r); } }
         taken.forEach(r => out.add(r)); left = left.filter(r => !taken.has(r));
       }
       return [...out].sort((x, y) => x - y);
@@ -213,22 +226,24 @@
       }
     }
 
+    const genreCount = new Map(), artistCount = new Map();
+    song.forEach((s, h) => { for (const g of s.genres) genreCount.set(g, (genreCount.get(g) || 0) + 1); artistCount.set(s.artist, (artistCount.get(s.artist) || 0) + (base.known ? count[h] : 1)); });
     const known = !!base.known, artists = [...artistCount.values()], all2 = artists.reduce((s, x) => s + x, 0), H = -artists.reduce((s, x) => s + x / all2 * Math.log(x / all2), 0);
-    const col = f => items.map(f), mean = v => { const x = v.filter(y => y !== null); return x.length ? round(x.reduce((s, y) => s + y, 0) / x.length, 2) : null; }, sumPlays = count.reduce((s, x) => s + x, 0);
-    const energy = col(i => at(i) && at(i)[1]), valence = col(i => at(i) && at(i)[0]);
+    const col = f => song.map(f), mean = v => { const x = v.filter(y => y !== null); return x.length ? round(x.reduce((s, y) => s + y, 0) / x.length, 2) : null; }, sumPlays = count.reduce((s, x) => s + x, 0);
+    const energy = col(s => s.at && s.at[1]), valence = col(s => s.at && s.at[0]);
     return {
-      label: base.label, live: { items, added: extra.size, share },
+      label: base.label, live: { items, added: R.added, share },
       profile: {
         n_playlist: (base.n_playlist || old) + items.length - old, n_matched: items.length, known_plays: known, mean_popularity: round(meanPop, 2), penalty_per_lambda: round(1 - meanPop, 4),
         repeat_intensity: known ? round(1 - items.length / sumPlays, 2) : null, total_plays: known ? sumPlays : null, n_artists: artists.length, artist_entropy: round(H, 2), artist_evenness: artists.length > 1 ? round(H / Math.log(artists.length), 2) : 0,
         mean_energy: mean(energy), mean_valence: mean(valence),
-        usual: { popularity: quartiles(col(i => m.pop[i])), energy: quartiles(energy), valence: quartiles(valence), danceability: quartiles(col(i => m.dance[i] === 255 ? null : m.dance[i] / 100)), tempo: quartiles(col(i => m.tempo[i] || null)) },
-        mood_tracks: Object.fromEntries(MOODS.slice(1).map((x, k) => [x, items.filter(i => m.mood[i] === k + 1).length])),
+        usual: { popularity: quartiles(col(s => s.pop)), energy: quartiles(energy), valence: quartiles(valence), danceability: quartiles(col(s => s.dance)), tempo: quartiles(col(s => s.tempo)) },
+        mood_tracks: Object.fromEntries(MOODS.slice(1).map((x, k) => [x, song.filter(s => s.mood === k + 1).length])),
         play_histogram: known ? BINS.map(([lo, hi]) => ({ label: lo === hi ? String(lo) : hi === Infinity ? lo + "+" : `${lo}\u2013${hi}`, tracks: count.filter(p => p >= lo && p <= hi).length })) : null,
-        top_tracks: known ? items.map((i, h) => [i, count[h]]).sort((x, y) => y[1] - x[1] || x[0] - y[0]).slice(0, 5).map(([i, p]) => ({ name: m.title[i], artist: m.artist[i], count: p })) : null,
+        top_tracks: known ? items.map((i, h) => [i, count[h], h]).sort((x, y) => y[1] - x[1] || x[0] - y[0]).slice(0, 5).map(([, p, h]) => ({ name: song[h].title, artist: song[h].artist, count: p })) : null,
         top_artists: top(artistCount, 10).map(([name, k]) => ({ name, count: k })), top_genres: top(genreCount, 10).map(([name, k]) => ({ name, count: k }))
       },
-      moods, get lists() { return moods.any; }, history: items.map(at).filter(Boolean), taste_by_lambda, sound, deep
+      moods, get lists() { return moods.any; }, history: song.map(s => s.at).filter(Boolean), taste_by_lambda, sound, deep
     };
   }
 
@@ -238,5 +253,6 @@
   // Rows named like their album often have the Spotify id of another song of it; for these the app searches by name.
   const albums = new Set(C.album || []), unsure = i => albums.has(i);
   const address = (id, title, artist) => { const i = itemOf(id); return i >= 0 && unsure(i) ? "spotify:search:" + encodeURIComponent(`${title || model().title[i]} ${artist || model().artist[i]}`) : "spotify:track:" + encodeURIComponent(id); };
-  window.DemoModel = { unsure, address, popular, search, build, info, itemOf, tracks: C.n, listeners: C.listeners };
+  window.DemoModel = { unsure, address, popular, search, build, info, itemOf, tracks: C.n, listeners: C.listeners,
+    parts: { percentile: i => model().pct[i], rank, page, scored, plain, inverse, times, minmax, best, round, K, LISTS, NEAR, POOL, LAMBDAS, MOODS } }; // for features/turkish-model.js
 })();
