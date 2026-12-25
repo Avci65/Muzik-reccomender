@@ -337,3 +337,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Yerel `demo/turkish_data.js` (3,6 MB, repoda yok). Üretmek için: `python -m scripts.build_turkish_catalog <Türkçe model klasörü>`; önce `demo/catalog_data.js` gerekir ve o yeniden üretilirse bu da üretilmelidir.
 - **Next action:** Sunum bilgisayarına `turkish_data.js` dosyasını da kopyalamak; AI log'a Türkçe veri ve kaynaklarını eklemek.
+
+## Devir #51 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` — Sunum anlatımı Türkçe
+- **Completed work:** Konuşma metni kısa ve sade Türkçe cümlelerle yeniden yazıldı. Slaytlar İngilizce ve aynı.
+- **Files:** `sunum_final_v3/{src/content.js,index.html,docs/KONUSMA_NOTLARI.md,docs/make_notes.js}`, `HANDOFF.md`
+- **Verified results:** Metin 16 sahnenin not kutusuna sığıyor. Bütün adımlar baştan sona 0 sorunla oynatıldı; ağ kapalıyken Chrome ve Edge'de açıldı.
+- **Decisions:** Sahne süreleri, sıraları ve konuşanlar değişmedi. Teknik ayrıntılar söylenmeyen "İpucu" satırlarında.
+- **Blockers:** Yok.
+- **Dependencies:** Yok.
+- **Next action:** Metni sesli okuyarak süreli prova yapmak.
