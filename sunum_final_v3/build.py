@@ -8,6 +8,7 @@ Run from the repository root:  python sunum_final_v3/build.py [--demo URL] [--ou
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import re
 import sys
@@ -28,6 +29,16 @@ def build(demo: str, out: Path) -> Path:
     assert sum(payload["plays"]) == payload["listeners"]["repeat_heavy"]["plays"]
     # The names in the ring belong to the right songs: the five most played ones agree with the demo.
     payload["songs"] = json.loads(read("plays.json"))["songs"]
+    for t in payload["tests"]:  # 0.12894971 is 0.1289, not 0.1290: take ItemKNN before it was rounded to six digits
+        if t["a"] == "item_knn":
+            old = payload["sets"][t["set"]]["rq1"]["item_knn"]
+            assert abs(old["ndcg"] - t["raw"]["mean_a"]) < 1e-6
+            old["ndcg"] = round(t["raw"]["mean_a"], 8)
+    payload["niche"] = json.loads(read("plays.json"))["niche"]
+    who, names = payload["listeners"]["niche"], [s[0] for s in payload["niche"]["songs"]]
+    assert sum(payload["niche"]["plays"]) == who["plays"] and len(names) == who["tracks"]
+    for t in who["lists"]["repeat"]:  # a known song lies where the demo puts it
+        assert max(abs(a - b) for a, b in zip(who["history"][names.index(t["title"])], t["at"])) < 0.006, t
     named = sorted(zip(payload["plays"], payload["songs"]), key=lambda x: -x[0])
     for t in payload["listeners"]["repeat_heavy"]["top"]:
         assert (t["count"], [t["name"], t["artist"]]) in named[:8], t
@@ -44,6 +55,7 @@ def build(demo: str, out: Path) -> Path:
             r = pick["mixed_hybrid", other]
             assert r["ci_excludes_zero"] and r["significant_family"]
             payload["sets"][key]["mixed"][name] = [round(r[q], 8) for q in ("mean_diff", "ci_low", "ci_high")]
+    shot = base64.b64encode((HERE / "src/demo.jpg").read_bytes()).decode()
     css, js = "\n".join(map(read, CSS)), "\n".join(map(read, JS))
     assert "</script" not in js.lower() and not re.search(r"https?://(?!www\.w3\.org)", js + css), "outside link"
     out.write_text(f"""<!doctype html>
@@ -59,7 +71,7 @@ def build(demo: str, out: Path) -> Path:
 <body data-tone="graphite">
 <div id="stage"></div>
 <script>
-const DEMO_URL = {json.dumps(demo)}, DATA = {json.dumps(payload, ensure_ascii=False, separators=(",", ":"))};
+const DEMO_URL = {json.dumps(demo)}, DEMO_SHOT = "data:image/jpeg;base64,{shot}", DATA = {json.dumps(payload, ensure_ascii=False, separators=(",", ":"))};
 {js}
 </script>
 </body>

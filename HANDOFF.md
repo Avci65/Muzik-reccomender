@@ -315,3 +315,14 @@
 - **Blockers:** Kalan 12 sahne için kullanıcı onayı gerekiyor.
 - **Dependencies:** Yok.
 - **Next action:** Onaydan sonra kalan sahneler ve süreli prova.
+
+## Devir #49 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` (`COORD-PRES-018`) — Sunum v3, 16 sahnenin tamamı
+- **Completed work:** Kalan 12 sahne onaylanan tasarımla yapıldı. 6, 7 ve 11. sahneler fareye cevap veriyor. Konuşma notları yeni sahnelere göre üretildi.
+- **Files:** `sunum_final_v3/`, `HANDOFF.md`, `TASKS.md`
+- **Verified results:** 16 sahne dört çözünürlükte 0 sorun; bütün adımlar baştan sona oynatıldı; tuşlar, düğmeler ve fare testleri geçti. Ağ kapalıyken Chrome ve Edge'de açıldı. 1920x1080'de saniyede en az 85 kare. `126 passed` (üç grup hâlinde).
+- **Decisions:** ItemKNN'in Yambda değeri rapordaki gibi 0,1289 yazılıyor. Demo sahnesinde açık niş profilin ekran görüntüsü var; özel liste yok.
+- **Blockers:** Yok.
+- **Dependencies:** `demo/` klasörü.
+- **Next action:** Süreli prova, projektörde ve sunum bilgisayarında deneme, teslim adıyla dışa aktarma.
