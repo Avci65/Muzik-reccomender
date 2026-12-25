@@ -227,3 +227,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Demo tek yerden sürmeli; yeni değişiklikler bu dal üzerinden yapılmalı. Spotify bağlantıları için bilgisayarda uygulama gerekir.
 - **Next action:** Kullanıcı onayıyla push ve ekibe haber vermek; sunum bilgisayarında dosyadan açıp denemek.
+
+## Devir #41 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` — Sunum örnekleri ve demoda şarkı ekleme
+- **Completed work:** Aynı konuşma ve sayılarla sekiz farklı görsel dilde animasyonlu sunum örneği (`Ada`, `Metro`, `Noktalar`, `On yer`, `Partisyon`, `Miks masası`, `Plak`, `Kokpit`) ve karşılaştırma sayfası. Konuşma notları, konuşmacı penceresi, saat ve hazır soru-cevap panosu var. Demoya şarkı arama, çalma ve ekleme geldi; eklenen şarkıyla on sıra yeniden hesaplanıyor.
+- **Files:** `sunum_ornekleri/`, `demo/features/live*`, `scripts/build_demo_catalog.py`, `HANDOFF.md`, `TASKS.md`
+- **Verified results:** Sekiz örneğin 33'er adımı 1366x768 ve 1920x1080'de açıldı; metin çakışması, taşma veya betik hatası kalmadı. Hepsi gerçek tuşla baştan sona oynatıldı. `124 passed` (üç grup hâlinde).
+- **Decisions:** Süre: anlatım 7, demo 2, soru 2 dakika. Mixed hybrid "daha doğru model" olarak değil, dengeli ve açıklanabilir liste olarak anlatılıyor. Şarkı ekleme demo özelliğidir, değerlendirilmedi.
+- **Blockers:** Yok.
+- **Dependencies:** Demo için yerel `demo/catalog_data.js` ve `demo/playlist_data.js` sunum bilgisayarına kopyalanmalı.
+- **Next action:** Ekip bir örnek seçer; seçilen sunum teslim adıyla çıkarılır, süreli prova yapılır.

@@ -1,0 +1,10 @@
+:root { --bg: #14102b; --edge-bg: #14102b; --ink: #ffffff; --dim: #c3bce2; --line: #463e70; --acc: #ff5436; --ok: #17c48a; --bad: #ff5436; --cf: #2143ff; --taste: #ff9a1f; --content: #17c48a; --repeat: #7b2dff; --card: #2a2350;
+  --font: "Segoe UI Semibold", "Segoe UI", Arial, sans-serif; --num: "Arial Black", Arial, sans-serif; --hud-font: "Segoe UI", sans-serif; --h: 900 48px/1.1 "Arial Black", Arial, sans-serif; --who: #7d93ff; --who-2: #ff9a1f; --who-3: #17c48a; --hud-bg: #14102b; --rail: #3a3360; --hud-ink: #fff; }
+.scene { color: #14102b; }
+.k { font-family: "Arial Black", Arial, sans-serif; font-weight: 900; letter-spacing: -.055em; line-height: .92; }
+.name { position: absolute; left: 84px; top: 66px; font-size: 92px; white-space: nowrap; font-family: "Arial Black", Arial, sans-serif; font-weight: 900; letter-spacing: -.055em; line-height: .95; }
+.sub { position: absolute; left: 90px; top: 172px; font-size: 36px; white-space: nowrap; }
+.txt { white-space: nowrap; line-height: 1.12; } .mid { text-align: center; } .w { color: #fff; } .acc { color: var(--acc); }
+.scene text { fill: currentColor; font-size: 30px; }
+.sl { position: absolute; overflow: hidden; background: var(--c); color: #fff; } .sl.taste, .sl.content { color: #14102b; } .sl .n { position: absolute; right: 16px; top: 8px; font: 900 40px/1 "Arial Black", Arial; letter-spacing: -.05em; } .sl .t { position: absolute; left: 18px; right: 12px; bottom: 50px; font: 900 34px/1 "Arial Black", Arial; letter-spacing: -.045em; } .sl .a { position: absolute; left: 20px; bottom: 14px; font-size: 26px; white-space: nowrap; } .sl svg { position: absolute; left: 18px; top: 16px; fill: currentColor; }
+.open { padding: 16px 36px 18px; font: 900 38px/1 "Arial Black", Arial; letter-spacing: -.04em; background: #ffd021; color: #14102b; }

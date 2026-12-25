@@ -1,0 +1,11 @@
+:root { --bg: #e8ebf6; --edge-bg: #e8ebf6; --ink: #141b3c; --dim: #56608a; --line: #c3cae2; --acc: #e02d55; --ok: #13815a; --bad: #e02d55; --cf: #2462e0; --taste: #e06a0a; --content: #13895f; --repeat: #7b41d6; --card: #ffffff;
+  --font: "Segoe UI Variable Display", "Segoe UI", sans-serif; --num: "Segoe UI", sans-serif; --h: 600 50px/1.14 "Segoe UI Variable Display", "Segoe UI", sans-serif; --who: #2462e0; --who-2: #e06a0a; --who-3: #13895f; --hud-bg: #e8ebf6; --rail: #ccd3e8; }
+.say { position: absolute; left: 90px; top: 96px; width: 760px; font-size: 78px; font-weight: 600; line-height: 1.1; letter-spacing: -.022em; }
+.note { position: absolute; left: 92px; width: 740px; font-size: 35px; line-height: 1.4; color: var(--dim); } .note b { color: var(--ink); font-weight: 600; }
+.dim { color: var(--dim); fill: var(--dim); } .acc { color: var(--acc); } .txt { white-space: nowrap; } .scene text { fill: var(--ink); font-size: 28px; } .scene text.dim { fill: var(--dim); }
+.r { position: absolute; border-radius: 14px; overflow: hidden; color: #fff; display: flex; align-items: center; gap: 20px; padding: 0 26px; white-space: nowrap; border: 0 solid transparent; transition: left .7s, top .7s, width .7s, height .7s, background-color .5s, opacity .5s, color .4s; transition-timing-function: cubic-bezier(.6, 0, .15, 1); }
+.r.still { transition: none !important; } .r .no { min-width: 40px; opacity: .8; font-weight: 600; } .r .a { font-weight: 600; } .r .b { opacity: .85; flex: 1; overflow: hidden; text-overflow: ellipsis; } .r .v { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; } .r .out { position: absolute; }
+.r.empty { background: transparent !important; color: var(--dim); box-shadow: inset 0 0 0 3px var(--line); } .r.empty.known { box-shadow: inset 0 0 0 3px var(--repeat); }
+.r .marks { display: flex; gap: 20px; margin-left: auto; } .r .marks svg.no-mark { fill: none; stroke: currentColor; stroke-width: 2.4; opacity: .35; } .r.light { background: #fff !important; color: var(--ink); }
+.val { position: absolute; font-weight: 600; font-size: 34px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fact { font-weight: 600; font-size: 116px; letter-spacing: -.03em; line-height: 1; } .open { padding: 14px 34px; font-size: 36px; font-weight: 600; border-radius: 14px; background: var(--ink); color: #fff; }

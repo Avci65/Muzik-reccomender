@@ -1,0 +1,12 @@
+:root { --bg: #ffffff; --edge-bg: #ffffff; --ink: #14171c; --dim: #59616c; --line: #d3d9df; --acc: #e3262e; --ok: #16935a; --bad: #e3262e; --cf: #0f62d6; --taste: #e8720c; --content: #16935a; --repeat: #7a3fd0; --card: #eef2f5;
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif; --num: Arial, sans-serif; --h: 700 50px/1.12 Arial, sans-serif; --who: #0f62d6; --who-2: #e8720c; --who-3: #16935a; --hud-bg: #ffffff; --rail: #dbe1e6; }
+.name { position: absolute; left: 172px; top: 62px; font-size: 68px; font-weight: 700; letter-spacing: -.02em; line-height: 1; white-space: nowrap; background: #fff; padding: 0 14px 6px; margin-left: -14px; }
+.stop { position: absolute; left: 74px; top: 170px; width: 62px; height: 122px; border: 11px solid var(--ink); border-radius: 31px; background: #fff; }
+.sub { position: absolute; left: 172px; top: 296px; font-size: 33px; color: var(--dim); white-space: nowrap; }
+.dim { color: var(--dim); fill: var(--dim); } .acc { color: var(--acc); } .txt { white-space: nowrap; } .scene text { fill: var(--ink); font-size: 28px; } .scene text.dim { fill: var(--dim); }
+.board-flap { position: absolute; background: #15181d; border-radius: 14px; padding: 26px 34px; color: #fff; box-shadow: 0 16px 40px rgb(20 23 28 / .25); }
+.fl { display: inline-block; background: linear-gradient(#262b33 0 49%, #15181d 49% 52%, #2b313a 52%); border-radius: 4px; margin-right: 3px; text-align: center; font-family: Consolas, "Courier New", monospace; font-weight: 700; }
+.ticket { position: absolute; background: #fff; border: 4px solid var(--ink); border-radius: 18px; } .ticket::before, .ticket::after { content: ""; position: absolute; top: 50%; width: 40px; height: 40px; margin-top: -20px; border-radius: 50%; background: #fff; border: 4px solid var(--ink); } .ticket::before { left: -24px; clip-path: inset(-4px -4px -4px 50%); } .ticket::after { right: -24px; clip-path: inset(-4px 50% -4px -4px); }
+.train { position: absolute; display: flex; align-items: center; height: 54px; padding: 0 22px 0 16px; gap: 12px; border-radius: 27px 14px 14px 27px; background: var(--c); color: #fff; font-size: 27px; font-weight: 700; white-space: nowrap; overflow: hidden; } .train i { width: 14px; height: 14px; border-radius: 50%; background: #fff; flex: none; }
+.halt { position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 9px solid var(--c, var(--ink)); background: #fff; }
+.pill { display: inline-block; padding: 6px 20px 7px; border-radius: 30px; color: #fff; background: var(--c, var(--ink)); font-weight: 700; }

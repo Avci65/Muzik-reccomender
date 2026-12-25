@@ -1,0 +1,14 @@
+:root { --bg: #0b0a10; --edge-bg: #0b0a10; --ink: #f6f2f7; --dim: #a59fb0; --line: rgb(255 77 157 / .22); --acc: #ff4d9d; --ok: #2fd08c; --bad: #ff8a6b; --cf: #4a94ff; --taste: #ff9330; --content: #2fc987; --repeat: #ad7bff; --card: rgb(255 77 157 / .09);
+  --font: Bahnschrift, "Segoe UI", sans-serif; --num: Bahnschrift, sans-serif; --hud-font: Bahnschrift, sans-serif; --h: 700 52px/1.1 Bahnschrift, sans-serif; --who: #ff4d9d; --who-2: #ffb13d; --who-3: #57c7ff; --hud-bg: linear-gradient(transparent, #0b0a10 40%); }
+#stage { background: radial-gradient(1200px 700px at 78% 8%, #21122a, transparent 70%), radial-gradient(900px 600px at 5% 95%, #1d1020, transparent 70%), #0b0a10; }
+.frame::before, .frame::after { content: ""; position: absolute; width: 46px; height: 46px; border: 3px solid var(--acc); opacity: .7; pointer-events: none; } .frame::before { left: 26px; top: 26px; border-width: 3px 0 0 3px; } .frame::after { right: 26px; top: 26px; border-width: 3px 3px 0 0; }
+.ttl { left: 90px; top: 62px; font-weight: 700; font-size: 74px; line-height: 1.05; letter-spacing: -.01em; white-space: nowrap; } .ttl i { font-style: normal; color: var(--acc); }
+.sub { left: 92px; top: 152px; font-size: 34px; color: var(--dim); white-space: nowrap; }
+.card { position: absolute; border-radius: 16px; background: linear-gradient(150deg, #211c29f2, #141119f2); border: 1.5px solid rgb(255 255 255 / .13); box-shadow: 0 24px 60px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .12); }
+.card.hot { border-color: var(--c, var(--acc)); box-shadow: 0 0 44px color-mix(in srgb, var(--c, var(--acc)) 28%, transparent), inset 0 1px 0 rgb(255 255 255 / .16); }
+.big { font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; } .glow { text-shadow: 0 0 34px currentColor; } .dim { color: var(--dim); fill: var(--dim); } .acc { color: var(--acc); } .txt { white-space: nowrap; }
+.scene text { fill: var(--ink); font-size: 28px; } .scene text.dim { fill: var(--dim); }
+.tile { position: absolute; display: flex; align-items: center; gap: 16px; padding: 0 20px; height: 62px; border-radius: 9px; background: color-mix(in srgb, var(--c) 17%, #15121c); border-left: 6px solid var(--c); white-space: nowrap; } .tile b { font-size: 29px; } .tile span { font-size: 24px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
+.slot { position: absolute; height: 62px; border-radius: 9px; border: 2px dashed rgb(255 255 255 / .17); }
+.scene.title .name { font-size: 150px; font-weight: 700; line-height: .92; letter-spacing: -.02em; background: linear-gradient(95deg, #fff 10%, #ff8ac0 52%, #ff4d9d 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.key { display: inline-block; min-width: 46px; padding: 2px 12px; text-align: center; border: 2px solid var(--acc); border-radius: 8px; color: var(--acc); font-weight: 700; }

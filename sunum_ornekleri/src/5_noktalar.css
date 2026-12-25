@@ -1,0 +1,8 @@
+:root { --bg: #10154a; --edge-bg: #10154a; --ink: #f3f5ff; --dim: #aab3e6; --line: #39418a; --acc: #ff8b7e; --ok: #57dfa5; --bad: #ff8b7e; --cf: #62a8ff; --taste: #ffb443; --content: #57dfa5; --repeat: #c795ff; --card: #1a2060;
+  --font: Corbel, "Segoe UI", sans-serif; --num: Corbel, "Segoe UI", sans-serif; --h: 700 50px/1.14 Corbel, "Segoe UI", sans-serif; --who: #62a8ff; --who-2: #ffb443; --who-3: #57dfa5; --hud-font: "Segoe UI", sans-serif; --hud-bg: #10154a; --rail: #2c3478; }
+body { font-variant-numeric: lining-nums; }
+.name { position: absolute; left: 90px; top: 72px; font-size: 72px; font-weight: 700; letter-spacing: -.015em; line-height: 1; white-space: nowrap; }
+.sub { position: absolute; left: 92px; top: 158px; font-size: 35px; color: var(--dim); white-space: nowrap; }
+.dim { color: var(--dim); fill: var(--dim); } .acc { color: var(--acc); } .txt { white-space: nowrap; line-height: 1.15; } .scene text { fill: var(--ink); font-size: 28px; }
+.b { font-weight: 700; } .mid { text-align: center; transform-origin: 50% 50%; } .hid { position: absolute; opacity: 0; } .c { color: var(--c); }
+.open { padding: 14px 34px; font-size: 37px; font-weight: 700; border-radius: 40px; background: var(--ink); color: #10154a; }
