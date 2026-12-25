@@ -260,3 +260,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** `demo/catalog_data.js` artık tam katalog (`--tracks 60000`, 21 MB). `demo/playlist_data.js` ile birlikte sunum bilgisayarına kopyalanmalı.
 - **Next action:** Kullanıcı onayıyla push.
+
+## Devir #44 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` (`COORD-PRES-017`) — Final sunumu
+- **Completed work:** Ada, Metro ve Noktalar örnekleri tek tasarımda birleşti: 16 sahne, 35 adım, 11 dakikalık plan. Gerçek demo slaytın içinde açılıyor ve geri dönülüyor. Konuşmacı penceresi, Türkçe özetli konuşma notları, soru panosu, çevrimdışı listesi ve test raporu var.
+- **Files:** `sunum_final/`, `HANDOFF.md`, `TASKS.md`
+- **Verified results:** Dört çözünürlükte taşma, çakışma ve betik hatası yok. Ağ kapalıyken Chrome ve Edge'de sunum ve demo açıldı. `126 passed` (üç grup hâlinde).
+- **Decisions:** Sayılar `docs/reports/` dosyalarından gelir. Örneklerdeki "Played or not beats how often" cümlesi alınmadı, çünkü logaritma üç sette de dinlendi/dinlenmedi'den düşük değil; yerine ham sayının üçü içinde en düşük olduğu yazıldı.
+- **Blockers:** Yok.
+- **Dependencies:** `demo/catalog_data.js` ve `demo/playlist_data.js` sunum bilgisayarına elle kopyalanmalı.
+- **Next action:** Ekiple süreli prova, sunum bilgisayarında deneme, teslim adıyla dışa aktarma.

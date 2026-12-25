@@ -1,0 +1,26 @@
+/* Editorial scientific cartography. Night: the listener's world. Day (paper): evidence. */
+body { --bg: #10302d; --ink: #f4eddb; --dim: #a8c0b3; --line: #35564f; --acc: #e9c777; --cf: #74b3ff; --taste: #f2a54e; --content: #63d39c; --repeat: #c7a1f7; --on-mark: #0c2421; --card: #1a403b; --stone: #6f938a;
+  --ok: #63d39c; --bad: #ff9f88; --font: Bahnschrift, "DIN Alternate", "Segoe UI", Arial, sans-serif; --num: var(--font); --serif: "Sitka Display", Sitka, Constantia, "Iowan Old Style", Georgia, serif; --h: 400 56px/1.1 var(--serif); --rail: #2a4b45; }
+body[data-light=day] { --bg: #f3eddd; --ink: #12322f; --dim: #4a625b; --line: #cfcab6; --acc: #8a3b12; --cf: #1f5fc4; --taste: #b9540a; --content: #1b7747; --repeat: #7a3fc0; --on-mark: #fff; --card: #e6dfca; --stone: #7f9187; --ok: #1b7747; --bad: #a5301a; --rail: #d8d1bb; }
+html, body { background: var(--bg); transition: background 1.1s; } #stage { background: none; }
+.scene, .hud { font-variant-numeric: tabular-nums lining-nums; }
+.name { position: absolute; left: 96px; top: 62px; font: 400 84px/1.05 var(--serif); letter-spacing: -.02em; white-space: nowrap; }
+.sub { position: absolute; left: 100px; top: 160px; font-size: 35px; color: var(--dim); white-space: nowrap; }
+.dim { color: var(--dim); fill: var(--dim); } .acc { color: var(--acc); } .c { color: var(--c); } .mid { text-align: center; } .b { font-weight: 700; } .serif { font-family: var(--serif); }
+.txt { white-space: nowrap; line-height: 1.15; } .scene text { fill: var(--ink); font-size: 30px; } .scene text.dim { fill: var(--dim); }
+.big { font-weight: 600; font-stretch: 80%; letter-spacing: -.01em; line-height: 1; }
+.cap { font: italic 400 30px/1.3 "Sitka Text", Sitka, Constantia, Georgia, serif; color: var(--dim); white-space: nowrap; }
+.go { padding: 16px 34px 18px; font-size: 36px; font-weight: 600; color: var(--bg); background: var(--ink); border-radius: 8px; transition: transform .16s cubic-bezier(.23, 1, .32, 1); } .go:active { transform: scale(.97); } .go.line { background: none; color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
+button:focus-visible { outline: 4px solid var(--acc); outline-offset: 4px; }
+::selection { background: var(--acc); color: var(--bg); }
+
+/* Audience bar: only progress. The clock and the plan appear with H, or stay in the presenter window. */
+.hud { padding: 0 96px; background: none; height: 44px; } .hud .time, .hud .plan, .hud .where { display: none; } .hud.full .time, .hud.full .plan, .hud.full .where { display: block; } .hud.full { padding: 0 40px; }
+.rail i { height: 4px; background: var(--rail); } .rail i b { background: var(--ink); } .rail i[data-who] { --who: var(--ink); } .hud .count { font-size: 22px; min-width: 84px; }
+.steer { position: absolute; right: 40px; bottom: 56px; z-index: 25; display: flex; gap: 10px; opacity: 0; transition: opacity .2s; } .steer.on, .steer:focus-within { opacity: 1; } .steer button { min-width: 62px; height: 58px; padding: 0 18px; font-size: 25px; border-radius: 8px; background: var(--card); color: var(--ink); } .steer svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.scenes { position: absolute; inset: 0 0 44px; z-index: 35; padding: 60px 96px; background: var(--bg); color: var(--ink); } .scenes h2 { font: 400 64px/1.1 var(--serif); margin-bottom: 30px; } .scenes ol { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(8, 1fr); gap: 6px 60px; } .scenes button { display: flex; width: 100%; gap: 22px; align-items: baseline; padding: 15px 16px; font-size: 33px; text-align: left; border-radius: 8px; border-bottom: 2px solid var(--line); } .scenes button:hover, .scenes .now button { background: var(--card); } .scenes b { min-width: 52px; color: var(--dim); } .scenes small { margin-left: auto; font-size: 25px; color: var(--dim); }
+.live { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: 1fr 52px; background: #10302d; } .live iframe { width: 100%; height: 100%; border: 0; background: #fff; } .live nav { display: flex; align-items: center; gap: 18px; padding: 0 18px; color: #f4eddb; font: 400 18px/1 var(--font); } .live nav button { padding: 9px 18px 10px; font-size: 18px; border-radius: 6px; background: #f4eddb; color: #10302d; font-weight: 600; } .live nav button.line { background: none; color: #f4eddb; box-shadow: inset 0 0 0 2px #6f938a; } .live nav span { margin-left: auto; font-variant-numeric: tabular-nums; } .live p { position: absolute; inset: 0 0 52px; display: grid; place-items: center; font: 400 30px/1.3 var(--serif); color: #f4eddb; pointer-events: none; }
+.board { background: var(--bg); } .board nav { padding-left: 96px; grid-row: 1; } .board { grid-template-columns: 660px 1fr; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+body:has(.scenes:not([hidden])) .hud { visibility: hidden; }
+.board { grid-template-columns: 620px 1fr; } .board article { padding: 60px 40px 30px 60px; } .board td, .board th { white-space: nowrap; padding-right: 26px; }
