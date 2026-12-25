@@ -132,7 +132,7 @@
   const hideBubble = () => { if (bubble) bubble.hidden = true; };
 
   // The listener travels in the address, so it also works when the files are opened by double click.
-  let user = [params.get("user"), stored("demo_user"), "playlist", Object.keys(users)[0]].find(u => u && users[u]);
+  let user = [params.get("user"), stored("demo_user"), "history", "playlist", Object.keys(users)[0]].find(u => u && users[u]);
   function stored(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private window */ } }
   function link(href) {

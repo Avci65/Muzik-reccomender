@@ -10,7 +10,7 @@
   const SOURCE = { "Collaborative": "İşbirlikçi", "Taste-aware": "Zevke duyarlı", "Content": "İçerik", "Repeat": "Tekrar" };
   const ORDER = { "collaborative": "işbirlikçi", "taste-aware": "zevke duyarlı", "content": "içerik", "repeat": "tekrar" };
   const LONG = { "Collaborative filtering": "İşbirlikçi filtreleme", "Taste-aware ranking": "Zevke duyarlı sıralama", "Content-enhanced CF": "İçerik destekli CF", "Repeat (known tracks)": "Tekrar (bilinen şarkılar)" };
-  const KIND = { "mainstream": "ana akım", "niche": "niş", "repeat-heavy": "tekrarcı", "playlist": "çalma listesi" };
+  const KIND = { "mainstream": "ana akım", "niche": "niş", "repeat-heavy": "tekrarcı", "streaming": "Spotify", "playlist": "çalma listesi" };
 
   // ---- Honesty labels. Each one must say exactly what the English says (CONTRACT.md, section i).
   const HONESTY = {
@@ -72,7 +72,7 @@
     "Map of the listener's music by valence and energy": "Dinleyicinin müziğinin valans ve enerjiye göre haritası",
 
     // listeners
-    "Listener": "Dinleyici", "Mainstream listener": "Ana akım dinleyici", "Niche listener": "Niş dinleyici", "Repeat-heavy listener": "Tekrarcı dinleyici", "Playlist listener": "Çalma listesi dinleyicisi",
+    "Listener": "Dinleyici", "Mainstream listener": "Ana akım dinleyici", "Niche listener": "Niş dinleyici", "Repeat-heavy listener": "Tekrarcı dinleyici", "Streaming listener": "Spotify dinleyicisi", "Playlist listener": "Çalma listesi dinleyicisi",
     "Plays mostly popular tracks. Picked by a fixed rule: the listener nearest the median of the top 10% by mainstreaminess.":
       "Çoğunlukla popüler şarkılar dinliyor. Sabit bir kuralla seçildi: ana akım düzeyine göre en üst %10'un medyanına en yakın dinleyici.",
     "Plays many less popular tracks. Picked by a fixed rule: the listener nearest the median of the bottom 10% by mainstreaminess. The score looks high because most plays in this dataset go to popular tracks; about 95% of comparable listeners score higher.":
@@ -88,6 +88,7 @@
     "Number of tracks with each genre tag.": "Her tür etiketini taşıyan şarkı sayısı.",
     "Source:": "Kaynak:",
     "Music4All-Onion listening history": "Music4All-Onion dinleme geçmişi",
+    "Spotify streaming history matched to the Music4All-Onion catalogue": "Music4All-Onion kataloğuyla eşleştirilmiş Spotify dinleme geçmişi",
     "public playlist matched to the Music4All-Onion catalogue": "Music4All-Onion kataloğuyla eşleştirilmiş herkese açık çalma listesi",
     "Mainstreaminess": "Ana akım düzeyi", "Artist diversity": "Sanatçı çeşitliliği", "Repeat share": "Tekrar payı",
     "The average popularity of the listener's tracks, weighted by plays. 0 means only the least played tracks in the catalogue, 1 only the most played. The taste step uses this number.":
@@ -149,11 +150,12 @@
     [/^Lit area: (.*)\. A demo feature, not evaluated\.$/, (m, t) => `Aydınlık alan: ${t(m[1])}. Demo özelliği, değerlendirilmedi.`],
     [/^(Happy and energetic|Intense|Relaxed|Melancholic): (energy .*)$/, (m, t) => `${t(m[1])}: ${t(m[2])}`],
     [/^(0 is niche, 1 is popular|Evenness over [\d,]+ artists, entropy [\d.]+|[\d,]+ plays of [\d,]+ tracks|A playlist has no play counts)\. Others: (.*)\.$/, (m, t) =>
-      `${t(m[1])}. Diğerleri: ` + m[2].split(", ").map(x => x.replace(/^(mainstream|niche|repeat-heavy|playlist) (.*)$/, (y, kind, v) => `${KIND[kind]} ${t(v)}`)).join(", ") + "."],
+      `${t(m[1])}. Diğerleri: ` + m[2].split(", ").map(x => x.replace(/^(mainstream|niche|repeat-heavy|streaming|playlist) (.*)$/, (y, kind, v) => `${KIND[kind]} ${t(v)}`)).join(", ") + "."],
     [/^0 is niche, 1 is popular$/, () => "0 niş, 1 popüler"],
     [/^Evenness over ([\d,]+) artists, entropy ([\d.]+)$/, m => `${m[1]} sanatçı üzerinde dengelilik, entropi ${m[2]}`],
     [/^([\d,]+) plays of ([\d,]+) tracks$/, m => `${m[2]} şarkının ${m[1]} dinlemesi`],
     [/^(Mainstreaminess|Artist diversity|Repeat share): (.*)$/, (m, t) => `${t(m[1])}: ${t(m[2])}`],
+    [/^One year of real listening, matched to the Music4All-Onion catalogue: ([\d,]+) of ([\d,]+) tracks were found\. Plays under 30 seconds are not counted\.$/, m => `Music4All-Onion kataloğuyla eşleştirilmiş bir yıllık gerçek dinleme: ${m[2]} şarkının ${m[1]} tanesi bulundu. 30 saniyeden kısa dinlemeler sayılmadı.`],
     [/^A public playlist matched to the Music4All-Onion catalogue: ([\d,]+) of ([\d,]+) tracks were found\. Play counts are not known\.$/, m => `Music4All-Onion kataloğuyla eşleştirilmiş herkese açık bir çalma listesi: ${m[2]} şarkının ${m[1]} tanesi bulundu. Dinleme sayıları bilinmiyor.`],
     [/^([\s\S]*?) The largest mood group is (happy and energetic|intense|relaxed|melancholic), and the most common genres are (.*)\.$/, (m, t) => {
       // Genre names can contain "and", so the pair is taken from the data when it can be.

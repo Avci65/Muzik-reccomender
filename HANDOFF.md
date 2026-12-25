@@ -238,3 +238,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Demo için yerel `demo/catalog_data.js` ve `demo/playlist_data.js` sunum bilgisayarına kopyalanmalı.
 - **Next action:** Ekip bir örnek seçer; seçilen sunum teslim adıyla çıkarılır, süreli prova yapılır.
+
+## Devir #42 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Dinleme geçmişinden profil
+- **Completed work:** `build_demo_data.py` ve `build_demo_catalog.py` artık bir Spotify dinleme geçmişi klasörü alıyor (`--history`). 30 saniyeden kısa dinlemeler sayılmıyor, şarkılar ad ve sanatçıyla kataloğa eşleniyor. Profil yalnız yerel `demo/playlist_data.js` dosyasına yazılıyor ve varsa açılışta seçili geliyor.
+- **Files:** `scripts/build_demo_data.py`, `scripts/build_demo_catalog.py`, `tests/test_build_demo_data.py`, `demo/index.html`, `demo/shared.js`, `demo/features/i18n.tr.js`, `HANDOFF.md`
+- **Verified results:** `demo/demo_data.js` ve çalma listesi profili değişmedi. Üç sayfa İngilizce, iki sayfa Türkçe açıldı; hata yok. `125 passed` (üç grup hâlinde).
+- **Decisions:** Geçmiş ayrı bir profildir, ham dosya ve üretilen profil repoya girmez. Listeler örnektir, değerlendirme sonucu değildir.
+- **Blockers:** Yok.
+- **Dependencies:** `demo/playlist_data.js` ve `demo/catalog_data.js` birlikte yeniden üretildi; sunum bilgisayarına ikisi de kopyalanmalı.
+- **Next action:** Kullanıcı onayıyla push.

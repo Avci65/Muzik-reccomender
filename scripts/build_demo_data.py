@@ -1,10 +1,10 @@
 """Build the offline demo data and the per-profile Top-10 table from the demo model.
 
-    python -m scripts.build_demo_data data/demo_build <music4all_dir> [--playlist <tsv>]
+    python -m scripts.build_demo_data data/demo_build <music4all_dir> [--playlist <tsv>] [--history <folder>]
 
 Uses the v1.0 components with their validation-selected parameters and merges them with
 ``mixed_hybrid_round_robin``. The demo model has no held-out split, so the lists are
-illustrations, not evaluation results. A playlist, when given, is written only to the
+illustrations, not evaluation results. A playlist or a Spotify streaming history, when given, is written only to the
 gitignored ``demo/playlist_data.js``.
 """
 
@@ -41,6 +41,7 @@ LAMBDAS = (0.0, 0.1, LAMBDA1, 0.4, 0.8)  # demo slider; only LAMBDA1 was evaluat
 SOUND_WEIGHTS = (0.5, 0.75, 1.0)  # experimental "Sound match" setting; none of these was evaluated
 SOUND_POOL = 200  # candidates of each ranking that the setting may reorder
 SOUND_NEIGHBOURS = 3
+MIN_PLAY_MS = 30_000  # a shorter play is a skip, not a play
 LISTS = 3  # demo setting: the page can show the next ten tracks; only the first list follows the report
 PER_ARTIST = 2  # demo setting: optional limit per artist in one list; not evaluated
 MOODS = ("any", "energetic_bright", "energetic_intense", "calm_bright", "calm_melancholic")
@@ -175,6 +176,27 @@ def match_playlist(path: Path, meta: pd.DataFrame) -> tuple[int, np.ndarray]:
         if idx is not None:
             found.add(int(idx))
     return len(rows), np.array(sorted(found), dtype=np.int64)
+
+
+def match_history(folder: Path, meta: pd.DataFrame, min_ms: int = MIN_PLAY_MS) -> dict:
+    """Count plays in a Spotify export (StreamingHistory_music_*.json) and match them to catalogue columns by name."""
+    by_name: dict[tuple[str, str], int] = {}
+    for idx, artist, song in zip(meta.index, meta["artist"], meta["song"]):
+        by_name.setdefault((_norm(artist.split(",")[0]), _norm(song)), idx)
+    counts: Counter = Counter()
+    for file in sorted(folder.glob("StreamingHistory_music_*.json")):
+        for row in json.loads(file.read_text(encoding="utf-8")):
+            if row["msPlayed"] >= min_ms:
+                counts[(row["artistName"], row["trackName"])] += 1
+    plays: Counter = Counter()
+    for (artist, title), n in counts.items():
+        song = _norm(title)
+        idx = next((by_name[(a, song)] for a in (_norm(artist), _norm(artist.split("&")[0])) if a and song and (a, song) in by_name), None)
+        if idx is not None:
+            plays[int(idx)] += n
+    items = np.array(sorted(plays), dtype=np.int64)
+    return {"items": items, "plays": np.array([plays[int(i)] for i in items], dtype=np.int64),
+            "all_tracks": len(counts), "all_plays": sum(counts.values())}
 
 
 def usual_range(values: np.ndarray) -> list[float] | None:
@@ -537,6 +559,7 @@ def main() -> None:
     parser.add_argument("build_dir", type=Path)
     parser.add_argument("music4all_dir", type=Path)
     parser.add_argument("--playlist", type=Path)
+    parser.add_argument("--history", type=Path)
     args = parser.parse_args()
 
     counts = sp.load_npz(args.build_dir / "counts.npz")
@@ -563,14 +586,21 @@ def main() -> None:
         table.write_text(text, encoding="utf-8")
         print("updated", table)
 
+    local = []
     if args.playlist:
         n_rows, items = match_playlist(args.playlist, builder.meta)
         user = builder.build_user("Playlist listener", items, np.ones(len(items)), known_plays=False)
         user["profile"]["n_playlist"] = n_rows
-        (demo / "playlist_data.js").write_text(
-            "// Local only. Never commit.\nwindow.DEMO_DATA.users.playlist = "
-            + json.dumps(user, ensure_ascii=False) + ";\n", encoding="utf-8")
+        local.append("window.DEMO_DATA.users.playlist = " + json.dumps(user, ensure_ascii=False) + ";\n")
         print("playlist rows", n_rows, "matched", len(items))
+    if args.history:
+        found = match_history(args.history, builder.meta)
+        user = builder.build_user("Streaming listener", found["items"], found["plays"], known_plays=True)
+        user["profile"].update(n_playlist=found["all_tracks"], all_plays=found["all_plays"])
+        local.append("window.DEMO_DATA.users.history = " + json.dumps(user, ensure_ascii=False) + ";\n")
+        print("history tracks", found["all_tracks"], "matched", len(found["items"]), "plays", found["all_plays"], "matched", int(found["plays"].sum()))
+    if local:
+        (demo / "playlist_data.js").write_text("// Local only. Never commit.\n" + "".join(local), encoding="utf-8")
 
 
 if __name__ == "__main__":

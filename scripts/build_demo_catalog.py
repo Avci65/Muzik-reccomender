@@ -18,11 +18,12 @@ from pathlib import Path
 import numpy as np
 import scipy.sparse as sp
 
-from scripts.build_demo_data import MOODS, DemoBuilder, match_playlist, pick_profile_users
+from scripts.build_demo_data import MOODS, DemoBuilder, match_history, match_playlist, pick_profile_users
 from src.models.taste_extensions import compute_universal_taste_profile
 
 AUDIO_DIMS = 40  # main directions of the 104 MFCC columns; the content weight is only 0.1
 LIVE_LINE = "window.DEMO_DATA.users.playlist.live = "
+HISTORY_LINE = "window.DEMO_DATA.users.history.live = "
 
 
 def to_int8(rows: np.ndarray, axis: int) -> tuple[np.ndarray, np.ndarray]:
@@ -82,6 +83,7 @@ def main() -> None:
     parser.add_argument("build_dir", type=Path)
     parser.add_argument("music4all_dir", type=Path)
     parser.add_argument("--playlist", type=Path)
+    parser.add_argument("--history", type=Path)
     parser.add_argument("--tracks", type=int, default=30000)
     args = parser.parse_args()
 
@@ -90,12 +92,13 @@ def main() -> None:
     history = {n: slice(counts.indptr[u], counts.indptr[u + 1]) for n, u in picked.items()}
     items = {n: (counts.indices[s].astype(np.int64), counts.data[s]) for n, s in history.items()}
     builder = DemoBuilder(args.build_dir, args.music4all_dir)
-    write(builder, np.load(args.build_dir / "model.npz")["listeners"], items, args.playlist, args.tracks)
+    write(builder, np.load(args.build_dir / "model.npz")["listeners"], items, args.playlist, args.tracks, args.history)
 
 
-def write(builder: DemoBuilder, listeners: np.ndarray, items: dict, playlist: Path | None, n: int) -> None:
+def write(builder: DemoBuilder, listeners: np.ndarray, items: dict, playlist: Path | None, n: int, streaming: Path | None = None) -> None:
     private = match_playlist(playlist, builder.meta)[1] if playlist else np.zeros(0, np.int64)
-    chosen = pick_tracks(listeners, [i for i, _ in items.values()] + [private], builder.ids, n)
+    played = match_history(streaming, builder.meta) if streaming else {"items": np.zeros(0, np.int64), "plays": []}
+    chosen = pick_tracks(listeners, [i for i, _ in items.values()] + [private, played["items"]], builder.ids, n)
     where = {int(i): k for k, i in enumerate(chosen)}
     n_genres = builder.features.shape[1] - 104
     out = catalogue(builder, listeners, chosen, n_genres)
@@ -104,12 +107,16 @@ def write(builder: DemoBuilder, listeners: np.ndarray, items: dict, playlist: Pa
     target.write_text("// Local only, built by scripts/build_demo_catalog.py from Music4All-Onion and the demo model.\n"
                       "window.DEMO_CATALOG = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     print(target, f"{target.stat().st_size / 1e6:.1f} MB", len(chosen), "tracks")
-    if len(private):
+    if len(private) or len(played["items"]):
         page = Path("demo/playlist_data.js")
-        lines = [l for l in page.read_text(encoding="utf-8").splitlines() if not l.startswith(LIVE_LINE)]
-        lines.append(LIVE_LINE + json.dumps({"items": [where[int(i)] for i in private]}, separators=(",", ":")) + ";")
+        lines = [l for l in page.read_text(encoding="utf-8").splitlines() if not l.startswith((LIVE_LINE, HISTORY_LINE))]
+        if len(private):
+            lines.append(LIVE_LINE + json.dumps({"items": [where[int(i)] for i in private]}, separators=(",", ":")) + ";")
+        if len(played["items"]):
+            live = {"items": [where[int(i)] for i in played["items"]], "plays": [int(p) for p in played["plays"]]}
+            lines.append(HISTORY_LINE + json.dumps(live, separators=(",", ":")) + ";")
         page.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print(page, "live history", len(private))
+        print(page, "live playlist", len(private), "live history", len(played["items"]))
 
 
 if __name__ == "__main__":

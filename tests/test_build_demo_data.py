@@ -1,5 +1,8 @@
 """Tests for the demo data builder."""
+import json
+
 import numpy as np
+import pandas as pd
 import scipy.sparse as sp
 
 from scripts.build_demo_data import (
@@ -8,6 +11,7 @@ from scripts.build_demo_data import (
     deep_ranking,
     fold_in_user,
     history_weights,
+    match_history,
     pick_profile_users,
     play_histogram,
     recommend,
@@ -145,3 +149,16 @@ def test_deep_ranking_can_fill_every_list_with_and_without_the_artist_limit():
         assert len(one) == 10
         left = [item for item in left if item not in one]
     assert deep_ranking([3, 1], artists) == [(3, 1), (1, 2)]
+
+
+def test_match_history_counts_plays_and_leaves_skips_out(tmp_path):
+    meta = pd.DataFrame({"artist": ["Alpha", "Béta,Gamma", "Delta"], "song": ["One", "Two (Live)", "Three"]})
+    row = lambda artist, track, ms: {"endTime": "2026-01-01 10:00", "artistName": artist, "trackName": track, "msPlayed": ms}
+    first = [row("Alpha", "One", 40_000), row("Alpha", "One - Remastered", 30_000), row("Alpha", "One", 29_999)]
+    second = [row("Beta", "Two", 90_000), row("Unknown", "Four", 90_000), row("Delta", "Three", 10)]
+    for n, rows in enumerate((first, second)):
+        (tmp_path / f"StreamingHistory_music_{n}.json").write_text(json.dumps(rows), encoding="utf-8")
+    found = match_history(tmp_path, meta)
+    assert found["items"].tolist() == [0, 1]
+    assert found["plays"].tolist() == [2, 1]
+    assert (found["all_tracks"], found["all_plays"]) == (4, 4)
