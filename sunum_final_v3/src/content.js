@@ -6,7 +6,7 @@ const TALK = [
   { id: "problem", who: "Tercüman", sec: 40, title: "Plays are not ratings", say: [
     "This is one real listener. Every ray is a song, and the longest one was played 127 times. Music services do not get stars, they get plays. And most plays are repeats: 70 to 79 percent in our three datasets.",
     "A list that only repeats your favourites scores very well, and shows you almost nothing new.",
-    "A list with only new songs is fresh, but it ignores what you love. We want one list where both have a place."], tr: "Halka: 307 şarkı, 3.421 dinleme; ışının boyu dinleme sayısı. Dinlemelerin %70-79'u tekrar. Yalnız favori listesi yüksek puan alır ama yeni bir şey göstermez. İkisine de yer olan tek liste istiyoruz." },
+    "A list with only new songs is fresh, but it ignores what you love. We want one list where both have a place."], tr: "Halka: 307 şarkı, 3.421 dinleme; ışının boyu dinleme sayısı. Fareyle bir iki ışını göster: yandaki sayı ve şarkı adı değişir; fare çekilince 127 geri gelir. Dinlemelerin %70-79'u tekrar. Yalnız favori listesi yüksek puan alır ama yeni bir şey göstermez. İkisine de yer olan tek liste istiyoruz." },
   { id: "paths", who: "Tercüman", sec: 35, title: "Four ideas, studied apart", say: [
     "Four ideas can help, and each has been studied. Hu turned counts into confidence. Kowald looked at listeners beyond the mainstream. Moscati and Tamm used content. Tran studied repeat listening.",
     "In the studies we compared, no one puts all four in one test. We do, with four questions: the count, taste, content, and how many familiar songs."], tr: "Dört fikir ayrı ayrı çalışılmış; karşılaştırdığımız çalışmalarda dördünü tek testte sınayan yok. Boşluk bu. Dört hat = dört araştırma sorusu." },

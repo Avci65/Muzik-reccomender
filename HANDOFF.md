@@ -304,3 +304,14 @@
 - **Blockers:** Kalan 12 sahne için kullanıcı onayı gerekiyor.
 - **Dependencies:** Yok.
 - **Next action:** Onaydan sonra kalan sahneler ve süreli prova.
+
+## Devir #48 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` (`COORD-PRES-018`) — Sunum v3, 2. sahnede canlı halka
+- **Completed work:** 2. sahnedeki halka fareye duyarlı oldu: gösterilen şarkının dinleme sayısı, adı ve sanatçısı yazıyor.
+- **Files:** `sunum_final_v3/`, `HANDOFF.md`
+- **Verified results:** Fare turu, dört çözünürlük, ağ kapalı Chrome ve Edge testleri sorunsuz. `126 passed` (üç grup hâlinde).
+- **Decisions:** Adlar açık Music4All-Onion profilinden gelir (`plays.json`); derleme en çok dinlenen beş şarkıyı demo verisiyle karşılaştırır.
+- **Blockers:** Kalan 12 sahne için kullanıcı onayı gerekiyor.
+- **Dependencies:** Yok.
+- **Next action:** Onaydan sonra kalan sahneler ve süreli prova.

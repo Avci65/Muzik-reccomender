@@ -14,7 +14,7 @@ button:focus-visible { outline: 4px solid var(--acc); outline-offset: 4px; } ::s
 
 /* 2. The ring, explained */
 .core { text-align: center; } .core b { display: block; font: 600 88px/1 var(--num); letter-spacing: -.02em; } .core span { font-size: 30px; color: var(--dim); }
-.most { white-space: nowrap; font-size: 27px; line-height: 1.2; color: var(--ink); } .most b { display: block; font: 600 66px/1 var(--num); color: var(--lime); }
+.most { width: 258px; font-size: 27px; line-height: 1.2; } .most b { font: 600 72px/1 var(--num); color: var(--lime); } .most span { margin-left: 12px; } .most p { margin-top: 10px; font-weight: 600; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .most em { display: block; margin-top: 4px; font-style: normal; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .share { white-space: nowrap; } .share b { display: block; font: 600 122px/1 var(--num); letter-spacing: -.03em; color: var(--repeat); text-shadow: 0 0 50px rgb(189 140 255 / .4); } .share span { display: block; margin-top: 14px; font-size: 28px; color: var(--dim); }
 .pick { width: 784px; height: 128px; border-top: 1.5px solid var(--line); padding-top: 14px; } .pick h2 { font-size: 34px; font-weight: 600; letter-spacing: -.01em; } .pick p { display: flex; gap: 10px; margin-top: 12px; } .pick > b { position: absolute; top: 34px; font: 600 54px/1 var(--num); } .pick.want { border-color: var(--lime); } .pick.want h2 { color: var(--lime); }
 

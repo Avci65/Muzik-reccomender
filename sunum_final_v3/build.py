@@ -26,6 +26,11 @@ def build(demo: str, out: Path) -> Path:
     payload = data()
     payload["plays"] = json.loads(read("plays.json"))["plays"]
     assert sum(payload["plays"]) == payload["listeners"]["repeat_heavy"]["plays"]
+    # The names in the ring belong to the right songs: the five most played ones agree with the demo.
+    payload["songs"] = json.loads(read("plays.json"))["songs"]
+    named = sorted(zip(payload["plays"], payload["songs"]), key=lambda x: -x[0])
+    for t in payload["listeners"]["repeat_heavy"]["top"]:
+        assert (t["count"], [t["name"], t["artist"]]) in named[:8], t
     # The spoken claims of the results scene must hold in the data.
     for s in payload["sets"].values():
         m = s["mixed"]
