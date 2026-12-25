@@ -10,9 +10,15 @@
     if (asked) return asked === "tr";
     try { return localStorage.getItem("demo_lang") === "tr"; } catch (e) { return false; }
   })();
-  let saved = { songs: {}, share: 1 };
+  let saved = { songs: {}, share: 1, uploads: {} };
   try { saved = Object.assign(saved, JSON.parse(sessionStorage.getItem(KEY))); } catch (e) { /* nothing stored, or storage is off */ }
-  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* private window */ } };
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(saved)); return true; } catch (e) { return false; /* private window */ } };
+  // Listeners added with a file (features/upload.js): matched track numbers and play counts, kept only while the tab is open.
+  if (saved.tracks !== model.tracks) { saved.uploads = {}; saved.songs = {}; saved.tracks = model.tracks; } // another catalogue has other numbers
+  for (const id in saved.uploads) {
+    const up = saved.uploads[id], u = model.build({ label: up.label, items: up.items, plays: up.plays, known: !!up.plays, n_playlist: up.n }, [], "plays");
+    u.kind = up.kind; u.live.plays = up.plays; users[id] = u;
+  }
 
   const given = { ...users }, plain = {}, bases = {};
   for (const id in given) {
@@ -34,7 +40,7 @@
   }
   function apply(id) {
     const list = songs(id);
-    if (list.length) users[id] = model.build(bases[id], list, id === OWN ? "plays" : SHARES[saved.share]);
+    if (list.length) users[id] = Object.assign(model.build(bases[id], list, id === OWN ? "plays" : SHARES[saved.share]), given[id] && { kind: given[id].kind });
     else if (id !== OWN) users[id] = given[id];
     else if (document.getElementById("rows")) users[OWN] = empty(); // only the recommendations page can start without a song
     else delete users[OWN];
@@ -42,6 +48,8 @@
   const change = (id, list) => { if (list.length) saved.songs[id] = list; else delete saved.songs[id]; save(); apply(id); };
 
   window.DemoLive = {
+    upload(up) { let k = 1; while (saved.uploads["file" + k]) k++; saved.uploads["file" + k] = up; if (save()) return "file" + k; delete saved.uploads["file" + k]; return null; },
+    isUpload: id => !!saved.uploads[id], dropUpload(id) { delete saved.uploads[id]; delete saved.songs[id]; save(); },
     OWN, turkish, songs, shares: SHARES, get share() { return saved.share; },
     can: id => !!bases[id], has: (id, item) => bases[id].items.includes(item) || songs(id).some(s => s.item === item),
     add(id, item) { const old = songs(id).find(s => s.item === item); change(id, old ? songs(id).map(s => s === old ? { item, plays: s.plays + 1 } : s) : [...songs(id), { item, plays: 1 }]); },

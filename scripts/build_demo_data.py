@@ -1,6 +1,6 @@
 """Build the offline demo data and the per-profile Top-10 table from the demo model.
 
-    python -m scripts.build_demo_data data/demo_build <music4all_dir> [--playlist <tsv>] [--history <folder>]
+    python -m scripts.build_demo_data data/demo_build <music4all_dir> [--playlist <tsv>] [--history <folder>] [--person <name>]
 
 Uses the v1.0 components with their validation-selected parameters and merges them with
 ``mixed_hybrid_round_robin``. The demo model has no held-out split, so the lists are
@@ -161,7 +161,11 @@ def _norm(text: str) -> str:
 
 
 def match_playlist(path: Path, meta: pd.DataFrame) -> tuple[int, np.ndarray]:
-    """Match a playlist TSV (spotify_id, title, artists, ...) to catalogue columns."""
+    """Match a playlist TSV (spotify_id, title, artists, ...) to catalogue columns.
+
+    Artist and title come first. The Spotify id counts only when the titles agree, because some
+    Music4All rows carry the id of another song of the album (the row "Parachutes" has the id of "Yellow").
+    """
     by_spotify = dict(zip(meta["spotify_id"], meta.index))
     by_name: dict[tuple[str, str], int] = {}
     for idx, artist, song in zip(meta.index, meta["artist"], meta["song"]):
@@ -170,9 +174,12 @@ def match_playlist(path: Path, meta: pd.DataFrame) -> tuple[int, np.ndarray]:
     found = set()
     for spotify_id, title, artists, *_ in rows:
         first = artists.split(",")[0]
-        idx = by_spotify.get(spotify_id)
+        idx = None
         for name in (first, first.split("&")[0]):
             idx = by_name.get((_norm(name), _norm(title))) if idx is None else idx
+        same = by_spotify.get(spotify_id)
+        if idx is None and same is not None and _norm(meta.at[same, "song"]) == _norm(title):
+            idx = same
         if idx is not None:
             found.add(int(idx))
     return len(rows), np.array(sorted(found), dtype=np.int64)
@@ -560,6 +567,7 @@ def main() -> None:
     parser.add_argument("music4all_dir", type=Path)
     parser.add_argument("--playlist", type=Path)
     parser.add_argument("--history", type=Path)
+    parser.add_argument("--person", help="name shown for the local playlist and history profiles")
     args = parser.parse_args()
 
     counts = sp.load_npz(args.build_dir / "counts.npz")
@@ -589,14 +597,16 @@ def main() -> None:
     local = []
     if args.playlist:
         n_rows, items = match_playlist(args.playlist, builder.meta)
-        user = builder.build_user("Playlist listener", items, np.ones(len(items)), known_plays=False)
+        user = builder.build_user(f"{args.person}: playlist" if args.person else "Playlist listener", items, np.ones(len(items)), known_plays=False)
         user["profile"]["n_playlist"] = n_rows
+        user["person"] = args.person
         local.append("window.DEMO_DATA.users.playlist = " + json.dumps(user, ensure_ascii=False) + ";\n")
         print("playlist rows", n_rows, "matched", len(items))
     if args.history:
         found = match_history(args.history, builder.meta)
-        user = builder.build_user("Streaming listener", found["items"], found["plays"], known_plays=True)
+        user = builder.build_user(f"{args.person}: Spotify history" if args.person else "Streaming listener", found["items"], found["plays"], known_plays=True)
         user["profile"].update(n_playlist=found["all_tracks"], all_plays=found["all_plays"])
+        user["person"] = args.person
         local.append("window.DEMO_DATA.users.history = " + json.dumps(user, ensure_ascii=False) + ";\n")
         print("history tracks", found["all_tracks"], "matched", len(found["items"]), "plays", found["all_plays"], "matched", int(found["plays"].sum()))
     if local:

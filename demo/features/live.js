@@ -29,7 +29,7 @@
       : known ? L(`${t.title} was already known; one more play was counted.`, `${t.title} zaten biliniyordu; bir dinleme daha sayıldı.`) : L(`${t.title} was added.`, `${t.title} eklendi.`));
   }
   const canPlay = t => live.can(state.user) && t && t.spotify_id;
-  const start = id => { const a = el("a"); a.href = "spotify:track:" + encodeURIComponent(id); a.click(); };
+  const start = id => { const a = el("a"); a.href = model.address(id); a.click(); };
 
   // ---- Search
   const box = el("div", null, "fx-add"), field = el("input"), found = el("ul");

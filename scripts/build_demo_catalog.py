@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import scipy.sparse as sp
 
-from scripts.build_demo_data import MOODS, DemoBuilder, match_history, match_playlist, pick_profile_users
+from scripts.build_demo_data import MOODS, DemoBuilder, _norm, match_history, match_playlist, pick_profile_users
 from src.models.taste_extensions import compute_universal_taste_profile
 
 AUDIO_DIMS = 40  # main directions of the 104 MFCC columns; the content weight is only 0.1
@@ -74,6 +74,8 @@ def catalogue(builder: DemoBuilder, listeners: np.ndarray, chosen: np.ndarray, n
         "genre_nnz": int(genre.nnz), "shown_nnz": sum(map(len, shown)), "genres": names,
         "alpha": als["alpha"], "regularization": als["regularization"], "gamma": builder.params["rq3"]["gamma"],
         "all_tracks": len(builder.item_ids), "text": text,
+        # Rows named like their album often carry the Spotify id of another song, so the page searches for these by name.
+        "album": [k for k, (song, album) in enumerate(zip(meta["song"], meta["album_name"].fillna("").astype(str))) if _norm(song) and _norm(song) == _norm(album)],
         "data": base64.b64encode(b"".join(p.tobytes() for p in parts)).decode(),
     }
 

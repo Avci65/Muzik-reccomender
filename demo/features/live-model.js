@@ -13,7 +13,11 @@
   let M = null; // unpacked on first use
 
   function unpack() {
-    const n = C.n, bin = Uint8Array.fromBase64 ? Uint8Array.fromBase64(C.data) : Uint8Array.from(atob(C.data), c => c.charCodeAt(0));
+    const n = C.n;
+    let bin;
+    if (Uint8Array.fromBase64) bin = Uint8Array.fromBase64(C.data);
+    else { const raw = atob(C.data); bin = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i); }
+    C.data = null; // unpacked once; the text is not needed again
     let at = 0;
     const take = (Type, length) => { const out = new Type(bin.buffer, bin.byteOffset + at, length); at += out.byteLength; return out; };
     // The same order as in scripts/build_demo_catalog.py, the wide types first.
@@ -231,5 +235,8 @@
   const info = i => { const m = model(); return { item: i, title: m.title[i], artist: m.artist[i], spotify_id: m.spotify[i] }; };
   const itemOf = id => model().spotify.indexOf(id);
   const popular = k => { const m = model(), seen = new Set(); return [...Array(C.n).keys()].sort((x, y) => m.pop[y] - m.pop[x]).filter(i => !seen.has(m.first[i]) && seen.add(m.first[i])).slice(0, k); };
-  window.DemoModel = { popular, search, build, info, itemOf, tracks: C.n, listeners: C.listeners };
+  // Rows named like their album often have the Spotify id of another song of it; for these the app searches by name.
+  const albums = new Set(C.album || []), unsure = i => albums.has(i);
+  const address = (id, title, artist) => { const i = itemOf(id); return i >= 0 && unsure(i) ? "spotify:search:" + encodeURIComponent(`${title || model().title[i]} ${artist || model().artist[i]}`) : "spotify:track:" + encodeURIComponent(id); };
+  window.DemoModel = { unsure, address, popular, search, build, info, itemOf, tracks: C.n, listeners: C.listeners };
 })();

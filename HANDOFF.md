@@ -249,3 +249,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** `demo/playlist_data.js` ve `demo/catalog_data.js` birlikte yeniden üretildi; sunum bilgisayarına ikisi de kopyalanmalı.
 - **Next action:** Kullanıcı onayıyla push.
+
+## Devir #43 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Dinleyici ekleme ve kişiye özel karşılaştırma
+- **Completed work:** Profil sayfasına "Add a listener" geldi: Spotify dinleme geçmişi ve çalma listesi için ayrı yükleme alanı var. Aynı kişinin iki kaynağı yerelde varsa çalma listesi ile geçmiş yan yana karşılaştırılıyor. `build_demo_data.py` için `--person <ad>` seçeneği eklendi; ad yalnız yerel dosyaya yazılır.
+- **Files:** `demo/features/upload.js`, `demo/features/person.js`, `demo/features/people.css`, `demo/features/live-model.js`, `demo/features/live-state.js`, `demo/features/live.js`, `demo/features/i18n.tr.js`, `demo/fx_config.js`, `demo/index.html`, `demo/recommend.html`, `scripts/build_demo_data.py`, `scripts/build_demo_catalog.py`, `tests/test_build_demo_data.py`, `HANDOFF.md`
+- **Verified results:** Yüklenen dosyalar Python üreticisiyle aynı eşleşme sayısını verdi. Yedi dosya biçimi ve hatalı dosya iletileri tarayıcıda denendi. `126 passed` (üç grup hâlinde).
+- **Decisions:** Dosyalar yalnız tarayıcıda okunur, sekme kapanınca silinir. Music4All'da adı albümle aynı olan bazı kayıtlar başka bir şarkının Spotify kimliğini taşıyor; bu yüzden eşleştirme önce ada bakıyor ve bu kayıtlarda bağlantı Spotify'da arama açıyor. Rapor sonuçları bu alanı kullanmaz.
+- **Blockers:** Yok.
+- **Dependencies:** `demo/catalog_data.js` artık tam katalog (`--tracks 60000`, 21 MB). `demo/playlist_data.js` ile birlikte sunum bilgisayarına kopyalanmalı.
+- **Next action:** Kullanıcı onayıyla push.

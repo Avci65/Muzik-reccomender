@@ -279,7 +279,7 @@ function spotify(t, cls) {
   return a;
 }
 // spotify: links open the desktop or phone app, not the web player.
-function point(a, t) { a.hidden = !t.spotify_id; if (t.spotify_id) { a.href = "spotify:track:" + encodeURIComponent(t.spotify_id); a.setAttribute("aria-label", `Open ${t.title} in the Spotify app`); a.title = "Open in the Spotify app"; } }
+function point(a, t) { a.hidden = !t.spotify_id; if (t.spotify_id) { a.href = window.DemoModel ? DemoModel.address(t.spotify_id) : "spotify:track:" + encodeURIComponent(t.spotify_id); a.setAttribute("aria-label", `Open ${t.title} in the Spotify app`); a.title = "Open in the Spotify app"; } }
 // A sentence as nodes: the known tracks that it names by title become Spotify links.
 function linked(text, t) {
   const spots = [], free = (a, b) => spots.every(s => b <= s.at || a >= s.end);

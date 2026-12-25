@@ -16,6 +16,8 @@ window.DemoFxConfig = {
   views: true,       // simple view and "How it works" view on Recommendations
   feedback: true,    // "Not for me" and "Rank by" on Recommendations
   compare_panel: true, // all pairs, list averages and taste strengths in "Compare two methods"
+  upload: true,      // "Add a listener" on the Profile page: Spotify history or playlist files; needs catalog_data.js
+  person_compare: true, // playlist against history of one person; only with both in the local playlist_data.js
   live_songs: true,  // search, add and play songs; needs the local file catalog_data.js
   track_world: true // details open in the list row, "Enter the track" (3D), small bodies on the map, 2D/3D and zoom
 };

@@ -7,6 +7,7 @@
 <title>Listener profile | Beyond Listening Counts</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="features/anim.css">
+<link rel="stylesheet" href="features/people.css">
 <script src="fx_config.js"></script>
 <script src="features/theme.js"></script>
 </head>
@@ -102,11 +103,11 @@ function show(id) {
   $("traits").replaceChildren(Demo.features(p, null));
   $("mood-note").textContent = `Relief: where this listener's ${num(u.history.length)} known tracks lie. Mean energy ${p.mean_energy.toFixed(2)}, mean valence ${p.mean_valence.toFixed(2)}.`;
   $("name").textContent = u.label;
-  $("about").textContent = (RULE[id] || (id === "history" ? `One year of real listening, matched to the Music4All-Onion catalogue: ${num(p.n_matched)} of ${num(p.n_playlist)} tracks were found. Plays under 30 seconds are not counted.` : null) || `A public playlist matched to the Music4All-Onion catalogue: ${num(p.n_matched)} of ${num(p.n_playlist)} tracks were found. Play counts are not known.`)
+  $("about").textContent = (RULE[id] || ((u.kind || id) === "history" ? `A Spotify listening history matched to the Music4All-Onion catalogue: ${num(p.n_matched)} of ${num(p.n_playlist)} tracks were found. Plays under 30 seconds are not counted.` : null) || `A playlist matched to the Music4All-Onion catalogue: ${num(p.n_matched)} of ${num(p.n_playlist)} tracks were found. Play counts are not known.`)
     + (lean.length > 1 ? ` ${lean.length} mood groups are equally large: ${lean.join(", ")}` : ` The largest mood group is ${lean[0]}`) + `, and the most common genres are ${p.top_genres.slice(0, 2).map(g => g.name).join(" and ")}.`;
   for (const { m, value, note, self, others } of rulers) {
     const at = m.at(p);
-    value.textContent = m.value(p); note.textContent = `${m.note(p)}. Others: ` + Object.entries(users).filter(([k, v]) => k !== id && m.at(v.profile) !== null).map(([, v]) => `${v.label.replace(" listener", "").toLowerCase()} ${m.value(v.profile)}`).join(", ") + ".";
+    value.textContent = m.value(p); note.textContent = `${m.note(p)}. Others: ` + Object.entries(users).filter(([k, v]) => k !== id && m.at(v.profile) !== null).map(([, v]) => `${/ listener$/.test(v.label) ? v.label.replace(" listener", "").toLowerCase() : v.label} ${m.value(v.profile)}`).join(", ") + ".";
     self.style.opacity = at === null ? 0 : 1; if (at !== null) self.style.cx = at * 100 + "%";
     others.replaceChildren(...Object.entries(users).filter(([k, v]) => k !== id && m.at(v.profile) !== null).map(([, v]) => {
       const c = svg("circle", { cx: m.at(v.profile) * 100 + "%", cy: 13, r: 6, class: "other" });
@@ -121,12 +122,14 @@ function show(id) {
   $("hist").hidden = !p.play_histogram;
   const top = p.play_histogram ? Math.max(...p.play_histogram.map(b => b.tracks)) : 1;
   $("hist").replaceChildren(...(p.play_histogram || []).map(b => { const d = el("div"), i = el("i"); i.style.height = b.tracks / top * 72 + "%"; d.append(el("b", b.tracks), i, el("span", b.label, "sub")); return d; }));
-  $("source").textContent = id === "history" ? "Spotify streaming history matched to the Music4All-Onion catalogue" : p.known_plays ? "Music4All-Onion listening history" : "public playlist matched to the Music4All-Onion catalogue";
+  $("source").textContent = (u.kind || id) === "history" ? "Spotify streaming history matched to the Music4All-Onion catalogue" : p.known_plays ? "Music4All-Onion listening history" : "playlist matched to the Music4All-Onion catalogue";
 }
 show(Demo.user);
 </script>
 <script src="features/intro.js"></script>
 <script src="features/profile-cta.js"></script>
+<script src="features/upload.js"></script>
+<script src="features/person.js"></script>
 <script src="features/toolbar.js"></script>
 <script src="features/i18n.tr.js"></script>
 <script src="features/i18n.js"></script>

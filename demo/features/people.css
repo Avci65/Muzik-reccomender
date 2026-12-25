@@ -1,0 +1,30 @@
+/* Adding a listener (upload.js) and the playlist and history of one person (person.js). */
+.people .fx-tile { color: var(--text); }
+.fx-tile .plus { display: grid; place-items: center; width: 100%; aspect-ratio: 1; margin-bottom: .4rem; border: 2px dashed var(--edge); font-size: 2.6rem; line-height: 1; color: var(--text-2); }
+.fx-tile:hover .plus { border-color: var(--text); color: var(--text); }
+.fx-jump { display: inline-block; margin-top: .45rem; color: inherit; text-underline-offset: .2em; } .fx-jump[hidden] { display: none; }
+.fx-away { margin-top: .5rem; font-size: .88rem; } .fx-away[hidden] { display: none; }
+.fx-upload { width: min(62rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; padding: 1.3rem 1.6rem 1.1rem; color: var(--text); background: var(--bg); border: 1px solid var(--edge); border-radius: 6px; }
+.fx-upload::backdrop { background: rgb(8 16 30 / .55); }
+.fx-upload h2 { font-size: 1.9rem; margin: 0; } .fx-upload h3 { font-size: 1.25rem; margin: 0 0 .15rem; } .fx-upload p { margin: 0 0 .55rem; line-height: 1.35; }
+.fx-upload .close { float: right; width: 2.2rem; height: 2.2rem; padding: 0; font-size: 1.4rem; line-height: 1; }
+.fx-upload input:not([type=file]), .fx-upload textarea, .fx-upload select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--edge); border-radius: 2px; padding: .32rem .6rem; }
+.fx-upload .who { display: flex; align-items: center; gap: .7rem; margin: .7rem 0 1rem; } .fx-upload .who input { width: 18rem; max-width: 100%; }
+.fx-upload .two { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: .6rem; }
+.fx-upload .drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 5.4rem; margin-bottom: .6rem; border: 2px dashed var(--edge); border-radius: 4px; background: var(--surface); cursor: pointer; }
+.fx-upload .drop:hover, .fx-upload .drop.over { border-color: var(--text); } .fx-upload .drop span { font-size: .88rem; color: var(--text-2); }
+.fx-upload .drop input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; } .fx-upload .drop:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.fx-upload .formats { margin: 0 0 .6rem; padding: 0; list-style: none; font-size: .88rem; line-height: 1.35; color: var(--text-2); } .fx-upload .formats li { padding: .12rem 0; } .fx-upload code { font: 600 .84rem Consolas, monospace; color: var(--text); }
+.fx-upload textarea { display: block; width: 100%; margin-bottom: .5rem; font-size: .88rem; resize: vertical; }
+.fx-upload .msg { min-height: 1.3em; margin-top: .5rem; } .fx-upload .msg.bad { color: var(--loss); } .fx-upload .next { display: flex; gap: .5rem; } .fx-upload .next select { min-width: 0; flex: 1; }
+
+.fx-person { padding-top: 1.6rem; padding-bottom: 1.8rem; border-top: 1px solid var(--rule); } .fx-person[hidden] { display: none; }
+.fx-person h2 { font-size: 2.1rem; } .fx-person h3 { font-size: 1.25rem; margin: 1.3rem 0 .5rem; }
+.fx-person .share { display: flex; gap: 3px; } .fx-person .share > div { flex: 1 1 0; min-width: 7.5rem; padding: .5rem .8rem; line-height: 1.2; color: #fff; }
+.fx-person .share b { display: block; font-size: 1.7rem; } .fx-person .only-a { background: #1d5fae; } .fx-person .share .both { background: #17324f; } .fx-person .only-b { background: #7a3bb8; }
+.fx-person .tablewrap { overflow-x: auto; margin-top: 1rem; } .fx-person table { width: 100%; border-collapse: collapse; }
+.fx-person th, .fx-person td { padding: .45rem .8rem .45rem 0; text-align: left; font-weight: 400; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; } .fx-person tr:first-child th { font-weight: 700; } .fx-person tbody th, .fx-person th[scope=row] { color: var(--text-2); width: 32%; } .fx-person td { width: 34%; }
+.fx-person .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4rem; } .fx-person .lists h3 { margin-top: 0; } .fx-person ol { margin: 0; padding: 0; list-style: none; }
+.fx-person ol li { display: flex; align-items: center; gap: .7rem; padding: .35rem 0; border-bottom: 1px solid var(--rule); } .fx-person ol li > div { flex: 1; min-width: 0; line-height: 1.2; } .fx-person ol li b, .fx-person ol li div > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fx-person ol li div > span { font-size: .86rem; color: var(--text-2); }
+.fx-person small { font-size: .84rem; color: var(--text-2); white-space: nowrap; } .fx-person small.both { color: var(--text); font-weight: 700; }
+@media (max-width: 760px) { .fx-upload .two, .fx-person .lists { grid-template-columns: 1fr; gap: 1.2rem; } .fx-upload { padding: 1rem; } .fx-person .share { flex-direction: column; } }

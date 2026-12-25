@@ -12,6 +12,7 @@ from scripts.build_demo_data import (
     fold_in_user,
     history_weights,
     match_history,
+    match_playlist,
     pick_profile_users,
     play_histogram,
     recommend,
@@ -162,3 +163,12 @@ def test_match_history_counts_plays_and_leaves_skips_out(tmp_path):
     assert found["items"].tolist() == [0, 1]
     assert found["plays"].tolist() == [2, 1]
     assert (found["all_tracks"], found["all_plays"]) == (4, 4)
+
+
+def test_match_playlist_uses_an_id_only_when_the_titles_agree(tmp_path):
+    meta = pd.DataFrame({"artist": ["Alpha", "Alpha", "Beta feat. Gamma"], "song": ["Album", "Hit", "Three"], "spotify_id": ["a", "b", "c"]})
+    path = tmp_path / "list.tsv"
+    # "Album" carries the id of "Hit"; "Other" has the same wrong id and no row of its own; "Three" has another artist text.
+    path.write_text("a\tHit\tAlpha\na\tOther\tAlpha\nc\tThree\tBeta\n", encoding="utf-8")
+    n, items = match_playlist(path, meta)
+    assert (n, items.tolist()) == (3, [1, 2])
