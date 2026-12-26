@@ -1,8 +1,9 @@
 """Write the mixed-hybrid table of the report from ``docs/reports/v11_summaries/<dataset>/mixed_hybrid.json``.
 
-    python -m scripts.build_mixed_table
+    python -m scripts.build_mixed_table [--input-dir DIR] [--output FILE]
 """
 
+import argparse
 import json
 from pathlib import Path
 
@@ -31,8 +32,13 @@ def table(summaries: dict[str, dict]) -> str:
 
 
 def main() -> None:
-    read = lambda key: json.loads((ROOT / f"docs/reports/v11_summaries/{key}/mixed_hybrid.json").read_text(encoding="utf-8"))
-    OUT.write_text(table({key: read(key) for key, _ in DATASETS}), encoding="utf-8", newline="\n")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input-dir", type=Path, default=ROOT / "docs/reports/v11_summaries")
+    parser.add_argument("--output", type=Path, default=OUT)
+    args = parser.parse_args()
+    read = lambda key: json.loads((args.input_dir / key / "mixed_hybrid.json").read_text(encoding="utf-8"))
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(table({key: read(key) for key, _ in DATASETS}), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

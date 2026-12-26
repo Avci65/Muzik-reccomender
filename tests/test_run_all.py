@@ -90,7 +90,7 @@ def test_dry_run_command_construction(
     assert payload["skipped_steps"] == []
 
     steps = payload["steps"]
-    assert len(steps) == 14
+    assert len(steps) == 15
     assert [(s["stage"], s["dataset"]) for s in steps] == [
         ("verify_splits", "lfm_beyms"),
         ("run_experiment", "lfm_beyms"),
@@ -106,6 +106,7 @@ def test_dry_run_command_construction(
         ("mixed_hybrid", "music4all_onion"),
         ("build_tables", None),
         ("build_figures", None),
+        ("build_mixed_table", None),
     ]
 
     docs_reports = str((run_all.REPO_ROOT / "docs" / "reports").resolve())
@@ -218,7 +219,7 @@ def test_tables_only_skips_data_stages(
 
     rc = run_all.main(["--tables-only", "--out", str(out_root)])
     assert rc == 0
-    assert len(calls) == 2
+    assert len(calls) == 3
 
     run_dir = _single_run_dir(out_root)
     docs_reports = (run_all.REPO_ROOT / "docs" / "reports").resolve()
@@ -243,7 +244,7 @@ def test_tables_only_skips_data_stages(
     assert payload["status"] == "completed"
     assert payload["tables_only"] is True
     assert payload["data_root"] is None
-    assert [s["stage"] for s in payload["steps"]] == ["build_tables", "build_figures"]
+    assert [s["stage"] for s in payload["steps"]] == ["build_tables", "build_figures", "build_mixed_table"]
     assert all(s["status"] == "ok" for s in payload["steps"])
     assert (run_dir / "note.md").is_file()
     assert (run_dir / "run.log").is_file()

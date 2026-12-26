@@ -18,7 +18,7 @@ No installation, server or internet connection is needed. Keep all files of the 
 | Recommendations | `recommend.html` | The Top-10 mixed list (collaborative, taste, content, repeat), with the reason for each track |
 | Evidence | `results.html` | Measured results for RQ1 to RQ4 and the mixed hybrid, with limits |
 
-There are three built-in listeners: mainstream, niche and repeat-heavy.
+There are three built-in listeners: mainstream, niche and repeat-heavy. With the optional file `playlist_data.js`, listeners built from a playlist or a listening history appear too.
 
 ## Controls on the Recommendations screen
 
@@ -28,10 +28,25 @@ There are three built-in listeners: mainstream, niche and repeat-heavy.
 | Familiar tracks | Number of places for tracks the listener already knows |
 | Taste strength | How strongly popular tracks are penalised for this listener |
 | Sound match | Experimental and not evaluated; off by default |
+| List 1, 2, 3 | The next ten tracks of the same ranking |
+| Max 2 per artist | Limits how often one artist appears |
+| Not for me | Removes a track and fills its place |
+| Rank by | Orders the list by one method alone |
 | Reset | Returns to the default settings |
 | 2D map / 3D | 3D needs WebGL2. Without it the 2D map is used. |
 
 With 2 familiar tracks, taste strength 0.2, Sound match off and no mood limit, the list is the mixed hybrid described in the report. Lists made with other settings were not evaluated.
+
+## Add songs or a listener (optional)
+
+These functions need the local file `catalog_data.js`.
+
+- **Add a song:** on the Recommendations screen, search for a track and add it. The list is computed again in the browser. The model is not retrained.
+- **Play:** opens the track in the Spotify app, which needs an internet connection and the app.
+- **Add a listener:** on the Profile screen, choose a Spotify history file or a playlist file. The file is read in the browser only and is forgotten when the tab is closed.
+- **Turkish songs:** with `turkish_data.js`, a second, separate model adds Turkish tracks for listeners who play Turkish music. The two rankings take turns; their scores are not mixed. Rows from this model are marked.
+
+None of these functions was evaluated, and none is part of the report. Each can be switched off in `fx_config.js`.
 
 ## Before a presentation
 
@@ -45,9 +60,11 @@ With 2 familiar tracks, taste strength 0.2, Sound match off and no mood limit, t
 |---|---|
 | `demo_data.js` | `scripts/build_demo_data.py` (Music4All-Onion) |
 | `results_data.js` | `scripts/build_results_data.py` (summaries in `docs/reports/`) |
-| `playlist_data.js` | Optional, local only, never committed |
+| `playlist_data.js` | `scripts/build_demo_data.py --playlist`; optional, not in the repository |
+| `catalog_data.js` | `scripts/build_demo_catalog.py`; optional, about 20 MB, not in the repository |
+| `turkish_data.js` | `scripts/build_turkish_catalog.py`; optional, needs `catalog_data.js`, not in the repository |
 
-A missing `playlist_data.js` is normal; the three built-in listeners still work.
+Missing optional files are normal; the three built-in listeners still work.
 
 ## Rebuild the data (optional)
 

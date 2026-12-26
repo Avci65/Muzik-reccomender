@@ -8,6 +8,8 @@ All commands are run from the repository root. Numbers in the report come from t
 
 ### 1. Install
 
+Use Python 3.13, the version the pinned packages were tested with.
+
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1          # macOS/Linux: source .venv/bin/activate
@@ -21,7 +23,7 @@ pytest -q tests/
 python scripts/run_all.py --tables-only
 ```
 
-This reads the committed summaries and rebuilds the v1.0 ablation and significance tables and the result figures. It does not retrain a model.
+This reads the committed summaries and rebuilds the ablation, significance and mixed hybrid tables and the result figures. It does not retrain a model.
 
 ### 3. Data for a full run
 

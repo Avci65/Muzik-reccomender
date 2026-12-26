@@ -403,3 +403,14 @@
 - **Blockers:** Selçuk ve Tercüman'ın `[[TO CONFIRM]]` alanları.
 - **Dependencies:** Yok.
 - **Next action:** İki üyenin kendi alanlarını doldurması.
+
+## Devir #57 — `claude` -> `ekip` (`2026-12-26`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Teslim paketi
+- **Completed work:** Karar kaydı, `references.bib`, sabit sürümlü `requirements.txt`, güncel demo rehberi ve zip betiği eklendi. `run_all` artık karma hibrit tablosunu da üretiyor.
+- **Files:** `cards/decision_log.md`, `report/references.bib`, `requirements.txt`, `demo/README.md`, `README.md`, `scripts/{make_v11_zip,run_all,build_mixed_table}.py`, `src/models/als.py`, `tests/{test_make_v11_zip,test_run_all}.py`
+- **Verified results:** Repoda 137, açılmış taslak zip'te 125 test geçti. Zip içinden `run_all --tables-only` altı tablo dosyasını aynen üretti, rapor kaynağı 8 sayfa derlendi, sunum ve demo ağ kapalı açıldı.
+- **Decisions:** Paket git klasörü olmadığı için commit numarası `code/COMMIT` dosyasından okunur. Konsol kayıtları saklanmadığından `runs/*/run.log` manifestlerden üretildi ve notta bu yazıyor. Model ve sonuçlar değişmedi.
+- **Blockers:** Selçuk ve Tercüman'ın AI log alanları; bölme betiklerinin (`prep_m4a.py`, `make_splits_v2.py`) pakete konması için Selçuk'un onayı.
+- **Dependencies:** Paketler sıfırdan kurulan bir ortamda henüz denenmedi. Ham veriyle tam koşu bu bilgisayarda yapılamaz.
+- **Next action:** `python -m scripts.make_v11_zip --history <klasörler> --splits-from <klasör>`.

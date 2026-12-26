@@ -119,8 +119,14 @@ def get_peak_rss_mb() -> float | None:
 
 
 def _get_git_status() -> tuple[str | None, bool | None]:
-    """Best-effort git commit hash and dirty flag for run manifests."""
+    """Best-effort git commit hash and dirty flag for run manifests.
+
+    The submission package is not a git repository; there the file ``COMMIT`` names the commit.
+    """
     repo_root = Path(__file__).resolve().parents[2]
+    packaged = repo_root / "COMMIT"
+    if packaged.is_file():
+        return packaged.read_text(encoding="utf-8").strip() or None, None
     try:
         commit_res = subprocess.run(
             ["git", "rev-parse", "HEAD"],
