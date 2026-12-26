@@ -22,6 +22,8 @@
 
 **Audit Result:** **10 / 10** numbered equations in `report/v03_IEEE_REPORT_DRAFT.tex` map verbatim to active, unit-tested implementations in `src/`. **Unused / decorative equations = 0.** (Note: `MultiDatasetHybridEngine` combines Eq. (5) and Eq. (7) in the same linear form; `src/models/multi_engine.py` & `src/knowledge_base.py` remain tested in `tests/test_kb_and_multi_engine.py`.)
 
+**v1.1 update:** `eq:universal_taste` was removed from the report. Numbers shift: `eq:content` is (6), `eq:repeat` is (7), and the new `eq:mixed` is (8): `src/models/repeat_discovery.py::mixed_hybrid_round_robin`, used by `src/mixed_hybrid_eval.py::MixedHybridRecommender` (tested in `tests/`). (9) and (10) are unchanged.
+
 ---
 
 ## Table 2: Citation & Source-Sentence Verification Checklist (`[1]`–`[10]`)

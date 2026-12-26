@@ -370,3 +370,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Figür verisi `src/places.json` içinde; yeniden üretmek için yerel `data/demo_build/` gerekir.
 - **Next action:** Süreli prova; ardından v1.1 raporu.
+
+## Devir #54 — `claude` -> `ekip` (`2026-12-26`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` (V4) — v1.1 raporu
+- **Completed work:** Karma hibrit rapora yöntem (Denklem 8) ve üç veri setli sonuç (Bölüm IV-F, Tablo V) olarak eklendi; özet, tartışma, sonuç, Şekil 1 ve AI beyanı güncellendi. Merve'nin önerileri işlendi (ItemKNN beraberliği, ortam bilgisi, "not available"). Revizyon günlüğü ve denklem denetimi güncellendi. `asligul/v11` bu dala birleştirildi.
+- **Files:** `report/v11_IEEE_REPORT.tex`, `report/tables/v11_mixed_hybrid.tex`, `report/v11_REVISION_LOG.md`, `report/EQUATION_AND_CITATION_AUDIT.md`, `scripts/build_mixed_table.py`, `tests/test_build_mixed_table.py`
+- **Verified results:** PDF 8 sayfa, tanımsız referans yok. 131 test geçti; yeni 4 test, tabloyu ve metindeki karma hibrit NDCG@10 sayılarını sonuç dosyalarıyla karşılaştırıyor.
+- **Decisions:** Karma hibrit "daha doğru model" değil, "tanıdık ve yeni şarkı dengesi" olarak anlatılıyor. Yer açmak için raporda sonucu olmayan iki tanımın denklemi çıkarıldı, tekrar eden anlatımlar kısaltıldı.
+- **Blockers:** Yok.
+- **Dependencies:** AI log'daki `[[TO CONFIRM]]` alanları ekip üyelerinin onayını bekliyor.
+- **Next action:** Üç üyenin raporu okuması, Codex son denetimi, AI log'un tamamlanması.

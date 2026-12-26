@@ -41,5 +41,5 @@ Ayrıntılı görevler ve agent kuralları: [docs/V11_GOREVLER.md](docs/V11_GORE
 | :--- | :--- | :--- | :---: | :--- |
 | `V11-M` | Kanıt ekranı, metrik kartı, revizyon logu, Bölüm IV-V, temiz ortam denemesi, sonuç slaytları | `merve` | `in-progress` | `merve/v11-results` |
 | `V11-A` | Profil ekranı, veri kartı, README'ler, AI log, Bölüm I-III, problem/veri slaytları | `asligul` | `in-progress` | `asligul/v11` |
-| `V11-V` | Öneri motoru ve ekranı, `run_all`, karar kaydı, yöntem bölümü, birleştirme ve zip | `avci` | `in-progress` | `claude/v11-demo` |
+| `V11-V` | Öneri motoru ve ekranı, `run_all`; v1.1 raporu yazıldı (ekip okuması bekliyor); karar kaydı, birleştirme ve zip kaldı | `avci` | `in-progress` | `claude/v11-demo` |
 | `V11-S` | Final sunumu (`sunum_final/`) hazır; yeni tasarım (`sunum_final_v3/`) 16 sahneyle hazır, süreli prova bekliyor; sekiz örnek `sunum_ornekleri/` içinde | `avci` | `in-progress` | `claude/v11-sunum` |
