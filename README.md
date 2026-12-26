@@ -2,6 +2,83 @@
 
 **Beyond Listening Counts: A Multi-Dataset Study of Taste-Aware Hybrid Music Recommendation** projesi için ekip üyeleri ve AI kodlama ajanları (**Antigravity**, **Codex / GPT**, **Claude Code**, **Cursor**, **Gemini CLI**) arasında GitHub üzerinden eşgüdümlü geliştirme ve doğrulama alanı.
 
+## Reproducing the results (v1.1)
+
+All commands are run from the repository root. Numbers in the report come from the JSON summaries under `docs/reports/`.
+
+### 1. Install
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1          # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+pytest -q tests/
+```
+
+### 2. Rebuild tables and figures without any dataset
+
+```powershell
+python scripts/run_all.py --tables-only
+```
+
+This reads the committed summaries and rebuilds the v1.0 ablation and significance tables and the result figures. It does not retrain a model.
+
+### 3. Data for a full run
+
+Raw data is not in the repository.
+
+| Dataset | Source | Licence (as reported) |
+|---|---|---|
+| Music4All-Onion | Zenodo, DOI `10.5281/zenodo.15394646` | CC BY 4.0 |
+| LFM-BeyMS | Zenodo, DOI `10.5281/zenodo.3784765` | CC BY 4.0 |
+| Yambda-50M | Hugging Face `yandex/yambda`, `flat/50m/listens.parquet` | Apache-2.0 |
+
+See [cards/dataset_card.md](cards/dataset_card.md) for sizes, features and limits.
+
+`run_all.py` starts from **prepared per-user temporal splits** (`splits_v2`). The script that builds them from the raw files (`make_splits_v2.py`) is not part of this repository, so the single command below does not start from the raw downloads. The split rules are described in the dataset card, section 3.
+
+Expected layout under the data root:
+
+```text
+<DATA_ROOT>/
+  splits_v2/{train,val,test,trainval,test_final}_{lfm_beyms,yambda,music4all_onion}.parquet
+  lfm_beyms/dataset/events.csv
+  lfm_beyms/creation/acoustic_features_lfm_id.tsv
+  music4all_onion/id_musicnn.tsv.bz2
+  music4all_onion/id_mfcc_stats.tsv.bz2
+  music4all_onion/id_genres_tf-idf.tsv.bz2
+```
+
+### 4. Full run with one command
+
+```powershell
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python scripts/run_all.py --data-root <DATA_ROOT>
+```
+
+For each dataset it verifies the splits, runs the five-seed experiments, the ablation with paired tests and the mixed hybrid evaluation, then builds tables and figures. Settings come from `configs/experiment_v03.yaml`; nothing is tuned on the test split. Music4All-Onion alone can take many hours.
+
+| Option | Effect |
+|---|---|
+| `--datasets lfm_beyms yambda` | Run a subset. Figures are built only when all three datasets are selected. |
+| `--dry-run` | Print the planned commands without running them. |
+| `--out <dir>` | Change the output root (default `runs/`). |
+
+### 5. Where the outputs are
+
+Each run creates `runs/<YYMMDDHHMM>-<name>/` and never overwrites `docs/reports/`.
+
+| Path inside the run folder | Content |
+|---|---|
+| `note.md`, `run.log`, `commands.json`, `config.yaml` | What was run, with status and the exact settings |
+| `reports/` | New JSON summaries (full runs only) |
+| `tables/`, `figures/` | Rebuilt tables and figures |
+
+### 6. Demo
+
+Double-click `demo/index.html`. No server or internet connection is needed. See [demo/README.md](demo/README.md).
+
 ## Haberleşme ve Takip Dosyaları
 - [AGENTS.md](AGENTS.md) — Bağlayıcı çalışma, akademik dürüstlük, branch ve 9 alanlı devir protokolü
 - [CLAUDE.md](CLAUDE.md) — Claude Code için otomatik oturum başlangıcı rehberi
