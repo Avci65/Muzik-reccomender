@@ -33,7 +33,7 @@ const TALK = [
     "Bir de basit bir rakibimiz var: ItemKNN. Şarkı bulmada üç sette de en iyisi o. Bunu saklamıyoruz."], tr: "Diğer iki yol: logaritma ve 'dinledi / dinlemedi'. 'Şarkı bulma' burada recall. Farklar küçük. Sorulursa: ham sayı ile logaritma farkı, düzeltmeden (Holm) sonra yalnız Yambda'da anlamlı. ItemKNN LFM'de NDCG'de de en iyi." },
   { id: "rq23", who: "Selçuk", sec: 30, title: "Questions 2 and 3: taste and content", short: "Questions 2 and 3", say: [
     "İkinci soru zevk. Liste biraz daha az popüler oldu, doğruluk değişmedi.",
-    "Üçüncü soru içerik. O da doğruluğu artırmadı. Yani bu ikisi puanı değil, gösterilen şarkıları değiştiriyor."], tr: "Popülerlik LFM'de 0,745'ten 0,727'ye indi. Olumsuz sonucu rahatça söyle, bu bir bulgu." },
+    "Üçüncü soru içerik. O da doğruluğu artırmadı. Yani bu ikisi puanı değil, gösterilen şarkıları değiştiriyor."], tr: "Sağdaki liste tek bir dinleyici: zevk ayarı artınca üç popüler şarkı birer sıra geriliyor, on şarkı aynı kalıyor. Popülerlik LFM'de 0,745'ten 0,727'ye indi. Olumsuz sonucu rahatça söyle, bu bir bulgu." },
   { id: "rq4", who: "Selçuk", sec: 30, title: "Question 4: how many familiar songs?", short: "Question 4", say: [
     "Dördüncü soru: listede kaç tanıdık şarkı olsun? Tanıdık şarkı arttıkça doğruluk üç dört katına çıkıyor.",
     "Ama yeni şarkı neredeyse hiç kalmıyor. Bu yüzden iki çizgiye birlikte bakıyoruz."], tr: "Fareyle grafikte gez: on sıralık liste ve sayılar değişir." },
@@ -47,7 +47,7 @@ const TALK = [
   { id: "limits", who: "Tercüman", sec: 15, title: "Where our evidence ends", say: ["Sınırlarımız da var. Gerçek kullanıcıyla denemedik. İki veri setimiz aynı kaynaktan geliyor. Modele yeni gelen şarkıyı da öneremiyoruz."], tr: "Ortak kaynak Last.fm. Demo ayarlarının ölçülmediği slaytta yazıyor." },
   { id: "close", who: "Tercüman", sec: 30, title: "What to remember", say: [
     "Üç şey aklınızda kalsın. Dinleme sayısını olduğu gibi kullanmayın. Tanıdık şarkı puanı artırır, o yüzden yeni şarkı oranına da bakın. Sırayla seçmek listeyi açıklanabilir yapar.",
-    "Sırada ItemKNN'i modelimize katmak ve gerçek kullanıcılarla denemek var. Teşekkür ederiz."], tr: "Açılıştaki halka geri geldi. Gelecek işlerden üçüncüsü slaytta: her dinleyiciye ayrı tekrar oranı." },
+    "Sırada ItemKNN'i modelimize katmak ve gerçek kullanıcılarla denemek var. Teşekkür ederiz."], tr: "Halka her cümleyi gösteriyor, yaklaşık 11 saniye sürer: önce logaritma (127 dinleme 4,9 olur), sonra mor renkte tekrarlar, sonra listenin on sırası. Bu sürede ilk paragrafı söyle, sonra ilerle. Gelecek işlerden üçüncüsü slaytta: her dinleyiciye ayrı tekrar oranı." },
   { id: "questions", who: "Everyone", sec: 120, title: "Questions", say: ["Sorularınızı alabiliriz."], tr: "A: soru panosu, 1-9: soru. R: sonuçlar, Q: araştırma soruları, D: demo. Her üye cevap verebilmeli." }
 ];
 const SETS = DATA.order.map(k => ({ key: k, ...DATA.sets[k] })), SHORT = { m4a: "Music4All", lfm: "LFM-BeyMS", yambda: "Yambda" };

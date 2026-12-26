@@ -114,7 +114,7 @@ Geride kalırsanız: `S` animasyonu bitirir. Demo 8:15'te kapanmalı.
 
 **Selçuk, 4:30 ile 5:00 arası**
 
-İpucu (söylenmez): Popülerlik LFM'de 0,745'ten 0,727'ye indi. Olumsuz sonucu rahatça söyle, bu bir bulgu.
+İpucu (söylenmez): Sağdaki liste tek bir dinleyici: zevk ayarı artınca üç popüler şarkı birer sıra geriliyor, on şarkı aynı kalıyor. Popülerlik LFM'de 0,745'ten 0,727'ye indi. Olumsuz sonucu rahatça söyle, bu bir bulgu.
 
 1. İkinci soru zevk. Liste biraz daha az popüler oldu, doğruluk değişmedi.
 2. Üçüncü soru içerik. O da doğruluğu artırmadı. Yani bu ikisi puanı değil, gösterilen şarkıları değiştiriyor.
@@ -167,7 +167,7 @@ Demo adımları:
 
 **Tercüman, 8:30 ile 9:00 arası**
 
-İpucu (söylenmez): Açılıştaki halka geri geldi. Gelecek işlerden üçüncüsü slaytta: her dinleyiciye ayrı tekrar oranı.
+İpucu (söylenmez): Halka her cümleyi gösteriyor, yaklaşık 11 saniye sürer: önce logaritma (127 dinleme 4,9 olur), sonra mor renkte tekrarlar, sonra listenin on sırası. Bu sürede ilk paragrafı söyle, sonra ilerle. Gelecek işlerden üçüncüsü slaytta: her dinleyiciye ayrı tekrar oranı.
 
 1. Üç şey aklınızda kalsın. Dinleme sayısını olduğu gibi kullanmayın. Tanıdık şarkı puanı artırır, o yüzden yeni şarkı oranına da bakın. Sırayla seçmek listeyi açıklanabilir yapar.
 2. Sırada ItemKNN'i modelimize katmak ve gerçek kullanıcılarla denemek var. Teşekkür ederiz.

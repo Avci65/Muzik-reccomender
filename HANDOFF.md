@@ -348,3 +348,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Yok.
 - **Next action:** Metni sesli okuyarak süreli prova yapmak.
+
+## Devir #52 — `claude` -> `ekip` (`2026-12-26`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` — Sunuma iki animasyon
+- **Completed work:** 10. sahnede zevk ayarı 0'dan 0,8'e çıkarken niş dinleyicinin gerçek listesi değişiyor. 15. sahnede halka üç sonucu gösteriyor: logaritma, tekrarlar, on sıranın yöntemleri.
+- **Files:** `sunum_final_v3/{build.py,index.html,src/scenes.js,src/style.css,src/content.js,docs/}`, `HANDOFF.md`
+- **Verified results:** 16 sahne 1366x768'de, değişen halka ve liste sahneleri üç çözünürlükte daha 0 sorun. Bütün adımlar baştan sona oynatıldı; ağ kapalıyken Chrome ve Edge'de açıldı.
+- **Decisions:** Bu dinleyicide on şarkı aynı kalıyor, üç popüler şarkı birer sıra geriliyor; slayt bunu olduğu gibi yazıyor. Tek dinleyicilik örnek olduğu ve raporun 0,2 kullandığı slaytta belirtildi.
+- **Blockers:** Yok.
+- **Dependencies:** `demo/demo_data.js`.
+- **Next action:** Süreli prova; ardından v1.1 raporu.

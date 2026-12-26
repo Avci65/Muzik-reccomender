@@ -35,6 +35,16 @@ def build(demo: str, out: Path) -> Path:
             assert abs(old["ndcg"] - t["raw"]["mean_a"]) < 1e-6
             old["ndcg"] = round(t["raw"]["mean_a"], 8)
     payload["niche"] = json.loads(read("plays.json"))["niche"]
+    # Scene 10: the taste list of the same listener at the five strengths of the demo. 0.2 is the setting of the report.
+    raw = (HERE.parent / "demo/demo_data.js").read_text(encoding="utf-8")
+    user = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
+    user = user.get("users", user)["niche"]
+    lists = {**{k: v["any"] for k, v in user["taste_by_lambda"].items()}, "0.2": user["moods"]["any"]["taste"]}
+    lists = {k: lists[k] for k in sorted(lists, key=float)}
+    songs = lists["0.0"]
+    assert [t["title"] for t in songs] == [t["title"] for t in user["moods"]["any"]["cf"]]  # strength 0 is the collaborative list
+    order = {k: [[t["title"] for t in v].index(s["title"]) for s in songs] for k, v in lists.items()}  # the same ten songs at every strength
+    payload["strength"] = {"steps": list(lists), "songs": [[s["title"], s["popularity"]] for s in songs], "order": order}
     who, names = payload["listeners"]["niche"], [s[0] for s in payload["niche"]["songs"]]
     assert sum(payload["niche"]["plays"]) == who["plays"] and len(names) == who["tracks"]
     for t in who["lists"]["repeat"]:  # a known song lies where the demo puts it
