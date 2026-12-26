@@ -44,6 +44,7 @@ These functions need the local file `catalog_data.js`.
 - **Add a song:** on the Recommendations screen, search for a track and add it. The list is computed again in the browser. The model is not retrained.
 - **Play:** opens the track in the Spotify app, which needs an internet connection and the app.
 - **Add a listener:** on the Profile screen, choose a Spotify history file or a playlist file. The file is read in the browser only and is forgotten when the tab is closed.
+- **A playlist link:** the demo cannot read a link, because that needs a Spotify key. Upload a table (TSV or CSV) with the columns `spotify_id`, `title` and `artist`, or copy the songs in the Spotify desktop app and paste them. A table finds more songs, because it also holds names.
 - **Turkish songs:** with `turkish_data.js`, a second, separate model adds Turkish tracks for listeners who play Turkish music. The two rankings take turns; their scores are not mixed. Rows from this model are marked.
 
 None of these functions was evaluated, and none is part of the report. Each can be switched off in `fx_config.js`.
