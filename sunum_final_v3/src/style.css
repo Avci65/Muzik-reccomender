@@ -63,3 +63,6 @@ button:focus-visible { outline: 4px solid var(--acc); outline-offset: 4px; } ::s
 .drift { position: absolute; width: 780px; height: 40px; font-size: 30px; line-height: 40px; white-space: nowrap; }
 .drift em { position: absolute; left: 594px; font-style: normal; opacity: .7; }
 .drift.fell { color: var(--taste); }
+/* Scene 12, last step: the places of the repeats. */
+.worth { position: absolute; } .worth b { display: block; font: 600 84px/1 var(--num); color: var(--repeat); } .worth span { font-size: 28px; color: var(--dim); white-space: nowrap; }
+.part.node.slim { width: 330px; border-top: 0; }

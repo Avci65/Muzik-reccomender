@@ -15,7 +15,7 @@ Açmak için `index.html` dosyasına çift tıklayın. Konuşma notları: `KONUS
 | 7. Yöntemler | Dört liste yan yana kurulur, çizgi aynı şarkıyı birleştirir. Fare şarkıyı bütün listelerde yakar | Puan formülleri; ilk üç listede 9 ortak şarkı |
 | 8. Mixed hybrid | Şarkılar dört hattan seçiciye gelir. Listede olan kırmızı olur ve düşer, seçilen yerine uçar | Her yöntemin puan formülü, atlanan aday sayısı, tekrar yerleri |
 | 9. Soru 1 | Hücreli çubuklar, altında aralıklar sıfır çizgisinden açılır | Eşleştirilmiş farklar, %95 aralık, Holm notu, ItemKNN |
-| 10. Soru 2 ve 3 | Renkli çubuk gri başlangıçtan kendi değerine kayar | Popülerlik ve NDCG; olumsuz bulgu açık yazılı |
+| 10. Soru 2 ve 3 | Nokta 'değişiklik yok' çizgisinden kendi değerine kayar | Üç veri setinde popülerlik ve NDCG farkı, tek ölçek; olumsuz bulgu açık yazılı |
 | 11. Soru 4 | Pay sıfırdan yüze yürür, sonra fareyi izler | Ölçülen yedi pay için NDCG ve yeni şarkı payı |
 | 12. Sonuçlar | Hücreler yanar (biri 0,01 NDCG). Tekrar yerleri çıkınca mor hücreler kopar ve düşer | Eşleştirilmiş farklar, %95 güven aralığı, Wilcoxon ve Holm, dinleyici sayıları |
 | 13. Demo | Işık, demonun gerçek ekranında adımları gezer | Değerlendirilmeyen özellikler yazılı |
@@ -37,3 +37,5 @@ Işık veriden gelir (14. sahnedeki küçük çizimler şematiktir): dinleme, yo
 ## Sınırlar
 
 Projektörde, sunum bilgisayarında ve süreli provada denenmedi. Koyu zemin aydınlık sınıfta sönük kalabilir; önceden bakılmalı.
+- 5. sahnede test ikiye ayrılır: yalnız yeni şarkılar (soru 1-3) ve bütün şarkılar (soru 4, karışım). Aynı modelin 0,093 ve 0,087 almasının nedeni budur.
+- 12. sahnenin son figürü (`scripts/build_repeat_places.py`) demo modeliyle 4.000 Music4All-Onion dinleyicisinde sayılmıştır; doğruluk ölçümü değildir. 1,43 ve 0,75, iki tekrar da tutarsa alınacak ortalama DCG payıdır, NDCG sonucu değildir.

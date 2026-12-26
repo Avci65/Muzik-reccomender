@@ -56,19 +56,19 @@ Geride kalırsanız: `S` animasyonu bitirir. Demo 8:15'te kapanmalı.
 
 **Tercüman, 1:25 ile 1:45 arası**
 
-İpucu (söylenmez): Yambda'da içerik verisi olmadığı için içerik sorusu iki sette denendi.
+İpucu (söylenmez): Test kısmıyla birlikte Music4All'da yaklaşık 253 milyon dinleme var. Yambda'da içerik verisi olmadığı için içerik sorusu iki sette denendi.
 
-1. Üç açık veri seti kullandık. En büyüğü Music4All-Onion, 202 milyon dinleme. LFM'de ana akım dışı dinleyiciler de var. Yambda, Yandex Music'ten geliyor, onda içerik bilgisi yok.
+1. Üç açık veri seti kullandık. En büyüğü Music4All-Onion. Yalnız öğrenme kısmında 202 milyon dinleme var. LFM'de ana akım dışı dinleyiciler de var. Yambda, Yandex Music'ten geliyor, onda içerik bilgisi yok.
 
 ## 5. First cut, then learn
 
 **Selçuk, 1:45 ile 2:20 arası**
 
-İpucu (söylenmez): Sorulursa: öğrenme kısmında 5'ten az dinlenen şarkılar elendi. Ayarlar doğrulama verisinde 12 denemeyle seçildi, 5 farklı tohumla çalıştırıldı.
+İpucu (söylenmez): Aynı modelin 9. sahnede 0,093, 12. sahnede 0,087 almasının nedeni bu iki bakış. Sorulursa: öğrenme kısmında 5'ten az dinlenen şarkılar elendi. Ayarlar doğrulama verisinde 12 denemeyle seçildi, 5 farklı tohumla çalıştırıldı.
 
 1. Önce dinlemeleri zamana göre sıraladık. İlk yüzde 80 ile öğrendik, son yüzde 20'yi test için sakladık.
 2. Az dinlenen şarkıları bu bölmeden sonra eledik. Yani model gelecekten hiçbir şey görmedi.
-3. Sonra her model bütün şarkıları sıraladı. Her deneyi beş kez tekrarladık.
+3. Sonra her model bütün şarkıları sıraladı. Sonuçlara iki türlü baktık: önce yalnız yeni şarkılar, sonra bütün şarkılar.
 
 ## 6. A listener as a map of mood
 
@@ -105,25 +105,25 @@ Geride kalırsanız: `S` animasyonu bitirir. Demo 8:15'te kapanmalı.
 
 **Selçuk, 4:00 ile 4:30 arası**
 
-İpucu (söylenmez): Diğer iki yol: logaritma ve 'dinledi / dinlemedi'. 'Şarkı bulma' burada recall. Farklar küçük. Sorulursa: ham sayı ile logaritma farkı, düzeltmeden (Holm) sonra yalnız Yambda'da anlamlı. ItemKNN LFM'de NDCG'de de en iyi.
+İpucu (söylenmez): Sıralama puanı NDCG. Recall'da ham sayı Music4All'da üç ayarın en iyisi, o yüzden 'her ölçüde en kötü' deme. Diğer iki yol: logaritma ve 'dinledi / dinlemedi'. 'Şarkı bulma' burada recall. Farklar küçük. Sorulursa: ham sayı ile logaritma farkı, düzeltmeden (Holm) sonra yalnız Yambda'da anlamlı. ItemKNN LFM'de NDCG'de de en iyi.
 
-1. Birinci soru: dinleme sayısını nasıl kullanalım? Sayıyı olduğu gibi kullanmak üç sette de en düşük sonucu verdi. Diğer iki yol neredeyse aynı.
+1. Birinci soru: dinleme sayısını nasıl kullanalım? Sayıyı olduğu gibi kullanınca sıralama puanı üç sette de en düşük çıktı. Diğer iki yol neredeyse aynı.
 2. Bir de basit bir rakibimiz var: ItemKNN. Şarkı bulmada üç sette de en iyisi o. Bunu saklamıyoruz.
 
 ## 10. Questions 2 and 3: taste and content
 
 **Selçuk, 4:30 ile 5:00 arası**
 
-İpucu (söylenmez): Sağdaki liste tek bir dinleyici: zevk ayarı artınca üç popüler şarkı birer sıra geriliyor, on şarkı aynı kalıyor. Popülerlik LFM'de 0,745'ten 0,727'ye indi. Olumsuz sonucu rahatça söyle, bu bir bulgu.
+İpucu (söylenmez): Sağdaki liste tek bir dinleyici: zevk ayarı artınca üç popüler şarkı birer sıra geriliyor, on şarkı aynı kalıyor. Soldaki grafikte çizgi 'değişiklik yok' demek: renkli nokta popülerlik, beyaz nokta doğruluk. Popülerlik LFM'de 0,745'ten 0,727'ye indi. Olumsuz sonucu rahatça söyle, bu bir bulgu.
 
 1. İkinci soru zevk. Liste biraz daha az popüler oldu, doğruluk değişmedi.
-2. Üçüncü soru içerik. O da doğruluğu artırmadı. Yani bu ikisi puanı değil, gösterilen şarkıları değiştiriyor.
+2. Üçüncü soru içerik. O da doğruluğu artırmadı, hatta LFM'de çok az düşürdü. Yani bu ikisi puanı değil, gösterilen şarkıları değiştiriyor.
 
 ## 11. Question 4: how many familiar songs?
 
 **Selçuk, 5:00 ile 5:30 arası**
 
-İpucu (söylenmez): Fareyle grafikte gez: on sıralık liste ve sayılar değişir.
+İpucu (söylenmez): Hepsi tanıdık olunca Music4All 0,313; 2. sahnedeki 0,472 ise şarkıları dinleme sayısına göre sıralıyor, o yüzden farklı. Fareyle grafikte gez: on sıralık liste ve sayılar değişir.
 
 1. Dördüncü soru: listede kaç tanıdık şarkı olsun? Tanıdık şarkı arttıkça doğruluk üç dört katına çıkıyor.
 2. Ama yeni şarkı neredeyse hiç kalmıyor. Bu yüzden iki çizgiye birlikte bakıyoruz.
@@ -132,12 +132,12 @@ Geride kalırsanız: `S` animasyonu bitirir. Demo 8:15'te kapanmalı.
 
 **Selçuk, 5:30 ile 6:15 arası**
 
-İpucu (söylenmez): Puan burada NDCG, artış üç sette de var. En önemli dürüstlük anı bu: son cümleyi yavaş söyle.
+İpucu (söylenmez): Puan burada NDCG, artış üç sette de var. Son figür: çubuk o sıranın puandaki değeri, mor kısım orada ne sıklıkla tanıdık şarkı olduğu. En önemli dürüstlük anı bu: son cümleyi yavaş söyle.
 
 1. Peki karma listemiz ne kazandırdı? Yalnız benzer dinleyicilere bakan modele göre puan yüzde 52 ile 56 arasında arttı.
 2. Ama tanıdık şarkıları çıkarınca fark kalmıyor.
 3. O modele de aynı tanıdık şarkıları verince bizi geçiyor.
-4. Yani daha doğru bir model yaptık demiyoruz. Dengeli ve nedeni belli bir liste yaptık diyoruz.
+4. Çünkü o, tanıdık şarkıları çoğunlukla en üste koyuyor. Biz araya serpiyoruz, yeni şarkılar da görünsün diye. Yani daha doğru bir model yaptık demiyoruz. Dengeli ve nedeni belli bir liste yaptık diyoruz.
 
 ## 13. Live demo
 

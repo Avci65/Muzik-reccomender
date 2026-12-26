@@ -359,3 +359,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** `demo/demo_data.js`.
 - **Next action:** Süreli prova; ardından v1.1 raporu.
+
+## Devir #53 — `claude` -> `ekip` (`2026-12-26`)
+- **Agent:** Claude Code (inceleme: AGY / Gemini)
+- **Task ID:** `V11-S` — İnceleme sonrası üç figür
+- **Completed work:** 5. sahnede testin iki okuması, 10. sahnede zevk ve içeriğin üç veri setindeki etkisi, 12. sahnede aynı tekrarlı CF'nin neden daha yüksek puan aldığı figürle gösterildi. "Ham sayı en düşük" ifadesi NDCG ile sınırlandı.
+- **Files:** `sunum_final_v3/{build.py,index.html,src/,docs/}`, `scripts/build_repeat_places.py`, `HANDOFF.md`
+- **Verified results:** 127 test geçti. 16 sahne 1366x768'de, değişen üç sahne iki çözünürlükte daha 0 sorun. Bütün adımlar baştan sona oynatıldı; ağ kapalıyken Chrome ve Edge'de açıldı. 4.000 dinleyicide listelerin %78'inde 1., %73'ünde 2. sırada tekrar var (demo modeli).
+- **Decisions:** Tablolar raporda kalıyor; sunumda yalnız figür ve animasyon var. Süreler ve konuşanlar değişmedi.
+- **Blockers:** Yok.
+- **Dependencies:** Figür verisi `src/places.json` içinde; yeniden üretmek için yerel `data/demo_build/` gerekir.
+- **Next action:** Süreli prova; ardından v1.1 raporu.

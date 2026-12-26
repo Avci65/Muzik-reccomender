@@ -34,6 +34,13 @@ def build(demo: str, out: Path) -> Path:
             old = payload["sets"][t["set"]]["rq1"]["item_knn"]
             assert abs(old["ndcg"] - t["raw"]["mean_a"]) < 1e-6
             old["ndcg"] = round(t["raw"]["mean_a"], 8)
+    # Scene 12: where two repeats land when plain CF orders all ten songs (scripts/build_repeat_places.py).
+    payload["places"] = json.loads(read("places.json"))
+    assert abs(sum(payload["places"]["share"]) - 2) < 0.01 and min(payload["places"]["share"][:2]) > 0.5
+    # Scene 10: popularity goes down with taste and with content, and no accuracy changes by more than 0.0005.
+    for s in payload["sets"].values():
+        pairs = [(s["taste_pop"]["base"], s["taste_pop"]["taste"]), *((s["base"], c) for c in s["components"].values())]
+        assert all(b["pop"] < a["pop"] and abs(b["ndcg"] - a["ndcg"]) < 0.0005 for a, b in pairs)
     payload["niche"] = json.loads(read("plays.json"))["niche"]
     # Scene 10: the taste list of the same listener at the five strengths of the demo. 0.2 is the setting of the report.
     raw = (HERE.parent / "demo/demo_data.js").read_text(encoding="utf-8")
