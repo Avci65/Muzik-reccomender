@@ -2,7 +2,7 @@
 
 Slaytlar İngilizce, anlatım Türkçe. Numaralı cümleler söylenir, her numara bir tuş basışıdır. Ezberleme; aynı şeyi kendi sözlerinle de söyleyebilirsin.
 
-Toplam 11:00. Kişi başına: Tercüman 2:30, Selçuk 2:50, Avcı 3:40. Son iki dakika sorular için.
+Toplam 11:00. Kişi başına: Tercüman 2:30, Selçuk 2:50, Avci 3:40. Son iki dakika sorular için.
 
 | Sahne | Başlık | Konuşan | Süre | Başlangıç | Bitiş |
 |---|---|---|---|---|---|
@@ -11,14 +11,14 @@ Toplam 11:00. Kişi başına: Tercüman 2:30, Selçuk 2:50, Avcı 3:40. Son iki 
 | 3 | Four ideas, studied apart | Tercüman | 35 sn | 0:50 | 1:25 |
 | 4 | Three public datasets | Tercüman | 20 sn | 1:25 | 1:45 |
 | 5 | First cut, then learn | Selçuk | 35 sn | 1:45 | 2:20 |
-| 6 | A listener as a map of mood | Avcı | 15 sn | 2:20 | 2:35 |
-| 7 | Four methods, one catalogue | Avcı | 35 sn | 2:35 | 3:10 |
-| 8 | The mixed hybrid: they take turns | Avcı | 50 sn | 3:10 | 4:00 |
+| 6 | A listener as a map of mood | Avci | 15 sn | 2:20 | 2:35 |
+| 7 | Four methods, one catalogue | Avci | 35 sn | 2:35 | 3:10 |
+| 8 | The mixed hybrid: they take turns | Avci | 50 sn | 3:10 | 4:00 |
 | 9 | Question 1: how should we use the count? | Selçuk | 30 sn | 4:00 | 4:30 |
 | 10 | Questions 2 and 3: taste and content | Selçuk | 30 sn | 4:30 | 5:00 |
 | 11 | Question 4: how many familiar songs? | Selçuk | 30 sn | 5:00 | 5:30 |
 | 12 | What the mixed hybrid really gives | Selçuk | 45 sn | 5:30 | 6:15 |
-| 13 | Live demo | Avcı | 120 sn | 6:15 | 8:15 |
+| 13 | Live demo | Avci | 120 sn | 6:15 | 8:15 |
 | 14 | Where our evidence ends | Tercüman | 15 sn | 8:15 | 8:30 |
 | 15 | What to remember | Tercüman | 30 sn | 8:30 | 9:00 |
 | 16 | Questions | Everyone | 120 sn | 9:00 | 11:00 |
@@ -72,7 +72,7 @@ Geride kalırsanız: `S` animasyonu bitirir. Demo 8:15'te kapanmalı.
 
 ## 6. A listener as a map of mood
 
-**Avcı, 2:20 ile 2:35 arası**
+**Avci, 2:20 ile 2:35 arası**
 
 İpucu (söylenmez): Sağa doğru mutlu, yukarı doğru enerjik. Büyük nokta çok dinlenen şarkı. Fareyle gösterince adı çıkar. Profiller gerçek ve anonim.
 
@@ -81,7 +81,7 @@ Geride kalırsanız: `S` animasyonu bitirir. Demo 8:15'te kapanmalı.
 
 ## 7. Four methods, one catalogue
 
-**Avcı, 2:35 ile 3:10 arası**
+**Avci, 2:35 ile 3:10 arası**
 
 İpucu (söylenmez): Listeler bu dinleyici için gerçek ilk 10. Çizgiler aynı şarkıyı birleştirir. Fareyle bir şarkıyı gösterince bütün listelerde parlar.
 
@@ -92,7 +92,7 @@ Geride kalırsanız: `S` animasyonu bitirir. Demo 8:15'te kapanmalı.
 
 ## 8. The mixed hybrid: they take turns
 
-**Avcı, 3:10 ile 4:00 arası**
+**Avci, 3:10 ile 4:00 arası**
 
 İpucu (söylenmez): Acele etme, projenin ana fikri bu. Sorulursa: eğitilen bir ağırlık yok. Yambda'da tanıdık şarkı sıraları 3, 6 ve 9.
 
@@ -141,7 +141,7 @@ Geride kalırsanız: `S` animasyonu bitirir. Demo 8:15'te kapanmalı.
 
 ## 13. Live demo
 
-**Avcı, 6:15 ile 8:15 arası**
+**Avci, 6:15 ile 8:15 arası**
 
 İpucu (söylenmez): D: demo slaytın içinde açılır. Dönüş: alttaki 'Back to the slides' düğmesi (demoya tıkladıktan sonra klavye demodadır). Cümleleri yaptığın işle birlikte söyle, arada sus ve göster.
 

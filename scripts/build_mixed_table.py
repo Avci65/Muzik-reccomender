@@ -15,19 +15,19 @@ METRICS = ["ndcg@10", "recall@10", "avg_norm_pop@10", "discovery_proportion@10"]
 
 
 def table(summaries: dict[str, dict]) -> str:
-    lines = [r"\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}", r"\toprule",
+    lines = [r"\begin{tabularx}{\columnwidth}{l*{4}{>{\raggedleft\arraybackslash}X}}", r"\toprule",
              r"\textbf{List} & \textbf{NDCG $\uparrow$} & \textbf{Recall $\uparrow$} & \textbf{Pop $\downarrow$} & \textbf{Disc $\uparrow$} \\"]
     for key, name in DATASETS:
         doc = summaries[key]
         slots = doc["params"]["repeat_slots_at_10"]
-        lines += [r"\midrule", rf"\multicolumn{{5}}{{@{{}}l}}{{\textbf{{{name}}}, {doc['n_users']:,} listeners, {slots} repeats of 10}} \\"]
-        for variant, label in VARIANTS:
+        lines += [r"\midrule", rf"\multicolumn{{5}}{{l}}{{\textbf{{{name}}}, {doc['n_users']:,} listeners, {slots} repeats of 10}} \\"]
+        for n, (variant, label) in enumerate(VARIANTS):
             mean = doc["summary"][variant]["mean"]
             cells = [f"{mean[m]:.4f}" for m in METRICS]
             if variant == "mixed_hybrid":
                 label = rf"\textbf{{{label}}}"
-            lines.append(" & ".join([label, *cells]) + r" \\")
-    return "\n".join([*lines, r"\bottomrule", r"\end{tabular*}"]) + "\n"
+            lines.append((r"\zb " if n % 2 == 0 else "") + " & ".join([label, *cells]) + r" \\")
+    return "\n".join([*lines, r"\bottomrule", r"\end{tabularx}"]) + "\n"
 
 
 def main() -> None:

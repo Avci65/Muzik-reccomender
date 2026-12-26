@@ -538,7 +538,7 @@ def topk_table(users: dict[str, dict]) -> str:
     """LaTeX body for the Top-10 mixed list of each listener profile."""
     tag = {"cf": "C", "taste": "T", "content": "A", "repeat": "R"}
     names = list(users)
-    lines = [r"\begin{tabular}{@{}r" + "l@{\\hspace{3pt}}c" * len(names) + "@{}}", r"\toprule"]
+    lines = [r"\begin{tabular}{r" + "lc" * len(names) + "}", r"\toprule"]
 
     def header(cells: list[str]) -> str:
         return "& " + " & ".join(rf"\multicolumn{{2}}{{l}}{{{c}}}" for c in cells) + r" \\"
@@ -557,7 +557,7 @@ def topk_table(users: dict[str, dict]) -> str:
         for n in names:
             item = users[n]["lists"]["mixed"][rank]
             cells.append(f"{_tex(item['title'], 30)} -- {_tex(item['artist'], 26)} & {tag[item['source']]}")
-        lines.append(f"{rank + 1} & " + " & ".join(cells) + r" \\")
+        lines.append((r"\zb " if rank % 2 else "") + f"{rank + 1} & " + " & ".join(cells) + r" \\")
     return "\n".join(lines + [r"\bottomrule", r"\end{tabular}"]) + "\n"
 
 

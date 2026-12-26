@@ -9,6 +9,7 @@
 \usepackage{array}
 \usepackage{graphicx}
 \usepackage[htt]{hyphenat}
+\usepackage[table]{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit}
 \usepackage{cite}
@@ -20,11 +21,13 @@
 \setlength{\floatsep}{5pt plus 1.5pt minus 1.5pt}
 \setlength{\dblfloatsep}{6pt plus 1.5pt minus 1.5pt}
 \setlength{\abovecaptionskip}{2pt}
+\definecolor{zebra}{HTML}{E9EEF6}
+\newcommand{\zb}{\rowcolor{zebra}} % every second row of a table
 
 \title{Beyond Listening Counts: Frequency, Taste, Content, and Repeat Listening in Multi-Dataset Music Recommendation}
 
 \author{%
-\IEEEauthorblockN{Merve Sel\c{c}uk, Abdullah Avc\i, Asl\i g\"{u}l Terc\"{u}man}%
+\IEEEauthorblockN{Merve Sel\c{c}uk, Abdullah Avci, Asl\i g\"{u}l Terc\"{u}man}%
 \IEEEauthorblockA{Department of Computer Engineering, Eski\c{s}ehir Osmangazi University, Eski\c{s}ehir, T\"{u}rkiye}%
 }
 
@@ -86,16 +89,16 @@ Section~II reviews related work; Section~III describes datasets and methodology;
 \scriptsize
 \renewcommand{\arraystretch}{0.86}
 \setlength{\tabcolsep}{3.2pt}
-\begin{tabularx}{\textwidth}{@{}l l c c c c X@{}}
+\begin{tabularx}{\textwidth}{l l c c c c X}
 \toprule
 \textbf{Study} & \textbf{Dataset(s)} & \textbf{Freq.} & \textbf{Taste/Pop.} & \textbf{Content} & \textbf{Repeat} & \textbf{Difference in Our Study} \\
 \midrule
 Hu et al.~\cite{hu2008} & TV implicit logs & $\checkmark$ & -- & -- & -- & Compares \texttt{binary}/\texttt{raw}/\texttt{log} ALS in music (RQ1) \\
-S\'{a}nchez-Moreno~\cite{sanchez2016} & Last.fm & $\checkmark$ & -- & -- & -- & Full-catalog Top-$K$ + beyond-accuracy + paired sig.\ (RQ1) \\
+\zb S\'{a}nchez-Moreno~\cite{sanchez2016} & Last.fm & $\checkmark$ & -- & -- & -- & Full-catalog Top-$K$ + beyond-accuracy + paired sig.\ (RQ1) \\
 Schedl \& Hauger~\cite{schedl2015} & Last.fm ($\approx$200M) & -- & $\checkmark$ & -- & -- & Fit-only $\tau_b$ tertiles + universal taste \& $\beta=0.5$ ablation \\
-Kowald et al.~\cite{kowald2021} & LFM-BeyMS & -- & $\checkmark$ & Acoustic & -- & Top-$K$ ranking, fit-only tertiles, RQ2--RQ4 + ablation \\
+\zb Kowald et al.~\cite{kowald2021} & LFM-BeyMS & -- & $\checkmark$ & Acoustic & -- & Top-$K$ ranking, fit-only tertiles, RQ2--RQ4 + ablation \\
 Moscati et al.~\cite{moscati2022} & Music4All-Onion & -- & -- & Multi-layer & -- & LFM-BeyMS acoustic replication + warm-item CF ablation \\
-Tamm et al.~\cite{tamm2026} & Yambda-50M, M4A & -- & -- & Artist cold & -- & Warm-item hybrids + repeat/taste + paired sig.\ (RQ1--RQ4) \\
+\zb Tamm et al.~\cite{tamm2026} & Yambda-50M, M4A & -- & -- & Artist cold & -- & Warm-item hybrids + repeat/taste + paired sig.\ (RQ1--RQ4) \\
 Tran et al.~\cite{tran2024} & Last.fm, Deezer & -- & -- & -- & Session & Non-sequential $\delta$-quota accuracy--novelty trade-off (RQ4) \\
 \midrule
 \textbf{Proposed} & \textbf{M4A, LFM, Yambda} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{5-seed unified protocol (RQ1--RQ4), ablation (IV-D), mixed hybrid (IV-F)} \\
@@ -134,12 +137,12 @@ Because Music4All-Onion and LFM-BeyMS derive from Last.fm crawls (LFM-2b, LFM-1b
 \scriptsize
 \setlength{\tabcolsep}{3pt}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}l r r r r r@{}}
+\begin{tabular}{l r r r r r}
 \toprule
 \textbf{Dataset} & \textbf{Users} & \textbf{Items} & \textbf{\texttt{trainval} Rows} & \textbf{\texttt{test\_final} Rows} & \textbf{Sparsity} \\
 \midrule
 Music4All-Onion & 116,322 & 56,387 & 202,427,348 & 50,537,415 & 99.36\% \\
-LFM-BeyMS & 4,148 & 393,374 & 12,316,779 & 2,786,237 & 99.77\% \\
+\zb LFM-BeyMS & 4,148 & 393,374 & 12,316,779 & 2,786,237 & 99.77\% \\
 Yambda-50M & 9,232 & 311,822 & 36,385,671 & 8,847,758 & 99.63\% \\
 \bottomrule
 \end{tabular}%
@@ -153,27 +156,25 @@ Yambda-50M & 9,232 & 311,822 & 36,385,671 & 8,847,758 & 99.63\% \\
 \scriptsize
 \renewcommand{\arraystretch}{0.95}
 \setlength{\tabcolsep}{6pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l l l c l l@{}}
+\begin{tabularx}{\textwidth}{l>{\hsize=1.05\hsize\raggedright\arraybackslash}X>{\hsize=1.05\hsize\raggedright\arraybackslash}X>{\hsize=0.9\hsize\centering\arraybackslash}X>{\hsize=0.8\hsize\raggedright\arraybackslash}X>{\hsize=1.2\hsize\raggedright\arraybackslash}X}
 \toprule
 \textbf{Dataset} & \textbf{Feature} & \textbf{Type} & \textbf{Coverage} & \textbf{Missing} & \textbf{Used in} \\
 \midrule
-\multirow{5}{*}{Music4All}
  & Listening events & User, track, time & 100\% & None & RQ1, RQ3, RQ4, ablation, mix \\
- & Artist names & Text & Not available & -- & Not used \\
+\zb & Artist names & Text & Not available & -- & Not used \\
  & Audio (MusiCNN / MFCC) & Dense, 50 / 104 dims & 99.998\% / 100\% & 1 / 0 tracks & RQ3, ablation, mix \\
- & Genres & Sparse, 685 dims & 99.975\% & 14 empty rows & RQ3, ablation, mix \\
- & Tags & Sparse, 178,108 dims & 80.78\% & 10,839 tracks & Excluded \\
+\zb & Genres & Sparse, 685 dims & 99.975\% & 14 empty rows & RQ3, ablation, mix \\
+\multirow{-5}{*}{Music4All} & Tags & Sparse, 178,108 dims & 80.78\% & 10,839 tracks & Excluded \\
 \midrule
-\multirow{4}{*}{LFM-BeyMS}
  & Listening events & User, track, time & 100\% & None & RQ1--RQ4, ablation, mix \\
- & Track-to-artist map & Integer ID & 100\% & None & RQ2 \\
+\zb & Track-to-artist map & Integer ID & 100\% & None & RQ2 \\
  & Acoustic features & Dense, 11 dims & 99.995\% & 18 tracks unusable & RQ3, ablation, mix \\
- & Listener group & Category & 100\% & None & Description only \\
+\zb \multirow{-4}{*}{LFM-BeyMS} & Listener group & Category & 100\% & None & Description only \\
 \midrule
 Yambda-50M
  & Listening events & User, track, time & 100\% & None & RQ1, RQ4, ablation, mix \\
 \bottomrule
-\end{tabular*}
+\end{tabularx}
 \par\vspace{2pt}{\scriptsize Coverage is measured on the training-plus-validation split. File names and full checks: \texttt{docs/reports/dataset\_feature\_inventory.json}.}
 \end{table*}
 
@@ -329,29 +330,32 @@ ItemKNN had the highest mean Recall@10 on all three corpora (Table~\ref{tab:rq1_
 \label{tab:rq1_results}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrlrrrr@{}}
+\begin{tabularx}{\textwidth}{l>{\raggedleft\arraybackslash}p{1.6cm}>{\hspace{1cm}}X*{4}{>{\raggedleft\arraybackslash}X}}
+\toprule
 \textbf{Dataset} & \textbf{N\_users} & \textbf{Model} & \textbf{NDCG@10 $\uparrow$} & \textbf{Recall@10 $\uparrow$} & \textbf{AvgNormPop@10 $\downarrow$} & \textbf{Cov@10 $\uparrow$} \\
-\multirow[c]{6}{*}{LFM-BeyMS} & \multirow[c]{6}{*}{4,117} & Random & 0.0005 & 0.0000 & \textbf{0.2025} & \textbf{0.0994} \\
- &  & Popularity & 0.0181 & 0.0019 & 0.8356 & 0.0001 \\
+\midrule
+ &  & Random & 0.0005 & 0.0000 & \textbf{0.2025} & \textbf{0.0994} \\
+\zb &  & Popularity & 0.0181 & 0.0019 & 0.8356 & 0.0001 \\
  &  & ItemKNN & \textbf{0.0880} & \textbf{0.0113} & 0.4446 & 0.0677 \\
- &  & ALS-Binary & 0.0806 & 0.0078 & 0.7452 & 0.0170 \\
+\zb &  & ALS-Binary & 0.0806 & 0.0078 & 0.7452 & 0.0170 \\
  &  & ALS-Raw & 0.0785 & 0.0080 & 0.7014 & 0.0229 \\
- &  & ALS-Log & 0.0807 & 0.0080 & 0.7347 & 0.0183 \\
+\zb \multirow{-6}{*}{LFM-BeyMS} & \multirow{-6}{*}{4,117} & ALS-Log & 0.0807 & 0.0080 & 0.7347 & 0.0183 \\
 \midrule
-\multirow[c]{6}{*}{Yambda-50M} & \multirow[c]{6}{*}{9,154} & Random & 0.0006 & 0.0000 & \textbf{0.2094} & \textbf{0.2546} \\
- &  & Popularity & 0.0775 & 0.0070 & 0.9613 & 0.0006 \\
+ &  & Random & 0.0006 & 0.0000 & \textbf{0.2094} & \textbf{0.2546} \\
+\zb &  & Popularity & 0.0775 & 0.0070 & 0.9613 & 0.0006 \\
  &  & ItemKNN & 0.1289 & \textbf{0.0141} & 0.7270 & 0.0612 \\
- &  & ALS-Binary & 0.1416 & 0.0129 & 0.8075 & 0.0299 \\
+\zb &  & ALS-Binary & 0.1416 & 0.0129 & 0.8075 & 0.0299 \\
  &  & ALS-Raw & 0.1372 & 0.0128 & 0.7925 & 0.0382 \\
- &  & ALS-Log & \textbf{0.1419} & 0.0128 & 0.8045 & 0.0319 \\
+\zb \multirow{-6}{*}{Yambda-50M} & \multirow{-6}{*}{9,154} & ALS-Log & \textbf{0.1419} & 0.0128 & 0.8045 & 0.0319 \\
 \midrule
-\multirow[c]{6}{*}{Music4All} & \multirow[c]{6}{*}{112,358} & Random & 0.0013 & 0.0002 & \textbf{0.5265} & \textbf{1.0000} \\
- &  & Popularity & 0.0335 & 0.0069 & 0.9604 & 0.0020 \\
+ &  & Random & 0.0013 & 0.0002 & \textbf{0.5265} & \textbf{1.0000} \\
+\zb &  & Popularity & 0.0335 & 0.0069 & 0.9604 & 0.0020 \\
  &  & ItemKNN & \textbf{0.0933} & \textbf{0.0405} & 0.7635 & 0.5432 \\
- &  & ALS-Binary & 0.0926 & 0.0309 & 0.8436 & 0.1857 \\
+\zb &  & ALS-Binary & 0.0926 & 0.0309 & 0.8436 & 0.1857 \\
  &  & ALS-Raw & 0.0920 & 0.0330 & 0.8288 & 0.2938 \\
- &  & ALS-Log & 0.0933 & 0.0314 & 0.8408 & 0.2051 \\
-\end{tabular*}
+\zb \multirow{-6}{*}{Music4All} & \multirow{-6}{*}{112,358} & ALS-Log & 0.0933 & 0.0314 & 0.8408 & 0.2051 \\
+\bottomrule
+\end{tabularx}
 \par\smallskip\noindent Bold marks the best unrounded mean per dataset. On Music4All, ItemKNN and ALS-Log tie in NDCG@10 (difference 0.000007). Max std: NDCG 0.0008, Recall 0.0002, AvgNormPop 0.0010, Cov 0.0007. Full results: supplementary\_material\_v1.1/.
 \end{table*}
 
@@ -467,13 +471,13 @@ All findings are offline. \textbf{Future work} should combine ItemKNN with ALS, 
 \section*{Author Contributions (CRediT)}
 % ============================================================================
 \textbf{Merve Sel\c{c}uk:} Conceptualization, Data curation, Investigation, Validation, Writing -- review \& editing.
-\textbf{Abdullah Avc\i:} Conceptualization, Methodology, Software, Validation, Formal analysis, Visualization, Writing -- original draft, Writing -- review \& editing, Project administration.
+\textbf{Abdullah Avci:} Conceptualization, Methodology, Software, Validation, Formal analysis, Visualization, Writing -- original draft, Writing -- review \& editing, Project administration.
 \textbf{Asl\i g\"{u}l Terc\"{u}man:} Conceptualization, Investigation, Validation, Writing -- original draft, Writing -- review \& editing.
 
 % ============================================================================
 \section*{AI Usage Statement}
 % ============================================================================
-ChatGPT (v0.1) and Claude Code (v0.2 onward) supported planning, coding, and drafting. For v1.0 and v1.1, Claude Code (Claude Opus 5.5 and 5.6) worked on Avc\i{}'s computer on the evaluation code, demo, presentation, figures, and report text. Sel\c{c}uk ran LFM-BeyMS and Yambda-50M and prepared the evidence screen with Claude Code (Claude Sonnet 5.5). Terc\"{u}man ran Music4All-Onion and prepared the profile screen, dataset card, and guides with Claude (Haiku 5.5, Sonnet 5.6). OpenAI Codex CLI edited v1.0 tables and checked numbers and code. Antigravity (Gemini 4) edited the v1.0 layout and reviewed the presentation. The authors reviewed interpretations and conclusions and take full responsibility for all content; details are in the AI log.
+ChatGPT (v0.1) and Claude Code (v0.2 onward) supported planning, coding, and drafting. For v1.0 and v1.1, Claude Code (Claude Opus 5.5 and 5.6) worked on Avci's computer on the evaluation code, demo, presentation, figures, and report text. Sel\c{c}uk ran LFM-BeyMS and Yambda-50M and prepared the evidence screen with Claude Code (Claude Sonnet 5.5). Terc\"{u}man ran Music4All-Onion and prepared the profile screen, dataset card, and guides with Claude (Haiku 5.5, Sonnet 5.6). OpenAI Codex CLI edited v1.0 tables and checked numbers and code. Antigravity (Gemini 4) edited the v1.0 layout and reviewed the presentation. The authors reviewed interpretations and conclusions and take full responsibility for all content; details are in the AI log.
 
 % ============================================================================
 \balance

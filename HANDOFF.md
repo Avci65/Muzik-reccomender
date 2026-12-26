@@ -381,3 +381,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** AI log'daki `[[TO CONFIRM]]` alanları ekip üyelerinin onayını bekliyor.
 - **Next action:** Üç üyenin raporu okuması, Codex son denetimi, AI log'un tamamlanması.
+
+## Devir #55 — `claude` -> `ekip` (`2026-12-26`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V`, `V11-S` — Zebra tablolar ve yazar adı
+- **Completed work:** Rapordaki altı tablonun her ikinci satırı açık renkle gölgelendi. Raporda ve sunumda soyadı "Avci" olarak yazıldı.
+- **Files:** `report/v11_IEEE_REPORT.tex`, `report/tables/`, `report/v11_REVISION_LOG.md`, `scripts/{build_mixed_table,build_demo_data}.py`, `sunum_final_v3/`
+- **Verified results:** PDF 8 sayfa. 131 test geçti. Sunumda adın geçtiği sahneler 0 sorun.
+- **Decisions:** Tablolardaki sayılar değişmedi. AI log'daki yazım henüz değiştirilmedi.
+- **Blockers:** Yok.
+- **Dependencies:** Yok.
+- **Next action:** Ekip okuması ve Codex son denetimi.

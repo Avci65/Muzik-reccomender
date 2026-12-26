@@ -15,15 +15,15 @@ const TALK = [
     "Önce dinlemeleri zamana göre sıraladık. İlk yüzde 80 ile öğrendik, son yüzde 20'yi test için sakladık.",
     "Az dinlenen şarkıları bu bölmeden sonra eledik. Yani model gelecekten hiçbir şey görmedi.",
     "Sonra her model bütün şarkıları sıraladı. Sonuçlara iki türlü baktık: önce yalnız yeni şarkılar, sonra bütün şarkılar."], tr: "Aynı modelin 9. sahnede 0,093, 12. sahnede 0,087 almasının nedeni bu iki bakış. Sorulursa: öğrenme kısmında 5'ten az dinlenen şarkılar elendi. Ayarlar doğrulama verisinde 12 denemeyle seçildi, 5 farklı tohumla çalıştırıldı." },
-  { id: "listener", who: "Avcı", sec: 15, title: "A listener as a map of mood", say: [
+  { id: "listener", who: "Avci", sec: 15, title: "A listener as a map of mood", say: [
     "Bu harita bir dinleyicinin müziği. Her nokta bir şarkı.",
     "Bu da başka biri. Daha az bilinen şarkılar dinliyor. Şimdi onu izleyeceğiz."], tr: "Sağa doğru mutlu, yukarı doğru enerjik. Büyük nokta çok dinlenen şarkı. Fareyle gösterince adı çıkar. Profiller gerçek ve anonim." },
-  { id: "engines", who: "Avcı", sec: 35, title: "Four methods, one catalogue", say: [
+  { id: "engines", who: "Avci", sec: 35, title: "Four methods, one catalogue", say: [
     "Bu dinleyici için dört yöntem öneri yapıyor. Birincisi, benzer kişilerin dinlediklerine bakıyor.",
     "İkincisi zevke bakıyor, çok popüler şarkıları biraz geri çekiyor.",
     "Üçüncüsü tür ve ses benzerliğine bakıyor.",
     "Dördüncüsü bildiği şarkıları geri getiriyor. İlk üç liste birbirine çok benziyor, on şarkının dokuzu aynı. Bu yüzden bir kural gerekiyor."], tr: "Listeler bu dinleyici için gerçek ilk 10. Çizgiler aynı şarkıyı birleştirir. Fareyle bir şarkıyı gösterince bütün listelerde parlar." },
-  { id: "merge", who: "Avcı", sec: 50, title: "The mixed hybrid: they take turns", say: [
+  { id: "merge", who: "Avci", sec: 50, title: "The mixed hybrid: they take turns", say: [
     "Kuralımız basit: yöntemler sırayla şarkı koyuyor. İlk şarkıyı benzer dinleyiciler yöntemi koyuyor.",
     "Sonra zevk, sonra içerik. Şarkı zaten listedeyse o yöntem sıradaki şarkısını veriyor.",
     "Dördüncü ve sekizinci sıra tanıdık şarkıların. Böylece hepsi en üste yığılmıyor.",
@@ -42,7 +42,7 @@ const TALK = [
     "Ama tanıdık şarkıları çıkarınca fark kalmıyor.",
     "O modele de aynı tanıdık şarkıları verince bizi geçiyor.",
     "Çünkü o, tanıdık şarkıları çoğunlukla en üste koyuyor. Biz araya serpiyoruz, yeni şarkılar da görünsün diye. Yani daha doğru bir model yaptık demiyoruz. Dengeli ve nedeni belli bir liste yaptık diyoruz."], tr: "Puan burada NDCG, artış üç sette de var. Son figür: çubuk o sıranın puandaki değeri, mor kısım orada ne sıklıkla tanıdık şarkı olduğu. En önemli dürüstlük anı bu: son cümleyi yavaş söyle." },
-  { id: "demo", who: "Avcı", sec: 120, title: "Live demo", say: ["Şimdi canlı görelim. Bir dinleyici seçiyorum. On öneri geldi, yanında hangi yöntemin seçtiği yazıyor. Birini açıyorum, neden önerildiği burada. Tanıdık şarkı sayısını artırıyorum, liste değişiyor. Şimdi bir şarkı ekliyorum, öneriler yeniden hesaplanıyor. Birleştirme kuralı rapordakiyle aynı. Bu ayar ve şarkı ekleme sadece demo için, onları ölçmedik."], tr: "D: demo slaytın içinde açılır. Dönüş: alttaki 'Back to the slides' düğmesi (demoya tıkladıktan sonra klavye demodadır). Cümleleri yaptığın işle birlikte söyle, arada sus ve göster.",
+  { id: "demo", who: "Avci", sec: 120, title: "Live demo", say: ["Şimdi canlı görelim. Bir dinleyici seçiyorum. On öneri geldi, yanında hangi yöntemin seçtiği yazıyor. Birini açıyorum, neden önerildiği burada. Tanıdık şarkı sayısını artırıyorum, liste değişiyor. Şimdi bir şarkı ekliyorum, öneriler yeniden hesaplanıyor. Birleştirme kuralı rapordakiyle aynı. Bu ayar ve şarkı ekleme sadece demo için, onları ölçmedik."], tr: "D: demo slaytın içinde açılır. Dönüş: alttaki 'Back to the slides' düğmesi (demoya tıkladıktan sonra klavye demodadır). Cümleleri yaptığın işle birlikte söyle, arada sus ve göster.",
     cue: ["0:00 Dinleyici seç, 'See recommendations'", "0:25 Bir şarkının nedenini aç (istersen Enter the track)", "0:55 Tanıdık ayarını oynat", "1:15 Şarkı ekle, liste değişsin", "1:45 Değerlendirilmeyenleri söyle, 'Back to the slides'"] },
   { id: "limits", who: "Tercüman", sec: 15, title: "Where our evidence ends", say: ["Sınırlarımız da var. Gerçek kullanıcıyla denemedik. İki veri setimiz aynı kaynaktan geliyor. Modele yeni gelen şarkıyı da öneremiyoruz."], tr: "Ortak kaynak Last.fm. Demo ayarlarının ölçülmediği slaytta yazıyor." },
   { id: "close", who: "Tercüman", sec: 30, title: "What to remember", say: [

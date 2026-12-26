@@ -34,7 +34,7 @@ const scenes = {
   // 1. Title. The ring is real data, but it is explained in the next scene, not here.
   title(c) {
     ring(c, { cx: 1386, cy: 516, r: 232, k: 1.92, spin: true });
-    const lines = ["Beyond", "Listening", "Counts"].map(w => h("span", { style: "display:block" }, w)), sub = txt(98, 660, 42, h("span", "", "A multi-dataset study of", h("br"), "taste-aware hybrid music recommendation"), "dim"), who = txt(98, 836, 31, h("span", "", h("b", "", "Group A"), h("br"), "Merve Selçuk, Abdullah Avcı, Aslıgül Tercüman"));
+    const lines = ["Beyond", "Listening", "Counts"].map(w => h("span", { style: "display:block" }, w)), sub = txt(98, 660, 42, h("span", "", "A multi-dataset study of", h("br"), "taste-aware hybrid music recommendation"), "dim"), who = txt(98, 836, 31, h("span", "", h("b", "", "Group A"), h("br"), "Merve Selçuk, Abdullah Avci, Aslıgül Tercüman"));
     c.root.append(h("h1", "hero", lines), sub, who, txt(98, 962, 26, "The ring is drawn from real listening data.", "dim")); c.in(lines, { x: -60, dur: 900, gap: 110 }); c.in([sub, who], { dur: 700, delay: 600, gap: 150 });
   },
 

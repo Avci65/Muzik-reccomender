@@ -17,7 +17,7 @@ svg text { font-family: inherit; }
 .hud .plan { min-width: 122px; } .hud .where { min-width: 330px; text-align: right; white-space: nowrap; } .hud .count { min-width: 78px; text-align: right; }
 .rail { flex: 1; display: flex; gap: 5px; height: 26px; align-items: center; } .rail i { position: relative; height: 6px; background: var(--rail, rgb(128 128 128 / .3)); cursor: pointer; border-radius: 3px; overflow: hidden; }
 .rail i b { position: absolute; inset: 0; background: var(--who, var(--acc)); transform: scaleX(0); transform-origin: 0 0; transition: transform .4s; } .rail i.done b { opacity: .55; }
-.rail i[data-who="Avcı"] { --who: var(--who-2, var(--acc)); } .rail i[data-who="Selçuk"] { --who: var(--who-3, var(--acc)); }
+.rail i[data-who="Avci"] { --who: var(--who-2, var(--acc)); } .rail i[data-who="Selçuk"] { --who: var(--who-3, var(--acc)); }
 
 .notes { position: absolute; right: 40px; bottom: 70px; width: 720px; max-height: 760px; padding: 26px 32px; overflow: auto; z-index: 40; background: rgb(14 16 20 / .95); color: #cfd5dd; border-radius: 10px; font: 400 25px/1.42 "Segoe UI", sans-serif; box-shadow: 0 20px 60px rgb(0 0 0 / .5); }
 .notes header { color: #98a2b0; margin-bottom: 10px; } .notes header b { color: #fff; } .notes p { margin-bottom: 12px; color: #98a2b0; } .notes p.now { color: #fff; } .notes p.past { opacity: .55; } .notes footer { padding-top: 12px; border-top: 1px solid #333a44; font-size: 22px; color: #98a2b0; }
