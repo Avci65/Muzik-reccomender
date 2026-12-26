@@ -414,3 +414,14 @@
 - **Blockers:** Selçuk ve Tercüman'ın AI log alanları; bölme betiklerinin (`prep_m4a.py`, `make_splits_v2.py`) pakete konması için Selçuk'un onayı.
 - **Dependencies:** Paketler sıfırdan kurulan bir ortamda henüz denenmedi. Ham veriyle tam koşu bu bilgisayarda yapılamaz.
 - **Next action:** `python -m scripts.make_v11_zip --history <klasörler> --splits-from <klasör>`.
+
+## Devir #58 — `claude` -> `ekip` (`2026-12-26`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Tam demolu taslak paket
+- **Completed work:** Zip'e bölme betikleri (`data/`) ve şarkı ekleme katalogları kondu.
+- **Files:** `scripts/make_v11_zip.py`
+- **Verified results:** Açılmış zip'te ağ kapalıyken Chrome'da şarkı eklendi; Chrome ve Edge'de yerel profiller ve sunumdan demo açıldı, hata yok. Taslak 989 dosya, 22,0 MB.
+- **Decisions:** Bölme betikleri yalnız kod içerdiği için kullanıcı kararıyla eklendi. Katalog dosyaları yalnız ders teslimine girer, GitHub'a girmez. Music4All sayfasında ve Zenodo kaydında şarkı adlarının paylaşımı için açık izin ya da yasak yazmıyor.
+- **Blockers:** AI log'da 8 satır açık.
+- **Dependencies:** Paketlerin sıfırdan kurulumu denenmedi.
+- **Next action:** AI log dolunca betiği `--draft` olmadan, `--song-catalog` ile çalıştırmak.

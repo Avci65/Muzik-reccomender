@@ -60,6 +60,9 @@ def code_readme() -> str:
     part = text[text.index("## Reproducing the results (v1.1)"):text.index("## Haberleşme ve Takip Dosyaları")]
     for folder in ("cards/", "demo/"):
         part = part.replace(f"]({folder}", f"](../{folder}").replace(f"`{folder}index.html`", f"`../{folder}index.html`")
+    note = "The script that builds them from the raw files (`make_splits_v2.py`) is not part of this repository, so the single command below does not start from the raw downloads."
+    assert note in part
+    part = part.replace(note, "Build them from the raw files with the two scripts in `../data/`; `../data/README.md` lists the steps.")
     return "# Code: Beyond Listening Counts, Group A\n\n" + part.rstrip() + "\n"
 
 
