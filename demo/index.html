@@ -3,19 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#121315">
+<meta name="theme-color" content="#11181a">
 <title>Listener profile | Beyond Listening Counts</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="features/anim.css">
+<link rel="stylesheet" href="features/people.css">
+<script src="fx_config.js"></script>
+<script src="features/theme.js"></script>
 </head>
-<body class="explore profile">
+<body class="atlas">
 <nav><b translate="no">Beyond Listening Counts</b><a href="index.html" aria-current="page">Profile</a><a href="recommend.html">Recommendations</a><a href="results.html">Evidence</a></nav>
 <main>
-  <div class="stage">
-    <section class="field" aria-label="Musical landscape">
+  <div class="spread">
+    <section class="sheet" aria-label="Map">
       <svg id="map" class="map" role="img"></svg>
-      <div class="caption"><p id="mood-note"></p><span class="legend"><span>Few <i class="ramp"></i> many known tracks</span></span></div>
+      <div class="margin">
+        <div class="legend"><span>Few <i class="relief"></i> many known tracks</span><span><svg viewBox="-6 -6 12 12" aria-hidden="true"><circle r="4" class="known"/></svg>one known track</span></div>
+        <p id="mood-note"></p>
+      </div>
     </section>
-    <section class="list">
+    <section class="side">
       <div class="people" id="people" role="group" aria-label="Listener"></div>
       <div aria-live="polite"><h1 class="person" id="name"></h1><p class="voice" id="about"></p></div>
       <div id="scales"></div>
@@ -36,6 +43,11 @@
 </main>
 <script src="demo_data.js"></script>
 <script src="playlist_data.js"></script>
+<script src="catalog_data.js"></script>
+<script src="turkish_data.js"></script>
+<script src="features/live-model.js"></script>
+<script src="features/turkish-model.js"></script>
+<script src="features/live-state.js"></script>
 <script src="shared.js"></script>
 <script>
 const { $, el, svg, users, MOODS } = Demo;
@@ -85,19 +97,19 @@ function bars(id, items) {
 }
 function show(id) {
   const u = users[id], p = u.profile, tagged = Object.values(p.mood_tracks).reduce((a, b) => a + b, 0);
-  const lean = MOODS.reduce((a, b) => p.mood_tracks[b[0]] > p.mood_tracks[a[0]] ? b : a);
+  const most = Math.max(...Object.values(p.mood_tracks)), lean = MOODS.filter(([m]) => p.mood_tracks[m] === most).map(([, label]) => label.toLowerCase());
   for (const b of $("people").children) b.setAttribute("aria-pressed", b.dataset.user === id);
   Demo.land(layer, u.history, true);
   for (const [m] of MOODS) shares[m].textContent = pct(p.mood_tracks[m] / tagged);
   $("map").setAttribute("aria-label", `Map of ${num(u.history.length)} known tracks by valence and energy. ` + MOODS.map(([m, label]) => `${label} ${pct(p.mood_tracks[m] / tagged)}`).join(", "));
   $("traits").replaceChildren(Demo.features(p, null));
-  $("mood-note").textContent = `Dots: this listener's ${num(u.history.length)} known tracks. Mean energy ${p.mean_energy.toFixed(2)}, mean valence ${p.mean_valence.toFixed(2)}.`;
+  $("mood-note").textContent = `Relief: where this listener's ${num(u.history.length)} known tracks lie. Mean energy ${p.mean_energy.toFixed(2)}, mean valence ${p.mean_valence.toFixed(2)}.`;
   $("name").textContent = u.label;
-  $("about").textContent = (RULE[id] || `A public playlist matched to the Music4All-Onion catalogue: ${num(p.n_matched)} of ${num(p.n_playlist)} tracks were found. Play counts are not known.`)
-    + ` The largest mood group is ${lean[1].toLowerCase()}, and the most common genres are ${p.top_genres.slice(0, 2).map(g => g.name).join(" and ")}.`;
+  $("about").textContent = (RULE[id] || ((u.kind || id) === "history" ? `A Spotify listening history matched to the Music4All-Onion catalogue: ${num(p.n_matched)} of ${num(p.n_playlist)} tracks were found. Plays under 30 seconds are not counted.` : null) || `A playlist matched to the Music4All-Onion catalogue: ${num(p.n_matched)} of ${num(p.n_playlist)} tracks were found. Play counts are not known.`)
+    + (lean.length > 1 ? ` ${lean.length} mood groups are equally large: ${lean.join(", ")}` : ` The largest mood group is ${lean[0]}`) + `, and the most common genres are ${p.top_genres.slice(0, 2).map(g => g.name).join(" and ")}.`;
   for (const { m, value, note, self, others } of rulers) {
     const at = m.at(p);
-    value.textContent = m.value(p); note.textContent = `${m.note(p)}. Others: ` + Object.entries(users).filter(([k, v]) => k !== id && m.at(v.profile) !== null).map(([, v]) => `${v.label.replace(" listener", "").toLowerCase()} ${m.value(v.profile)}`).join(", ") + ".";
+    value.textContent = m.value(p); note.textContent = `${m.note(p)}. Others: ` + Object.entries(users).filter(([k, v]) => k !== id && m.at(v.profile) !== null).map(([, v]) => `${/ listener$/.test(v.label) ? v.label.replace(" listener", "").toLowerCase() : v.label} ${m.value(v.profile)}`).join(", ") + ".";
     self.style.opacity = at === null ? 0 : 1; if (at !== null) self.style.cx = at * 100 + "%";
     others.replaceChildren(...Object.entries(users).filter(([k, v]) => k !== id && m.at(v.profile) !== null).map(([, v]) => {
       const c = svg("circle", { cx: m.at(v.profile) * 100 + "%", cy: 13, r: 6, class: "other" });
@@ -112,9 +124,18 @@ function show(id) {
   $("hist").hidden = !p.play_histogram;
   const top = p.play_histogram ? Math.max(...p.play_histogram.map(b => b.tracks)) : 1;
   $("hist").replaceChildren(...(p.play_histogram || []).map(b => { const d = el("div"), i = el("i"); i.style.height = b.tracks / top * 72 + "%"; d.append(el("b", b.tracks), i, el("span", b.label, "sub")); return d; }));
-  $("source").textContent = p.known_plays ? "Music4All-Onion listening history" : "public playlist matched to the Music4All-Onion catalogue";
+  $("source").textContent = (u.kind || id) === "history" ? "Spotify streaming history matched to the Music4All-Onion catalogue" : p.known_plays ? "Music4All-Onion listening history" : "playlist matched to the Music4All-Onion catalogue";
 }
 show(Demo.user);
 </script>
+<script src="features/intro.js"></script>
+<script src="features/profile-cta.js"></script>
+<script src="features/upload.js"></script>
+<script src="features/person.js"></script>
+<script src="features/toolbar.js"></script>
+<script src="features/i18n.tr.js"></script>
+<script src="features/i18n.js"></script>
+<script src="features/turkish.js"></script>
+<script src="features/holo.js"></script>
 </body>
 </html>

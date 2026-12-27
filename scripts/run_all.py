@@ -264,6 +264,7 @@ def build_plan(
     skipped: list[dict[str, str]] = []
     tables_script = repo_root / "scripts" / "build_v10_tables.py"
     figures_script = repo_root / "scripts" / "build_v10_figures.py"
+    mixed_script = repo_root / "scripts" / "build_mixed_table.py"
     tables_out = run_dir / "tables"
     figures_out = run_dir / "figures"
 
@@ -299,6 +300,12 @@ def build_plan(
                 ],
             )
         )
+        steps.append(StageCommand(
+            stage="build_mixed_table",
+            dataset=None,
+            argv=[python_executable, str(mixed_script), "--input-dir", str(docs_reports / "v11_summaries"),
+                  "--output", str(tables_out / "v11_mixed_hybrid.tex")],
+        ))
         return steps, skipped
 
     assert data_root is not None
@@ -419,6 +426,12 @@ def build_plan(
                 ],
             )
         )
+        steps.append(StageCommand(
+            stage="build_mixed_table",
+            dataset=None,
+            argv=[python_executable, str(mixed_script), "--input-dir", str(reports_dir / "v11_summaries"),
+                  "--output", str(tables_out / "v11_mixed_hybrid.tex")],
+        ))
     else:
         skipped.append(
             {

@@ -1,0 +1,17 @@
+/* Top bar. Loaded by features/toolbar.js. */
+.fx-bar { display: flex; align-items: center; gap: .4rem; }
+.fx-bar button, .fx-tabs button { height: 2rem; padding: 0 .6rem; font-size: .9rem; line-height: 1; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; }
+.fx-drop { position: relative; }
+.fx-menu { position: absolute; top: 2.4rem; right: 0; z-index: 10; min-width: 9rem; padding: .3rem; background: var(--surface); color: var(--text); border: 1px solid var(--edge); box-shadow: 0 10px 26px rgb(0 0 0 / .35); }
+.fx-menu button { width: 100%; justify-content: flex-start; border: 0; color: var(--text); }
+.fx-menu button[aria-pressed=true] { font-weight: 700; }
+.fx-menu button[aria-pressed=true]::after { content: "\2713"; margin-left: auto; }
+
+/* Evidence page: the bar lies on the paper side; the two EN/TR buttons there are replaced by the globe. */
+.exhibit .fx-bar > button, .exhibit .fx-drop > button { color: var(--print); border-color: var(--print-2); }
+.fx-has-bar #langs { display: none; }
+@media (max-width: 1080px) {
+  .atlas .fx-bar > button, .atlas .fx-drop > button { color: var(--print); border-color: var(--print-2); }
+  .exhibit .fx-bar > button, .exhibit .fx-drop > button { color: var(--cream); border-color: var(--cream); }
+}
+.fx-bar > button:hover, .fx-drop > button:hover { background: rgb(128 128 128 / .22); }

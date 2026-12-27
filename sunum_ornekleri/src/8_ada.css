@@ -1,0 +1,8 @@
+:root { --bg: #b4e0e6; --edge-bg: #b4e0e6; --ink: #06323c; --dim: #2c626d; --line: #85c0ca; --acc: #cf3d22; --ok: #0d7a4e; --bad: #cf3d22; --cf: #1b57cc; --taste: #c85f00; --content: #0d7a4e; --repeat: #7430bd; --card: #d9f1f3;
+  --font: "Franklin Gothic Medium", "Segoe UI", Arial, sans-serif; --num: "Franklin Gothic Medium", Arial, sans-serif; --hud-font: "Segoe UI", sans-serif; --h: 400 52px/1.12 "Franklin Gothic Medium", Arial, sans-serif; --who: #1b57cc; --who-2: #c85f00; --who-3: #0d7a4e; --hud-bg: #b4e0e6; --rail: #92c8d1; }
+b { font-weight: inherit; }
+.name { position: absolute; left: 90px; top: 74px; font-size: 80px; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
+.sub { position: absolute; left: 92px; top: 168px; font: italic 400 35px/1.2 Georgia, serif; color: var(--dim); white-space: nowrap; }
+.dim { color: var(--dim); fill: var(--dim); } .acc { color: var(--acc); } .txt { white-space: nowrap; line-height: 1.15; } .mid { text-align: center; } .sea { font-family: Georgia, serif; font-style: italic; color: var(--dim); } .c { color: var(--c); }
+.scene text { fill: var(--ink); font-size: 28px; }
+.open { padding: 15px 34px; font-size: 38px; background: var(--ink); color: #fff; border-radius: 8px; } .sign { position: absolute; background: #f7e3b4; border-radius: 6px; padding: 30px 34px; box-shadow: 0 10px 0 #d8b978; }

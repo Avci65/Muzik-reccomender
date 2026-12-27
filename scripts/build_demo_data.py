@@ -1,10 +1,10 @@
 """Build the offline demo data and the per-profile Top-10 table from the demo model.
 
-    python -m scripts.build_demo_data data/demo_build <music4all_dir> [--playlist <tsv>]
+    python -m scripts.build_demo_data data/demo_build <music4all_dir> [--playlist <tsv>] [--history <folder>] [--person <name>]
 
 Uses the v1.0 components with their validation-selected parameters and merges them with
 ``mixed_hybrid_round_robin``. The demo model has no held-out split, so the lists are
-illustrations, not evaluation results. A playlist, when given, is written only to the
+illustrations, not evaluation results. A playlist or a Spotify streaming history, when given, is written only to the
 gitignored ``demo/playlist_data.js``.
 """
 
@@ -41,6 +41,9 @@ LAMBDAS = (0.0, 0.1, LAMBDA1, 0.4, 0.8)  # demo slider; only LAMBDA1 was evaluat
 SOUND_WEIGHTS = (0.5, 0.75, 1.0)  # experimental "Sound match" setting; none of these was evaluated
 SOUND_POOL = 200  # candidates of each ranking that the setting may reorder
 SOUND_NEIGHBOURS = 3
+MIN_PLAY_MS = 30_000  # a shorter play is a skip, not a play
+LISTS = 3  # demo setting: the page can show the next ten tracks; only the first list follows the report
+PER_ARTIST = 2  # demo setting: optional limit per artist in one list; not evaluated
 MOODS = ("any", "energetic_bright", "energetic_intense", "calm_bright", "calm_melancholic")
 SOURCES = ("cf", "taste", "content", "repeat")
 
@@ -158,7 +161,11 @@ def _norm(text: str) -> str:
 
 
 def match_playlist(path: Path, meta: pd.DataFrame) -> tuple[int, np.ndarray]:
-    """Match a playlist TSV (spotify_id, title, artists, ...) to catalogue columns."""
+    """Match a playlist TSV (spotify_id, title, artists, ...) to catalogue columns.
+
+    Artist and title come first. The Spotify id counts only when the titles agree, because some
+    Music4All rows carry the id of another song of the album (the row "Parachutes" has the id of "Yellow").
+    """
     by_spotify = dict(zip(meta["spotify_id"], meta.index))
     by_name: dict[tuple[str, str], int] = {}
     for idx, artist, song in zip(meta.index, meta["artist"], meta["song"]):
@@ -167,12 +174,36 @@ def match_playlist(path: Path, meta: pd.DataFrame) -> tuple[int, np.ndarray]:
     found = set()
     for spotify_id, title, artists, *_ in rows:
         first = artists.split(",")[0]
-        idx = by_spotify.get(spotify_id)
+        idx = None
         for name in (first, first.split("&")[0]):
             idx = by_name.get((_norm(name), _norm(title))) if idx is None else idx
+        same = by_spotify.get(spotify_id)
+        if idx is None and same is not None and _norm(meta.at[same, "song"]) == _norm(title):
+            idx = same
         if idx is not None:
             found.add(int(idx))
     return len(rows), np.array(sorted(found), dtype=np.int64)
+
+
+def match_history(folder: Path, meta: pd.DataFrame, min_ms: int = MIN_PLAY_MS) -> dict:
+    """Count plays in a Spotify export (StreamingHistory_music_*.json) and match them to catalogue columns by name."""
+    by_name: dict[tuple[str, str], int] = {}
+    for idx, artist, song in zip(meta.index, meta["artist"], meta["song"]):
+        by_name.setdefault((_norm(artist.split(",")[0]), _norm(song)), idx)
+    counts: Counter = Counter()
+    for file in sorted(folder.glob("StreamingHistory_music_*.json")):
+        for row in json.loads(file.read_text(encoding="utf-8")):
+            if row["msPlayed"] >= min_ms:
+                counts[(row["artistName"], row["trackName"])] += 1
+    plays: Counter = Counter()
+    for (artist, title), n in counts.items():
+        song = _norm(title)
+        idx = next((by_name[(a, song)] for a in (_norm(artist), _norm(artist.split("&")[0])) if a and song and (a, song) in by_name), None)
+        if idx is not None:
+            plays[int(idx)] += n
+    items = np.array(sorted(plays), dtype=np.int64)
+    return {"items": items, "plays": np.array([plays[int(i)] for i in items], dtype=np.int64),
+            "all_tracks": len(counts), "all_plays": sum(counts.values())}
 
 
 def usual_range(values: np.ndarray) -> list[float] | None:
@@ -215,6 +246,55 @@ def sound_match(
         return []
     mixed = (1 - weight) * scaled(scores[pool].astype(float)) - weight * scaled(distance[pool])
     return [(int(pool[r]), int(r) + 1) for r in np.argsort(-mixed, kind="stable")[:k]]
+
+
+def deep_ranking(items: list[int], artists: np.ndarray, k: int = K) -> list[tuple[int, int]]:
+    """Keep what the page needs of one ranking for LISTS lists, with and without the artist limit, as (track, rank)."""
+    keep, left = set(range(min(LISTS * k, len(items)))), list(range(len(items)))
+    for _ in range(LISTS):
+        used: Counter = Counter()
+        taken = set()
+        for r in left:
+            if len(taken) == k:
+                break
+            artist = artists[items[r]]
+            if used[artist] < PER_ARTIST:
+                used[artist] += 1
+                taken.add(r)
+        keep |= taken
+        left = [r for r in left if r not in taken]
+    return [(int(items[r]), r + 1) for r in sorted(keep)]
+
+
+def deep_lists(cf, content, taste, distance, seen, masks, ids, artists, slot_new, slot_known) -> dict:
+    """Longer rankings for every mood, taste weight and Sound match weight, as [slot of the track, rank].
+
+    With Sound match the rank before the reordering comes third. ``slot_new`` and ``slot_known`` store a track once.
+    """
+    names = np.array([str(a).split(",")[0].strip().lower() for a in artists])
+
+    def plain(scores: np.ndarray, eligible: np.ndarray, slot) -> list[list[int]]:
+        ranked = select_top_k_deterministic(scores, eligible, ids, min(3000, int(eligible.sum())))
+        return [[slot(i), rank] for i, rank in deep_ranking(ranked, names)]
+
+    def by_sound(scores: np.ndarray, eligible: np.ndarray, weight: float) -> list[list[int]]:
+        pairs = sound_match(scores, distance, eligible, ids, weight, k=SOUND_POOL)
+        return [[slot_new(i), rank, pairs[rank - 1][1]] for i, rank in deep_ranking([i for i, _ in pairs], names)]
+
+    out: dict[str, dict] = {"0": {}}
+    for mood, mask in masks.items():
+        new = ~seen & mask
+        out["0"][mood] = {
+            "cf": plain(cf, new, slot_new), "content": plain(content, new, slot_new),
+            "taste": {str(w): plain(s, new, slot_new) for w, s in taste.items()},
+            "repeat": plain(cf, seen & mask, slot_known),
+        }
+        for weight in SOUND_WEIGHTS:
+            out.setdefault(str(weight), {})[mood] = {
+                "cf": by_sound(cf, new, weight), "content": by_sound(content, new, weight),
+                "taste": {str(w): by_sound(s, new, weight) for w, s in taste.items()},
+            }
+    return out
 
 
 def load_metadata(music4all_dir: Path, item_ids: list[str]) -> pd.DataFrame:
@@ -308,6 +388,7 @@ class DemoBuilder:
                 top = items[np.argsort(-parts, kind="stable")[:3]]
                 extra["because"] = [f"{self.meta.at[j, 'song']} ({self.meta.at[j, 'artist']})" for j in top]
                 extra["because_at"] = [self.position(j) for j in top]
+                extra["because_id"] = [self.meta.at[j, "spotify_id"] for j in top]
             if source == "repeat":
                 reason = (
                     f"You already play this track ({int(play_of[i])} plays)."
@@ -373,6 +454,7 @@ class DemoBuilder:
                     del track["reason"]
                     track["sound_like"] = [
                         {"title": self.meta.at[j, "song"], "artist": self.meta.at[j, "artist"],
+                         "spotify_id": self.meta.at[j, "spotify_id"],
                          "tempo": None if pd.isna(self.meta.at[j, "tempo"]) else round(float(self.meta.at[j, "tempo"])),
                          "at": self.position(j)}
                         for j in nearest[i]
@@ -390,6 +472,20 @@ class DemoBuilder:
                     "cf": pick(scores["cf"]), "content": pick(scores["content"]),
                     "taste": {str(w): pick(taste[w]) for w in LAMBDAS},
                 }
+        known_tracks: list[dict] = []
+        known_slot: dict[int, int] = {}
+
+        def store_known(i: int) -> int:
+            if i not in known_slot:
+                known_slot[i] = len(known_tracks)
+                known_tracks.append({**describe(i, "repeat"), "source": "repeat"})
+            return known_slot[i]
+
+        deep = deep_lists(
+            scores["cf"], scores["content"], taste, distance, seen,
+            {m: np.ones(n_items, bool) if m == "any" else self.moods == m for m in MOODS},
+            self.ids, self.meta["artist"].to_numpy(), lambda i: store([(i, 0)])[0][0], store_known,
+        )
         artist_counts = np.array(list(artists.values()), dtype=np.float64)
         entropy = shannon_entropy(artist_counts)
         track_moods = self.moods[items]
@@ -429,6 +525,7 @@ class DemoBuilder:
             "history": [p for p in (self.position(i) for i in items) if p is not None],
             "taste_by_lambda": taste_by_lambda,
             "sound": {"tracks": sound_tracks, "lists": sound_lists},
+            "deep": {"known": known_tracks, "lists": deep},
         }
 
 
@@ -441,7 +538,7 @@ def topk_table(users: dict[str, dict]) -> str:
     """LaTeX body for the Top-10 mixed list of each listener profile."""
     tag = {"cf": "C", "taste": "T", "content": "A", "repeat": "R"}
     names = list(users)
-    lines = [r"\begin{tabular}{@{}r" + "l@{\\hspace{3pt}}c" * len(names) + "@{}}", r"\toprule"]
+    lines = [r"\begin{tabular}{r" + "lc" * len(names) + "}", r"\toprule"]
 
     def header(cells: list[str]) -> str:
         return "& " + " & ".join(rf"\multicolumn{{2}}{{l}}{{{c}}}" for c in cells) + r" \\"
@@ -460,7 +557,7 @@ def topk_table(users: dict[str, dict]) -> str:
         for n in names:
             item = users[n]["lists"]["mixed"][rank]
             cells.append(f"{_tex(item['title'], 30)} -- {_tex(item['artist'], 26)} & {tag[item['source']]}")
-        lines.append(f"{rank + 1} & " + " & ".join(cells) + r" \\")
+        lines.append((r"\zb " if rank % 2 else "") + f"{rank + 1} & " + " & ".join(cells) + r" \\")
     return "\n".join(lines + [r"\bottomrule", r"\end{tabular}"]) + "\n"
 
 
@@ -469,6 +566,8 @@ def main() -> None:
     parser.add_argument("build_dir", type=Path)
     parser.add_argument("music4all_dir", type=Path)
     parser.add_argument("--playlist", type=Path)
+    parser.add_argument("--history", type=Path)
+    parser.add_argument("--person", help="name shown for the local playlist and history profiles")
     args = parser.parse_args()
 
     counts = sp.load_npz(args.build_dir / "counts.npz")
@@ -495,14 +594,23 @@ def main() -> None:
         table.write_text(text, encoding="utf-8")
         print("updated", table)
 
+    local = []
     if args.playlist:
         n_rows, items = match_playlist(args.playlist, builder.meta)
-        user = builder.build_user("Playlist listener", items, np.ones(len(items)), known_plays=False)
+        user = builder.build_user(f"{args.person}: playlist" if args.person else "Playlist listener", items, np.ones(len(items)), known_plays=False)
         user["profile"]["n_playlist"] = n_rows
-        (demo / "playlist_data.js").write_text(
-            "// Local only. Never commit.\nwindow.DEMO_DATA.users.playlist = "
-            + json.dumps(user, ensure_ascii=False) + ";\n", encoding="utf-8")
+        user["person"] = args.person
+        local.append("window.DEMO_DATA.users.playlist = " + json.dumps(user, ensure_ascii=False) + ";\n")
         print("playlist rows", n_rows, "matched", len(items))
+    if args.history:
+        found = match_history(args.history, builder.meta)
+        user = builder.build_user(f"{args.person}: Spotify history" if args.person else "Streaming listener", found["items"], found["plays"], known_plays=True)
+        user["profile"].update(n_playlist=found["all_tracks"], all_plays=found["all_plays"])
+        user["person"] = args.person
+        local.append("window.DEMO_DATA.users.history = " + json.dumps(user, ensure_ascii=False) + ";\n")
+        print("history tracks", found["all_tracks"], "matched", len(found["items"]), "plays", found["all_plays"], "matched", int(found["plays"].sum()))
+    if local:
+        (demo / "playlist_data.js").write_text("// Local only. Never commit.\n" + "".join(local), encoding="utf-8")
 
 
 if __name__ == "__main__":

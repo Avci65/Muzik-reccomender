@@ -1,12 +1,18 @@
 """Tests for the demo data builder."""
+import json
+
 import numpy as np
+import pandas as pd
 import scipy.sparse as sp
 
 from scripts.build_demo_data import (
     LAMBDA1,
     LAMBDAS,
+    deep_ranking,
     fold_in_user,
     history_weights,
+    match_history,
+    match_playlist,
     pick_profile_users,
     play_histogram,
     recommend,
@@ -126,3 +132,43 @@ def test_taste_weight_axis_moves_popular_tracks_down():
     cf[n - 2] = 0.0  # keeps the min-max range wide
     popularity[n - 2] = 0.0
     assert popularity[top(0.0, 0.8)].mean() < popularity[top(0.95, 0.8)].mean()
+
+
+def test_deep_ranking_can_fill_every_list_with_and_without_the_artist_limit():
+    # One artist holds the first 40 places, then come tracks of 20 other artists.
+    artists = np.array(["a"] * 40 + [f"b{i // 2}" for i in range(40)])
+    kept = deep_ranking(list(range(80)), artists, k=10)
+    assert [rank for _, rank in kept] == [item + 1 for item, _ in kept]
+    assert [item for item, _ in kept][:30] == list(range(30))
+    left = [item for item, _ in kept]
+    for _ in range(3):
+        used, one = {}, []
+        for item in left:
+            if len(one) < 10 and used.get(artists[item], 0) < 2:
+                used[artists[item]] = used.get(artists[item], 0) + 1
+                one.append(item)
+        assert len(one) == 10
+        left = [item for item in left if item not in one]
+    assert deep_ranking([3, 1], artists) == [(3, 1), (1, 2)]
+
+
+def test_match_history_counts_plays_and_leaves_skips_out(tmp_path):
+    meta = pd.DataFrame({"artist": ["Alpha", "Béta,Gamma", "Delta"], "song": ["One", "Two (Live)", "Three"]})
+    row = lambda artist, track, ms: {"endTime": "2026-01-01 10:00", "artistName": artist, "trackName": track, "msPlayed": ms}
+    first = [row("Alpha", "One", 40_000), row("Alpha", "One - Remastered", 30_000), row("Alpha", "One", 29_999)]
+    second = [row("Beta", "Two", 90_000), row("Unknown", "Four", 90_000), row("Delta", "Three", 10)]
+    for n, rows in enumerate((first, second)):
+        (tmp_path / f"StreamingHistory_music_{n}.json").write_text(json.dumps(rows), encoding="utf-8")
+    found = match_history(tmp_path, meta)
+    assert found["items"].tolist() == [0, 1]
+    assert found["plays"].tolist() == [2, 1]
+    assert (found["all_tracks"], found["all_plays"]) == (4, 4)
+
+
+def test_match_playlist_uses_an_id_only_when_the_titles_agree(tmp_path):
+    meta = pd.DataFrame({"artist": ["Alpha", "Alpha", "Beta feat. Gamma"], "song": ["Album", "Hit", "Three"], "spotify_id": ["a", "b", "c"]})
+    path = tmp_path / "list.tsv"
+    # "Album" carries the id of "Hit"; "Other" has the same wrong id and no row of its own; "Three" has another artist text.
+    path.write_text("a\tHit\tAlpha\na\tOther\tAlpha\nc\tThree\tBeta\n", encoding="utf-8")
+    n, items = match_playlist(path, meta)
+    assert (n, items.tolist()) == (3, [1, 2])

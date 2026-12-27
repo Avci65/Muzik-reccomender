@@ -1,0 +1,13 @@
+:root { --bg: #2c343c; --edge-bg: #20262c; --ink: #f4ecd8; --dim: #b3b4ab; --line: #56616b; --acc: #f0b429; --ok: #7ed6a0; --bad: #ff7a5c; --cf: #4f9dff; --taste: #ff8c2e; --content: #37c786; --repeat: #b48cff; --card: #38424c;
+  --font: "Franklin Gothic Medium", "Franklin Gothic", "Arial Narrow", Arial, sans-serif; --num: "Franklin Gothic Medium", Arial, sans-serif; --h: 400 52px/1.1 "Franklin Gothic Medium", Arial, sans-serif; --who: #f0b429; --who-2: #ff7a5c; --who-3: #7ed6a0; --hud-bg: #1b2025; --rail: #3a444d; }
+#stage { background: #2c343c; } b { font-weight: 400; }
+.world > .cam { position: absolute; left: 0; top: 0; width: 3840px; height: 2160px; transform-origin: 0 0; will-change: transform; }
+.world .shade { position: absolute; inset: 0; background: #20262c; opacity: 0; transition: opacity .5s; }
+.tape { position: absolute; padding: 6px 24px 8px; background: #f3ecd9; color: #1d2024; white-space: nowrap; box-shadow: 0 6px 14px rgb(0 0 0 / .35); clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 18%, 100% 34%, calc(100% - 5px) 55%, 100% 78%, calc(100% - 8px) 100%, 0 100%, 6px 82%, 0 62%, 7px 40%, 0 20%); }
+.tape.head { left: 70px; top: 46px; font-size: 66px; padding: 8px 40px 12px 34px; } .tape.sub { left: 84px; top: 150px; font-size: 32px; background: #ddd4bd; }
+.panel { position: absolute; background: linear-gradient(#3d4852, #333d46); border: 2px solid #1c2227; border-radius: 10px; box-shadow: inset 0 2px 0 rgb(255 255 255 / .13), 0 18px 40px rgb(0 0 0 / .4); }
+.panel::before, .panel::after { content: ""; position: absolute; top: 12px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #c9ccc7, #6d747a); } .panel::before { left: 12px; } .panel::after { right: 12px; }
+.lcd { position: absolute; background: #12171b; border: 3px solid #0b0e11; border-radius: 8px; box-shadow: inset 0 0 40px rgb(0 0 0 / .8); }
+.dim { color: var(--dim); fill: var(--dim); } .acc { color: var(--acc); } .txt { white-space: nowrap; } .scene text { fill: var(--ink); font-size: 28px; } .scene text.dim { fill: var(--dim); }
+.row { position: absolute; display: flex; align-items: center; gap: 16px; height: 58px; padding: 0 18px; border-radius: 5px; background: color-mix(in srgb, var(--c) 24%, #161c21); white-space: nowrap; overflow: hidden; } .row b { font-size: 30px; } .row span { font-size: 24px; color: var(--dim); }
+.lamp { width: 24px; height: 24px; border-radius: 50%; background: #58351f; box-shadow: inset 0 2px 4px rgb(0 0 0 / .6); } .lamp.on { background: #ffcf4a; box-shadow: 0 0 22px #ffb300; }

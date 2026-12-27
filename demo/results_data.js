@@ -511,7 +511,107 @@ window.RESULTS_DATA = {
     }
    },
    "label": "Music4All-Onion",
-   "mixed_hybrid_available": false,
+   "mixed": {
+    "merge_order": [
+     "cf",
+     "taste",
+     "content",
+     "repeat"
+    ],
+    "n_users": 116322,
+    "repeat_slots_at_10": 2,
+    "tests": [
+     {
+      "a": "mixed_hybrid",
+      "b": "base_cf",
+      "mean_diff": 0.04548847139504428,
+      "p_holm": 0.0,
+      "significant": true
+     },
+     {
+      "a": "mixed_hybrid",
+      "b": "repeat_delta_matched",
+      "mean_diff": -0.04152979948235058,
+      "p_holm": 0.0,
+      "significant": true
+     }
+    ],
+    "variants": {
+     "base_cf": {
+      "avg_norm_pop@10": {
+       "mean": 0.8405762012565138,
+       "std": 0.00014045082664328697
+      },
+      "discovery_proportion@10": {
+       "mean": 1.0,
+       "std": 0.0
+      },
+      "ndcg@10": {
+       "mean": 0.08681252929374954,
+       "std": 0.00011295087119315582
+      },
+      "recall@10": {
+       "mean": 0.01629345099239343,
+       "std": 2.1666275806872636e-05
+      }
+     },
+     "mixed_hybrid": {
+      "avg_norm_pop@10": {
+       "mean": 0.849608602809657,
+       "std": 0.00012349945358290328
+      },
+      "discovery_proportion@10": {
+       "mean": 0.8015874899003631,
+       "std": 5.849633203014396e-06
+      },
+      "ndcg@10": {
+       "mean": 0.13230100068876735,
+       "std": 5.161688215461108e-05
+      },
+      "recall@10": {
+       "mean": 0.03505329292877822,
+       "std": 5.073174475554055e-05
+      }
+     },
+     "mixed_no_repeat": {
+      "avg_norm_pop@10": {
+       "mean": 0.8401413821714524,
+       "std": 0.0001373473987637125
+      },
+      "discovery_proportion@10": {
+       "mean": 1.0,
+       "std": 0.0
+      },
+      "ndcg@10": {
+       "mean": 0.08690401380876052,
+       "std": 0.0001102582694997705
+      },
+      "recall@10": {
+       "mean": 0.01634916110462777,
+       "std": 1.7498006654974624e-05
+      }
+     },
+     "repeat_delta_matched": {
+      "avg_norm_pop@10": {
+       "mean": 0.8501284040874693,
+       "std": 0.00011782859411360148
+      },
+      "discovery_proportion@10": {
+       "mean": 0.8000997231839009,
+       "std": 1.2412670766236366e-16
+      },
+      "ndcg@10": {
+       "mean": 0.17383080017115365,
+       "std": 7.836544947729763e-05
+      },
+      "recall@10": {
+       "mean": 0.03767822326997165,
+       "std": 4.723473146997051e-05
+      }
+     }
+    }
+   },
+   "mixed_hybrid_available": true,
    "n_users": 112358,
    "params": {
     "ablation": {

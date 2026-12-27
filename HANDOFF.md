@@ -150,3 +150,278 @@
 - **Blockers:** Yok. Şarkının içi (bölüm, dalga biçimi, spektrum) için zaman damgalı ses analizi gerekir; projede yok, uydurulmadı.
 - **Dependencies:** Bazı kaynak şarkıların yalnızca energy ve valence değeri demo verisinde vardır; eksik katmanlar gösterilmez ve ekranda belirtilir.
 - **Next action:** Projektörde, Firefox ve Safari'de deneme; ekran okuyucu denemesi; Codex'in son sürümü kontrol etmesi; kullanıcı onayıyla commit ve push.
+
+## Devir #34 — `claude` -> `ekip` (`2026-12-24`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Music4All-Onion karma hibrit sonucu birleştirildi, Evidence ekranı güncellendi
+- **Completed work:** `asligul/v11` (`49b8bde`) birleştirildi. `demo/results_data.js` yeniden üretildi; "Mixed hybrid" sekmesinde üç veri seti de var. Sekmeye, CF değerlerinin RQ1-RQ3'ten neden farklı olduğunu söyleyen bir cümle eklendi.
+- **Files:** `docs/reports/v11_summaries/music4all_onion/mixed_hybrid.{json,md}`, `demo/results_data.js`, `demo/results.html`
+- **Verified results:** NDCG@10: CF 0,0868; karma tekrarsız 0,0869; karma hibrit 0,1323; CF + aynı tekrar 0,1738 (116.322 dinleyici, 5 seed). Config özeti, seed'ler ve protokol diğer iki veri setiyle aynı; CF ve personal_frequency v1.0 ile farksız (dosyanın kendi `difference_from_v10` alanı). Koşu burada tekrarlanmadı. `results_data.js` içinde bu ek dışında hiçbir değer değişmedi. `120 passed`.
+- **Decisions:** Sonuç "daha doğru model" diye sunulmaz: aynı sayıda tekrar içeren CF listesi üç veri setinde de daha doğrudur.
+- **Blockers:** Yok.
+- **Dependencies:** Raporda 0,0868 (full_warm, 116.322 dinleyici) ile 0,0933 (discovery, 112.358 dinleyici) ayrı protokol olarak yazılmalı.
+- **Next action:** Kullanıcı onayıyla push; ardından v1.1 raporunun yöntem ve sonuç bölümleri.
+
+## Devir #35 — `claude` -> `ekip` (`2026-12-24`)
+- **Agent:** Claude Code (düzeltme), Codex (çapraz kontrol, `4efb156` üzerinde)
+- **Task ID:** `V11-V` — 3D demonun ve Music4All-Onion sonucunun çapraz kontrolü
+- **Completed work:** Codex kararı `FAIL`: öneri mantığı ve sayılar doğru, 7 açıklama ve arayüz bulgusu var. Yedisi de düzeltildi: Yambda'nın üç yöntemli karışım olduğu ve 3 tekrar yeri kullandığı yazıldı; GLSL `smoothstep` sınırları düzeltildi; 0,50'ye yuvarlanan değerler "just under 0.50" yazılır; seçili işaretin mood sınırı payı 34 birim; varsayılan ayar açıklaması tamamlandı; Reset yalnız yöntem vurgusu varken de çalışır; eksik tür ve özellikler ayrı ayrı bildirilir.
+- **Files:** `demo/results.html`, `demo/recommend.html`, `demo/worlds.js`, `demo/worlds-gl.js`, `demo/style.css`
+- **Verified results:** Codex: 3.300 birleşimde eski sürümle fark yok; `results_data.js` JSON özetlerinden yeniden üretilenle aynı; 60 karşılaştırma tutarlı; gizli bilgi yok. Düzeltmeden sonra Claude: 1.100 birleşim aynı, 200 seçimde sınıra değen işaret yok, `120 passed`.
+- **Decisions:** Demodaki üç anonim dinleyici açık Music4All-Onion verisinden gelir ve kalır.
+- **Blockers:** Yok.
+- **Dependencies:** Rapor, Yambda karışımının üç yöntemli olduğunu yazmalı. Düzeltmeler Codex'e ikinci kez denetletilmedi.
+- **Next action:** Kullanıcı onayıyla push; ardından karar kaydı ve v1.1 raporu.
+
+## Devir #36 — `claude` -> `ekip` (`2026-12-24`)
+- **Agent:** Claude Code (aday veri seti araması: Codex, Gemini, Opus alt ajanı)
+- **Task ID:** `COORD-DATA-014` — Türkçe müzik için API tabanlı fizibilite
+- **Completed work:** Herkese açık Spotify Türkiye Top 200 kataloğu (2017-2019) MusicBrainz ile eşleştirildi. ListenBrainz labs üzerindeki benzer kayıt, MLHD benzer kayıt ve benzer sanatçı servisleri ölçüldü. Küçük bir yerel şarkı ve sanatçı grafı kuruldu; altı yöntem ve üç kişisiz kontrol aynı testte karşılaştırıldı.
+- **Files:** `HANDOFF.md`. Yerel, repoya girmez: `data/turkish_trial/COORD-DATA-014.md` (tam rapor), `data/turkish_trial/tr_musicgraph/`
+- **Verified results:** 30 şarkılık örneklemde 26'sı MusicBrainz'de bulundu, 24'ünün süresi 3 saniye içinde tuttu. Dinleme temelli komşusu olan 4 şarkı. Katalogda 1.420 aday şarkının 107'sinde (%7,5) şarkı komşusu, eşleşen 202 sanatçının 130'unda benzer sanatçı var. 2014 ve sonrasında çıkan 714 şarkının MLHD'de hiç komşusu yok. Tek yerel listeyle AUC: rastgele 0,502; popülerlik 0,565; ses 0,593; dinleme benzerliği 0,819; ses + dinleme 0,767; ses + dinleme + aynı sanatçı 0,806. Kişisiz kontrol (sanatçı tanınmışlığı ve bağ varlığı) 0,779. `120 passed`.
+- **Decisions:** Şarkı düzeyinde devam edilmez. Sanatçı benzerliği yalnız deneysel etiketle kullanılabilir; tek kişiyle ölçüldü ve kişisel katkısı küçük. Bu bir tutulmuş zaman testi değildir. Rapora, üç veri setine, sonuçlara, modele ve demoya dokunulmadı. Büyük veri seti ve Last.fm verisi indirilmedi.
+- **Blockers:** Spotify anahtarının kotası doldu (25 Aralık akşamına kadar); ISRC karşılaştırması yapılamadı. `api.listenbrainz.org` otomatik istemciye tarayıcı doğrulaması çıkarıyor, atlatılmadı.
+- **Dependencies:** MLHD+ yalnız ticari olmayan kullanıma açık. Top 200 dosyasının ses değerleri Spotify kaynaklı; Spotify koşulları modele verilmesine izin vermediği için demoya konmaz. Labs servisi toplu sorguda ortak komşuları yanlış dağıtıyor: her istekte tek şarkı sorulmalı.
+- **Next action:** Kullanıcı kararı: sanatçı düzeyinde küçük bir deneysel Türkçe liste hazırlansın mı. Ardından karar kaydı ve v1.1 raporu.
+
+## Devir #37 — `claude` -> `ekip` (`2026-12-24`)
+- **Agent:** Claude Code (bağımsız kontrol: Antigravity; ilk hâl `FAIL`, yeniden yazılan hâl iki kez `PASS WITH FIXES`)
+- **Task ID:** `V11-V` — Deneysel Türkçe demo profillerinin düzeltilmesi
+- **Completed work:** Demoya yerelde eklenen iki Türkçe profil denetlendi ve yeniden üretildi. Türkçe söylenmeyen şarkılar, uydurma dinleme sayıları ve ses eşiklerinden türetilen tür etiketleri çıkarıldı. "Collaborative" adımı artık yalnız aynı oturumda birlikte dinlenme bağlarına dayanıyor; ses ve popülerlik karışımı kaldırıldı, popülerlik yalnız eşit bağları sıralıyor. Sayfalar bu profillerde kendi kaynak, yöntem, ipucu ve not metinlerini gösteriyor. İki profil "experimental" etiketli ve yalnız kendi aralarında karşılaştırılıyor.
+- **Files:** `demo/index.html`, `demo/recommend.html`, `demo/shared.js`, `demo/worlds.js`, `HANDOFF.md`. Yerel, repoya girmez: `data/turkish_spotify/build_turkish_demo.py`, `data/turkish_spotify/links/`, `demo/playlist_data.js`
+- **Verified results:** Katalog 2.095 şarkı, 519 sanatçı; 124 şarkının kendi bağı, 1.192 şarkının sanatçısı üzerinden bağı var. Üretici koddan ayrı bir betik, ham bağ dosyalarından iki profildeki 222 şarkının Collaborative sırasını ve bağ cümlesini yeniden hesapladı: fark yok. Antigravity de örnek profildeki 107 şarkının sırasını ham dosyalardan hesapladı: fark yok, uydurma veri yok. Altı profilde 6.600 ayar birleşiminde eksik liste, tekrar veya bozuk metin yok. Eski profillerin 44.000 açıklama metni aynı; yalnız dinleme sayısı bilinmeyen listede "none yet" yazan yer "not known" oldu. Karşılaştırma tablosunda Sound match cümlesi tekrar listesi için yanlıştı, bütün profillerde düzeltildi. `playlist_data.js` olmadan demo üç profille hatasız açılıyor. Örnek profildeki şarkıların Spotify bağlantıları doğru şarkıya gidiyor ve çalıyor. Tek yerel listeyle gizleme testi (43 şarkı, 200 bölme): eski Collaborative AUC 0,797, yeni 0,848, herkese en çok bağı olanları öneren kişisiz kontrol 0,801; yani kişiye özel katkı küçük. `120 passed`.
+- **Decisions:** Bu profiller raporun parçası değildir; rapora ve sonuç dosyalarına eklenmez. İki kaynağın popülerliği ortak ölçeğe çevrilmedi (ortak 69 şarkıda sıra korelasyonu yalnız 0,18); her şarkı kendi listesindeki sırasıyla gösteriliyor. Ağırlık ayarı yapılmadı: şarkı ve sanatçı bağları eşit, içerik ağırlığı raporun Music4All-Onion ayar dosyasından okunuyor (0,1). Servis yalnız sorulan kayıtların en çok 100 komşusunu veriyor. Sorulmayan şarkı ve sanatçıların toplamı eksik olduğundan, daha büyükse sorulan tarafın toplamı kullanılıyor; önceden eksik toplam onları öne itiyordu.
+- **Blockers:** Yok.
+- **Dependencies:** Antigravity'nin son bulguları düzeltildi ama düzeltmeler ona yeniden denetletilmedi. Türkçe kısım `demo/playlist_data.js` içinde, GitHub'da değil; sunum bilgisayarına elle kopyalanmalı. #36'da ses değerleri Spotify koşulları yüzünden demoya konmaz denmişti; kullanıcı bu kısmı yerel deneme olarak ekledi. v1.1 zip'ine girip girmeyeceği hâlâ kullanıcı kararı; girerse `cards/dataset_card.md` kaynakları yazmalı.
+- **Next action:** Kullanıcı onayıyla push; ardından karar kaydı ve v1.1 raporu.
+
+## Devir #38 — `claude` -> `ekip` (`2026-12-24`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Gerekçe cümlelerindeki şarkılara Spotify bağlantısı
+- **Completed work:** "Neden bu şarkı" cümlelerinde adı geçen bilinen şarkılar bağlantı oldu (liste ve 3D ekranı). Demodaki bütün Spotify bağlantıları artık web oynatıcıyı değil Spotify uygulamasını açıyor (`spotify:track:`).
+- **Files:** `demo/recommend.html`, `demo/worlds.js`, `demo/style.css`, `demo/demo_data.js`, `scripts/build_demo_data.py`, `HANDOFF.md`
+- **Verified results:** Veri yeniden üretildi; eklenen Spotify kimlikleri dışında eskisiyle aynı. Yedi yerel profilde 60 ayar birleşiminde bağlantı sayısı, adı ve kimliği doğru, cümle metni değişmedi. `120 passed`.
+- **Decisions:** Uygulama bağlantısı kullanıcı isteği. Web'e yedek geçiş yok.
+- **Blockers:** Yok.
+- **Dependencies:** Sunum bilgisayarında Spotify uygulaması kurulu ve oturum açık olmalı. Tarayıcı uygulamayı açmak için izin sorabilir.
+- **Next action:** Bağlantıları sunum bilgisayarında denemek; kullanıcı onayıyla push.
+
+## Devir #39 — `claude` -> `ekip` (`2026-12-24`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Demoda sıradaki listeler ve sanatçı sınırı
+- **Completed work:** Öneri ekranına "List 1 / 2 / 3" (sıradaki onar şarkı) ve "Max 2 per artist" (bir listede aynı sanatçıdan en çok iki şarkı) eklendi. İkisi de kapalı başlar.
+- **Files:** `demo/recommend.html`, `demo/style.css`, `demo/demo_data.js`, `scripts/build_demo_data.py`, `tests/test_build_demo_data.py`, `HANDOFF.md`
+- **Verified results:** Eski veri aynı kaldı, yalnız daha uzun sıralamalar eklendi. Sekiz yerel profilde 52.800 ayar birleşiminde her liste on farklı şarkı, listeler arasında ortak şarkı yok, sınır açıkken sanatçı başına en çok iki şarkı. Ayarlar kapalıyken liste raporun karma kuralıyla aynı. `121 passed`.
+- **Decisions:** İki ayar da demo özelliğidir, değerlendirilmedi; rapor yalnız sınırsız ilk listeyi kapsar. Sayfadaki notlar bunu söylüyor.
+- **Blockers:** Yok.
+- **Dependencies:** `demo/playlist_data.js` yerelde yeniden üretildi; sunum bilgisayarına son hâli kopyalanmalı.
+- **Next action:** Kullanıcı onayıyla push.
+
+## Devir #40 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — İki demonun birleştirilmesi
+- **Completed work:** `merve` tarafından hazırlanan demo sürümü (`mersell/RecommenderSystem`, `demo` dalı, `975e6df`) temel alındı: açık/koyu tema, Türkçe/İngilizce, sade görünüm ve "How it works", kart dağıtma, yöntem karşılaştırma paneli, 3D harita ve yıldız biçimli şarkı görünümü, yeni Kanıtlar sayfası. Üzerine `claude/v11-demo` dalındakiler taşındı: List 1/2/3, Max 2 per artist, gerekçedeki şarkı bağlantıları, Spotify uygulaması bağlantıları, Music4All-Onion karma hibrit sonucu, Yambda-50M'nin üç sıralama açıklaması ve Codex düzeltmeleri. Kanıtlar girişi artık iki ayrı ölçüm biçimini söylüyor.
+- **Files:** `demo/` (`features/` ve `fx_config.js` yeni; `worlds.js` ve `worlds-gl.js` kaldırıldı), `HANDOFF.md`
+- **Verified results:** Dört profilde 26.400 ayar birleşiminde listeler ve gerekçeler birleştirme öncesiyle aynı. Türkçede çevrilmemiş gerekçe cümlesi yok. Üç sayfa 1366x768'de, öneri sayfası 375 px'te ve koyu temada açıldı; konsolda hata yok. `121 passed`.
+- **Decisions:** "New list" düğmesinin yerini List 1/2/3 aldı. "Not for me" ve "Rank by" uzun sıralamaları kullanır; demo özelliğidir, değerlendirilmedi. Model dosyası ve yerel sunucu isteyen Lab alınmadı, çünkü demo çift tıklamayla açılmalı. "Rank by" tek yöntemdeyken üçüncü liste on şarkıdan kısa kalabilir.
+- **Blockers:** Yok.
+- **Dependencies:** Demo tek yerden sürmeli; yeni değişiklikler bu dal üzerinden yapılmalı. Spotify bağlantıları için bilgisayarda uygulama gerekir.
+- **Next action:** Kullanıcı onayıyla push ve ekibe haber vermek; sunum bilgisayarında dosyadan açıp denemek.
+
+## Devir #41 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` — Sunum örnekleri ve demoda şarkı ekleme
+- **Completed work:** Aynı konuşma ve sayılarla sekiz farklı görsel dilde animasyonlu sunum örneği (`Ada`, `Metro`, `Noktalar`, `On yer`, `Partisyon`, `Miks masası`, `Plak`, `Kokpit`) ve karşılaştırma sayfası. Konuşma notları, konuşmacı penceresi, saat ve hazır soru-cevap panosu var. Demoya şarkı arama, çalma ve ekleme geldi; eklenen şarkıyla on sıra yeniden hesaplanıyor.
+- **Files:** `sunum_ornekleri/`, `demo/features/live*`, `scripts/build_demo_catalog.py`, `HANDOFF.md`, `TASKS.md`
+- **Verified results:** Sekiz örneğin 33'er adımı 1366x768 ve 1920x1080'de açıldı; metin çakışması, taşma veya betik hatası kalmadı. Hepsi gerçek tuşla baştan sona oynatıldı. `124 passed` (üç grup hâlinde).
+- **Decisions:** Süre: anlatım 7, demo 2, soru 2 dakika. Mixed hybrid "daha doğru model" olarak değil, dengeli ve açıklanabilir liste olarak anlatılıyor. Şarkı ekleme demo özelliğidir, değerlendirilmedi.
+- **Blockers:** Yok.
+- **Dependencies:** Demo için yerel `demo/catalog_data.js` ve `demo/playlist_data.js` sunum bilgisayarına kopyalanmalı.
+- **Next action:** Ekip bir örnek seçer; seçilen sunum teslim adıyla çıkarılır, süreli prova yapılır.
+
+## Devir #42 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Dinleme geçmişinden profil
+- **Completed work:** `build_demo_data.py` ve `build_demo_catalog.py` artık bir Spotify dinleme geçmişi klasörü alıyor (`--history`). 30 saniyeden kısa dinlemeler sayılmıyor, şarkılar ad ve sanatçıyla kataloğa eşleniyor. Profil yalnız yerel `demo/playlist_data.js` dosyasına yazılıyor ve varsa açılışta seçili geliyor.
+- **Files:** `scripts/build_demo_data.py`, `scripts/build_demo_catalog.py`, `tests/test_build_demo_data.py`, `demo/index.html`, `demo/shared.js`, `demo/features/i18n.tr.js`, `HANDOFF.md`
+- **Verified results:** `demo/demo_data.js` ve çalma listesi profili değişmedi. Üç sayfa İngilizce, iki sayfa Türkçe açıldı; hata yok. `125 passed` (üç grup hâlinde).
+- **Decisions:** Geçmiş ayrı bir profildir, ham dosya ve üretilen profil repoya girmez. Listeler örnektir, değerlendirme sonucu değildir.
+- **Blockers:** Yok.
+- **Dependencies:** `demo/playlist_data.js` ve `demo/catalog_data.js` birlikte yeniden üretildi; sunum bilgisayarına ikisi de kopyalanmalı.
+- **Next action:** Kullanıcı onayıyla push.
+
+## Devir #43 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Dinleyici ekleme ve kişiye özel karşılaştırma
+- **Completed work:** Profil sayfasına "Add a listener" geldi: Spotify dinleme geçmişi ve çalma listesi için ayrı yükleme alanı var. Aynı kişinin iki kaynağı yerelde varsa çalma listesi ile geçmiş yan yana karşılaştırılıyor. `build_demo_data.py` için `--person <ad>` seçeneği eklendi; ad yalnız yerel dosyaya yazılır.
+- **Files:** `demo/features/upload.js`, `demo/features/person.js`, `demo/features/people.css`, `demo/features/live-model.js`, `demo/features/live-state.js`, `demo/features/live.js`, `demo/features/i18n.tr.js`, `demo/fx_config.js`, `demo/index.html`, `demo/recommend.html`, `scripts/build_demo_data.py`, `scripts/build_demo_catalog.py`, `tests/test_build_demo_data.py`, `HANDOFF.md`
+- **Verified results:** Yüklenen dosyalar Python üreticisiyle aynı eşleşme sayısını verdi. Yedi dosya biçimi ve hatalı dosya iletileri tarayıcıda denendi. `126 passed` (üç grup hâlinde).
+- **Decisions:** Dosyalar yalnız tarayıcıda okunur, sekme kapanınca silinir. Music4All'da adı albümle aynı olan bazı kayıtlar başka bir şarkının Spotify kimliğini taşıyor; bu yüzden eşleştirme önce ada bakıyor ve bu kayıtlarda bağlantı Spotify'da arama açıyor. Rapor sonuçları bu alanı kullanmaz.
+- **Blockers:** Yok.
+- **Dependencies:** `demo/catalog_data.js` artık tam katalog (`--tracks 60000`, 21 MB). `demo/playlist_data.js` ile birlikte sunum bilgisayarına kopyalanmalı.
+- **Next action:** Kullanıcı onayıyla push.
+
+## Devir #44 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` (`COORD-PRES-017`) — Final sunumu
+- **Completed work:** Ada, Metro ve Noktalar örnekleri tek tasarımda birleşti: 16 sahne, 35 adım, 11 dakikalık plan. Gerçek demo slaytın içinde açılıyor ve geri dönülüyor. Konuşmacı penceresi, Türkçe özetli konuşma notları, soru panosu, çevrimdışı listesi ve test raporu var.
+- **Files:** `sunum_final/`, `HANDOFF.md`, `TASKS.md`
+- **Verified results:** Dört çözünürlükte taşma, çakışma ve betik hatası yok. Ağ kapalıyken Chrome ve Edge'de sunum ve demo açıldı. `126 passed` (üç grup hâlinde).
+- **Decisions:** Sayılar `docs/reports/` dosyalarından gelir. Örneklerdeki "Played or not beats how often" cümlesi alınmadı, çünkü logaritma üç sette de dinlendi/dinlenmedi'den düşük değil; yerine ham sayının üçü içinde en düşük olduğu yazıldı.
+- **Blockers:** Yok.
+- **Dependencies:** `demo/catalog_data.js` ve `demo/playlist_data.js` sunum bilgisayarına elle kopyalanmalı.
+- **Next action:** Ekiple süreli prova, sunum bilgisayarında deneme, teslim adıyla dışa aktarma.
+
+## Devir #45 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` (`COORD-PRES-018`) — Akademik görünümlü sunum, ilk aşama
+- **Completed work:** Ada ve hat benzetmeleri olmadan yeni tasarım dili kuruldu ve üç imza sahne yapıldı: açılış, mixed hybrid şeması, mixed hybrid sonuçları. Altı kaynak sunum erişilebildiği kadar incelendi.
+- **Files:** `sunum_final_v2/`, `HANDOFF.md`, `TASKS.md`
+- **Verified results:** Üç sahne dört çözünürlükte ve ağ kapalıyken Chrome ile Edge'de sorunsuz. Sonuç sahnesindeki değerler `docs/reports/v11_summaries/` ile aynı. `126 passed` (üç grup hâlinde).
+- **Decisions:** Sunum motoru, soru panosu ve demo bağlantısı korundu. Açılıştaki çubuklar gerçek dinleme sayılarıdır, ses dalgası değildir. Yambda-50M'deki karışımın üç yöntemli olduğu artık sahnede yazıyor.
+- **Blockers:** Kalan 13 sahne için kullanıcı onayı gerekiyor.
+- **Dependencies:** `sunum_final/` onaya kadar kullanılacak sürümdür.
+- **Next action:** Üç sahne onaylanırsa tasarımın 16 sahneye yayılması, ardından süreli prova.
+
+## Devir #46 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` (`COORD-PRES-018`) — Sunum v3, üç imza sahne
+- **Completed work:** v2 görsel, akademik ve animasyon olarak yetersiz bulundu. Açılış, mixed hybrid ve sonuç sahneleri gerçek veriyle çalışan düzenekler olarak yeniden yapıldı.
+- **Files:** `sunum_final_v3/`, `HANDOFF.md`, `TASKS.md`
+- **Verified results:** Dört çözünürlükte 0 sorun. Ağ kapalıyken Chrome ve Edge'de açıldı. En uzun adım 6 saniye. `126 passed` (üç grup hâlinde).
+- **Decisions:** Koyu zemin, yöntem formülleri ve %95 güven aralıkları sahnede. Mor, tekrar yerlerinin kattığı puandır.
+- **Blockers:** Kalan 13 sahne için kullanıcı onayı gerekiyor.
+- **Dependencies:** `sunum_final/` onaya kadar kullanılacak sürümdür.
+- **Next action:** Onaydan sonra tasarımın 16 sahneye yayılması ve süreli prova.
+
+## Devir #47 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` (`COORD-PRES-018`) — Sunum v3, açılış ve 2. sahne
+- **Completed work:** Kullanıcı isteğiyle açılıştaki dinleme sayıları kaldırıldı. Halka, açıklaması ve sayılarıyla 2. sahneye taşındı.
+- **Files:** `sunum_final_v3/`, `HANDOFF.md`
+- **Verified results:** Dört sahne dört çözünürlükte 0 sorun; ağ kapalıyken Chrome ve Edge'de açıldı. `126 passed` (üç grup hâlinde).
+- **Decisions:** Açılış 10 saniyeye indi, 2. sahne 40 saniyeye çıktı; toplam 11 dakika aynı.
+- **Blockers:** Kalan 12 sahne için kullanıcı onayı gerekiyor.
+- **Dependencies:** Yok.
+- **Next action:** Onaydan sonra kalan sahneler ve süreli prova.
+
+## Devir #48 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` (`COORD-PRES-018`) — Sunum v3, 2. sahnede canlı halka
+- **Completed work:** 2. sahnedeki halka fareye duyarlı oldu: gösterilen şarkının dinleme sayısı, adı ve sanatçısı yazıyor.
+- **Files:** `sunum_final_v3/`, `HANDOFF.md`
+- **Verified results:** Fare turu, dört çözünürlük, ağ kapalı Chrome ve Edge testleri sorunsuz. `126 passed` (üç grup hâlinde).
+- **Decisions:** Adlar açık Music4All-Onion profilinden gelir (`plays.json`); derleme en çok dinlenen beş şarkıyı demo verisiyle karşılaştırır.
+- **Blockers:** Kalan 12 sahne için kullanıcı onayı gerekiyor.
+- **Dependencies:** Yok.
+- **Next action:** Onaydan sonra kalan sahneler ve süreli prova.
+
+## Devir #49 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` (`COORD-PRES-018`) — Sunum v3, 16 sahnenin tamamı
+- **Completed work:** Kalan 12 sahne onaylanan tasarımla yapıldı. 6, 7 ve 11. sahneler fareye cevap veriyor. Konuşma notları yeni sahnelere göre üretildi.
+- **Files:** `sunum_final_v3/`, `HANDOFF.md`, `TASKS.md`
+- **Verified results:** 16 sahne dört çözünürlükte 0 sorun; bütün adımlar baştan sona oynatıldı; tuşlar, düğmeler ve fare testleri geçti. Ağ kapalıyken Chrome ve Edge'de açıldı. 1920x1080'de saniyede en az 85 kare. `126 passed` (üç grup hâlinde).
+- **Decisions:** ItemKNN'in Yambda değeri rapordaki gibi 0,1289 yazılıyor. Demo sahnesinde açık niş profilin ekran görüntüsü var; özel liste yok.
+- **Blockers:** Yok.
+- **Dependencies:** `demo/` klasörü.
+- **Next action:** Süreli prova, projektörde ve sunum bilgisayarında deneme, teslim adıyla dışa aktarma.
+
+## Devir #50 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Demoya deneysel Türkçe model
+- **Completed work:** `merve`'nin ayrı Türkçe modeli demoya eklendi, sunucusuz çalışıyor. İki modelin puanları karıştırılmıyor; sıralamaları, bilinen şarkılardaki Türkçe oranına göre sırayla birleşiyor. Türkçe modelden gelen satırlar işaretli ve ekranda "Experimental, not in the report" yazıyor.
+- **Files:** `demo/features/{turkish-model.js,turkish.js,turkish.css,live-model.js}`, `demo/{fx_config.js,index.html,recommend.html}`, `scripts/{turkish_engine.py,build_turkish_model.py,build_turkish_catalog.py}`, `tests/test_build_turkish_catalog.py`, `.gitignore`
+- **Verified results:** Beş deneme listesinde tarayıcı ile Python 538 yerde 534 aynı şarkıyı verdi (507'si aynı sırada). Denenen üç açık profilde, Türkçe şarkı yokken sayfa eskisiyle birebir aynı; seçenek kapalıyken veya veri dosyası yokken de aynı. Ağ kapalıyken Chromium, Chrome ve Edge'de hata yok. `127 passed` (üç grup hâlinde).
+- **Decisions:** Bu özellik raporda ve sunumda yer almaz; raporun protokolüyle ölçülmedi. `demo/fx_config.js` içinde `turkish: false` yazınca kapanır.
+- **Blockers:** Yok.
+- **Dependencies:** Yerel `demo/turkish_data.js` (3,6 MB, repoda yok). Üretmek için: `python -m scripts.build_turkish_catalog <Türkçe model klasörü>`; önce `demo/catalog_data.js` gerekir ve o yeniden üretilirse bu da üretilmelidir.
+- **Next action:** Sunum bilgisayarına `turkish_data.js` dosyasını da kopyalamak; AI log'a Türkçe veri ve kaynaklarını eklemek.
+
+## Devir #51 — `claude` -> `ekip` (`2026-12-25`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` — Sunum anlatımı Türkçe
+- **Completed work:** Konuşma metni kısa ve sade Türkçe cümlelerle yeniden yazıldı. Slaytlar İngilizce ve aynı.
+- **Files:** `sunum_final_v3/{src/content.js,index.html,docs/KONUSMA_NOTLARI.md,docs/make_notes.js}`, `HANDOFF.md`
+- **Verified results:** Metin 16 sahnenin not kutusuna sığıyor. Bütün adımlar baştan sona 0 sorunla oynatıldı; ağ kapalıyken Chrome ve Edge'de açıldı.
+- **Decisions:** Sahne süreleri, sıraları ve konuşanlar değişmedi. Teknik ayrıntılar söylenmeyen "İpucu" satırlarında.
+- **Blockers:** Yok.
+- **Dependencies:** Yok.
+- **Next action:** Metni sesli okuyarak süreli prova yapmak.
+
+## Devir #52 — `claude` -> `ekip` (`2026-12-26`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-S` — Sunuma iki animasyon
+- **Completed work:** 10. sahnede zevk ayarı 0'dan 0,8'e çıkarken niş dinleyicinin gerçek listesi değişiyor. 15. sahnede halka üç sonucu gösteriyor: logaritma, tekrarlar, on sıranın yöntemleri.
+- **Files:** `sunum_final_v3/{build.py,index.html,src/scenes.js,src/style.css,src/content.js,docs/}`, `HANDOFF.md`
+- **Verified results:** 16 sahne 1366x768'de, değişen halka ve liste sahneleri üç çözünürlükte daha 0 sorun. Bütün adımlar baştan sona oynatıldı; ağ kapalıyken Chrome ve Edge'de açıldı.
+- **Decisions:** Bu dinleyicide on şarkı aynı kalıyor, üç popüler şarkı birer sıra geriliyor; slayt bunu olduğu gibi yazıyor. Tek dinleyicilik örnek olduğu ve raporun 0,2 kullandığı slaytta belirtildi.
+- **Blockers:** Yok.
+- **Dependencies:** `demo/demo_data.js`.
+- **Next action:** Süreli prova; ardından v1.1 raporu.
+
+## Devir #53 — `claude` -> `ekip` (`2026-12-26`)
+- **Agent:** Claude Code (inceleme: AGY / Gemini)
+- **Task ID:** `V11-S` — İnceleme sonrası üç figür
+- **Completed work:** 5. sahnede testin iki okuması, 10. sahnede zevk ve içeriğin üç veri setindeki etkisi, 12. sahnede aynı tekrarlı CF'nin neden daha yüksek puan aldığı figürle gösterildi. "Ham sayı en düşük" ifadesi NDCG ile sınırlandı.
+- **Files:** `sunum_final_v3/{build.py,index.html,src/,docs/}`, `scripts/build_repeat_places.py`, `HANDOFF.md`
+- **Verified results:** 127 test geçti. 16 sahne 1366x768'de, değişen üç sahne iki çözünürlükte daha 0 sorun. Bütün adımlar baştan sona oynatıldı; ağ kapalıyken Chrome ve Edge'de açıldı. 4.000 dinleyicide listelerin %78'inde 1., %73'ünde 2. sırada tekrar var (demo modeli).
+- **Decisions:** Tablolar raporda kalıyor; sunumda yalnız figür ve animasyon var. Süreler ve konuşanlar değişmedi.
+- **Blockers:** Yok.
+- **Dependencies:** Figür verisi `src/places.json` içinde; yeniden üretmek için yerel `data/demo_build/` gerekir.
+- **Next action:** Süreli prova; ardından v1.1 raporu.
+
+## Devir #54 — `claude` -> `ekip` (`2026-12-26`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` (V4) — v1.1 raporu
+- **Completed work:** Karma hibrit rapora yöntem (Denklem 8) ve üç veri setli sonuç (Bölüm IV-F, Tablo V) olarak eklendi; özet, tartışma, sonuç, Şekil 1 ve AI beyanı güncellendi. Merve'nin önerileri işlendi (ItemKNN beraberliği, ortam bilgisi, "not available"). Revizyon günlüğü ve denklem denetimi güncellendi. `asligul/v11` bu dala birleştirildi.
+- **Files:** `report/v11_IEEE_REPORT.tex`, `report/tables/v11_mixed_hybrid.tex`, `report/v11_REVISION_LOG.md`, `report/EQUATION_AND_CITATION_AUDIT.md`, `scripts/build_mixed_table.py`, `tests/test_build_mixed_table.py`
+- **Verified results:** PDF 8 sayfa, tanımsız referans yok. 131 test geçti; yeni 4 test, tabloyu ve metindeki karma hibrit NDCG@10 sayılarını sonuç dosyalarıyla karşılaştırıyor.
+- **Decisions:** Karma hibrit "daha doğru model" değil, "tanıdık ve yeni şarkı dengesi" olarak anlatılıyor. Yer açmak için raporda sonucu olmayan iki tanımın denklemi çıkarıldı, tekrar eden anlatımlar kısaltıldı.
+- **Blockers:** Yok.
+- **Dependencies:** AI log'daki `[[TO CONFIRM]]` alanları ekip üyelerinin onayını bekliyor.
+- **Next action:** Üç üyenin raporu okuması, Codex son denetimi, AI log'un tamamlanması.
+
+## Devir #55 — `claude` -> `ekip` (`2026-12-26`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V`, `V11-S` — Zebra tablolar ve yazar adı
+- **Completed work:** Rapordaki altı tablonun her ikinci satırı açık renkle gölgelendi. Raporda ve sunumda soyadı "Avci" olarak yazıldı.
+- **Files:** `report/v11_IEEE_REPORT.tex`, `report/tables/`, `report/v11_REVISION_LOG.md`, `scripts/{build_mixed_table,build_demo_data}.py`, `sunum_final_v3/`
+- **Verified results:** PDF 8 sayfa. 131 test geçti. Sunumda adın geçtiği sahneler 0 sorun.
+- **Decisions:** Tablolardaki sayılar değişmedi. AI log'daki yazım henüz değiştirilmedi.
+- **Blockers:** Yok.
+- **Dependencies:** Yok.
+- **Next action:** Ekip okuması ve Codex son denetimi.
+
+## Devir #56 — `claude` -> `ekip` (`2026-12-26`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — AI log, Avci bölümü
+- **Completed work:** 4. bölüm Avci'nin cevapları ve kayıtlarla tamamlandı; demo, sunum, Türkçe seçenek ve rapor işleri eklendi.
+- **Files:** `report/I2RS_2627F_GroupA_v11_AI_LOG.md`
+- **Verified results:** Codex modeli (GPT-6.3 Astra) oturum kayıtlarından, Antigravity modeli (Gemini 4 Neon) komut kayıtlarından alındı. Kod değişmedi, test koşulmadı.
+- **Decisions:** Selçuk ve Tercüman'ın alanlarına dokunulmadı.
+- **Blockers:** Selçuk ve Tercüman'ın `[[TO CONFIRM]]` alanları.
+- **Dependencies:** Yok.
+- **Next action:** İki üyenin kendi alanlarını doldurması.
+
+## Devir #57 — `claude` -> `ekip` (`2026-12-26`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Teslim paketi
+- **Completed work:** Karar kaydı, `references.bib`, sabit sürümlü `requirements.txt`, güncel demo rehberi ve zip betiği eklendi. `run_all` artık karma hibrit tablosunu da üretiyor.
+- **Files:** `cards/decision_log.md`, `report/references.bib`, `requirements.txt`, `demo/README.md`, `README.md`, `scripts/{make_v11_zip,run_all,build_mixed_table}.py`, `src/models/als.py`, `tests/{test_make_v11_zip,test_run_all}.py`
+- **Verified results:** Repoda 137, açılmış taslak zip'te 125 test geçti. Zip içinden `run_all --tables-only` altı tablo dosyasını aynen üretti, rapor kaynağı 8 sayfa derlendi, sunum ve demo ağ kapalı açıldı.
+- **Decisions:** Paket git klasörü olmadığı için commit numarası `code/COMMIT` dosyasından okunur. Konsol kayıtları saklanmadığından `runs/*/run.log` manifestlerden üretildi ve notta bu yazıyor. Model ve sonuçlar değişmedi.
+- **Blockers:** Selçuk ve Tercüman'ın AI log alanları; bölme betiklerinin (`prep_m4a.py`, `make_splits_v2.py`) pakete konması için Selçuk'un onayı.
+- **Dependencies:** Paketler sıfırdan kurulan bir ortamda henüz denenmedi. Ham veriyle tam koşu bu bilgisayarda yapılamaz.
+- **Next action:** `python -m scripts.make_v11_zip --history <klasörler> --splits-from <klasör>`.
+
+## Devir #58 — `claude` -> `ekip` (`2026-12-26`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Tam demolu taslak paket
+- **Completed work:** Zip'e bölme betikleri (`data/`) ve şarkı ekleme katalogları kondu.
+- **Files:** `scripts/make_v11_zip.py`
+- **Verified results:** Açılmış zip'te ağ kapalıyken Chrome'da şarkı eklendi; Chrome ve Edge'de yerel profiller ve sunumdan demo açıldı, hata yok. Taslak 989 dosya, 22,0 MB.
+- **Decisions:** Bölme betikleri yalnız kod içerdiği için kullanıcı kararıyla eklendi. Katalog dosyaları yalnız ders teslimine girer, GitHub'a girmez. Music4All sayfasında ve Zenodo kaydında şarkı adlarının paylaşımı için açık izin ya da yasak yazmıyor.
+- **Blockers:** AI log'da 8 satır açık.
+- **Dependencies:** Paketlerin sıfırdan kurulumu denenmedi.
+- **Next action:** AI log dolunca betiği `--draft` olmadan, `--song-catalog` ile çalıştırmak.

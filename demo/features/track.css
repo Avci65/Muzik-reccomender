@@ -1,0 +1,51 @@
+/* The selected track inside the list, and the 3D world of a track. Loaded by features/track.js. */
+.fx-counts { display: flex; flex-wrap: wrap; gap: .1rem 1.3rem; max-width: none; padding: .4rem .4rem .3rem; font-size: .88rem; color: var(--text-2); }
+.fx-counts span { display: inline-flex; align-items: center; gap: .4rem; } .fx-counts b { color: var(--text); font-weight: 600; }
+
+/* Details in the row: the row already has the rank, the title, the artist and the link */
+.stop.fx-in-row { display: block; min-height: 0 !important; margin: 0; padding: 0 .8rem .7rem 3.2rem; cursor: default; }
+.stop.fx-in-row > .rank, .stop.fx-in-row > .listen, .stop.fx-in-row > div:not([class]) { display: none; }
+.stop.fx-in-row .story { margin: .1rem 0 0; min-height: 0; }
+.stop.fx-in-row .voice { font-size: .98rem; line-height: 1.42; }
+.fx-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; margin-top: .5rem; font-size: .86rem; color: var(--text-2); }
+.fx-foot button { padding: .28rem .85rem; border-radius: 999px; font-size: .88rem; }
+.stop:not(.fx-features) .strip { display: none; }
+.stop.fx-in-row .strip { margin-top: .6rem; }
+html.fx-simple .stop.fx-features :is(.features, .key) { display: grid !important; } html.fx-simple .stop.fx-features .tags { display: flex !important; }
+.atlas .side #rows > li.sel { max-height: none; } #rows li.sel { border-radius: 8px; }
+#rows li.sel .name button { font-size: 1.35rem; line-height: 1.2; white-space: normal; }
+#rows li.sel .row { padding-top: .35rem; }
+
+/* The 3D world */
+html.fx-in-track { overflow: hidden; } html.fx-in-track main { visibility: hidden; }
+.fx-world { position: fixed; inset: 3.1rem 0 0 0; z-index: 4; overflow: hidden; background: var(--bg); color: var(--text); }
+.fx-world[hidden] { display: none; }
+.fx-world > canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; } .fx-world > canvas:active { cursor: grabbing; }
+.fx-world .tags3d { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; } .fx-world .tags3d.ready { opacity: 1; transition: opacity 260ms ease-out; }
+.fx-world .tag { position: absolute; left: 0; top: 0; max-width: 17rem; white-space: nowrap; font-size: .86rem; color: var(--text-2); text-shadow: 0 0 5px var(--bg), 0 0 5px var(--bg), 0 0 2px var(--bg); transition: none; }
+.fx-world button.tag { pointer-events: auto; padding: .1rem .35rem; border: 0; border-radius: 6px; background: none; line-height: 1.25; } .fx-world button.tag:hover { color: var(--text); background: var(--surface); }
+.fx-world .tag.portal { display: grid; text-align: center; font-size: .82rem; } .fx-world .tag.portal b { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; font-size: 1.05rem; font-weight: 600; color: var(--text); }
+.fx-world .tag.arm { display: grid; text-align: center; line-height: 1.15; } .fx-world .tag.arm b { font-weight: 600; color: var(--text); } .fx-world .tag.arm span { font-variant-numeric: tabular-nums; }
+.fx-world .tag.this { font-size: 1.1rem; font-weight: 600; color: var(--text); } .fx-world .tag.genre-text { font-size: 1rem; font-weight: 600; color: var(--text); } .fx-world .genre-text i { display: block; font: 400 .8rem/1.3 var(--sans); color: var(--text-2); }
+
+.fx-crumbs { position: absolute; z-index: 2; left: var(--pad); top: .9rem; display: flex; align-items: center; gap: .8rem; height: auto; padding: 0; background: none; }
+.fx-crumbs > button { padding: .3rem .95rem; } .fx-crumbs ol { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; } .fx-crumbs li { display: flex; align-items: center; }
+.fx-crumbs li + li::before { content: "\203A"; margin: 0 .2rem; color: var(--text-2); }
+.fx-crumbs li button { max-width: 15rem; padding: .3rem .4rem; border: 0; background: none; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fx-crumbs li button:hover, .fx-crumbs [aria-current] { color: var(--text); font-weight: 600; }
+
+.fx-world-panel { position: absolute; z-index: 1; right: 0; top: 0; width: 39%; max-height: 100%; overflow: auto; padding: 2.2rem var(--pad) 1.6rem 2rem; animation: fx-arrive 480ms var(--ease); }
+@keyframes fx-arrive { from { opacity: 0; transform: translateX(1.4rem); } }
+.fx-world-panel > * + * { margin-top: 1rem; }
+.fx-world-panel h2 { font-size: 2.7rem; line-height: 1.05; overflow-wrap: anywhere; outline: none; }
+.fx-world-panel .by { margin-top: .35rem; font-size: 1.08rem; color: var(--text-2); } .fx-world-panel .from { display: flex; align-items: center; gap: .5rem; margin-top: .3rem; color: var(--text-2); }
+.fx-world-panel .voice { font-size: 1.05rem; line-height: 1.5; } .fx-world-panel .figure { font: 600 3.6rem/1 var(--display); font-variant-numeric: tabular-nums; } .fx-world-panel .words { display: grid; gap: .7rem; }
+.fx-world .layers { margin-left: 0; padding: 0; list-style: none; }
+.fx-world .layers button { display: grid; grid-template-columns: 8.4rem minmax(0, 1fr) auto; align-items: baseline; gap: 0 1rem; width: 100%; padding: .55rem .7rem; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; text-align: left; } .fx-world .layers button:hover { background: var(--surface); }
+.fx-world .layers b { font-size: 1.08rem; font-weight: 600; } .fx-world .layers span { font-size: .86rem; color: var(--text-2); } .fx-world .layers i { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fx-world .layers.short { display: flex; flex-wrap: wrap; gap: .35rem; } .fx-world .layers.short button { display: block; width: auto; padding: .3rem .85rem; border: 1px solid var(--rule); border-radius: 999px; } .fx-world .layers.short b { font-size: .9rem; font-weight: 400; } .fx-world .layers.short i { display: none; }
+.fx-world .layers.short [aria-current] { background: var(--text); color: var(--bg); }
+
+.fx-lens { position: absolute; z-index: 2; left: 30%; bottom: 1.1rem; transform: translateX(-50%); display: flex; gap: .35rem; } .fx-lens button { padding: .25rem .85rem; border-radius: 999px; background-color: var(--bg); font-size: .88rem; }
+
+@media (max-height: 720px) { .fx-world-panel { padding-top: 1.1rem; } .fx-world-panel > * + * { margin-top: .7rem; } .fx-world-panel h2 { font-size: 2.1rem; } .fx-world .layers button { padding-block: .38rem; } }
+@media (max-width: 1080px) { .fx-world { overflow: auto; } .fx-world > canvas, .fx-world .tags3d { inset: 0 0 auto 0; height: 60vh; } .fx-world-panel { position: relative; width: auto; margin-top: 60vh; max-height: none; } .fx-lens { left: 50%; top: calc(60vh - 2.6rem); bottom: auto; } }
