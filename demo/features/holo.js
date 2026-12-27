@@ -15,7 +15,7 @@
   const canvas = document.createElement("canvas"), g = canvas.getContext("2d");
   if (!g) return;
   canvas.className = "fx-holo-canvas";
-  let zoomed = 1; // buttons under the map
+  let zoomed = 1, wanted = 1, panX = 0, panY = 0, focus = null; // buttons under the map and the mouse wheel; focus: the point that stays in place
   canvas.setAttribute("aria-hidden", "true");
   map.after(canvas);
   map.parentElement.style.position = "relative";
@@ -124,7 +124,14 @@
     if (!fitted.free && (orbit || manual)) { fitted.key = ""; return fit(); }
     const { rest, free } = fitted, s = orbit * orbit * (3 - 2 * orbit);
     [size, tall, midX, midY] = free ? rest.map((x, i) => x + (free[i] - x) * s) : rest;
-    if (zoomed !== 1) { midX = W / 2 + (midX - W / 2) * zoomed; midY = H / 2 + (midY - H / 2) * zoomed; size *= zoomed; }
+    if (zoomed !== 1) { midX = W / 2 + (midX - W / 2) * zoomed + panX; midY = H / 2 + (midY - H / 2) * zoomed + panY; size *= zoomed; }
+  }
+  // One step towards the wanted zoom. The map never leaves its box: at zoom 1 it is back in the middle.
+  function approach() {
+    const next = still() || Math.abs(wanted - zoomed) < .004 ? wanted : zoomed + (wanted - zoomed) * .22, k = next / zoomed, x = (focus ? focus[0] : W / 2) - W / 2, y = (focus ? focus[1] : H / 2) - H / 2;
+    const hold = (v, side) => Math.max(-1, Math.min(1, v / Math.max(1e-6, side))) * side;
+    panX = hold(x + (panX - x) * k, Math.max(0, next - 1) * W / 2); panY = hold(y + (panY - y) * k, Math.max(0, next - 1) * H / 2);
+    zoomed = next; redraw = true;
   }
   function measure(angles, names) {
     const kept = [cos, sin, grown];
@@ -192,6 +199,20 @@
     g.beginPath(); line([...rim, rim[0]]); for (const p of rim) { g.moveTo(p[0], p[1]); g.lineTo(front[0], front[1]); }
     g.strokeStyle = `rgba(${ink},.95)`; g.stroke();
   }
+  // The arms by name and value, written around the selected or pointed star once the map is zoomed in.
+  const say = (en, tr) => { const i18n = window.DemoFx && window.DemoFx.i18n; return i18n && i18n.lang === "tr" ? tr : en; };
+  const ARMS = [["energy", "Energy", "Enerji"], ["popularity", "Popularity", "Popülerlik"], ["tempo", "Tempo", "Tempo"], ["danceability", "Danceability", "Dans"], ["valence", "Valence", "Valans"]];
+  function armNames(track, x, y, r) {
+    g.textBaseline = "middle"; g.textAlign = "center"; g.font = "700 15px Bahnschrift, sans-serif";
+    halo(track.title, x, y + r * 1.2 + 24, look.label);
+    g.font = "600 13px Bahnschrift, sans-serif";
+    ARMS.forEach(([field, en, tr], i) => {
+      const v = track[field], a = i / 5 * 2 * Math.PI, far = r * 1.2 + 9, none = v === null || v === undefined;
+      const text = `${say(en, tr)} ${none ? say("unknown", "bilinmiyor") : field === "tempo" ? Math.round(v) + " BPM" : v.toFixed(2)}`;
+      g.textAlign = i === 0 ? "left" : i < 3 ? "left" : "right";
+      halo(text, x + Math.sin(a) * far + (i === 0 ? r * .55 : 0), y - Math.cos(a) * far * (i === 0 ? .8 : 1), look.label);
+    });
+  }
   const BODY = config.track_world !== false; // off: plain numbered marks
   function draw(now) {
     if (!view) return;
@@ -253,6 +274,7 @@
     for (const town of view.towns) { const [x, y] = on(town); g.beginPath(); g.arc(x, y, 5.5, 0, 2 * Math.PI); g.fillStyle = `rgb(${look.bg})`; g.fill(); g.lineWidth = 2.2; g.strokeStyle = look.label; g.stroke(); }
 
     // numbered marks: placed as on the flat map, nudged apart where the tilt would stack them
+    const near = Math.min(2.8, Math.max(1, zoomed) ** .8); // stars grow with the zoom, so that their arms can be read
     const hitsNow = [], marks = view.marks.map((m, i) => {
       let was = moved.get(m.node);
       if (!was) moved.set(m.node, was = { v: m.pos[0], e: m.pos[1], since: now });
@@ -261,7 +283,7 @@
       const order = (parseInt(m.text, 10) || i + 1) - 1, fresh = was.since - born < 600;
       const seen = !moving ? 9 : fresh ? (now - born) / 1000 - 1.2 - order * .22 : (now - was.since) / 1000;
       const base = on([was.v, was.e]), tip = on([was.v, was.e], .07);
-      return { ...m, was, tip, base, x: tip[0], y: tip[1], r: m.sel ? 15.5 : m.hot ? 14 : 12, room: BODY && m.track ? m.sel ? 25 : 19 : 0, seen };
+      return { ...m, was, tip, base, x: tip[0], y: tip[1], r: m.sel ? 15.5 : m.hot ? 14 : 12, room: BODY && m.track ? (m.sel ? 25 : 19) * near : 0, seen };
     });
     for (let pass = 0; pass < 12; pass++) for (let a = 0; a < marks.length; a++) for (let b = a + 1; b < marks.length; b++) {
       const p = marks[a], q = marks[b];
@@ -272,13 +294,14 @@
       if (d < .01) { dx = 1; dy = 0; d = 1; }
       const push = (gap - d) / 2;
       p.x -= dx / d * push; p.y -= dy / d * push / flat; q.x += dx / d * push; q.y += dy / d * push / flat;
-      for (const m of [p, q]) if (m.room) m.y = Math.max(m.sel ? 58 : 42, m.y); // the number stays inside the canvas
+      if (zoomed <= 1) for (const m of [p, q]) if (m.room) m.y = Math.max(m.sel ? 58 : 42, m.y); // the number stays inside the canvas
     }
     for (const m of marks) { // the nudge follows slowly, so marks that pass each other while the map turns do not jump
       const w = m.was, k = moving && w.dx !== undefined ? .2 : 1, dx = m.x - m.tip[0], dy = m.y - m.tip[1];
       w.dx = k === 1 ? dx : w.dx + (dx - w.dx) * k; w.dy = k === 1 ? dy : w.dy + (dy - w.dy) * k;
       m.x = m.tip[0] + w.dx; m.y = m.tip[1] + w.dy;
     }
+    let named = null;
     for (const m of marks.sort((a, b) => a.sel - b.sel || a.base[1] - b.base[1])) { // the nearer one in front
       if (m.seen < 0) continue;
       const color = METHOD[m.source], beam = g.createLinearGradient(m.base[0], m.base[1], m.x, m.y);
@@ -287,9 +310,10 @@
       if (m.seen < 1) { g.beginPath(); g.arc(m.x, m.y, 12 + m.seen * 30, 0, 2 * Math.PI); g.globalAlpha = 1 - m.seen; g.strokeStyle = color; g.lineWidth = 2.2; g.stroke(); g.globalAlpha = 1; }
       const grownUp = Math.min(1, m.seen / .25), r = m.r * grownUp * (m.room ? .8 : 1);
       if (m.room) { // the body floats where the mark was, and carries its number on top
-        const big = (m.sel ? 23 : m.hot ? 18 : 16) * grownUp;
+        const big = (m.sel ? 23 : m.hot ? 18 : 16) * grownUp * near;
         body(m.track, m.x, m.y, big, moving ? t : 0);
         hitsNow.push({ node: m.node, x: m.x, y: m.y, r: big + 2 });
+        if (zoomed > 1.45 && (m.hot || (m.sel && !marks.some(o => o.hot)))) named = [m.track, m.x, m.y, big];
         m.y -= big * 1.1 + r - 1;
       }
       if (m.sel) { shape(m.source, m.x, m.y, r + 5.5); g.strokeStyle = look.label; g.lineWidth = 2.4; g.stroke(); }
@@ -302,6 +326,8 @@
       shape(ghost.source, x, y, 9); g.fillStyle = `rgba(${look.bg},.7)`; g.fill(); g.setLineDash([3, 3]); g.strokeStyle = look.label; g.lineWidth = 1.6; g.stroke(); g.setLineDash([]);
       hitsNow.push({ node: ghost.node, x, y, r: 12 });
     }
+    if (named) armNames(...named);
+    document.documentElement.classList.toggle("fx-arms", !!named && marks.some(m => m.hot)); // the names replace the tooltip
     hits = hitsNow;
 
     // words: song names on the lines, grid references, mood areas and axes
@@ -314,7 +340,7 @@
       const [x, y] = top ? project(ref.pos[0] + .085, 1.035) : project(-.03, ref.pos[1]);
       g.fillText(ref.text, x, y);
     }
-    const font = Math.max(14, Math.round(size * .034));
+    const font = Math.max(14, Math.round(size / Math.max(1, zoomed) * .034));
     const within = (value, low, high) => Math.min(high, Math.max(low, value));
     for (const region of view.regions) {
       g.font = `italic 600 ${font}px "Sitka Text", Constantia, Georgia, serif`; g.textAlign = "center";
@@ -328,8 +354,8 @@
       if (angle > Math.PI / 2 + .01) angle -= Math.PI; else if (angle < -Math.PI / 2 - .01) angle += Math.PI;
       g.save(); g.translate(within((a[0] + b[0]) / 2, 12, W - 12), within((a[1] + b[1]) / 2, 14, H - 8)); g.rotate(angle); halo(text, 0, 4, look.soft); g.restore();
     };
-    along(view.valence, [0, -.13], [1, -.13]);
-    if (view.energy) along(view.energy, [-.1, 0], [-.1, 1]);
+    if (zoomed < 1.2) along(view.valence, [0, -.13], [1, -.13]); // zoomed in, the edges are outside the picture
+    if (view.energy && zoomed < 1.2) along(view.energy, [-.1, 0], [-.1, 1]);
     // faint scan lines, the hologram texture
     g.fillStyle = `rgba(${look.beam},.045)`;
     g.globalCompositeOperation = "source-atop";
@@ -403,7 +429,16 @@
     picked = mark ? parseInt(mark.text, 10) : null;
     if (found) found.node.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
 
-  const reset = () => { manual = false; zoomed = 1; tilt = TILT; phase = 0; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); dirty = true; };
+  // The wheel zooms towards the pointer. At the first size, turning it back scrolls the page as usual.
+  canvas.addEventListener("wheel", event => {
+    if (event.ctrlKey || (event.deltaY > 0 && wanted <= 1)) return;
+    event.preventDefault();
+    const box = canvas.getBoundingClientRect(), by = event.deltaY * (event.deltaMode === 1 ? 33 : event.deltaMode === 2 ? 400 : 1);
+    focus = [event.clientX - box.left, event.clientY - box.top];
+    wanted = Math.min(MOST, Math.max(1, wanted * Math.exp(-Math.max(-150, Math.min(150, by)) * .0018)));
+  }, { passive: false });
+  const MOST = 5;
+  const reset = () => { manual = false; wanted = 1; focus = null; tilt = TILT; phase = 0; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); dirty = true; };
   function frame(now) {
     if (canvas.hidden || document.documentElement.classList.contains("fx-in-track")) { last = now; requestAnimationFrame(frame); return; }
     const pointed = canvas.matches(":hover");
@@ -412,6 +447,7 @@
     last = now;
     const target = manual ? userYaw : still() ? 0 : Math.sin(phase / 3200) * .11;
     yaw += (target - yaw) * (still() ? 1 : .08);
+    if (zoomed !== wanted) approach();
     const goal = manual ? 1 : 0;
     if (orbit !== goal) { orbit = still() ? goal : goal ? Math.min(1, orbit + step / 350) : Math.max(0, orbit - step / 350); redraw = true; }
     const changed = dirty || redraw;
@@ -431,14 +467,25 @@
       buttons.flat.setAttribute("aria-pressed", String(!deep)); buttons.deep.setAttribute("aria-pressed", String(deep));
       for (const id of ["out", "in", "reset"]) buttons[id].disabled = !deep;
     };
-    const zoom = k => { zoomed = Math.min(2.4, Math.max(.7, zoomed * k)); dirty = true; };
+    const zoom = k => { focus = null; wanted = Math.min(MOST, Math.max(.7, wanted * k)); if (Math.abs(wanted - 1) < .02) wanted = 1; };
     bar.className = "fx-map-bar"; bar.setAttribute("translate", "no");
     add("flat", L("2D map", "2B harita"), () => set(false)); add("deep", L("3D", "3B"), () => set(true));
     add("out", "−", () => zoom(1 / 1.2), L("Zoom out", "Uzaklaş")); add("in", "+", () => zoom(1.2), L("Zoom in", "Yakınlaş"));
     add("reset", L("Reset view", "Görünümü sıfırla"), reset);
     canvas.after(bar);
+    if (BODY && document.getElementById("rows")) { // what a star says, next to the map's own notes
+      const key = document.createElement("p"), warm = v => { look = LOOK[document.documentElement.dataset.theme === "white" ? "white" : "dark"]; return `rgb(${warmth(v)})`; };
+      const part = text => { const n = document.createElement("span"); n.textContent = text; key.append(n); return n; }, ramp = document.createElement("i");
+      key.className = "fx-star-key"; key.setAttribute("translate", "no");
+      part(L("Star arms, longer is higher: ↑ energy, ↗ popularity, ↘ tempo, ↙ danceability, ↖ valence", "Yıldızın kolları, uzun kol yüksek değer: ↑ enerji, ↗ popülerlik, ↘ tempo, ↙ dans, ↖ valans"));
+      const tone = part(L("Star colour: sad", "Yıldızın rengi: üzgün")); tone.append(ramp, L("happy", "mutlu"));
+      const paint = () => { ramp.style.background = `linear-gradient(90deg, ${warm(0)}, ${warm(.5)}, ${warm(1)})`; };
+      paint(); new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      const notes = document.querySelector(".margin"); if (notes) notes.append(key);
+      style.textContent += " .sheet .margin { width: 100% !important; } html.fx-arms .bubble { display: none; } .fx-star-key { display: none; flex-wrap: wrap; gap: 0 .9rem; } .fx-holo .fx-star-key { display: flex; } .fx-star-key i { display: inline-block; width: 3.4rem; height: .55rem; margin: 0 .4rem; border-radius: 3px; }";
+    }
     set(true);
-    style.textContent += " .map, .margin { width: min(100%, calc((100vh - 8.7rem) * .976)) !important; } .fx-holo-canvas[hidden] { display: none; }" +
+    style.textContent += ` .map, .margin { width: min(100%, calc((100vh - ${BODY && document.getElementById("rows") ? 10.4 : 8.7}rem) * .976)) !important; } .fx-holo-canvas[hidden] { display: none; }` +
       " .fx-map-bar { display: flex; justify-content: center; gap: .35rem; height: 1.8rem; margin-top: .2rem; } .fx-map-bar button { padding: .1rem .8rem; border-radius: 999px; font-size: .84rem; }" +
       " .fx-map-bar button[aria-pressed=true] { background: var(--text); border-color: var(--text); color: var(--bg); } .fx-map-bar button:disabled { opacity: .4; }";
   }

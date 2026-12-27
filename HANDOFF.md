@@ -436,3 +436,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Projektörde ve sunum bilgisayarında denenmedi. Taslak zip bu düzeltmeden eski.
 - **Next action:** Son zip'i yeniden üretmek.
+
+## Devir #60 — `claude` -> `ekip` (`2026-12-27`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Demo haritası: teker ile yakınlaştırma ve yıldız anahtarı
+- **Completed work:** Fare tekeri haritayı imlecin olduğu yere doğru 5 kata kadar yakınlaştırıyor. Yıldız kollarının ve renginin anlamı haritanın altında yazıyor; yakınlaşınca seçili ya da üzerine gelinen yıldızın değerleri kollarının yanında görünüyor.
+- **Files:** `demo/features/holo.js`, `demo/README.md`
+- **Verified results:** Chrome'da 1366x768 (Türkçe) ve 1920x1080 (İngilizce) denendi: hata yok, öneri sayfası kaymıyor, yakınlaşmışken kare süresi 16,7 ms. pytest 137 geçti.
+- **Decisions:** Kollar zaten şarkının verisinden çiziliyordu, yeni değer eklenmedi. Numaralı rozet yöntemi, yıldızın rengi valansı gösterir.
+- **Blockers:** Yok.
+- **Dependencies:** Projektörde denenmedi. Taslak zip bu değişiklikten eski.
+- **Next action:** Son zip'i yeniden üretmek.

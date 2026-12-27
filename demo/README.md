@@ -34,6 +34,8 @@ There are three built-in listeners: mainstream, niche and repeat-heavy. With the
 | Rank by | Orders the list by one method alone |
 | Reset | Returns to the default settings |
 | 2D map / 3D | 3D needs WebGL2. Without it the 2D map is used. |
+| Mouse wheel on the map | Zooms towards the pointer, up to 5 times. Dragging turns the map, **Reset view** brings it back. |
+| Stars on the map | Each star is a recommended track. Its arms, clockwise from the top, are energy, popularity, tempo (200 BPM is full length), danceability and valence; longer is higher. A value that is not in the data has no arm. Its colour goes from sad to happy. The numbered badge shows the method. Zoom in to read the values. |
 
 With 2 familiar tracks, taste strength 0.2, Sound match off and no mood limit, the list is the mixed hybrid described in the report. Lists made with other settings were not evaluated.
 
