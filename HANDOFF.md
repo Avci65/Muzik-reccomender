@@ -443,6 +443,7 @@
 - **Completed work:** Fare tekeri haritayı imlecin olduğu yere doğru 5 kata kadar yakınlaştırıyor. Yıldız kollarının ve renginin anlamı haritanın altında yazıyor; yakınlaşınca seçili ya da üzerine gelinen yıldızın değerleri kollarının yanında görünüyor.
 - **Files:** `demo/features/holo.js`, `demo/README.md`
 - **Verified results:** Chrome'da 1366x768 (Türkçe) ve 1920x1080 (İngilizce) denendi: hata yok, öneri sayfası kaymıyor, yakınlaşmışken kare süresi 16,7 ms. pytest 137 geçti.
+- **Ek:** Seçili ya da üzerine gelinen yıldızın kolları beş ayrı renge açılıyor; değer yazıları ve açıklama aynı renkleri kullanıyor. Diğer yıldızlar valans renginde kalıyor.
 - **Decisions:** Kollar zaten şarkının verisinden çiziliyordu, yeni değer eklenmedi. Numaralı rozet yöntemi, yıldızın rengi valansı gösterir.
 - **Blockers:** Yok.
 - **Dependencies:** Projektörde denenmedi. Taslak zip bu değişiklikten eski.

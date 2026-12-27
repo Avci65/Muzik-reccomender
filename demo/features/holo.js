@@ -183,21 +183,27 @@
     const set = WARMTH[look === LOOK.white ? "white" : "dark"], k = v < .5 ? v * 2 : v * 2 - 1, [a, b] = v < .5 ? [set[0], set[1]] : [set[1], set[2]];
     return a.map((x, i) => Math.round(x + (b[i] - x) * k));
   }
-  function body(track, x, y, r, t) {
+  // The selected or pointed star opens into one colour for each arm, in the order of ARMS. None is a method colour.
+  // "ink" is the same colour, dark or light enough for text.
+  const HUES = { white: [[214, 40, 57], [222, 170, 0], [0, 150, 170], [226, 72, 150], [104, 78, 62]], dark: [[255, 92, 105], [255, 214, 64], [64, 214, 232], [255, 122, 190], [214, 184, 160]] };
+  const INK = { white: ["#b3202f", "#7a5c00", "#00697a", "#b0206f", "#5c4335"], dark: ["#ff8d96", "#ffd640", "#5fdcee", "#ff94cb", "#dcc0aa"] };
+  const theme = () => look === LOOK.white ? "white" : "dark";
+  function body(track, x, y, r, t, open) {
     const [R, G, B] = warmth(track.valence === null ? .5 : track.valence), ink = `${R},${G},${B}`, values = [track.energy, track.popularity, track.tempo ? track.tempo / 200 : null, track.danceability, track.valence];
     const beat = !still() && track.tempo ? 1 + .06 * Math.pow(.5 + .5 * Math.cos(2 * Math.PI * t * track.tempo / 60), 5) : 1, turn = Math.sin(t * .55 + x) * .45, c = Math.cos(turn), s = Math.sin(turn), rim = [];
     const at = (a, q, z) => [x + (Math.sin(a) * q * c + z * s) * r * beat, y - Math.cos(a) * q * r * beat];
     values.forEach((v, i) => { const a = i / 5 * 2 * Math.PI; rim.push(at(a, v === null || v === undefined ? .3 : .34 + .86 * Math.min(1, Math.max(0, v)), 0), at(a + Math.PI / 5, .34, 0)); });
     const front = at(0, 0, .5);
     g.lineJoin = "round"; g.lineWidth = r > 16 ? 1.2 : 1;
-    const ground = look.bg.split(",").map(Number), tone = k => [R, G, B].map((x, i) => Math.round(ground[i] + (x - ground[i]) * k)).join();
+    const ground = look.bg.split(",").map(Number), tone = (c, k) => c.map((x, i) => ground[i] + (x - ground[i]) * k);
     rim.forEach((p, i) => { // each face in one colour, then all lines together
       const q = rim[(i + 1) % 10];
       g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.lineTo(front[0], front[1]);
-      g.fillStyle = `rgb(${tone([.72, .3, .5, .22, .6, .26, .42, .2, .66, .34][i])})`; g.fill();
+      const plain = tone([R, G, B], [.72, .3, .5, .22, .6, .26, .42, .2, .66, .34][i]), arm = tone(HUES[theme()][Math.floor((i + 1) / 2) % 5], i % 2 ? .62 : .98);
+      g.fillStyle = `rgb(${plain.map((c, k) => Math.round(c + (arm[k] - c) * open))})`; g.fill();
     });
     g.beginPath(); line([...rim, rim[0]]); for (const p of rim) { g.moveTo(p[0], p[1]); g.lineTo(front[0], front[1]); }
-    g.strokeStyle = `rgba(${ink},.95)`; g.stroke();
+    g.strokeStyle = open > .5 ? look === LOOK.white ? "rgba(30,40,60,.8)" : "rgba(13,15,18,.85)" : `rgba(${ink},.95)`; g.stroke();
   }
   // The arms by name and value, written around the selected or pointed star once the map is zoomed in.
   const say = (en, tr) => { const i18n = window.DemoFx && window.DemoFx.i18n; return i18n && i18n.lang === "tr" ? tr : en; };
@@ -210,7 +216,7 @@
       const v = track[field], a = i / 5 * 2 * Math.PI, far = r * 1.2 + 9, none = v === null || v === undefined;
       const text = `${say(en, tr)} ${none ? say("unknown", "bilinmiyor") : field === "tempo" ? Math.round(v) + " BPM" : v.toFixed(2)}`;
       g.textAlign = i === 0 ? "left" : i < 3 ? "left" : "right";
-      halo(text, x + Math.sin(a) * far + (i === 0 ? r * .55 : 0), y - Math.cos(a) * far * (i === 0 ? .8 : 1), look.label);
+      halo(text, x + Math.sin(a) * far + (i === 0 ? r * .55 : 0), y - Math.cos(a) * far * (i === 0 ? .8 : 1), INK[theme()][i]);
     });
   }
   const BODY = config.track_world !== false; // off: plain numbered marks
@@ -311,7 +317,9 @@
       const grownUp = Math.min(1, m.seen / .25), r = m.r * grownUp * (m.room ? .8 : 1);
       if (m.room) { // the body floats where the mark was, and carries its number on top
         const big = (m.sel ? 23 : m.hot ? 18 : 16) * grownUp * near;
-        body(m.track, m.x, m.y, big, moving ? t : 0);
+        const goal = m.sel || m.hot ? 1 : 0;
+        m.was.open = !moving || m.was.open === undefined ? goal : m.was.open + (goal - m.was.open) * .16;
+        body(m.track, m.x, m.y, big, moving ? t : 0, m.was.open);
         hitsNow.push({ node: m.node, x: m.x, y: m.y, r: big + 2 });
         if (zoomed > 1.45 && (m.hot || (m.sel && !marks.some(o => o.hot)))) named = [m.track, m.x, m.y, big];
         m.y -= big * 1.1 + r - 1;
@@ -477,12 +485,13 @@
       const key = document.createElement("p"), warm = v => { look = LOOK[document.documentElement.dataset.theme === "white" ? "white" : "dark"]; return `rgb(${warmth(v)})`; };
       const part = text => { const n = document.createElement("span"); n.textContent = text; key.append(n); return n; }, ramp = document.createElement("i");
       key.className = "fx-star-key"; key.setAttribute("translate", "no");
-      part(L("Star arms, longer is higher: ↑ energy, ↗ popularity, ↘ tempo, ↙ danceability, ↖ valence", "Yıldızın kolları, uzun kol yüksek değer: ↑ enerji, ↗ popülerlik, ↘ tempo, ↙ dans, ↖ valans"));
-      const tone = part(L("Star colour: sad", "Yıldızın rengi: üzgün")); tone.append(ramp, L("happy", "mutlu"));
-      const paint = () => { ramp.style.background = `linear-gradient(90deg, ${warm(0)}, ${warm(.5)}, ${warm(1)})`; };
+      const arms = part(L("Arms of the selected star, longer is higher:", "Seçili yıldızın kolları, uzun kol yüksek değer:")), dots = [];
+      [["energy", "enerji"], ["popularity", "popülerlik"], ["tempo", "tempo"], ["danceability", "dans"], ["valence", "valans"]].forEach(([en, tr], i) => { const dot = document.createElement("b"); dots.push(dot); arms.append(dot, L(en, tr)); });
+      const tone = part(L("Other stars: sad", "Diğer yıldızlar: üzgün")); tone.append(ramp, L("happy", "mutlu"));
+      const paint = () => { ramp.style.background = `linear-gradient(90deg, ${warm(0)}, ${warm(.5)}, ${warm(1)})`; dots.forEach((d, i) => { d.style.background = `rgb(${HUES[theme()][i]})`; }); };
       paint(); new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
       const notes = document.querySelector(".margin"); if (notes) notes.append(key);
-      style.textContent += " .sheet .margin { width: 100% !important; } html.fx-arms .bubble { display: none; } .fx-star-key { display: none; flex-wrap: wrap; gap: 0 .9rem; } .fx-holo .fx-star-key { display: flex; } .fx-star-key i { display: inline-block; width: 3.4rem; height: .55rem; margin: 0 .4rem; border-radius: 3px; }";
+      style.textContent += " .sheet .margin { width: 100% !important; } html.fx-arms .bubble { display: none; } .fx-star-key { display: none; flex-wrap: wrap; gap: 0 .9rem; } .fx-holo .fx-star-key { display: flex; } .fx-star-key i { display: inline-block; width: 3.4rem; height: .55rem; margin: 0 .4rem; border-radius: 3px; } .fx-star-key b { display: inline-block; width: .62rem; height: .62rem; margin: 0 .3rem 0 .6rem; border-radius: 2px; }";
     }
     set(true);
     style.textContent += ` .map, .margin { width: min(100%, calc((100vh - ${BODY && document.getElementById("rows") ? 10.4 : 8.7}rem) * .976)) !important; } .fx-holo-canvas[hidden] { display: none; }` +
