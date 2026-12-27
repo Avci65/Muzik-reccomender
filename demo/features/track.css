@@ -11,7 +11,8 @@
 .fx-foot button { padding: .28rem .85rem; border-radius: 999px; font-size: .88rem; }
 .stop:not(.fx-features) .strip { display: none; }
 .stop.fx-in-row .strip { margin-top: .6rem; }
-html.fx-simple .stop.fx-features :is(.features, .key) { display: grid !important; } html.fx-simple .stop.fx-features .tags { display: flex !important; }
+/* #stop: the rule in view.css that hides these has the weight of an id */
+html.fx-simple #stop.fx-features :is(.features, .key) { display: grid !important; } html.fx-simple #stop.fx-features .tags { display: flex !important; }
 .atlas .side #rows > li.sel { max-height: none; } #rows li.sel { border-radius: 8px; }
 #rows li.sel .name button { font-size: 1.35rem; line-height: 1.2; white-space: normal; }
 #rows li.sel .row { padding-top: .35rem; }

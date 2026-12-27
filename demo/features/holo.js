@@ -25,9 +25,9 @@
   const METHOD = { cf: "#2f86ff", taste: "#f97316", content: "#1fa95f", repeat: "#a45cf5" };
   const LOOK = {
     dark: { line: ["#3b2a78", "#4c2f8c", "#60319b", "#7733a6", "#9236ab", "#ad3ca9", "#c8439f", "#e24f92", "#f66f8c", "#ffb0a0"], blend: "lighter", fill: .075, glow: 13, grid: "#8b5cf633", edge: "#d24d8f", label: "#f3e9ff", soft: "#b4b1c2", dot: "#ffd9f0", beam: "210,77,143", bg: "13,15,18" },
-    white: { line: ["#8cc3ea", "#72b2e4", "#5aa0dc", "#478fd2", "#367fc6", "#2a70b8", "#2262a8", "#1a5496", "#134682", "#0d386b"], blend: "multiply", fill: .09, glow: 6, grid: "#256db026", edge: "#256db0", label: "#0d2a47", soft: "#4a5560", dot: "#0d386b", beam: "37,109,176", bg: "255,255,255" }
+    white: { line: ["#8cc3ea", "#72b2e4", "#5aa0dc", "#478fd2", "#367fc6", "#2a70b8", "#2262a8", "#1a5496", "#134682", "#0d386b"], blend: "source-over", fill: .09, glow: 6, grid: "#256db026", edge: "#256db0", label: "#0d2a47", soft: "#4a5560", dot: "#0d386b", beam: "37,109,176", bg: "255,255,255" }
   };
-  let look = LOOK.white, W = 0, H = 0, view = null, dirty = true, signature = "", field = new Float64Array((N + 1) ** 2), geometry = [];
+  let look = LOOK.white, W = 0, H = 0, view = null, dirty = true, redraw = true, signature = "", field = new Float64Array((N + 1) ** 2), geometry = [];
   let born = performance.now(), phase = 0, yaw = 0, last = born, over = null, hits = [];
   let manual = false, userYaw = 0, drag = null, dragged = false; // once dragged, the map stays where it was left
   const moved = new WeakMap(); // where each mark is on screen now, and when it appeared
@@ -75,20 +75,36 @@
       field[j * (N + 1) + i] = d; if (d > peak) peak = d;
     }
     for (let i = 0; i < field.length; i++) field[i] = peak ? field[i] / peak : 0;
+    // Contours of each level: "edges" are the lines, "areas" are the closed outlines to fill. The outlines come from a
+    // grid with one more ring of empty cells pressed onto the border, so that every one of them closes.
+    const value = (i, j) => i < 0 || j < 0 || i > N || j > N ? 0 : field[j * (N + 1) + i], spot = i => Math.min(N, Math.max(0, i)) / N;
     geometry = LEVELS.map(level => {
       const areas = [], edges = [];
-      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-        const a = j * (N + 1) + i, c = [[i, j, field[a]], [i + 1, j, field[a + 1]], [i + 1, j + 1, field[a + N + 2]], [i, j + 1, field[a + N + 1]]], poly = [], cuts = [];
+      for (let j = -1; j <= N; j++) for (let i = -1; i <= N; i++) {
+        const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([x, y]) => [spot(x), spot(y), value(x, y)]), cuts = [];
         for (let q = 0; q < 4; q++) {
           const p = c[q], r = c[(q + 1) % 4];
-          if (p[2] >= level) poly.push([p[0] / N, p[1] / N]);
-          if ((p[2] >= level) !== (r[2] >= level)) { const f = (level - p[2]) / (r[2] - p[2]), m = [(p[0] + f * (r[0] - p[0])) / N, (p[1] + f * (r[1] - p[1])) / N]; poly.push(m); cuts.push(m); }
+          if ((p[2] >= level) !== (r[2] >= level)) { const f = (level - p[2]) / (r[2] - p[2]), side = q > 1 ? [i + (q === 3 ? 0 : .5), j + (q === 2 ? 1 : .5)] : [i + (q === 1 ? 1 : .5), j + (q === 0 ? 0 : .5)]; cuts.push([p[0] + f * (r[0] - p[0]), p[1] + f * (r[1] - p[1]), side.join()]); }
         }
-        if (poly.length > 2) areas.push(poly);
-        for (let q = 0; q + 1 < cuts.length; q += 2) edges.push([cuts[q], cuts[q + 1]]);
+        for (let q = 0; q + 1 < cuts.length; q += 2) { areas.push([cuts[q], cuts[q + 1]]); if (i >= 0 && j >= 0 && i < N && j < N) edges.push([cuts[q], cuts[q + 1]]); }
       }
-      return { areas, edges };
+      return { areas: chain(areas), edges: chain(edges) };
     });
+  }
+  // The short pieces of a contour joined end to end: one long line is much cheaper to draw than hundreds of pieces.
+  function chain(pieces) {
+    const key = p => p[2], ends = new Map(), used = new Set(), out = [];
+    pieces.forEach((piece, i) => piece.forEach(p => { const k = key(p); ends.has(k) ? ends.get(k).push(i) : ends.set(k, [i]); }));
+    const next = p => { const i = ends.get(key(p)).find(n => !used.has(n)); if (i === undefined) return null; used.add(i); const [a, b] = pieces[i]; return key(a) === key(p) ? b : a; };
+    pieces.forEach((piece, i) => {
+      if (used.has(i)) return;
+      used.add(i);
+      const points = [...piece];
+      for (let p; (p = next(points[points.length - 1]));) points.push(p);
+      for (let p; (p = next(points[0]));) points.unshift(p);
+      out.push(points);
+    });
+    return out;
   }
 
   // ---- Projection: the square tilted away from the viewer and turned a little.
@@ -99,19 +115,35 @@
     const X = x - .5, Y = y - .5, Xr = X * cos - Y * sin, Yr = X * sin + Y * cos, far = 3.4 / (3.4 + Yr * ST);
     return [midX + size * Xr * far, midY - size * tall * (Yr * CT + (h || 0) * ST) * far];
   }
-  // Scale and centre from what is drawn, so the map fills its box at every angle. Names need the margins.
+  // Scale and centre. At rest the map fills its box. Once it is turned by hand it gets one size that fits at every
+  // angle, so it turns like a solid body and does not swell or shrink on the way.
+  let orbit = 0, fitted = {};
   function fit() {
-    size = 1; tall = 1; midX = 0; midY = 0;
+    const key = [W, H, tilt, signature, view.marks.length > 0, view.regions.length, view.energy].join("|");
+    if (fitted.key !== key) fitted = { key, rest: measure([-.11, 0, .11], true), free: orbit || manual ? measure([0, .4, .8, 1.2, 1.6, 2, 2.4, 2.8, 3.2, 3.6, 4, 4.4, 4.8, 5.2, 5.6, 6], false) : null };
+    if (!fitted.free && (orbit || manual)) { fitted.key = ""; return fit(); }
+    const { rest, free } = fitted, s = orbit * orbit * (3 - 2 * orbit);
+    [size, tall, midX, midY] = free ? rest.map((x, i) => x + (free[i] - x) * s) : rest;
+    if (zoomed !== 1) { midX = W / 2 + (midX - W / 2) * zoomed; midY = H / 2 + (midY - H / 2) * zoomed; size *= zoomed; }
+  }
+  function measure(angles, names) {
+    const kept = [cos, sin, grown];
+    size = 1; tall = 1; midX = 0; midY = 0; grown = 1;
     let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
     const take = (x, y, h) => { const [a, b] = project(x, y, h); left = Math.min(left, a); right = Math.max(right, a); top = Math.min(top, b); bottom = Math.max(bottom, b); };
-    for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) take(i / 10, j / 10, topAt(i / 10, j / 10) + .07);
-    for (const region of view.regions) take(region.right ? 1.06 : -.06, region.top ? 1.12 : -.08, region.top ? .1 : 0);
-    take(.5, -.13); if (view.energy) take(-.1, .5);
-    const side = 44, above = BODY && view.marks.length ? 54 : 30, below = 14, room = H - above - below;
-    size = Math.max(1, Math.min((W - 2 * side) / (right - left), room / (bottom - top)));
-    tall = Math.max(1, Math.min(1.5, room / (size * (bottom - top)))); // a narrow box: use the height as well
-    midX = W / 2 - size * (left + right) / 2; midY = (above + H - below) / 2 - size * tall * (top + bottom) / 2;
-    if (zoomed !== 1) { midX = W / 2 + (midX - W / 2) * zoomed; midY = H / 2 + (midY - H / 2) * zoomed; size *= zoomed; }
+    for (const angle of angles) {
+      cos = Math.cos(angle); sin = Math.sin(angle);
+      for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) take(i / 10, j / 10, topAt(i / 10, j / 10) + .07);
+      if (!names) for (const [x, y] of [[0, 0], [1, 0], [1, 1], [0, 1]]) take(x, y);
+      if (!names || angle) continue;
+      for (const region of view.regions) take(region.right ? 1.06 : -.06, region.top ? 1.12 : -.08, region.top ? .1 : 0);
+      take(.5, -.13); if (view.energy) take(-.1, .5);
+    }
+    [cos, sin, grown] = kept;
+    const side = names ? 44 : 16, above = BODY && view.marks.length ? 54 : 30, below = 14, room = H - above - below;
+    const wide = Math.max(1, Math.min((W - 2 * side) / (right - left), room / (bottom - top)));
+    const high = Math.max(1, Math.min(1.5, room / (wide * (bottom - top)))); // a narrow box: use the height as well
+    return [wide, high, W / 2 - wide * (left + right) / 2, (above + H - below) / 2 - wide * high * (top + bottom) / 2];
   }
   function topAt(v, e) {
     const x = Math.min(.9999, Math.max(0, v)) * N, y = Math.min(.9999, Math.max(0, e)) * N, i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, a = j * (N + 1) + i;
@@ -151,11 +183,14 @@
     values.forEach((v, i) => { const a = i / 5 * 2 * Math.PI; rim.push(at(a, v === null || v === undefined ? .3 : .34 + .86 * Math.min(1, Math.max(0, v)), 0), at(a + Math.PI / 5, .34, 0)); });
     const front = at(0, 0, .5);
     g.lineJoin = "round"; g.lineWidth = r > 16 ? 1.2 : 1;
-    rim.forEach((p, i) => {
+    const ground = look.bg.split(",").map(Number), tone = k => [R, G, B].map((x, i) => Math.round(ground[i] + (x - ground[i]) * k)).join();
+    rim.forEach((p, i) => { // each face in one colour, then all lines together
       const q = rim[(i + 1) % 10];
-      g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.lineTo(front[0], front[1]); g.closePath();
-      g.fillStyle = `rgba(${look.bg},.9)`; g.fill(); g.fillStyle = `rgba(${ink},${[.72, .3, .5, .22, .6, .26, .42, .2, .66, .34][i]})`; g.fill(); g.strokeStyle = `rgba(${ink},.95)`; g.stroke();
+      g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.lineTo(front[0], front[1]);
+      g.fillStyle = `rgb(${tone([.72, .3, .5, .22, .6, .26, .42, .2, .66, .34][i])})`; g.fill();
     });
+    g.beginPath(); line([...rim, rim[0]]); for (const p of rim) { g.moveTo(p[0], p[1]); g.lineTo(front[0], front[1]); }
+    g.strokeStyle = `rgba(${ink},.95)`; g.stroke();
   }
   const BODY = config.track_world !== false; // off: plain numbered marks
   function draw(now) {
@@ -180,18 +215,26 @@
     g.globalCompositeOperation = look.blend;
     geometry.forEach(({ areas, edges }, l) => {
       const h = (l + 1) * LIFT * grown, bright = Math.max(0, 1 - Math.abs(scan - l) / 1.3), color = look.line[l];
+      g.beginPath(); // no closePath: fill() closes each piece itself, and the call is very slow on a path of many pieces
+      for (const poly of areas) poly.forEach(([x, y], n) => { const p = project(x, y, h); n ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); });
+      g.globalAlpha = look.fill + bright * .1; g.fillStyle = color; g.fill("evenodd");
       g.beginPath();
-      for (const poly of areas) { poly.forEach(([x, y], n) => { const p = project(x, y, h); n ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath(); }
-      g.globalAlpha = look.fill + bright * .1; g.fillStyle = color; g.fill();
-      g.beginPath();
-      for (const [a, b] of edges) line([project(a[0], a[1], h), project(b[0], b[1], h)]);
-      g.globalAlpha = .75 + bright * .25; g.strokeStyle = color; g.lineWidth = 1.4 + bright * 1.5; g.shadowColor = color; g.shadowBlur = look.glow + bright * 12; g.stroke(); g.shadowBlur = 0;
+      for (const points of edges) line(points.map(([x, y]) => project(x, y, h)));
+      // the glow is one wide, faint stroke: a blurred shadow on every level is too slow for a smooth turn
+      const thin = 1.4 + bright * 1.5; g.strokeStyle = color; g.lineJoin = "round";
+      g.globalAlpha = .16; g.lineWidth = thin + look.glow * .55 + bright * 5; g.stroke();
+      g.globalAlpha = .75 + bright * .25; g.lineWidth = thin; g.stroke();
     });
     g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
 
     // one point for each known track
     g.fillStyle = look.dot;
-    view.dots.forEach((dot, i) => { const [x, y] = on(dot); g.globalAlpha = moving ? .6 + .3 * Math.sin(t * 2 + i) : .85; g.beginPath(); g.arc(x, y, 2, 0, 2 * Math.PI); g.fill(); });
+    const groups = moving ? 6 : 1; // the dots twinkle in six groups, each drawn in one go
+    for (let k = 0; k < groups; k++) {
+      g.globalAlpha = moving ? .6 + .3 * Math.sin(t * 2 + k * 2 * Math.PI / groups) : .85; g.beginPath();
+      for (let i = k; i < view.dots.length; i += groups) { const [x, y] = on(view.dots[i]); g.moveTo(x + 2, y); g.arc(x, y, 2, 0, 2 * Math.PI); }
+      g.fill();
+    }
     g.globalAlpha = 1;
 
     // mood areas: the ones not chosen are veiled, the chosen or focused one gets a bright outline
@@ -218,7 +261,7 @@
       const order = (parseInt(m.text, 10) || i + 1) - 1, fresh = was.since - born < 600;
       const seen = !moving ? 9 : fresh ? (now - born) / 1000 - 1.2 - order * .22 : (now - was.since) / 1000;
       const base = on([was.v, was.e]), tip = on([was.v, was.e], .07);
-      return { ...m, base, x: tip[0], y: tip[1], r: m.sel ? 15.5 : m.hot ? 14 : 12, room: BODY && m.track ? m.sel ? 25 : 19 : 0, seen };
+      return { ...m, was, tip, base, x: tip[0], y: tip[1], r: m.sel ? 15.5 : m.hot ? 14 : 12, room: BODY && m.track ? m.sel ? 25 : 19 : 0, seen };
     });
     for (let pass = 0; pass < 12; pass++) for (let a = 0; a < marks.length; a++) for (let b = a + 1; b < marks.length; b++) {
       const p = marks[a], q = marks[b];
@@ -231,7 +274,12 @@
       p.x -= dx / d * push; p.y -= dy / d * push / flat; q.x += dx / d * push; q.y += dy / d * push / flat;
       for (const m of [p, q]) if (m.room) m.y = Math.max(m.sel ? 58 : 42, m.y); // the number stays inside the canvas
     }
-    for (const m of marks.sort((a, b) => a.sel - b.sel)) {
+    for (const m of marks) { // the nudge follows slowly, so marks that pass each other while the map turns do not jump
+      const w = m.was, k = moving && w.dx !== undefined ? .2 : 1, dx = m.x - m.tip[0], dy = m.y - m.tip[1];
+      w.dx = k === 1 ? dx : w.dx + (dx - w.dx) * k; w.dy = k === 1 ? dy : w.dy + (dy - w.dy) * k;
+      m.x = m.tip[0] + w.dx; m.y = m.tip[1] + w.dy;
+    }
+    for (const m of marks.sort((a, b) => a.sel - b.sel || a.base[1] - b.base[1])) { // the nearer one in front
       if (m.seen < 0) continue;
       const color = METHOD[m.source], beam = g.createLinearGradient(m.base[0], m.base[1], m.x, m.y);
       beam.addColorStop(0, color + "00"); beam.addColorStop(1, color);
@@ -285,7 +333,8 @@
     // faint scan lines, the hologram texture
     g.fillStyle = `rgba(${look.beam},.045)`;
     g.globalCompositeOperation = "source-atop";
-    for (let y = moving ? (t * 18) % 4 : 0; y < H; y += 4) g.fillRect(0, y, W, 1);
+    g.beginPath(); for (let y = moving ? (t * 18) % 4 : 0; y < H; y += 4) g.rect(0, y, W, 1);
+    g.fill();
     g.globalCompositeOperation = "source-over";
   }
 
@@ -334,7 +383,7 @@
       dragged = manual = true;
       userYaw = yaw = drag.yaw + dx * .008;
       tilt = Math.min(1.15, Math.max(.3, drag.tilt + dy * .005));
-      canvas.style.cursor = "grabbing"; dirty = true;
+      canvas.style.cursor = "grabbing"; redraw = true; // only the angle changed: nothing to read again
       return;
     }
     const found = under(event), node = found && found.node;
@@ -345,7 +394,7 @@
     }
     if (node) pointer(node, "pointermove", event);
     canvas.style.cursor = found && (found.mark || view.pickable) ? "pointer" : "grab";
-    dirty = true;
+    redraw = true;
   });
   canvas.addEventListener("pointerleave", event => { if (over) pointer(over.node, "pointerleave", event); over = null; dirty = true; });
   canvas.addEventListener("click", event => { if (dragged) { dragged = false; return; }
@@ -359,10 +408,14 @@
     if (canvas.hidden || document.documentElement.classList.contains("fx-in-track")) { last = now; requestAnimationFrame(frame); return; }
     const pointed = canvas.matches(":hover");
     if (!still() && !pointed) phase += Math.min(100, now - last); // the map holds still while it is being pointed at
+    const step = Math.min(100, now - last);
     last = now;
     const target = manual ? userYaw : still() ? 0 : Math.sin(phase / 3200) * .11;
     yaw += (target - yaw) * (still() ? 1 : .08);
-    const changed = dirty;
+    const goal = manual ? 1 : 0;
+    if (orbit !== goal) { orbit = still() ? goal : goal ? Math.min(1, orbit + step / 350) : Math.max(0, orbit - step / 350); redraw = true; }
+    const changed = dirty || redraw;
+    redraw = false;
     if (dirty) { place(); read(); }
     look = LOOK[document.documentElement.dataset.theme === "white" ? "white" : "dark"];
     if (changed || !still()) draw(now);

@@ -425,3 +425,14 @@
 - **Blockers:** AI log'da 8 satır açık.
 - **Dependencies:** Paketlerin sıfırdan kurulumu denenmedi.
 - **Next action:** AI log dolunca betiği `--draft` olmadan, `--song-catalog` ile çalıştırmak.
+
+## Devir #59 — `claude` -> `ekip` (`2026-12-27`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Demo: "Track features" düğmesi ve 3D harita
+- **Completed work:** Sade görünümde "Track features" düğmesi özellikleri yeniden gösteriyor (hatayı ve çözümü Selçuk bildirdi). 3D harita döndürülürken takılmıyor, boyu ve merkezi değişmiyor.
+- **Files:** `demo/features/track.css`, `demo/features/holo.js`
+- **Verified results:** 1366x768 Chrome'da harita karesi ortanca 67 ms'den 17 ms'ye indi; elle çevirirken 85 ms'den 19-26 ms'ye. Merkez kayması 58 pikselden 0'a indi. İşaret tıklama, görünümü sıfırlama ve şarkı ekranı çalıştı, konsol hatası yok. pytest 137 geçti.
+- **Decisions:** Haritadaki veri ve sıralama değişmedi, yalnız çizim yolu değişti.
+- **Blockers:** Yok.
+- **Dependencies:** Projektörde ve sunum bilgisayarında denenmedi. Taslak zip bu düzeltmeden eski.
+- **Next action:** Son zip'i yeniden üretmek.
