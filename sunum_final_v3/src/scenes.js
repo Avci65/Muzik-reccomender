@@ -271,7 +271,7 @@ const scenes = {
       { const [x, y] = C[3], a = on(3), u = .5 + .4 * Math.sin(t * .9); g.setLineDash([9, 9]); g.strokeStyle = rgba(RGB.warm, a); g.lineWidth = 5; g.beginPath(); g.moveTo(x + 6, y + 135); g.lineTo(x + 226, y + 135); g.stroke(); dash(x + 6 + 220 * u, y + 135, 24, a); }
       g.globalCompositeOperation = "source-over"; });
     c.tween(1800, p => { S.p = p; paint(); }, { ease: "linear", delay: 150 });
-    const T = [["Data", "Two of the three datasets", "come from Last.fm"], ["Evaluation", "Offline only: no listener", "has judged the lists"], ["Model", "Only songs seen often", "enough in training"], ["Demo", "Slider, added songs and", "uploads: not evaluated"]].map(([a, b, d], i) => { const e = h("div", { class: "limit", style: `left:${C[i][0] + 290}px;top:${C[i][1] + 62}px` }, h("b", "", a), b, h("br"), d); c.root.append(e); return e; }); c.in(T, { x: 24, gap: 260, delay: 350, dur: 500 });
+    const T = [["Data", "Two of three from Last.fm,", "languages not balanced"], ["Evaluation", "Offline only: no listener", "has judged the lists"], ["Model", "Only songs seen often", "enough in training"], ["Demo", "Slider, added songs and", "uploads: not evaluated"]].map(([a, b, d], i) => { const e = h("div", { class: "limit", style: `left:${C[i][0] + 290}px;top:${C[i][1] + 62}px` }, h("b", "", a), b, h("br"), d); c.root.append(e); return e; }); c.in(T, { x: 24, gap: 260, delay: 350, dur: 500 });
   },
 
   // 15. The ring of the opening comes back, and shows each of the three answers while it is said.
