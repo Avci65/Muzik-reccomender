@@ -36,3 +36,9 @@ def test_references_match_the_report() -> None:
     bib = (z.ROOT / "report/references.bib").read_text(encoding="utf-8")
     assert re.findall(r"\\bibitem\{(\w+)\}", tex) == re.findall(r"@\w+\{(\w+),", bib)
     assert re.findall(r"doi: (\S+)\.\n", tex) == re.findall(r"doi = \{([^}]+)\}", bib)
+
+
+def test_only_the_agreed_profiles_are_submitted() -> None:
+    agreed = "// Local only.\nwindow.DEMO_DATA.users.playlist = {};\nwindow.DEMO_DATA.users.history = {};\nwindow.DEMO_DATA.users.history.live = {};\n"
+    others = "window.DEMO_DATA.users.someone = {};\nwindow.DEMO_DATA.users.history2 = {};\n"
+    assert z.submitted_profiles(agreed + others) == agreed

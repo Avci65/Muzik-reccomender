@@ -459,3 +459,14 @@
 - **Blockers:** AI log'da Selçuk ve Tercüman'ın onay hücreleri açık.
 - **Dependencies:** `tamm2026` sayfa numarası (137–146) ACM sayfasından doğrulanamadı.
 - **Next action:** AI log dolunca son zip'i üretmek.
+
+## Devir #62 — `claude` -> `ekip` (`2026-12-28`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Zip'e giren yerel profiller
+- **Completed work:** `make_v11_zip.py`, `demo/playlist_data.js` içinden yalnız kararlaştırılan iki profili (`playlist`, `history`) zip'e alıyor. Başka yerel dinleyiciler zip'e girmez.
+- **Files:** `scripts/make_v11_zip.py`, `tests/test_make_v11_zip.py`, `HANDOFF.md`
+- **Verified results:** Gerçek yerel dosyada iki profil aynen kaldı, diğeri çıkarıldı. Test sayısı 138, hepsi geçti.
+- **Decisions:** Fazladan yerel profiller yalnız kendi bilgisayarımızdaki demoda gösterilir.
+- **Blockers:** Yok.
+- **Dependencies:** AI log onay hücreleri.
+- **Next action:** AI log dolunca son zip'i üretmek.
