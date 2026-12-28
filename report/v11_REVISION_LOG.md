@@ -23,7 +23,7 @@
 | Shaded every second row in all six tables; Table IV now has the same rules as the others. | Rows are easier to follow. | Tables I-VI |
 | The surname of the second author is spelled Avci. | Requested by the author. | Author block, statements |
 | Updated the AI Usage Statement. | It described v1.0. | AI Usage Statement |
-| Added a one-command runner. | v1.1 asks for reproduction with one command. | `scripts/run_all.py` |
+| Added a one-command runner. It can start from the raw downloads, and it compares the results with 165 numbers printed in the report. | v1.1 asks for reproduction with one command. | `scripts/run_all.py`, `scripts/compare_with_report.py` |
 | Added a decision log, `references.bib`, exact package versions and a folder for each run. | v1.1 asks for the complete package. | `cards/`, `paper_source/`, `code/requirements.txt`, `runs/` |
 | Defined symbols that were used without explanation (artist counts, track listeners, content score) and removed the unreported effect size d_z from the contributions. | Found in a final check of the report. | Sections I, III-C |
 | Added a script that downloads the public raw data and checks it. | v1.1 asks for the script that obtains the data. | `data/get_data.py` |

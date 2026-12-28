@@ -3,12 +3,16 @@
 Reproduces split verification, 5-seed experiments, leave-one-out ablation with
 paired significance tests, the mixed hybrid evaluation, and paper tables/figures from a clean environment:
 
-    python scripts/run_all.py --data-root <dir>
+    python scripts/run_all.py --from-raw <empty dir>    # downloads the public raw data and builds the splits first
+    python scripts/run_all.py --data-root <dir>         # the splits are already there
 
 To rebuild tables and figures from committed JSON summaries under
 ``docs/reports/`` without requiring raw datasets:
 
     python scripts/run_all.py --tables-only
+
+The last step of every mode compares the results with the numbers printed in the report
+(``compare_with_report.py``) and writes ``comparison.md``.
 
 All outputs are written under ``<out>/<YYMMDDHHMM>-<slug>/``; ``docs/reports/``
 is strictly read-only and is never overwritten.
@@ -21,6 +25,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import shlex
 import shutil
@@ -43,6 +48,12 @@ M4A_REQUIRED_CONTENT_FILES: tuple[str, ...] = (
 )
 DEFAULT_CONFIG = Path("configs/experiment_v03.yaml")
 DEFAULT_OUT = Path("runs")
+SPLIT_NAMES: dict[str, str] = {"lfm_beyms": "lfm", "yambda": "yambda", "music4all_onion": "m4a"}  # names used by make_splits_v2.py
+PARTITIONS: tuple[str, ...] = ("train", "val", "test", "trainval", "test_final")
+DATA_SCRIPTS: tuple[str, ...] = ("get_data.py", "prep_m4a.py", "make_splits_v2.py")
+# A new training on another computer does not give bit-identical factors. Twice the largest standard deviation
+# over seeds in the report (0.001) is accepted as close; compare_with_report.py lists every difference.
+RERUN_TOLERANCE = "0.002"
 
 
 @dataclass(frozen=True)
@@ -66,6 +77,8 @@ class StageCommand:
     status: str = "pending"
     returncode: int | None = None
     duration_sec: float | None = None
+    cwd: Path | None = None
+    on_screen: bool = False
 
     def label(self) -> str:
         return f"{self.stage} ({self.dataset})" if self.dataset else self.stage
@@ -180,6 +193,18 @@ def resolve_dataset_paths(data_root: Path, dataset: str) -> DatasetPaths:
     return DatasetPaths(splits_dir=splits_dir)
 
 
+def downloaded_paths(work_dir: Path, dataset: str) -> DatasetPaths:
+    """Where get_data.py and make_splits_v2.py put the files (they may not exist yet)."""
+    root = work_dir.resolve()
+    lfm, m4a = dataset == "lfm_beyms", dataset == "music4all_onion"
+    return DatasetPaths(
+        splits_dir=root / "splits_v2",
+        lfm_acoustic_tsv=root / "lfm_beyms/creation/acoustic_features_lfm_id.tsv" if lfm else None,
+        lfm_artist_file=root / "lfm_beyms/dataset/events.csv" if lfm else None,
+        m4a_content_dir=root / "music4all_onion" if m4a else None,
+    )
+
+
 def _content_flags(dataset: str, paths: DatasetPaths) -> list[str]:
     """Content inputs only. The reported ablation used the universal taste profile, so
     passing an artist file to it would change the reported numbers."""
@@ -249,6 +274,39 @@ def create_run_dir(
     return candidate
 
 
+def raw_data_steps(
+    work_dir: Path,
+    data_scripts: Path,
+    datasets: Sequence[str],
+    python_executable: str = sys.executable,
+) -> list[StageCommand]:
+    """Download the raw files and build the splits in ``work_dir``; finished splits are not built again."""
+    steps: list[StageCommand] = []
+    for ds in datasets:
+        splits = [work_dir / "splits_v2" / f"{part}_{ds}.parquet" for part in PARTITIONS]
+        done = (work_dir / f"results_v2_{ds}.json").is_file() and all(p.is_file() for p in splits)
+        steps.append(StageCommand(
+            stage="download", dataset=ds, cwd=work_dir, on_screen=True,
+            argv=[python_executable, str(data_scripts / "get_data.py"), "--only", ds],
+        ))
+        if done:  # make_splits_v2.py writes the results file last
+            continue
+        if ds == "music4all_onion":
+            steps.append(StageCommand(stage="prepare_events", dataset=ds, cwd=work_dir, argv=[python_executable, str(data_scripts / "prep_m4a.py")]))
+        steps.append(StageCommand(stage="build_splits", dataset=ds, cwd=work_dir, argv=[python_executable, str(data_scripts / "make_splits_v2.py"), SPLIT_NAMES[ds]]))
+    return steps
+
+
+def compare_step(run_dir: Path, reports_dir: Path, datasets: Sequence[str], tolerance: str, repo_root: Path, python_executable: str) -> StageCommand:
+    return StageCommand(
+        stage="compare_with_report",
+        dataset=None,
+        on_screen=False,
+        argv=[python_executable, str(repo_root / "scripts" / "compare_with_report.py"), "--reports-dir", str(reports_dir),
+              "--datasets", *datasets, "--tolerance", tolerance, "--output", str(run_dir / "comparison.md")],
+    )
+
+
 def build_plan(
     *,
     config_path: Path,
@@ -258,6 +316,7 @@ def build_plan(
     tables_only: bool,
     repo_root: Path = REPO_ROOT,
     python_executable: str = sys.executable,
+    expect_files: bool = False,
 ) -> tuple[list[StageCommand], list[dict[str, str]]]:
     """Build the ordered list of subprocess commands using real repository CLIs."""
     steps: list[StageCommand] = []
@@ -306,6 +365,7 @@ def build_plan(
             argv=[python_executable, str(mixed_script), "--input-dir", str(docs_reports / "v11_summaries"),
                   "--output", str(tables_out / "v11_mixed_hybrid.tex")],
         ))
+        steps.append(compare_step(run_dir, docs_reports, ALL_DATASETS, "0", repo_root, python_executable))
         return steps, skipped
 
     assert data_root is not None
@@ -314,7 +374,7 @@ def build_plan(
     v10_root = reports_dir / "v10_summaries"
 
     for ds in datasets:
-        paths = resolve_dataset_paths(data_root, ds)
+        paths = downloaded_paths(data_root, ds) if expect_files else resolve_dataset_paths(data_root, ds)
         exp_dir = t011_root / ds
         abl_dir = v10_root / ds
         meta_flags = _metadata_flags(ds, paths)
@@ -443,6 +503,7 @@ def build_plan(
             }
         )
 
+    steps.append(compare_step(run_dir, reports_dir, datasets, RERUN_TOLERANCE, repo_root, python_executable))
     return steps, skipped
 
 
@@ -491,6 +552,7 @@ def _write_run_artifacts(
         f"- **Mode:** `{mode}`",
         f"- **Status:** `{status}`",
         f"- **Config:** `{config_path}` (`sha256: {config_sha256[:12]}...`)",
+        "- **Numbers against the report:** `comparison.md`",
         f"- **Data root:** `{data_root}`" if data_root is not None else "- **Data root:** `none (tables-only)`",
         (
             "- **Datasets:** `committed docs/reports summaries`"
@@ -531,6 +593,19 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         help="Root directory containing dataset splits_v2 and metadata files.",
+    )
+    parser.add_argument(
+        "--from-raw",
+        type=Path,
+        default=None,
+        metavar="DIR",
+        help="Start from nothing: download the public raw data into DIR, build the splits there and run everything.",
+    )
+    parser.add_argument(
+        "--data-scripts",
+        type=Path,
+        default=REPO_ROOT.parent / "data",
+        help="Folder with get_data.py, prep_m4a.py and make_splits_v2.py (default: ../data, as in the package).",
     )
     parser.add_argument(
         "--datasets",
@@ -589,8 +664,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 2
 
+    if sum((args.tables_only, args.from_raw is not None, args.data_root is not None)) > 1:
+        print("Error: use only one of --tables-only, --from-raw and --data-root.", file=sys.stderr)
+        return 2
+
     data_root: Path | None = None
-    if args.tables_only:
+    raw_steps: list[StageCommand] = []
+    if args.from_raw is not None:
+        data_scripts = args.data_scripts.resolve()
+        missing = [name for name in DATA_SCRIPTS if not (data_scripts / name).is_file()]
+        if missing:
+            print(f"Error: not found in {data_scripts}: {', '.join(missing)} (see --data-scripts).", file=sys.stderr)
+            return 2
+        data_root = args.from_raw.resolve()
+        data_root.mkdir(parents=True, exist_ok=True)
+        # The plan below looks for files that the first steps will create, so their places are fixed here.
+        raw_steps = raw_data_steps(data_root, data_scripts, datasets)
+    elif args.tables_only:
         missing_dirs = [
             p
             for p in (docs_reports_dir / "v10_summaries", docs_reports_dir / "t011_summaries")
@@ -606,7 +696,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     else:
         if args.data_root is None:
             print(
-                "Error: --data-root is required unless --tables-only is specified.",
+                "Error: --data-root is required unless --tables-only or --from-raw is specified.",
                 file=sys.stderr,
             )
             return 2
@@ -634,7 +724,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         tables_only=args.tables_only,
         repo_root=REPO_ROOT,
         python_executable=sys.executable,
+        expect_files=args.from_raw is not None,
     )
+    steps = raw_steps + steps
 
     log_lines: list[str] = [
         f"Run directory: {run_dir}",
@@ -675,21 +767,26 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     failure_message: str | None = None
     exit_code = 0
+    # One thread for the linear algebra library, as `implicit` asks; its own threads do the work.
+    environment = {"OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", **os.environ, "PYTHONIOENCODING": "utf-8"}
 
     for i, step in enumerate(steps, start=1):
         cmd_str = shlex.join(step.argv)
         header = f"[{i}/{total}] Running {step.label()}: {cmd_str}"
-        print(header)
+        print(header, flush=True)
         log_lines.extend(["", header])
 
         t0 = time.monotonic()
         try:
             proc = subprocess.run(
                 step.argv,
-                cwd=str(REPO_ROOT),
+                cwd=str(step.cwd or REPO_ROOT),
                 shell=False,
-                capture_output=True,
+                capture_output=not step.on_screen,
+                env=environment,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
             )
             step.duration_sec = time.monotonic() - t0
@@ -704,6 +801,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         if stdout_text:
             log_lines.extend(["--- stdout ---", stdout_text.rstrip("\n")])
+            if step.stage == "compare_with_report":
+                print(stdout_text.rstrip("\n"))
         if stderr_text:
             log_lines.extend(["--- stderr ---", stderr_text.rstrip("\n")])
 

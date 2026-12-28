@@ -60,9 +60,9 @@ def code_readme() -> str:
     part = text[text.index("## Reproducing the results (v1.1)"):text.index("## Haberleşme ve Takip Dosyaları")]
     for folder in ("cards/", "demo/"):
         part = part.replace(f"]({folder}", f"](../{folder}").replace(f"`{folder}index.html`", f"`../{folder}index.html`")
-    note = "The script that builds them from the raw files (`make_splits_v2.py`) is not part of this repository, so the single command below does not start from the raw downloads."
+    note = "The script that builds them from the raw files (`make_splits_v2.py`) is not part of this repository, so `--from-raw` in section 4 needs its folder in `--data-scripts`."
     assert note in part
-    part = part.replace(note, "Build them from the raw files with the scripts in `../data/`; `../data/README.md` lists the steps.")
+    part = part.replace(note, "`--from-raw` in section 4 builds them with the scripts in `../data/`; `../data/README.md` lists the single steps.")
     assert "(in `scripts/`)" in part
     part = part.replace("(in `scripts/`)", "(in `../data/`)")
     return "# Code: Beyond Listening Counts, Group A\n\n" + part.rstrip() + "\n"
@@ -230,7 +230,9 @@ DATA_README = """# Data
 
 No raw data is included. Sources, licences and sizes are in `../cards/dataset_card.md`.
 
-Copy the three scripts of this folder into an empty working folder and run them there, with the packages of `../code/requirements.txt`:
+One command in `../code/` does everything below: `python scripts/run_all.py --from-raw <empty folder>`.
+
+To do it step by step, copy the three scripts of this folder into an empty working folder and run them there, with the packages of `../code/requirements.txt`:
 
 ```powershell
 python get_data.py --check
@@ -264,11 +266,16 @@ Repository commit: `{commit}`
 
 The AI usage log is next to the report. There are no longer AI conversations to add, so there is no `AI/` folder.
 
-To rebuild the tables and figures without any dataset, run this in `code/`:
+## Checking the report
+
+Install the packages as in `code/README.md`, section 1, then run one of these in `code/`:
 
 ```powershell
 python scripts/run_all.py --tables-only
+python scripts/run_all.py --from-raw <empty folder>
 ```
+
+The first needs no dataset and takes about one minute: it rebuilds the tables and figures from the stored results and compares 165 numbers printed in the report with them. The second starts from nothing: it downloads the public data, builds the splits, trains every model with five seeds and compares the new results with the report. It needs about 6 GB of downloads and many hours; `--datasets yambda` limits it to the smallest dataset. Both write `comparison.md`, with one line per number, to a new folder in `code/runs/`.
 
 ## Runs
 

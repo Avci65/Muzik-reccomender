@@ -17,13 +17,13 @@ pip install -r requirements.txt
 pytest -q tests/
 ```
 
-### 2. Rebuild tables and figures without any dataset
+### 2. Check the report without any dataset (about one minute)
 
 ```powershell
 python scripts/run_all.py --tables-only
 ```
 
-This reads the committed summaries and rebuilds the ablation, significance and mixed hybrid tables and the result figures. It does not retrain a model.
+This reads the committed summaries, rebuilds the ablation, significance and mixed hybrid tables and the result figures, and compares 165 numbers printed in the report (Tables II, IV and V, and the RQ2-RQ4 numbers of Section VI) with the stored results. Every number is listed in `comparison.md` in the run folder. It does not retrain a model; section 4 does.
 
 ### 3. Data for a full run
 
@@ -37,7 +37,7 @@ Raw data is not in the repository. `get_data.py` (in `scripts/`) downloads the p
 
 See [cards/dataset_card.md](cards/dataset_card.md) for sizes, features and limits.
 
-`run_all.py` starts from **prepared per-user temporal splits** (`splits_v2`). The script that builds them from the raw files (`make_splits_v2.py`) is not part of this repository, so the single command below does not start from the raw downloads. The split rules are described in the dataset card, section 3.
+`run_all.py` starts from **prepared per-user temporal splits** (`splits_v2`). The script that builds them from the raw files (`make_splits_v2.py`) is not part of this repository, so `--from-raw` in section 4 needs its folder in `--data-scripts`. The split rules are described in the dataset card, section 3.
 
 Expected layout under the data root:
 
@@ -53,16 +53,31 @@ Expected layout under the data root:
 
 ### 4. Full run with one command
 
+From nothing: downloads the public raw data (about 6 GB), builds the splits, trains, evaluates and compares with the report.
+
 ```powershell
-$env:OPENBLAS_NUM_THREADS="1"
-$env:MKL_NUM_THREADS="1"
+python scripts/run_all.py --from-raw <EMPTY_DIR>
+```
+
+The smallest dataset alone (369 MB download):
+
+```powershell
+python scripts/run_all.py --from-raw <EMPTY_DIR> --datasets yambda
+```
+
+With splits that already exist:
+
+```powershell
 python scripts/run_all.py --data-root <DATA_ROOT>
 ```
+
+The last step compares the new results with the report. A number counts as `close` when it differs by at most 0.002, twice the largest standard deviation over seeds, because a new training on another computer is not bit-identical. Starting the same command again keeps finished downloads and splits. The chain was tested from download to comparison with small synthetic files; the reported runs were started step by step on the full data.
 
 For each dataset it verifies the splits, runs the five-seed experiments, the ablation with paired tests and the mixed hybrid evaluation, then builds tables and figures. Settings come from `configs/experiment_v03.yaml`; nothing is tuned on the test split. Music4All-Onion alone can take many hours.
 
 | Option | Effect |
 |---|---|
+| `--from-raw <dir>` | Download the raw data and build the splits first. |
 | `--datasets lfm_beyms yambda` | Run a subset. Figures are built only when all three datasets are selected. |
 | `--dry-run` | Print the planned commands without running them. |
 | `--out <dir>` | Change the output root (default `runs/`). |
@@ -74,6 +89,7 @@ Each run creates `runs/<YYMMDDHHMM>-<name>/` and never overwrites `docs/reports/
 | Path inside the run folder | Content |
 |---|---|
 | `note.md`, `run.log`, `commands.json`, `config.yaml` | What was run, with status and the exact settings |
+| `comparison.md` | Every compared number: report, result and verdict |
 | `reports/` | New JSON summaries (full runs only) |
 | `tables/`, `figures/` | Rebuilt tables and figures |
 

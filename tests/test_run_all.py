@@ -90,7 +90,7 @@ def test_dry_run_command_construction(
     assert payload["skipped_steps"] == []
 
     steps = payload["steps"]
-    assert len(steps) == 15
+    assert len(steps) == 16
     assert [(s["stage"], s["dataset"]) for s in steps] == [
         ("verify_splits", "lfm_beyms"),
         ("run_experiment", "lfm_beyms"),
@@ -107,6 +107,7 @@ def test_dry_run_command_construction(
         ("build_tables", None),
         ("build_figures", None),
         ("build_mixed_table", None),
+        ("compare_with_report", None),
     ]
 
     docs_reports = str((run_all.REPO_ROOT / "docs" / "reports").resolve())
@@ -199,6 +200,7 @@ def test_dry_run_dataset_subset_skips_figures(
         ("ablation", "lfm_beyms"),
         ("mixed_hybrid", "lfm_beyms"),
         ("build_tables", None),
+        ("compare_with_report", None),
     ]
     assert len(payload["skipped_steps"]) == 1
     assert payload["skipped_steps"][0]["stage"] == "build_figures"
@@ -219,7 +221,7 @@ def test_tables_only_skips_data_stages(
 
     rc = run_all.main(["--tables-only", "--out", str(out_root)])
     assert rc == 0
-    assert len(calls) == 3
+    assert len(calls) == 4
 
     run_dir = _single_run_dir(out_root)
     docs_reports = (run_all.REPO_ROOT / "docs" / "reports").resolve()
@@ -244,7 +246,7 @@ def test_tables_only_skips_data_stages(
     assert payload["status"] == "completed"
     assert payload["tables_only"] is True
     assert payload["data_root"] is None
-    assert [s["stage"] for s in payload["steps"]] == ["build_tables", "build_figures", "build_mixed_table"]
+    assert [s["stage"] for s in payload["steps"]] == ["build_tables", "build_figures", "build_mixed_table", "compare_with_report"]
     assert all(s["status"] == "ok" for s in payload["steps"])
     assert (run_dir / "note.md").is_file()
     assert (run_dir / "run.log").is_file()
@@ -321,7 +323,7 @@ def test_stop_on_first_failure(
     run_dir = _single_run_dir(out_root)
     payload = json.loads((run_dir / "commands.json").read_text(encoding="utf-8"))
     assert payload["status"] == "failed"
-    assert [s["status"] for s in payload["steps"]] == ["ok", "failed", "not_run", "not_run", "not_run"]
+    assert [s["status"] for s in payload["steps"]] == ["ok", "failed", "not_run", "not_run", "not_run", "not_run"]
     assert payload["steps"][1]["returncode"] == 7
 
     run_log = (run_dir / "run.log").read_text(encoding="utf-8")
@@ -329,3 +331,37 @@ def test_stop_on_first_failure(
     note_md = (run_dir / "note.md").read_text(encoding="utf-8")
     assert "failed" in note_md.lower()
     assert "exit code 7" in note_md
+
+
+def test_from_raw_plans_download_and_splits_first(tmp_path: Path) -> None:
+    scripts = tmp_path / "data_scripts"
+    scripts.mkdir()
+    for name in run_all.DATA_SCRIPTS:
+        (scripts / name).write_text("", encoding="utf-8")
+    work = tmp_path / "work"
+    options = ["--from-raw", str(work), "--data-scripts", str(scripts), "--dry-run"]
+
+    assert run_all.main([*options, "--out", str(tmp_path / "runs")]) == 0
+    steps = json.loads((_single_run_dir(tmp_path / "runs") / "commands.json").read_text(encoding="utf-8"))["steps"]
+    assert [(s["stage"], s["dataset"]) for s in steps[:7]] == [
+        ("download", "lfm_beyms"), ("build_splits", "lfm_beyms"),
+        ("download", "yambda"), ("build_splits", "yambda"),
+        ("download", "music4all_onion"), ("prepare_events", "music4all_onion"), ("build_splits", "music4all_onion"),
+    ]
+    assert steps[-1]["stage"] == "compare_with_report"
+    lfm = next(s["argv"] for s in steps if s["stage"] == "run_experiment")
+    assert Path(lfm[lfm.index("--artist-file") + 1]) == work.resolve() / "lfm_beyms/dataset/events.csv"
+
+    # Finished splits are kept.
+    (work / "splits_v2").mkdir()
+    for part in run_all.PARTITIONS:
+        (work / f"splits_v2/{part}_yambda.parquet").write_bytes(b"")
+    (work / "results_v2_yambda.json").write_text("{}", encoding="utf-8")
+    again = run_all.raw_data_steps(work, scripts, ["yambda"])
+    assert [s.stage for s in again] == ["download"]
+
+
+def test_from_raw_needs_the_data_scripts(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert run_all.main(["--from-raw", str(tmp_path / "w"), "--data-scripts", str(tmp_path), "--out", str(tmp_path / "r")]) == 2
+    assert "make_splits_v2.py" in capsys.readouterr().err
+    assert run_all.main(["--from-raw", "w", "--tables-only", "--out", str(tmp_path / "r")]) == 2

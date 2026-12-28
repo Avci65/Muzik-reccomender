@@ -503,3 +503,14 @@
 - **Blockers:** AI log'da Selçuk'un 4 satırı.
 - **Dependencies:** Gerçek 6 GB'lık indirme baştan sona çalıştırılmadı.
 - **Next action:** Selçuk'un cevabını işleyip son zip'i üretmek.
+
+## Devir #66 — `claude` -> `ekip` (`2026-12-28`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Ham veriden rapora tek komut
+- **Completed work:** `run_all.py --from-raw <klasör>` veriyi indirir, böler, modelleri eğitir ve sonuçları raporla karşılaştırır. Yeni `compare_with_report.py` rapordaki 165 sayıyı LaTeX dosyasından okuyup sonuçlarla karşılaştırır ve `comparison.md` yazar. `--tables-only` da bu karşılaştırmayla biter.
+- **Files:** `scripts/run_all.py`, `scripts/compare_with_report.py`, `scripts/get_data.py`, `scripts/make_v11_zip.py`, `tests/`, `README.md`, `report/v11_REVISION_LOG.md`, `report/I2RS_2627F_GroupA_v11_AI_LOG.md`
+- **Verified results:** Kayıtlı sonuçlarda 165 sayının hepsi raporla aynı. Zincirin tamamı küçük sentetik dosyalarla, yerel sunucudan indirmeden karşılaştırmaya kadar çalıştı.
+- **Decisions:** Yeniden eğitimde 0,002'ye kadar fark "close" sayılır; bu, tohumlar arası en büyük standart sapmanın iki katıdır.
+- **Blockers:** AI log'da Selçuk'un 4 satırı.
+- **Dependencies:** Gerçek veriyle baştan sona çalıştırma yapılmadı.
+- **Next action:** Selçuk'un cevabını işleyip son zip'i üretmek.

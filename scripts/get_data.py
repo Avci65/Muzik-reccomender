@@ -42,6 +42,7 @@ LFM_PARTS = {
     "LFM-BeyMS/creation/acoustic_features_lfm_id.tsv": ["lfm_beyms/creation/acoustic_features_lfm_id.tsv"],
 }
 BLOCK = 1 << 20
+STEP = 200_000_000  # a progress line for every 200 MB
 
 
 def request(url: str, start: int = 0, method: str = "GET"):
@@ -80,8 +81,8 @@ def download(target: Path, url: str, size: int, checksum: str) -> None:
                 while block := answer.read(BLOCK):
                     file.write(block)
                     done += len(block)
-                    print(f"\r{target.name}: {done / 1e6:,.0f} of {size / 1e6:,.0f} MB", end="", flush=True)
-        print()
+                    if done // STEP > (done - len(block)) // STEP or done >= size:
+                        print(f"{target.name}: {done / 1e6:,.0f} of {size / 1e6:,.0f} MB", flush=True)
     if part.stat().st_size < size:
         raise SystemExit(f"{target.name}: the connection ended early. Start the script again to continue.")
     if not is_right(part, size, checksum):
