@@ -76,24 +76,41 @@ Yambda-50M has no content features, so its mixed hybrid uses three lists. The li
 
 ```mermaid
 flowchart TB
-    T["Human team<br/>decides, checks, approves"] --> S["Selçuk<br/>Claude Code<br/>Sonnet 5.5, Sonnet 5.6, Opus 5.6"]
-    T --> V["Avci<br/>Claude Code<br/>Opus 5.6"]
-    T --> A["Tercüman<br/>Claude app<br/>Haiku 5.5, Sonnet 5.6, Opus 5.6"]
-    S --> S1["Evidence screen, metric card,<br/>LFM-BeyMS and Yambda-50M runs"]
-    A --> A1["Profile screen, dataset card,<br/>Music4All-Onion run"]
-    V --> V1["Evaluation code, demo,<br/>presentation, report text"]
-    S1 --> I["Team branch"]
-    A1 --> I
-    V1 --> I
-    subgraph Review["Review, read only"]
-        C["OpenAI Codex CLI<br/>GPT-6.3 Astra"]
-        G["Antigravity<br/>Gemini 4 Neon"]
+    H["Human team<br/>decides, checks, approves"] --> C["Claude Code · Opus 5.6 orchestrator<br/>Avci's computer"]
+    H --> M["Selçuk · Claude Code<br/>Sonnet 5.5, Sonnet 5.6, Opus 5.6"]
+    H --> A["Tercüman · Claude app<br/>Haiku 5.5, Sonnet 5.6, Opus 5.6"]
+    M --> B["Selçuk's branches<br/>evidence screen, metric card,<br/>LFM-BeyMS and Yambda-50M runs"]
+    A --> W["Tercüman's branch<br/>profile screen, dataset card,<br/>Music4All-Onion run"]
+    B & W --> C
+    subgraph Production["Production with Claude Code"]
+        direction TB
+        P1["Evaluation code"]
+        P2["Demo"]
+        P3["Presentation"]
+        P4["Report text"]
     end
-    I --> Review
-    Review -->|findings| K["Each finding is checked<br/>against the files"]
-    K -->|confirmed: corrected| I
-    K -->|not confirmed: rejected| R["Nothing changed"]
-    I --> P["148 tests, 165 numbers,<br/>page count"] --> Z["Submission package"]
+    subgraph Verification["Verification, read only"]
+        direction TB
+        V1["Codex · GPT-6.3 Astra"]
+        V2["Antigravity · Gemini 4 Neon"]
+    end
+    C --> Production
+    C --> Verification
+    Verification -->|"findings, each one checked"| C
+    Production --> I["Team branch<br/>claude/v11-sunum"]
+    I --> T["148 tests · 165 numbers · 8 pages"] --> Z["Submission package"]
+    T -.->|after user approval| F["main"]
+
+    classDef human fill:#fff4d6,stroke:#b7791f,color:#111
+    classDef lead fill:#dbe8ff,stroke:#2563eb,stroke-width:3px,color:#111
+    classDef member fill:#e8f5ec,stroke:#15803d,color:#111
+    classDef check fill:#eee3fb,stroke:#7e3fbf,color:#111
+    classDef step fill:#f4f4f5,stroke:#52525b,color:#111
+    class H human
+    class C lead
+    class M,A,B,W member
+    class V1,V2 check
+    class P1,P2,P3,P4,I,T,Z,F step
 ```
 
 ## 3. Communication through Git
