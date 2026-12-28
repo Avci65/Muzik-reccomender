@@ -463,9 +463,9 @@
 ## Devir #62 — `claude` -> `ekip` (`2026-12-28`)
 - **Agent:** Claude Code
 - **Task ID:** `V11-V` — Zip'e giren yerel profiller
-- **Completed work:** `make_v11_zip.py` artık `demo/playlist_data.js` dosyasını zip'e hiç almıyor. Bu dosyadaki kişisel dinleyiciler yalnız kendi bilgisayarımızdaki demoda görünür.
+- **Completed work:** `make_v11_zip.py` artık `demo/playlist_data.js` dosyasını zip'e hiç almıyor. Bu dosyadaki kişisel dinleyiciler yalnız kendi bilgisayarımızdaki demoda görünür. Betik, pakette kişisel profil bulursa bunu açık sorun sayar ve son zip'i yazmaz.
 - **Files:** `scripts/make_v11_zip.py`, `tests/test_make_v11_zip.py`, `HANDOFF.md`
-- **Verified results:** 138 test geçti. Taslak zip'te dosya yok; zip'teki demo ve sunum onsuz, ağ kapalı açıldı.
+- **Verified results:** 139 test geçti. Taslak zip'te dosya yok; zip'teki demo ve sunum onsuz, ağ kapalı açıldı.
 - **Decisions:** Zip'teki demo üç hazır dinleyiciyle açılır (ana akım, niş, tekrarcı).
 - **Blockers:** Yok.
 - **Dependencies:** AI log onay hücreleri.

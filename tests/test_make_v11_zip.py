@@ -38,7 +38,8 @@ def test_references_match_the_report() -> None:
     assert re.findall(r"doi: (\S+)\.\n", tex) == re.findall(r"doi = \{([^}]+)\}", bib)
 
 
-def test_personal_profiles_are_not_submitted() -> None:
-    source = (z.ROOT / "scripts/make_v11_zip.py").read_text(encoding="utf-8")
-    assert '"playlist_data.js"' not in source
+@pytest.mark.parametrize("name,text", [("playlist_data.js", ""), ("other.js", "window.DEMO_DATA.users.someone = {};")])
+def test_check_finds_personal_profiles(tmp_path: Path, name: str, text: str) -> None:
+    (tmp_path / name).write_text(text, encoding="utf-8")
+    assert z.check(tmp_path) == [f"{name}: profile of a real person"]
     assert "demo/playlist_data.js" not in z.tracked("demo")

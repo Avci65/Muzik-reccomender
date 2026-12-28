@@ -143,6 +143,8 @@ def check(top: Path) -> list[str]:
             continue
         if RAW & {s.lower() for s in file.suffixes}:
             found.append(f"{name}: raw data or private file type")
+        if file.name == "playlist_data.js" or file.suffix in {".js", ".html"} and re.search(r"DEMO_DATA\.users\.\w+ = ", file.read_text(encoding="utf-8", errors="replace")):
+            found.append(f"{name}: profile of a real person")
         if file.suffix in {".md", ".txt", ".py", ".tex", ".bib", ".yaml", ".json", ".js", ".html", ".log"} and "/tests/" not in name:
             text = file.read_text(encoding="utf-8", errors="replace")
             found += [f"{name}: {rule} ({m.group(0)[:40]})" for rule, pattern in PRIVATE.items() if (m := pattern.search(text))]
