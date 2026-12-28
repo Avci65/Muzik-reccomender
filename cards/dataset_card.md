@@ -1,7 +1,7 @@
 # Dataset Card: I2RS 2627F Group A (v1.1)
 
 Status: v1.1, 28 December 2026. Owner: Aslıgül (A2).
-Scope: the three datasets used in the study, *Music4All-Onion*, *LFM-BeyMS* and *Yambda-50M*.
+Scope: the three datasets used in the study, *Music4All-Onion*, *LFM-BeyMS* and *Yambda-50M*. Section 9 describes the data that only the demo uses.
 
 Source labels follow the project rules. **Counts** were read from `docs/reports/verify_*.json` and `docs/reports/dataset_feature_inventory.json` (the outputs of the split verifier). **Licences and DOIs** were checked on the source pages (Zenodo, Hugging Face).
 
@@ -13,7 +13,7 @@ Source labels follow the project rules. **Counts** were read from `docs/reports/
 | LFM-BeyMS | Zenodo, concept DOI `10.5281/zenodo.3784764`, version DOI `10.5281/zenodo.3784765` | CC BY 4.0 | 2005-02-14 to 2014-09-01 (UTC) | RQ1, RQ2, RQ3 (acoustic only), RQ4, ablation, mixed hybrid |
 | Yambda-50M | Hugging Face, `yandex/yambda`, file `flat/50m/listens.parquet` | Apache-2.0 | Relative seconds (5 s resolution, about 300.9 days) | RQ1, RQ4, ablation with universal taste, mixed hybrid |
 
-The ablation is in `docs/reports/v10_summaries/`. Music4All-Onion is the only dataset used in the demo. Yambda uses listens only, so it has no content features.
+The ablation is in `docs/reports/v10_summaries/`. The three built-in listeners of the demo come from Music4All-Onion. The optional Turkish songs in the demo come from separate data, described in Section 9. Yambda uses listens only, so it has no content features.
 
 ## 2. Size and splits
 
@@ -105,3 +105,19 @@ Verification runs on local copies of each dataset. The download script, the spli
 - Music4All-Onion: Zenodo, DOI 10.5281/zenodo.15394646, CC BY 4.0 (`reported`).
 - LFM-BeyMS: Zenodo, concept DOI 10.5281/zenodo.3784764 and version DOI 10.5281/zenodo.3784765, CC BY 4.0 (`reported`).
 - Yambda-50M: Hugging Face, `yandex/yambda`, Apache-2.0 (`reported`).
+
+## 9. Data used only in the demo: Turkish songs
+
+This data is used only by the experimental Turkish option of the demo. It was not evaluated and is not part of the report.
+
+| Part | Source | Licence or terms (checked on the source pages, 28 December 2026) |
+|---|---|---|
+| Listening counts | Hugging Face, [`GabeKahen/music-listening-profiles-500k`](https://huggingface.co/datasets/GabeKahen/music-listening-profiles-500k) | MIT |
+| Audio features | Kaggle, [`yamaerenay/spotify-dataset-19212020-600k-tracks`](https://www.kaggle.com/datasets/yamaerenay/spotify-dataset-19212020-600k-tracks), file `tracks.csv` | CDLA-Sharing 1.0 |
+| Remaining audio features | [ReccoBeats](https://reccobeats.com) | Free to use under its own terms of service |
+
+- **Size.** The model was fitted on 3,532 listeners, 6,649 tracks and 72,908 listener-track pairs. 1,316 of the tracks are labelled Turkish.
+- **The Turkish label is an estimate.** It was made from the artist and the letters in the names.
+- **No dates.** The source has play counts per listener but no listening dates, so a split by time was not possible.
+- **No accuracy claim.** The model was fitted on all pairs, so its lists are examples only.
+- **Redistribution.** `demo/turkish_data.js` in the package holds values derived from these sources; their terms apply to it.

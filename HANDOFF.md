@@ -547,3 +547,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Yok.
 - **Next action:** Zip'i yüklemek.
+
+## Devir #70 — `claude` -> `ekip` (`2026-12-28`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Ekip kontrolünden gelen son düzeltmeler
+- **Completed work:** Veri kartına demodaki Türkçe şarkıların kaynakları eklendi (bölüm 9) ve bölüm 1 düzeltildi. AI log'a kaynak adları, revision log'a iki satır eklendi. v0.2 için sonradan yazıldığı belirtilen bir revision log hazırlandı; zip betiği onu `history/v0.2/` içine koyuyor.
+- **Files:** `cards/dataset_card.md`, `report/v02_REVISION_LOG.md`, `report/v11_REVISION_LOG.md`, `report/I2RS_2627F_GroupA_v11_AI_LOG.md`, `demo/README.md`, `scripts/make_v11_zip.py`
+- **Verified results:** Türkçe modelin sayıları `model_info.json` ile, lisanslar kaynak sayfalarıyla karşılaştırıldı.
+- **Decisions:** v0.2 kaydı yalnızca iki rapor arasında görülen değişiklikleri yazar; geri bildirim uydurulmadı.
+- **Blockers:** Yok.
+- **Dependencies:** Yok.
+- **Next action:** Yeni zip'i yüklemek.

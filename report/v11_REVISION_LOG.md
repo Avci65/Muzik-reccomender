@@ -27,5 +27,7 @@
 | Added a one-command runner. It can start from the raw downloads, and it compares the results with 165 numbers printed in the report. | v1.1 asks for reproduction with one command. | `scripts/run_all.py`, `scripts/compare_with_report.py` |
 | Added a decision log, `references.bib`, exact package versions and a folder for each run. | v1.1 asks for the complete package. | `cards/`, `paper_source/`, `code/requirements.txt`, `runs/` |
 | Defined symbols that were used without explanation (artist counts, track listeners, content score) and removed the unreported effect size d_z from the contributions. | Found in a final check of the report. | Sections I, III-C |
+| The dataset card names the source, licence, size and limits of the data behind the optional Turkish songs in the demo. It no longer says that the demo uses only Music4All-Onion. | Every data source should be named, also when it is used only in the demo. | `cards/dataset_card.md`, Sections 1 and 9 |
+| Added a revision log for v0.2, written afterwards from the submitted reports. | v0.2 was submitted without one, and v1.1 asks for it. | `history/v0.2/` |
 | Added a script that downloads the public raw data and checks it. | v1.1 asks for the script that obtains the data. | `data/get_data.py` |
 | Pointers to supplementary material now read `supplementary_material_v1.1/`; Fig. 3 and Fig. 4 captions name panels (a), (b), (c). | The package name and the lettered panels changed. | Table IV note, Figs. 3-6 captions |

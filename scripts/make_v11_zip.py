@@ -135,6 +135,8 @@ def add_history(out: Path, folders: list[Path], problems: list[str]) -> None:
                 target = out / version / Path(*parts)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(archive.read(info))
+    if (out / "v0.2").is_dir():  # v0.2 was submitted without a revision log; the file says that it was written later
+        put(ROOT / "report/v02_REVISION_LOG.md", out / "v0.2" / f"{NAME}_v0.2_revision-log.md")
 
 
 def pdf_pages(path: Path) -> int:
@@ -274,7 +276,7 @@ Repository commit: `{commit}`
 | Folder | Content |
 |---|---|
 | `paper_source/` | LaTeX source of the report, figures, tables and `references.bib` |
-| `history/` | The submitted versions v0.1, v0.2, v0.3 and v1.0 |
+| `history/` | The submitted versions v0.1, v0.2, v0.3 and v1.0. The revision log of v0.2 was written afterwards, on 28 December 2026; everything else is as submitted |
 | `code/` | Source code, tests and the one-command runner; start with `code/README.md` |
 | `data/` | How to get the data and build the splits |
 | `runs/` | Settings, metrics and a note for each run |
