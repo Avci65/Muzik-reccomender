@@ -1,8 +1,19 @@
 # AI Usage Log: I2RS 2627F Group A (v1.1)
 
-Status: 28 December 2026. Earlier milestones are recorded in `report/I2RS_2627F_GroupA_v10_AI_LOG.md`.
+> **Purpose:** what the AI tools did in v1.1, what each member did and checked, and which AI mistakes were found and corrected.
 
-Tercüman and Selçuk stated what they did and checked in sections 2 and 3. Section 4 was written with Claude Code from commit messages, repository files and answers given by Avci.
+| Field | Value |
+|---|---|
+| **Course** | Introduction to Recommender Systems (I2RS 2627F) |
+| **Group and authors** | **Group A:** Merve Selçuk, Abdullah Avci, Aslıgül Tercüman |
+| **Milestone** | v1.1, 29 December 2026 |
+| **Period of this log** | 22 to 28 December 2026; earlier milestones are in `supplementary_material_v1.1/history/` |
+| **Experiment settings** | `configs/experiment_v03.yaml`, frozen on 9 December 2026, not changed in v1.1 |
+| **Tests** | 148 passed |
+| **Report** | 8 pages |
+| **Numbers checked against the results** | 165 of 165 agree (`code/scripts/compare_with_report.py`) |
+
+Tercüman and Selçuk stated what they did and checked in Sections 6.1 and 6.2. The rest was written with Claude Code from commit messages, repository files and answers given by Avci.
 
 ## 1. Tools and responsibility
 
@@ -12,19 +23,96 @@ Tercüman and Selçuk stated what they did and checked in sections 2 and 3. Sect
 | Merve Selçuk | Claude Code (Claude Sonnet 5.5, then Claude Sonnet 5.6 and Claude Opus 5.6) | Evidence screen, metric card, LFM-BeyMS and Yambda-50M mixed hybrid runs, revision log, suggestions for Sections IV and V, a version of the demo interface, experimental Turkish model |
 | Aslıgül Tercüman | Claude app (Claude Haiku 5.5, then Claude Sonnet 5.6 and Claude Opus 5.6) | Profile screen, dataset card, Music4All-Onion mixed hybrid run, README files, this log, suggestions for Sections I to III, language limit in the presentation |
 
-## 2. Aslıgül Tercüman
+## 2. How the team and the AI tools worked together
 
-| Task | What the AI did | What the member did or checked | Output |
+```mermaid
+flowchart TB
+    T["Human team<br/>decides, checks, approves"] --> S["Selçuk<br/>Claude Code<br/>Sonnet 5.5, Sonnet 5.6, Opus 5.6"]
+    T --> V["Avci<br/>Claude Code<br/>Opus 5.6"]
+    T --> A["Tercüman<br/>Claude app<br/>Haiku 5.5, Sonnet 5.6, Opus 5.6"]
+    S --> S1["Evidence screen, metric card,<br/>LFM-BeyMS and Yambda-50M runs"]
+    A --> A1["Profile screen, dataset card,<br/>Music4All-Onion run"]
+    V --> V1["Evaluation code, demo,<br/>presentation, report text"]
+    S1 --> I["Team branch"]
+    A1 --> I
+    V1 --> I
+    subgraph Review["Review, read only"]
+        C["OpenAI Codex CLI<br/>GPT-6.3 Astra"]
+        G["Antigravity<br/>Gemini 4 Neon"]
+    end
+    I --> Review
+    Review -->|findings| K["Each finding is checked<br/>against the files"]
+    K -->|confirmed: corrected| I
+    K -->|not confirmed: rejected| R["Nothing changed"]
+    I --> P["148 tests, 165 numbers,<br/>page count"] --> Z["Submission package"]
+```
+
+## 3. Communication through Git
+
+```mermaid
+sequenceDiagram
+    participant M as Selçuk and Tercüman
+    participant Git as Repository
+    participant C as Claude Code (Avci)
+    participant R as Codex and Antigravity
+    participant U as Avci
+    C->>Git: Task files for each member
+    M->>Git: Results and screens on their own branches
+    C->>Git: Fetch the branches
+    C->>C: Compare numbers with the result files, run the tests
+    U->>C: Approve the merge
+    C->>R: Copy without private data, read only
+    R-->>C: Findings
+    C->>C: Check each finding, correct the confirmed ones
+    U->>C: Approve the push
+    C->>Git: Push to the team branch
+```
+
+## 4. Timeline
+
+```mermaid
+gantt
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+    tickInterval 1day
+    todayMarker off
+    section Selçuk
+    Evidence screen, metric card, two runs       :s1, 2026-12-23, 1d
+    Demo interface version                       :s2, 2026-12-23, 2d
+    Experimental Turkish model                   :s3, 2026-12-24, 2d
+    Second check of tables and metric card       :s4, 2026-12-28, 1d
+    section Tercüman
+    Profile screen, dataset card                 :t1, 2026-12-23, 1d
+    Music4All-Onion run                          :t2, 2026-12-23, 2d
+    README files and this log                    :t3, 2026-12-24, 1d
+    Sections I to III, language limit            :t4, 2026-12-27, 1d
+    section Avci
+    Mixed hybrid code and one-command runner     :a1, 2026-12-22, 3d
+    Demo                                         :a2, 2026-12-22, 6d
+    Presentation                                 :a3, 2026-12-25, 2d
+    Report v1.1                                  :a4, 2026-12-26, 3d
+    section Review
+    Codex, 3D demo                               :r0, 2026-12-24, 1d
+    Antigravity, slides                          :r2, 2026-12-26, 1d
+    Codex and Antigravity, whole package         :r1, 2026-12-28, 1d
+```
+
+## 5. AI mistakes and how they were found
+
+| Date | What was wrong | Found by | Correction |
 |---|---|---|---|
-| A1 Profile screen (23 Dec) | Claude Haiku 5.5 wrote the first profile screen and shared style; tested the values for three listeners against `demo_data.js` in a simulated browser | Opened the screen in a browser, selected all three listeners, and read the values and texts | `demo/index.html`, `demo/style.css`, commit `e2d19eb`. The screens were later redesigned with Claude Code (Avci). |
-| A2 Dataset card (23 Dec) | Claude Haiku 5.5 drafted the card and compared the partition counts with `verify_*.json` | checked licences and DOIs on the source pages | `cards/dataset_card.md`, commit `e2d19eb`; later corrections with Claude Code (`8ccb0cf`) |
-| Mixed hybrid run, Music4All-Onion (23-24 Dec) | Claude Sonnet 5.6 gave the command and run precautions; afterwards checked that the difference from v1.0 is zero in the committed JSON. The AI did not run the experiment. | Ran the five-seed evaluation on a personal computer, committed and pushed the summaries, merged the demo branch | `docs/reports/v11_summaries/music4all_onion/`, commit `49b8bde` |
-| A3 README files (24 Dec) | Claude Sonnet 5.6 drafted the reproduction section and the demo guide; ran the tables-only rebuild and a dry run | Committed the files; did not check the content separately | `README.md`, `demo/README.md` |
-| A4 AI log (24 Dec) | Claude Sonnet 5.6 compiled the draft; Claude Opus 5.6 updated this section on 28 December | Stated what had been checked for each task; did not check the rest of the log separately | this file |
-| A5 Sections I to III of the report (27 Dec) | Claude Sonnet 5.6 compared Sections I to III with the result files, checked the ten references against Crossref or arXiv, and listed corrections, a language limitation and numbers without a source in the repository | Read the suggestions file; did not check the references separately | `report/v11_section_I_III_suggestions_asligul.md`, `cards/dataset_card.md`, commit `fb9b86c`; the corrections were applied to the report with Claude Code (Avci) after a check of each point. The language limitation is in the presentation only. |
-| A6 Language limit in the presentation (27 Dec) | Claude Opus 5.6 compared the numbers of the problem and data scenes with `verify_*.json`, added the language limit to scene 14 and its speaker text, and wrote the prepared question on Turkish songs | Approved a neutral title for the question, opened and read it on the question board, and rehearsed with a timer | `sunum_final_v3/`, commit `9566949`; bar label corrected with Claude Code (Avci) |
+| 23 Dec | Six entries of the revision log were wrong, because the AI had read an old copy of v1.0 | Avci's review; compared with the files at Selçuk's request | Entries deleted (`7163361`) |
+| 23 Dec | The report called ItemKNN the leader on Music4All-Onion; the results show a tie with ALS-Log | Selçuk with Claude Sonnet 5.5 | Text and table note corrected |
+| 24 Dec | Seven issues in the 3D version of the demo | Codex | Fixed (`fd646d6`) |
+| 28 Dec | The note of Table V gave 0.003 as the largest standard deviation; it is 0.001 | Codex; also found by Selçuk with Claude Opus 5.6 | Note corrected (`40e793c`) |
+| 28 Dec | A reference to a section that does not exist, an effect size that was announced but not reported, and Table III contradicting Table VI on artist names | Antigravity | Report corrected (`f7c9891`) |
+| 28 Dec | The slide on earlier work showed one study as using content features | Antigravity | Slide corrected (`f7c9891`) |
+| 28 Dec | Reviewers reported missing figure files and a broken build of the presentation | Checked against the repository | Rejected: the files were missing only in the copy given to the reviewers |
+| 28 Dec | An added sentence moved the report to nine pages | Page count of the PDF | Text shortened; the package script now stops when the page count is wrong (`52deb39`) |
 
-## 3. Merve Selçuk
+## 6. Contributions of each member
+
+### 6.1 Merve Selçuk
 
 | Task | What the AI did | What the member did or checked | Output |
 |---|---|---|---|
@@ -36,7 +124,50 @@ Tercüman and Selçuk stated what they did and checked in sections 2 and 3. Sect
 | Version of the demo interface (23-24 Dec) | Claude Sonnet 5.5, Claude Sonnet 5.6 and Claude Opus 5.6 wrote the Turkish language layer, themes, the simple view, the hologram map, the card animation and the comparison panel | Tried the versions in Chrome, chose the design, rejected several animations and one page layout, asked for corrections | Merged into the team demo with Claude Code (Avci), commit `2026b5f` |
 | Experimental Turkish model (24-25 Dec) | Claude Opus 5.6 searched for data, prepared a public listening dataset, trained a second model and wrote the code that joins the two models in one list | Asked for Turkish recommendations; decided on a separate model and on no language filter | Connected to the demo with Claude Code (Avci), commit `b9f8182`; not evaluated and not part of the report |
 
-## 4. Abdullah Avci
+```mermaid
+flowchart LR
+    S["Selçuk"] --> C["Claude Code"]
+    C --> E["Evidence screen<br/>and metric card"]
+    C --> X["Mixed hybrid runs<br/>LFM-BeyMS, Yambda-50M"]
+    C --> D["Demo version,<br/>Turkish model"]
+    E --> K["Checked in the browser,<br/>approved"]
+    X --> Q["Difference from v1.0: 0.0"]
+    D --> K2["Tried in Chrome,<br/>designs chosen or rejected"]
+    K --> B["Own branch<br/>or repository"]
+    Q --> B
+    K2 --> B
+    B --> T["Merged into the team branch"]
+```
+
+### 6.2 Aslıgül Tercüman
+
+| Task | What the AI did | What the member did or checked | Output |
+|---|---|---|---|
+| A1 Profile screen (23 Dec) | Claude Haiku 5.5 wrote the first profile screen and shared style; tested the values for three listeners against `demo_data.js` in a simulated browser | Opened the screen in a browser, selected all three listeners, and read the values and texts | `demo/index.html`, `demo/style.css`, commit `e2d19eb`. The screens were later redesigned with Claude Code (Avci). |
+| A2 Dataset card (23 Dec) | Claude Haiku 5.5 drafted the card and compared the partition counts with `verify_*.json` | checked licences and DOIs on the source pages | `cards/dataset_card.md`, commit `e2d19eb`; later corrections with Claude Code (`8ccb0cf`) |
+| Mixed hybrid run, Music4All-Onion (23-24 Dec) | Claude Sonnet 5.6 gave the command and run precautions; afterwards checked that the difference from v1.0 is zero in the committed JSON. The AI did not run the experiment. | Ran the five-seed evaluation on a personal computer, committed and pushed the summaries, merged the demo branch | `docs/reports/v11_summaries/music4all_onion/`, commit `49b8bde` |
+| A3 README files (24 Dec) | Claude Sonnet 5.6 drafted the reproduction section and the demo guide; ran the tables-only rebuild and a dry run | Committed the files; did not check the content separately | `README.md`, `demo/README.md` |
+| A4 AI log (24 Dec) | Claude Sonnet 5.6 compiled the draft; Claude Opus 5.6 updated this section on 28 December | Stated what had been checked for each task; did not check the rest of the log separately | this file |
+| A5 Sections I to III of the report (27 Dec) | Claude Sonnet 5.6 compared Sections I to III with the result files, checked the ten references against Crossref or arXiv, and listed corrections, a language limitation and numbers without a source in the repository | Read the suggestions file; did not check the references separately | `report/v11_section_I_III_suggestions_asligul.md`, `cards/dataset_card.md`, commit `fb9b86c`; the corrections were applied to the report with Claude Code (Avci) after a check of each point. The language limitation is in the presentation only. |
+| A6 Language limit in the presentation (27 Dec) | Claude Opus 5.6 compared the numbers of the problem and data scenes with `verify_*.json`, added the language limit to scene 14 and its speaker text, and wrote the prepared question on Turkish songs | Approved a neutral title for the question, opened and read it on the question board, and rehearsed with a timer | `sunum_final_v3/`, commit `9566949`; bar label corrected with Claude Code (Avci) |
+
+```mermaid
+flowchart LR
+    A["Tercüman"] --> C["Claude app"]
+    A -->|ran it in person| X["Music4All-Onion run,<br/>five seeds"]
+    C -->|command and precautions| X
+    C --> P["Profile screen,<br/>dataset card, README files"]
+    C --> W["Suggestions for<br/>Sections I to III"]
+    C --> L["Language limit<br/>in the presentation"]
+    X --> Q["Difference from v1.0: 0.0"]
+    Q --> B["Own branch"]
+    P --> B
+    W --> B
+    L --> B
+    B --> T["Merged into the team branch"]
+```
+
+### 6.3 Abdullah Avci
 
 | Task | What the AI did | Recorded checks | What the member did or decided |
 |---|---|---|---|
@@ -48,7 +179,33 @@ Tercüman and Selçuk stated what they did and checked in sections 2 and 3. Sect
 | Presentation (25-26 Dec) | Claude Code designed and wrote the slides, animations and Turkish speaker notes. Antigravity reviewed the slides and made a separate draft for comparison; three figures were added after claims from the review were checked against the data. | Every step played through; opened offline in Chrome and Edge | Directed the design and structure: rejected earlier designs, chose animated figures instead of tables, asked for short Turkish notes |
 | Report v1.1 (26-28 Dec) | Claude Code wrote the mixed hybrid method and results, revised the abstract, discussion and conclusion, and shortened other parts to stay within eight pages; checked and applied the corrections suggested for Sections I to III. Codex audited the report, revision log, presentation numbers and package on 28 December, and Antigravity reviewed the same material and the cards; Claude Code checked each finding, corrected the confirmed ones and wrote the script that downloads the public raw data (`get_data.py`) and the step that compares the results with the report (`compare_with_report.py`). | 148 tests pass; four of them compare the mixed hybrid table and main numbers with the result files | Decided which tables the report needs and how they look |
 
-## 5. Integrity notes
+```mermaid
+flowchart LR
+    V["Avci<br/>asks, tries, rejects, approves"] --> C["Claude Code"]
+    C --> E["Mixed hybrid code"]
+    C --> D["Demo"]
+    C --> P["Presentation"]
+    C --> R["Report text"]
+    E --> O["Codex and Antigravity<br/>review"]
+    D --> O
+    P --> O
+    R --> O
+    O -->|findings| C
+    O --> T["Tests and comparison<br/>with the results"]
+    T --> V
+```
+
+## 7. Checks behind the main claims
+
+| Claim | How it was checked | Evidence in the package |
+|---|---|---|
+| The numbers in the report are the results of the runs | A script reads 165 numbers from the report and compares them with the result files | `code/scripts/compare_with_report.py` |
+| The metrics are calculated correctly | Tests on examples calculated by hand; seven worked examples | `code/tests/metric_test_output.txt`, `cards/metric_card.md` |
+| The mixed hybrid runs use the same models as v1.0 | CF and personal-frequency results compared with v1.0 | `difference_from_v10` in `code/docs/reports/v11_summaries/*/mixed_hybrid.json` |
+| No setting was tuned on test data | The settings file is frozen; its checksum is stored with each result | `code/configs/experiment_v03.yaml` |
+| The demo and the presentation work without internet | Opened in a browser with the network switched off: no request, no error | `demo/`, the presentation file |
+
+## 8. Integrity notes
 
 - Experiment settings come from `configs/experiment_v03.yaml`; the v1.1 mixed hybrid runs did no tuning.
 - On all three datasets, the CF and personal-frequency NDCG@10 and Recall@10 in the mixed hybrid runs show zero difference from v1.0.

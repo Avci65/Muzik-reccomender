@@ -536,3 +536,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Yok.
 - **Next action:** Zip'i yüklemek.
+
+## Devir #69 — `claude` -> `ekip` (`2026-12-28`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-T` — AI log'a şemalar ve tablolar
+- **Completed work:** v1.1 AI log'u v1.0'daki düzene getirildi: altı Mermaid şeması (çalışma düzeni, Git akışı, zaman çizelgesi, üye başına bir akış), yapay zekâ hataları tablosu ve kontrol tablosu. Üyelerin satırları aynen korundu.
+- **Files:** `report/I2RS_2627F_GroupA_v11_AI_LOG.md`
+- **Verified results:** Altı şema da hatasız çiziliyor.
+- **Decisions:** Yok.
+- **Blockers:** Yok.
+- **Dependencies:** Yok.
+- **Next action:** Zip'i yüklemek.
