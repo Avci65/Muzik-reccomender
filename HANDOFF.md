@@ -448,3 +448,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Projektörde denenmedi. Taslak zip bu değişiklikten eski.
 - **Next action:** Son zip'i yeniden üretmek.
+
+## Devir #61 — `claude` -> `ekip` (`2026-12-28`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — `asligul/v11` birleştirmesi
+- **Completed work:** Tercüman'ın üç commit'i birleştirildi. Rapor önerilerinden doğrulananlar işlendi: giriş cümlesi (yalnız örtük dinleme kaydı kullanıyoruz), Kowald ve Moscati satırları, Yambda sayılarının dinleme dosyasına ait olduğu, kaynakların ilk atıf sırası. Sunumdaki dil sorusunun etiketi düzeltildi, 10. soru `0` tuşuyla açılıyor. AI log'da silinen onay hücreleri geri kondu, A5 ve A6 satırları eklendi.
+- **Files:** `report/v11_IEEE_REPORT.tex`, `report/references.bib`, `report/I2RS_2627F_GroupA_v11_AI_LOG.md`, `sunum_final_v3/`
+- **Verified results:** Rapor 8 sayfa. Öneri dosyasında "kaynağı yok" denen sayılar Selçuk'un `MERVE` dalındaki `DATA_SUMMARY.md` ve `results_v2_density.json` kayıtlarında var. Yambda 50M'nin yayımlanan 10.000 kullanıcısı bütün etkileşim türlerini, bizim 9.238 sayımız yalnız `listens` dosyasını kapsar. 84.103 / 109.269 sayısı arXiv 2103.01893 Bölüm 3'te var. pytest 137 geçti; sunum ağ kapalı açıldı.
+- **Decisions:** Dil sınırı yalnız sunumda, rapora eklenmedi. Moscati kaynağında "et al." bırakıldı.
+- **Blockers:** AI log'da Selçuk ve Tercüman'ın onay hücreleri açık.
+- **Dependencies:** `tamm2026` sayfa numarası (137–146) ACM sayfasından doğrulanamadı.
+- **Next action:** AI log dolunca son zip'i üretmek.

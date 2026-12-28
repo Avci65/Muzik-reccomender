@@ -159,7 +159,7 @@ Demo adımları:
 
 **Tercüman, 8:15 ile 8:30 arası**
 
-İpucu (söylenmez): Türkçe şarkı sorulursa: A, sonra son soru. Ortak kaynak Last.fm. Demo ayarlarının ölçülmediği slaytta yazıyor.
+İpucu (söylenmez): Türkçe şarkı sorulursa: A, sonra 0 tuşu. Ortak kaynak Last.fm. Demo ayarlarının ölçülmediği slaytta yazıyor.
 
 1. Sınırlarımız da var. Gerçek kullanıcıyla denemedik. İki veri setimiz aynı kaynaktan geliyor. Şarkıları dile göre dengelemedik; Türkçe müzikte ne kadar iyi olduğunu ölçmedik. Yeni çıkan şarkıyı da öneremiyoruz.
 

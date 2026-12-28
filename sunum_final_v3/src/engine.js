@@ -169,7 +169,7 @@ const Deck = {
     if (!this.listEl.hidden) { if (k === "Escape" || k === "g" || k === "G") this.list(false); return; }
     if (e.target.closest && e.target.closest("button") && (k === "Enter" || k === " ")) return;
     if (e.shiftKey && k === "R") return this.reset();
-    if (!this.boardEl.hidden) { if (k === "Escape" || k === "a" || k === "A") this.board(false); else if (/^[1-9]$/.test(k) && BOARD[k - 1]) this.board(true, k - 1); return; }
+    if (!this.boardEl.hidden) { if (k === "Escape" || k === "a" || k === "A") this.board(false); else if (/^[0-9]$/.test(k) && BOARD[(+k || 10) - 1]) this.board(true, (+k || 10) - 1); return; } // 0 opens the tenth question
     if (k === "Escape") { this.help.hidden = this.black.hidden = this.notes.hidden = true; return; }
     const act = {
       ArrowRight: () => this.next(), " ": () => this.next(), PageDown: () => this.next(), Enter: () => this.next(), ArrowLeft: () => this.back(), PageUp: () => this.back(), Backspace: () => this.back(),

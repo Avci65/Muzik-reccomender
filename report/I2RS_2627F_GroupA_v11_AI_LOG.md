@@ -1,6 +1,6 @@
 # AI Usage Log: I2RS 2627F Group A (v1.1)
 
-Status: **draft**, 26 December 2026; section 4 is complete, sections 2 and 3 wait for their members. Earlier milestones are recorded in `report/I2RS_2627F_GroupA_v10_AI_LOG.md`.
+Status: **draft**, 28 December 2026; section 4 is complete, sections 2 and 3 wait for their members. Earlier milestones are recorded in `report/I2RS_2627F_GroupA_v10_AI_LOG.md`.
 
 Fields marked `[[TO CONFIRM]]` must be filled in by the named member. The entries for Selçuk were compiled from commit messages, `HANDOFF.md` and repository files; they are not yet confirmed. Avci's part was written with Claude Code from the same records and from answers given by Avci.
 
@@ -16,11 +16,13 @@ Fields marked `[[TO CONFIRM]]` must be filled in by the named member. The entrie
 
 | Task | What the AI did | What the member did or checked | Output |
 |---|---|---|---|
-| A1 Profile screen (23 Dec) | Claude Haiku 5.5 wrote the first profile screen and shared style; tested the values for three listeners against `demo_data.js` in a simulated browser `demo/index.html`, `demo/style.css`, commit `e2d19eb`. The screens were later redesigned with Claude Code (Avci). |
+| A1 Profile screen (23 Dec) | Claude Haiku 5.5 wrote the first profile screen and shared style; tested the values for three listeners against `demo_data.js` in a simulated browser | `[[TO CONFIRM: opened and checked the screen]]` | `demo/index.html`, `demo/style.css`, commit `e2d19eb`. The screens were later redesigned with Claude Code (Avci). |
 | A2 Dataset card (23 Dec) | Claude Haiku 5.5 drafted the card and compared the partition counts with `verify_*.json` | checked licences and DOIs on the source pages | `cards/dataset_card.md`, commit `e2d19eb`; later corrections with Claude Code (`8ccb0cf`) |
 | Mixed hybrid run, Music4All-Onion (23-24 Dec) | Claude Sonnet 5.6 gave the command and run precautions; afterwards checked that the difference from v1.0 is zero in the committed JSON. The AI did not run the experiment. | Ran the five-seed evaluation on a personal computer, committed and pushed the summaries, merged the demo branch | `docs/reports/v11_summaries/music4all_onion/`, commit `49b8bde` |
-| A3 README files (24 Dec) | Claude Sonnet 5.6 drafted the reproduction section and the demo guide; ran the tables-only rebuild and a dry run `README.md`, `demo/README.md` |
-| A4 AI log (24 Dec) | Claude Sonnet 5.6 compiled this draft
+| A3 README files (24 Dec) | Claude Sonnet 5.6 drafted the reproduction section and the demo guide; ran the tables-only rebuild and a dry run | `[[TO CONFIRM: review]]` | `README.md`, `demo/README.md` |
+| A4 AI log (24 Dec) | Claude Sonnet 5.6 compiled this draft | `[[TO CONFIRM: review]]` | this file |
+| A5 Sections I to III of the report (27 Dec) | Prepared a list of corrections, a check of the references and a list of numbers without a source in the repository. `[[TO CONFIRM: tool and model]]` | `[[TO CONFIRM]]` | `report/v11_section_I_III_suggestions_asligul.md`, `cards/dataset_card.md`, commit `fb9b86c`; applied to the report with Claude Code (Avci) after a check of each point |
+| A6 Language limit in the presentation (27 Dec) | `[[TO CONFIRM: what the AI did, tool and model]]` | `[[TO CONFIRM]]` | `sunum_final_v3/`, commit `9566949`; bar label corrected with Claude Code (Avci) |
 
 ## 3. Merve Selçuk
 
@@ -55,6 +57,6 @@ Fields marked `[[TO CONFIRM]]` must be filled in by the named member. The entrie
 - [ ] Selçuk confirms section 3 and adds notes.
 - [x] Avci answered the questions for section 4 (26 December).
 - [ ] All three members read the final report.
-- [x] Tercüman fills in the remaining `[[TO CONFIRM]]` fields.
+- [ ] Tercüman fills in the remaining `[[TO CONFIRM]]` fields.
 - [ ] No `[[TO CONFIRM]]` mark remains.
 - [ ] The AI Usage Statement in `report/v11_IEEE_REPORT.tex` matches this log (updated on 26 December; check the models of Selçuk and Tercüman).

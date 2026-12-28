@@ -51,7 +51,7 @@ beyond-accuracy evaluation, collaborative filtering, content-based filtering, im
 \section{Introduction}
 % ============================================================================
 
-Music streaming services log millions of implicit plays daily, yet collaborative filtering (CF) often collapses repeats into binary presence or treats raw counts as ratings, while equating unplayed tracks with dislike (Section~V-D). Unlike movie platforms with explicit ratings, Last.fm and Yandex Music rely almost exclusively on implicit logs, which prior work reports disproportionately hurts beyond-mainstream listeners~\cite{kowald2021} and overlooks deliberate re-consumption. Prior studies examine these factors separately on single corpora (Section~II). We evaluate frequency weighting, taste-aware ranking, content-enhanced CF, and repeat-versus-discovery control under one shared, leakage-free 5-seed protocol across three datasets, and then combine the four rankings in one mixed hybrid.
+Music streaming services log millions of implicit plays daily, yet collaborative filtering (CF) often collapses repeats into binary presence or treats raw counts as ratings, while equating unplayed tracks with dislike (Section~V-D). We use only the implicit listening logs of Last.fm and Yandex Music. On Last.fm data, prior work reports lower recommendation quality for beyond-mainstream listeners~\cite{kowald2021}. Prior studies mostly examine these factors separately (Section~II). We evaluate frequency weighting, taste-aware ranking, content-enhanced CF, and repeat-versus-discovery control under one shared, leakage-free 5-seed protocol across three datasets, and then combine the four rankings in one mixed hybrid.
 
 \subsection*{Research Questions}
 \begin{itemize}
@@ -96,8 +96,8 @@ Section~II reviews related work; Section~III describes datasets and methodology;
 Hu et al.~\cite{hu2008} & TV implicit logs & $\checkmark$ & -- & -- & -- & Compares \texttt{binary}/\texttt{raw}/\texttt{log} ALS in music (RQ1) \\
 \zb S\'{a}nchez-Moreno~\cite{sanchez2016} & Last.fm & $\checkmark$ & -- & -- & -- & Full-catalog Top-$K$ + beyond-accuracy + paired sig.\ (RQ1) \\
 Schedl \& Hauger~\cite{schedl2015} & Last.fm ($\approx$200M) & -- & $\checkmark$ & -- & -- & Fit-only $\tau_b$ tertiles + universal taste \& $\beta=0.5$ ablation \\
-\zb Kowald et al.~\cite{kowald2021} & LFM-BeyMS & -- & $\checkmark$ & Acoustic & -- & Top-$K$ ranking, fit-only tertiles, RQ2--RQ4 + ablation \\
-Moscati et al.~\cite{moscati2022} & Music4All-Onion & -- & -- & Multi-layer & -- & LFM-BeyMS acoustic replication + warm-item CF ablation \\
+\zb Kowald et al.~\cite{kowald2021} & LFM-BeyMS & -- & $\checkmark$ & -- & -- & Top-$K$ ranking (theirs: rating MAE), fit-only tertiles, RQ2--RQ4 + ablation \\
+Moscati et al.~\cite{moscati2022} & Music4All-Onion & -- & -- & Multi-layer & -- & Warm-item content CF, also on LFM-BeyMS acoustics, + ablation \\
 \zb Tamm et al.~\cite{tamm2026} & Yambda-50M, M4A & -- & -- & Artist cold & -- & Warm-item hybrids + repeat/taste + paired sig.\ (RQ1--RQ4) \\
 Tran et al.~\cite{tran2024} & Last.fm, Deezer & -- & -- & -- & Session & Non-sequential $\delta$-quota accuracy--novelty trade-off (RQ4) \\
 \midrule
@@ -122,7 +122,7 @@ We evaluate three public pseudonymous corpora (Table~\ref{tab:dataset_stats}, Ta
 \begin{itemize}
     \item \textbf{Music4All-Onion}~\cite{moscati2022} (Zenodo v2 \texttt{10.5281/zenodo.15394646}, CC~BY~4.0): 109,269 tracks (56,512 interacted), 119,140 users, 252,984,396 events (2005--2020); evaluated on RQ1, RQ3, RQ4, and ablation (5 seeds). Artist file \texttt{id\_information.tsv.bz2} was not available to us (no artist RQ2); universal taste is evaluated in Section~IV-D. The single \texttt{1970-01-01} record (\texttt{timestamp=3636}) lies strictly in \texttt{train}/\texttt{trainval}.
     \item \textbf{LFM-BeyMS}~\cite{kowald2021,schedl2016} (Zenodo \texttt{10.5281/zenodo.3784764} / v\texttt{3784765}, CC~BY~4.0): 4,148 users (2,074 mainstream, 2,074 beyond-mainstream), 1,084,922 tracks, 16,687,363 events (2005--2014~UTC); evaluated on RQ1--RQ4 and ablation (5 seeds). Pre-assigned \texttt{beyms.csv}/\texttt{ms.csv} labels are excluded from training/ranking.
-    \item \textbf{Yambda-50M}~\cite{ploshkin2025} (HF \texttt{yandex/yambda}, \texttt{flat/50m/listens.parquet}, Apache-2.0): 9,238 users, 877,168 tracks, 46,467,212 events (relative 5-s timestamps, $\approx$300.9 days); evaluated on RQ1, RQ4, and content-free universal-taste ablation (5 seeds).
+    \item \textbf{Yambda-50M}~\cite{ploshkin2025} (HF \texttt{yandex/yambda}, \texttt{flat/50m/listens.parquet}, Apache-2.0): 9,238 users, 877,168 tracks, and 46,467,212 events in the listens file (relative 5-s timestamps, $\approx$300.9 days); evaluated on RQ1, RQ4, and content-free universal-taste ablation (5 seeds).
 \end{itemize}
 Because Music4All-Onion and LFM-BeyMS derive from Last.fm crawls (LFM-2b, LFM-1b), comparing them represents sampling-period replication rather than independent platforms; user IDs are never merged. All three corpora exhibit strong long-tail skew: the top 1\% (10\%) of items capture 32.5\% (74.4\%) of training events in Yambda-50M, 14.1\% (52.0\%) in Music4All-Onion, and 16.2\% (51.2\%) in LFM-BeyMS, with pair counts reaching 60,863 in Music4All-Onion (median 2, mean 5.06), motivating frequency compression (RQ1) and temporal splits.
 
@@ -484,6 +484,9 @@ ChatGPT (v0.1) and Claude Code (v0.2 onward) supported planning, coding, and dra
 \begin{thebibliography}{10}
 % ============================================================================
 
+\bibitem{kowald2021}
+D.~Kowald, P.~Muellner, E.~Zangerle, C.~Bauer, M.~Schedl, and E.~Lex, ``Support the underground: Characteristics of beyond-mainstream music listeners,'' \textit{EPJ Data Science}, vol.~10, art.~14, 2021, doi: 10.1140/epjds/s13688-021-00268-9.
+
 \bibitem{hu2008}
 Y.~Hu, Y.~Koren, and C.~Volinsky, ``Collaborative filtering for implicit feedback datasets,'' in \textit{Proc. IEEE ICDM}, 2008, pp.~263--272, doi: 10.1109/ICDM.2008.22.
 
@@ -495,9 +498,6 @@ A.~Ploshkin \textit{et al.}, ``Yambda-5B: A large-scale multi-modal dataset for 
 
 \bibitem{schedl2015}
 M.~Schedl and D.~Hauger, ``Tailoring music recommendations to users by considering diversity, mainstreaminess, and novelty,'' in \textit{Proc. ACM SIGIR}, 2015, pp.~947--950, doi: 10.1145/2766462.2767763.
-
-\bibitem{kowald2021}
-D.~Kowald, P.~Muellner, E.~Zangerle, C.~Bauer, M.~Schedl, and E.~Lex, ``Support the underground: Characteristics of beyond-mainstream music listeners,'' \textit{EPJ Data Science}, vol.~10, art.~14, 2021, doi: 10.1140/epjds/s13688-021-00268-9.
 
 \bibitem{schedl2016}
 M.~Schedl, ``The LFM-1b dataset for music retrieval and recommendation,'' in \textit{Proc. ACM ICMR}, 2016, pp.~103--110, doi: 10.1145/2911996.2912004.
