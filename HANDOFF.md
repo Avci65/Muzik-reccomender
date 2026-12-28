@@ -514,3 +514,14 @@
 - **Blockers:** AI log'da Selçuk'un 4 satırı.
 - **Dependencies:** Gerçek veriyle baştan sona çalıştırma yapılmadı.
 - **Next action:** Selçuk'un cevabını işleyip son zip'i üretmek.
+
+## Devir #67 — `claude` -> `ekip` (`2026-12-28`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-T` — AI log tamamlandı, son zip
+- **Completed work:** Selçuk'un cevapları AI log'un 3. bölümüne işlendi, rapordaki AI beyanı buna göre güncellendi, teslim zip'i `--draft` olmadan üretildi.
+- **Files:** `report/I2RS_2627F_GroupA_v11_AI_LOG.md`, `report/v11_IEEE_REPORT.tex`
+- **Verified results:** Rapor 8 sayfa; zip denetimi açık alan bulmadı.
+- **Decisions:** AI log'daki iç kontrol listesi kaldırıldı.
+- **Blockers:** Yok.
+- **Dependencies:** Yok.
+- **Next action:** Üç üye raporu okur, süreli prova yapılır, zip 29 Aralık 13:59'dan önce yüklenir.
