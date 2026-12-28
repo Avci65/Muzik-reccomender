@@ -63,6 +63,8 @@ def code_readme() -> str:
     note = "The script that builds them from the raw files (`make_splits_v2.py`) is not part of this repository, so the single command below does not start from the raw downloads."
     assert note in part
     part = part.replace(note, "Build them from the raw files with the scripts in `../data/`; `../data/README.md` lists the steps.")
+    assert "(in `scripts/`)" in part
+    part = part.replace("(in `scripts/`)", "(in `../data/`)")
     return "# Code: Beyond Listening Counts, Group A\n\n" + part.rstrip() + "\n"
 
 
