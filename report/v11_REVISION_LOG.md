@@ -22,6 +22,7 @@
 | Removed the equation of two descriptors that no reported result uses (tail ratio, repeat intensity) and the self-information metric, which the report does not discuss. Shortened the abstract, the split and ablation explanations, the discussion and the conclusion. The v0.3 against v1.0 subsection became one sentence. | Space for the mixed hybrid within eight pages. | Abstract, Sections II, III, V, VI |
 | Shaded every second row in all six tables; Table IV now has the same rules as the others. | Rows are easier to follow. | Tables I-VI |
 | The surname of the second author is spelled Avci. | Requested by the author. | Author block, statements |
+| Added Methodology and Software to the contributions of Selçuk. | Requested by the author. | Author Contributions |
 | Updated the AI Usage Statement. | It described v1.0. | AI Usage Statement |
 | Added a one-command runner. It can start from the raw downloads, and it compares the results with 165 numbers printed in the report. | v1.1 asks for reproduction with one command. | `scripts/run_all.py`, `scripts/compare_with_report.py` |
 | Added a decision log, `references.bib`, exact package versions and a folder for each run. | v1.1 asks for the complete package. | `cards/`, `paper_source/`, `code/requirements.txt`, `runs/` |

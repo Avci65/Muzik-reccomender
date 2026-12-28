@@ -452,7 +452,7 @@ Repeat gains came at the cost of discovery. On LFM-BeyMS, ItemKNN substantially 
 \item \textbf{Exposure.} Missing plays may reflect non-exposure, so they are not missing at random. ALS treats them as low-confidence negatives. Offline metrics measure agreement with logged plays. RQ4 ignores sequence.
 \item \textbf{Data.} The universal taste profile omits artist identity. Acoustic imputation and CF fallback, missing tags, and shared Last.fm origins limit generalization. The Music4All-Onion release lacks artist names, which restricts artist subgroups to LFM-BeyMS.
 \item \textbf{Protocol.} Per-user cutoffs, warm-start pruning and a separate Music4All-Onion environment limit comparability. Standard deviations capture seed variation only.
-\item \textbf{Offline scope.} The mixing order was fixed by design, not tuned. Without online tests or user studies, repeat gains cannot establish better completion, satisfaction or perceived diversity.
+\item \textbf{Offline scope.} The mixing order was fixed by design, not tuned. Without online tests or user studies, repeat gains cannot establish better satisfaction or diversity.
 \end{itemize}
 
 % ============================================================================
@@ -464,12 +464,12 @@ Under one leakage-free five-seed protocol on three datasets:
 \textbf{(RQ3)}~Content hybrids match base CF (0.0803 vs.\ 0.0806 on LFM-BeyMS; 0.0933 vs.\ 0.0933 on Music4All-Onion), whereas pure content is weak (0.0025--0.0148).
 \textbf{(RQ4)}~Raising the repeat quota lifts \texttt{NDCG@10}, and PersonalFreq reaches 0.4723--0.6267, but at near-zero discovery (\texttt{DiscProp@10} $<0.018$).
 \textbf{(Mixed hybrid)}~Taking turns among the four rankings lifts \texttt{NDCG@10} by 52--56\% over CF, almost entirely through its repeat places, and stays below CF with the same repeat quota. It offers a transparent balance of familiar and new tracks, not a more accurate model.
-All findings are offline. \textbf{Future work} should combine ItemKNN with ALS, evaluate ALS subgroup baselines for RQ2, learn repeat places per user, and test the mix online with play-completion signals.
+All findings are offline. \textbf{Future work} should combine ItemKNN with ALS, evaluate ALS subgroup baselines for RQ2, learn repeat places per user, and test the mix online.
 
 % ============================================================================
 \section*{Author Contributions (CRediT)}
 % ============================================================================
-\textbf{Merve Sel\c{c}uk:} Conceptualization, Data curation, Investigation, Validation, Writing -- review \& editing.
+\textbf{Merve Sel\c{c}uk:} Conceptualization, Methodology, Software, Data curation, Investigation, Validation, Writing -- review \& editing.
 \textbf{Abdullah Avci:} Conceptualization, Methodology, Software, Validation, Formal analysis, Visualization, Writing -- original draft, Writing -- review \& editing, Project administration.
 \textbf{Asl\i g\"{u}l Terc\"{u}man:} Conceptualization, Investigation, Validation, Writing -- original draft, Writing -- review \& editing.
 
