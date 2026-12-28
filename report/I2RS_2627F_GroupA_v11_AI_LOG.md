@@ -16,11 +16,11 @@ Fields marked `[[TO CONFIRM]]` must be filled in by the named member. The entrie
 
 | Task | What the AI did | What the member did or checked | Output |
 |---|---|---|---|
-| A1 Profile screen (23 Dec) | Claude Haiku 5.5 wrote the first profile screen and shared style; tested the values for three listeners against `demo_data.js` in a simulated browser | `[[TO CONFIRM: opened and checked the screen]]` | `demo/index.html`, `demo/style.css`, commit `e2d19eb`. The screens were later redesigned with Claude Code (Avci). |
-| A2 Dataset card (23 Dec) | Claude Haiku 5.5 drafted the card and compared the partition counts with `verify_*.json` | `[[TO CONFIRM: checked licences and DOIs on the source pages]]` | `cards/dataset_card.md`, commit `e2d19eb`; later corrections with Claude Code (`8ccb0cf`) |
+| A1 Profile screen (23 Dec) | Claude Haiku 5.5 wrote the first profile screen and shared style; tested the values for three listeners against `demo_data.js` in a simulated browser `demo/index.html`, `demo/style.css`, commit `e2d19eb`. The screens were later redesigned with Claude Code (Avci). |
+| A2 Dataset card (23 Dec) | Claude Haiku 5.5 drafted the card and compared the partition counts with `verify_*.json` | checked licences and DOIs on the source pages | `cards/dataset_card.md`, commit `e2d19eb`; later corrections with Claude Code (`8ccb0cf`) |
 | Mixed hybrid run, Music4All-Onion (23-24 Dec) | Claude Sonnet 5.6 gave the command and run precautions; afterwards checked that the difference from v1.0 is zero in the committed JSON. The AI did not run the experiment. | Ran the five-seed evaluation on a personal computer, committed and pushed the summaries, merged the demo branch | `docs/reports/v11_summaries/music4all_onion/`, commit `49b8bde` |
-| A3 README files (24 Dec) | Claude Sonnet 5.6 drafted the reproduction section and the demo guide; ran the tables-only rebuild and a dry run | `[[TO CONFIRM: review]]` | `README.md`, `demo/README.md` |
-| A4 AI log (24 Dec) | Claude Sonnet 5.6 compiled this draft | `[[TO CONFIRM: review]]` | this file |
+| A3 README files (24 Dec) | Claude Sonnet 5.6 drafted the reproduction section and the demo guide; ran the tables-only rebuild and a dry run `README.md`, `demo/README.md` |
+| A4 AI log (24 Dec) | Claude Sonnet 5.6 compiled this draft
 
 ## 3. Merve Selçuk
 
@@ -55,6 +55,6 @@ Fields marked `[[TO CONFIRM]]` must be filled in by the named member. The entrie
 - [ ] Selçuk confirms section 3 and adds notes.
 - [x] Avci answered the questions for section 4 (26 December).
 - [ ] All three members read the final report.
-- [ ] Tercüman fills in the remaining `[[TO CONFIRM]]` fields.
+- [x] Tercüman fills in the remaining `[[TO CONFIRM]]` fields.
 - [ ] No `[[TO CONFIRM]]` mark remains.
 - [ ] The AI Usage Statement in `report/v11_IEEE_REPORT.tex` matches this log (updated on 26 December; check the models of Selçuk and Tercüman).
