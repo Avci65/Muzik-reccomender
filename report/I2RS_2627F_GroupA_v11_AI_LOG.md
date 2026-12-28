@@ -15,6 +15,56 @@
 
 Tercüman and Selçuk stated what they did and checked in Sections 6.1 and 6.2. The rest was written with Claude Code from commit messages, repository files and answers given by Avci.
 
+## The whole project in one diagram
+
+```mermaid
+flowchart TB
+    subgraph D["1. Data"]
+        direction TB
+        D1[("Music4All-Onion<br/>116,322 listeners")]
+        D2[("LFM-BeyMS<br/>4,148 listeners")]
+        D3[("Yambda-50M<br/>9,232 listeners")]
+    end
+    D --> P["2. Preparation<br/>each history split by time, k = 5 filter on training data only"]
+    P --> M
+    subgraph M["3. Four signals"]
+        direction TB
+        M1["RQ1 Frequency<br/>ALS: binary, raw, log"]
+        M2["RQ2 Taste<br/>popularity profile"]
+        M3["RQ3 Content<br/>audio and genre"]
+        M4["RQ4 Repeat<br/>familiar or new"]
+    end
+    M --> H["4. Mixed hybrid<br/>the four lists take turns in one Top-10"]
+    M --> E
+    H --> E["5. Evaluation<br/>five seeds, full catalogue,<br/>baselines, ablation, paired tests"]
+    E --> J[("6. Stored results<br/>JSON files")]
+    J --> O
+    subgraph O["7. Outputs"]
+        direction TB
+        O1["Report<br/>8 pages"]
+        O2["Presentation<br/>16 scenes"]
+        O3["Demo<br/>works offline"]
+    end
+    O -.->|165 numbers of the report compared| J
+
+    classDef data fill:#e3eefb,stroke:#2f6fb5,color:#111
+    classDef cf fill:#dbe8ff,stroke:#2563eb,color:#111
+    classDef taste fill:#ffe9d1,stroke:#d97706,color:#111
+    classDef content fill:#dcf5e3,stroke:#15803d,color:#111
+    classDef repeat fill:#eee3fb,stroke:#7e3fbf,color:#111
+    classDef step fill:#f4f4f5,stroke:#52525b,color:#111
+    classDef mix fill:#fde8ec,stroke:#be123c,color:#111
+    class D1,D2,D3,J data
+    class M1 cf
+    class M2 taste
+    class M3 content
+    class M4 repeat
+    class P,E,O1,O2,O3 step
+    class H mix
+```
+
+Yambda-50M has no content features, so its mixed hybrid uses three lists. The listener numbers are those of the final training data (Table II of the report).
+
 ## 1. Tools and responsibility
 
 | Member | Tool and model | Work in v1.1 |
