@@ -25,4 +25,6 @@
 | Updated the AI Usage Statement. | It described v1.0. | AI Usage Statement |
 | Added a one-command runner. | v1.1 asks for reproduction with one command. | `scripts/run_all.py` |
 | Added a decision log, `references.bib`, exact package versions and a folder for each run. | v1.1 asks for the complete package. | `cards/`, `paper_source/`, `code/requirements.txt`, `runs/` |
+| Defined symbols that were used without explanation (artist counts, track listeners, content score) and removed the unreported effect size d_z from the contributions. | Found in a final check of the report. | Sections I, III-C |
+| Added a script that downloads the public raw data and checks it. | v1.1 asks for the script that obtains the data. | `data/get_data.py` |
 | Pointers to supplementary material now read `supplementary_material_v1.1/`; Fig. 3 and Fig. 4 captions name panels (a), (b), (c). | The package name and the lettered panels changed. | Table IV note, Figs. 3-6 captions |
