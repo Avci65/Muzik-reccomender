@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import zipfile
+import zlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -136,6 +137,18 @@ def add_history(out: Path, folders: list[Path], problems: list[str]) -> None:
                 target.write_bytes(archive.read(info))
 
 
+def pdf_pages(path: Path) -> int:
+    """Number of pages; LaTeX keeps the page objects in compressed streams."""
+    data = path.read_bytes()
+    found = len(re.findall(rb"/Type\s*/Page\b", data))
+    for stream in re.finditer(rb"stream\r?\n", data):
+        try:
+            found += len(re.findall(rb"/Type\s*/Page\b", zlib.decompressobj().decompress(data[stream.end():])))
+        except zlib.error:
+            pass
+    return found
+
+
 def check(top: Path) -> list[str]:
     """Raw data and private details that must not be handed in. The submitted earlier versions are left as they were."""
     found = []
@@ -171,6 +184,8 @@ def build(out: Path, history: list[Path], splits: Path | None, song_catalog: boo
     open_fields = sum("[[TO CONFIRM" in line for line in rows)
     if open_fields:
         problems.append(f"AI log: {open_fields} rows with an open [[TO CONFIRM]] field")
+    if (report / "v11_IEEE_REPORT.pdf").is_file() and (pages := pdf_pages(report / "v11_IEEE_REPORT.pdf")) != 8:
+        problems.append(f"the report has {pages} pages; it must be full and at most 8")
 
     tex = (report / "v11_IEEE_REPORT.tex").read_text(encoding="utf-8")
     put(report / "v11_IEEE_REPORT.tex", supp / "paper_source/v11_IEEE_REPORT.tex")
