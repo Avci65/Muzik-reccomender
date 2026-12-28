@@ -54,12 +54,6 @@ def write(target: Path, text: str) -> None:
     target.write_text(text, encoding="utf-8", newline="\n")
 
 
-def submitted_profiles(text: str) -> str:
-    """Keep only the two agreed profiles of playlist_data.js; any other local listener stays on this computer."""
-    keep = ("//", "window.DEMO_DATA.users.playlist", "window.DEMO_DATA.users.history")
-    return "".join(line + "\n" for line in text.splitlines() if line.startswith(tuple(k + e for k in keep[1:] for e in (" = ", ".live = ")) + keep[:1]))
-
-
 def code_readme() -> str:
     """The English part of the repository README, with links that work inside the package."""
     text = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -208,11 +202,10 @@ def build(out: Path, history: list[Path], splits: Path | None, song_catalog: boo
 
     for name in tracked("demo"):
         put(ROOT / name, supp / name)
-    for name, wanted in (("playlist_data.js", True), ("catalog_data.js", song_catalog), ("turkish_data.js", song_catalog)):
+    # demo/playlist_data.js holds the listening data of real people: it stays on this computer.
+    for name, wanted in (("catalog_data.js", song_catalog), ("turkish_data.js", song_catalog)):
         if wanted and (ROOT / "demo" / name).is_file():
             put(ROOT / "demo" / name, supp / "demo" / name)
-            if name == "playlist_data.js":
-                write(supp / "demo" / name, submitted_profiles((ROOT / "demo" / name).read_text(encoding="utf-8")))
         elif wanted:
             problems.append(f"missing: demo/{name}")
 

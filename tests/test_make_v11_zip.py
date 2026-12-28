@@ -38,7 +38,7 @@ def test_references_match_the_report() -> None:
     assert re.findall(r"doi: (\S+)\.\n", tex) == re.findall(r"doi = \{([^}]+)\}", bib)
 
 
-def test_only_the_agreed_profiles_are_submitted() -> None:
-    agreed = "// Local only.\nwindow.DEMO_DATA.users.playlist = {};\nwindow.DEMO_DATA.users.history = {};\nwindow.DEMO_DATA.users.history.live = {};\n"
-    others = "window.DEMO_DATA.users.someone = {};\nwindow.DEMO_DATA.users.history2 = {};\n"
-    assert z.submitted_profiles(agreed + others) == agreed
+def test_personal_profiles_are_not_submitted() -> None:
+    source = (z.ROOT / "scripts/make_v11_zip.py").read_text(encoding="utf-8")
+    assert '"playlist_data.js"' not in source
+    assert "demo/playlist_data.js" not in z.tracked("demo")
