@@ -1,10 +1,13 @@
 """Compare results with the numbers printed in the report, and write one line for every number.
 
+Needs only Python: no packages, no dataset, no download.
+
     python scripts/compare_with_report.py                          # the results in docs/reports
     python scripts/compare_with_report.py --reports-dir runs/<run>/reports --tolerance 0.002
 
 The printed numbers are read from the LaTeX source of the report (Tables II, IV and V, and the RQ2-RQ4 numbers of
-Section VI), so nothing is typed twice. A result is
+Section VI), so nothing is typed twice. The means of Table IV and Section VI are calculated here from the result
+file of each of the five seeds (``per_run/``). A result is
 
     same       it rounds to the printed number
     close      it differs from the printed number by at most --tolerance (new training only)
@@ -41,6 +44,17 @@ class Check(NamedTuple):
         if f"{self.found:.{digits}f}" == number:
             return "same"
         return "close" if digits and abs(self.found - float(number)) <= tolerance else "DIFFERENT"
+
+
+def five_seed_mean(read: Callable, key: str, rq: str, model: str) -> dict[str, float]:
+    """Mean over the result files of the single runs; the stored mean when those files are not there."""
+    folder = f"t011_summaries/{key}"
+    result = next(r for r in read(f"{folder}/summary_mean_std.json")["results"] if r["rq"] == rq and r["model_name"] == model)
+    try:
+        runs = [read(f"{folder}/per_run/{run}/metrics.json")["metrics"] for run in result["run_ids"]]
+    except FileNotFoundError:
+        return result["mean"]
+    return {metric: sum(run[metric] for run in runs) / len(runs) for metric in runs[0]}
 
 
 def cells(line: str) -> list[str]:
@@ -84,7 +98,7 @@ def table_iv(tex: str, read: Callable, datasets: list[str]) -> list[Check]:
             results = {r["model_name"]: r for r in read(f"t011_summaries/{key}/summary_mean_std.json")["results"] if r["rq"] == "rq1"}
             out.append(Check("Table IV", key, "listeners", row[1], results["als_log"]["n_users"]))
             for name, printed in ((r[2], r[3:]) for r in block):
-                mean = results[MODELS[name]]["mean"]
+                mean = five_seed_mean(read, key, "rq1", MODELS[name])
                 for metric, value in zip(("ndcg@10", "recall@10", "avg_norm_pop@10", "catalog_coverage@10"), printed):
                     out.append(Check("Table IV", key, f"{name} {metric}", value, mean[metric]))
         block = []
@@ -127,8 +141,7 @@ def section_vi(tex: str, read: Callable, datasets: list[str]) -> list[Check]:
             raise SystemExit(f"Sentence not found in Section VI: {pattern}")
         for printed, (key, rq, model, metric) in zip(match.groups(), sources):
             if key in datasets:
-                results = read(f"t011_summaries/{key}/summary_mean_std.json")["results"]
-                mean = next(r["mean"] for r in results if r["rq"] == rq and r["model_name"] == model)
+                mean = five_seed_mean(read, key, rq, model)
                 out.append(Check("Section VI", key, f"{rq.upper()} {model} {metric}", printed, mean[metric]))
     return out
 

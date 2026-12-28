@@ -525,3 +525,14 @@
 - **Blockers:** Yok.
 - **Dependencies:** Yok.
 - **Next action:** Üç üye raporu okur, süreli prova yapılır, zip 29 Aralık 13:59'dan önce yüklenir.
+
+## Devir #68 — `claude` -> `ekip` (`2026-12-28`)
+- **Agent:** Claude Code
+- **Task ID:** `V11-V` — Raporu veri indirmeden kontrol etme
+- **Completed work:** `python scripts/compare_with_report.py` paket kurmadan ve veri indirmeden rapordaki 165 sayıyı kayıtlı sonuçlarla karşılaştırır; Tablo IV ve Bölüm VI ortalamaları tek tek tohum dosyalarından hesaplanır. `run_all.py` seçeneksiz çalışınca tabloları ve şekilleri kayıtlı sonuçlardan üretir. Ham veriden eğitim isteğe bağlı olarak anlatılır.
+- **Files:** `scripts/compare_with_report.py`, `scripts/run_all.py`, `scripts/make_v11_zip.py`, `README.md`, `tests/test_run_all.py`
+- **Verified results:** 148 test geçti; 165 sayının hepsi raporla aynı.
+- **Decisions:** Varsayılan yol veri istemez.
+- **Blockers:** Yok.
+- **Dependencies:** Yok.
+- **Next action:** Zip'i yüklemek.

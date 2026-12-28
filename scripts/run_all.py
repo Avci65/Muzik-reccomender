@@ -1,15 +1,15 @@
-"""Single-command end-to-end reproducibility runner for I2RS Group A.
+"""Single-command reproducibility runner for I2RS Group A.
 
-Reproduces split verification, 5-seed experiments, leave-one-out ablation with
+Without options it needs no dataset and no download: it rebuilds the tables and figures from the stored
+results of every run and compares them with the report (about one minute):
+
+    python scripts/run_all.py
+
+Optional, for a new training: reproduces split verification, 5-seed experiments, leave-one-out ablation with
 paired significance tests, the mixed hybrid evaluation, and paper tables/figures from a clean environment:
 
     python scripts/run_all.py --from-raw <empty dir>    # downloads the public raw data and builds the splits first
     python scripts/run_all.py --data-root <dir>         # the splits are already there
-
-To rebuild tables and figures from committed JSON summaries under
-``docs/reports/`` without requiring raw datasets:
-
-    python scripts/run_all.py --tables-only
 
 The last step of every mode compares the results with the numbers printed in the report
 (``compare_with_report.py``) and writes ``comparison.md``.
@@ -636,7 +636,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--tables-only",
         action="store_true",
-        help="Rebuild tables and figures from committed docs/reports JSON summaries (needs no dataset).",
+        help="The default: rebuild tables and figures from the JSON files in docs/reports and compare them with the report (needs no dataset).",
     )
     return parser
 
@@ -668,6 +668,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("Error: use only one of --tables-only, --from-raw and --data-root.", file=sys.stderr)
         return 2
 
+    if args.from_raw is None and args.data_root is None:
+        if args.datasets is not None:
+            print("Error: --datasets needs --data-root or --from-raw; the check without data always covers all datasets.", file=sys.stderr)
+            return 2
+        args.tables_only = True
+
     data_root: Path | None = None
     raw_steps: list[StageCommand] = []
     if args.from_raw is not None:
@@ -694,12 +700,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             return 2
     else:
-        if args.data_root is None:
-            print(
-                "Error: --data-root is required unless --tables-only or --from-raw is specified.",
-                file=sys.stderr,
-            )
-            return 2
         if not args.data_root.exists() or not args.data_root.is_dir():
             print(
                 f"Error: --data-root does not exist or is not a directory: {args.data_root}",

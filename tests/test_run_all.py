@@ -219,7 +219,7 @@ def test_tables_only_skips_data_stages(
 
     monkeypatch.setattr(subprocess, "run", _fake_run)
 
-    rc = run_all.main(["--tables-only", "--out", str(out_root)])
+    rc = run_all.main(["--out", str(out_root)])  # --tables-only is the default
     assert rc == 0
     assert len(calls) == 4
 
@@ -258,12 +258,11 @@ def test_missing_data_root_gives_clear_error(
 ) -> None:
     out_root = tmp_path / "runs"
 
-    # Case 1: --data-root omitted without --tables-only
-    rc_omitted = run_all.main(["--out", str(out_root)])
+    # Case 1: a subset of datasets without data
+    rc_omitted = run_all.main(["--datasets", "yambda", "--out", str(out_root)])
     err_omitted = capsys.readouterr().err
     assert rc_omitted != 0
     assert "--data-root" in err_omitted
-    assert "--tables-only" in err_omitted
     assert not out_root.exists()
 
     # Case 2: --data-root points to a non-existent directory

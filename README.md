@@ -6,7 +6,17 @@
 
 All commands are run from the repository root. Numbers in the report come from the JSON summaries under `docs/reports/`.
 
-### 1. Install
+**No dataset is needed to check the report.** The results of every run are in this repository as JSON files.
+
+### 1. Check the report (no download, no packages)
+
+```powershell
+python scripts/compare_with_report.py
+```
+
+It compares 165 numbers printed in the report (Tables II, IV and V, and the RQ2-RQ4 numbers of Section VI) with the stored results and takes a few seconds. The means of Table IV and Section VI are calculated from the result file of each seed.
+
+### 2. Rebuild the tables and figures (no dataset, about one minute)
 
 Use Python 3.13, the version the pinned packages were tested with.
 
@@ -14,18 +24,15 @@ Use Python 3.13, the version the pinned packages were tested with.
 python -m venv .venv
 .venv\Scripts\Activate.ps1          # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
+python scripts/run_all.py
 pytest -q tests/
 ```
 
-### 2. Check the report without any dataset (about one minute)
+`run_all.py` without options rebuilds the ablation, significance and mixed hybrid tables and the result figures from the stored results, and repeats the comparison of step 1. Every compared number is listed in `comparison.md` in the run folder.
 
-```powershell
-python scripts/run_all.py --tables-only
-```
+**The rest of this section is optional.** It is needed only to train the models again.
 
-This reads the committed summaries, rebuilds the ablation, significance and mixed hybrid tables and the result figures, and compares 165 numbers printed in the report (Tables II, IV and V, and the RQ2-RQ4 numbers of Section VI) with the stored results. Every number is listed in `comparison.md` in the run folder. It does not retrain a model; section 4 does.
-
-### 3. Data for a full run
+### 3. Optional: data for a new training
 
 Raw data is not in the repository. `get_data.py` (in `scripts/`) downloads the public files and checks them.
 
@@ -51,7 +58,7 @@ Expected layout under the data root:
   music4all_onion/id_genres_tf-idf.tsv.bz2
 ```
 
-### 4. Full run with one command
+### 4. Optional: train everything again with one command
 
 From nothing: downloads the public raw data (about 6 GB), builds the splits, trains, evaluates and compares with the report.
 

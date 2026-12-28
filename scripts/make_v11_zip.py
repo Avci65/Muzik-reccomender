@@ -243,6 +243,8 @@ def build(out: Path, history: list[Path], splits: Path | None, song_catalog: boo
 
 DATA_README = """# Data
 
+**The data is not needed to check the report**: the results of all runs are in `../code/docs/reports/`, see `../README.md`. This folder is only for training the models again.
+
 No raw data is included. Sources, licences and sizes are in `../cards/dataset_card.md`.
 
 One command in `../code/` does everything below: `python scripts/run_all.py --from-raw <empty folder>`.
@@ -283,14 +285,19 @@ The AI usage log is next to the report. There are no longer AI conversations to 
 
 ## Checking the report
 
-Install the packages as in `code/README.md`, section 1, then run one of these in `code/`:
+**No dataset and no download is needed.** In `code/`:
 
 ```powershell
-python scripts/run_all.py --tables-only
-python scripts/run_all.py --from-raw <empty folder>
+python scripts/compare_with_report.py
 ```
 
-The first needs no dataset and takes about one minute: it rebuilds the tables and figures from the stored results and compares 165 numbers printed in the report with them. The second starts from nothing: it downloads the public data, builds the splits, trains every model with five seeds and compares the new results with the report. It needs about 6 GB of downloads and many hours; `--datasets yambda` limits it to the smallest dataset. Both write `comparison.md`, with one line per number, to a new folder in `code/runs/`.
+This needs only Python and takes a few seconds: it compares 165 numbers printed in the report with the stored results of the runs. To rebuild the tables and figures as well (about one minute, after `pip install -r requirements.txt`):
+
+```powershell
+python scripts/run_all.py
+```
+
+Optional: `python scripts/run_all.py --from-raw <empty folder>` trains every model again from the public raw data. It downloads about 6 GB and runs for many hours; `code/README.md`, section 4, describes it.
 
 ## Runs
 
