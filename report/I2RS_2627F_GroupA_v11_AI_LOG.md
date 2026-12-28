@@ -38,14 +38,13 @@ flowchart TB
     M --> E
     H --> E["5. Evaluation<br/>five seeds, full catalogue,<br/>baselines, ablation, paired tests"]
     E --> J[("6. Stored results<br/>JSON files")]
-    J --> O
+    J -->|165 numbers of the report checked| O
     subgraph O["7. Outputs"]
         direction TB
         O1["Report<br/>8 pages"]
         O2["Presentation<br/>16 scenes"]
         O3["Demo<br/>works offline"]
     end
-    O -.->|165 numbers of the report compared| J
 
     classDef data fill:#e3eefb,stroke:#2f6fb5,color:#111
     classDef cf fill:#dbe8ff,stroke:#2563eb,color:#111
