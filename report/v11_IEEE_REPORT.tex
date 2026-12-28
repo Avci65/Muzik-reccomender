@@ -40,7 +40,7 @@
 \maketitle
 
 \begin{abstract}
-Implicit music logs record play counts rather than ratings, leaving open how listening frequency, user taste, audio content, and repeat listening should be combined. We compare these four signals on Music4All-Onion, LFM-BeyMS, and Yambda-50M under one leakage-free protocol: per-user temporal splits, train-only 5-core filtering, full-catalog ranking, a 12-trial validation budget, five test seeds, and paired user-level tests with Holm correction. We then evaluate a mixed hybrid that fills a Top-10 list by taking turns among the four rankings. Logarithmic ALS has a higher mean \texttt{NDCG@10} than raw-count ALS on all three datasets, significantly so only on Yambda-50M (0.1419 vs.\ 0.1372). ItemKNN ties with it on Music4All-Onion and leads on LFM-BeyMS (0.0880 vs.\ 0.0807). Artist-based taste reranking on LFM-BeyMS lowers popularity (0.7452 to 0.7273) at unchanged accuracy, and content hybrids match plain CF. The mixed hybrid raises \texttt{NDCG@10} over CF by 52--56\% (0.0868 to 0.1323, 0.0798 to 0.1242, and 0.1405 to 0.2198), but the gain comes from its repeat places: without them it scores like CF, and CF given the same number of repeats scores higher (0.1738, 0.1664, and 0.2776). The mix is therefore a transparent balance between familiar and new tracks, not a more accurate model. All evaluations are offline.
+Implicit music logs record play counts rather than ratings, leaving open how listening frequency, user taste, audio content, and repeat listening should be combined. We compare these four signals on Music4All-Onion, LFM-BeyMS, and Yambda-50M under one leakage-free protocol: per-user temporal splits, train-only 5-core filtering, full-catalog ranking, a 12-trial validation budget, five test seeds, and paired user-level tests with Holm correction. We then evaluate a mixed hybrid that fills a Top-10 list by taking turns among the four rankings. Logarithmic ALS has a higher mean \texttt{NDCG@10} than raw-count ALS on all three datasets, significantly so only on Yambda-50M (0.1419 vs.\ 0.1372). ItemKNN ties with it on Music4All-Onion and leads on LFM-BeyMS (0.0880 vs.\ 0.0807). Artist-based taste reranking on LFM-BeyMS lowers popularity (0.7452 to 0.7273) at unchanged accuracy, and content hybrids match plain CF. The mixed hybrid raises \texttt{NDCG@10} over CF by 52--56\% (0.0868 to 0.1323, 0.0798 to 0.1242, and 0.1405 to 0.2198), but the gain comes from its repeat places: without them it scores like CF, and CF given the same repeat quota scores higher (0.1738, 0.1664, and 0.2776). The mix is therefore a transparent balance between familiar and new tracks, not a more accurate model. All evaluations are offline.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -67,7 +67,7 @@ Music streaming services log millions of implicit plays daily, yet collaborative
     \item \textbf{Artist \& Universal Taste (RQ2, IV-D):} Fit-only $\tau_u$ mainstreaminess subgroup evaluation on LFM-BeyMS, plus cross-dataset ablation of universal taste (\texttt{mean\_pop\_pct\_u}) and entropy modulation ($\beta=0.5$).
     \item \textbf{Warm-Catalog Content CF (RQ3, IV-D):} Block-normalized dense acoustic and sparse TF-IDF hybridization with fit-only scaling and missing-feature fallback.
     \item \textbf{Repeat Control \& Paired Significance (RQ4, IV-E):} Per-$K$ $\delta$-quota curves paired with user-level Wilcoxon tests, 95\% bootstrap CIs, Holm--Bonferroni correction, and effect sizes ($r$, $d_z$).
-    \item \textbf{Mixed Hybrid (IV-F):} A weight-free merge of the four rankings, evaluated on all three corpora against the same mix without repeats and against CF with the same number of repeats.
+    \item \textbf{Mixed Hybrid (IV-F):} A weight-free merge of the four rankings, evaluated on all three corpora against the same mix without repeats and against CF with the same repeat quota.
 \end{itemize}
 
 Section~II reviews related work; Section~III describes datasets and methodology; Section~IV details the evaluation protocol, 5-seed RQ1--RQ4 results, ablation (IV-D), paired significance (IV-E), and the mixed hybrid (IV-F); Section~V discusses findings and limitations; Section~VI concludes.
@@ -124,7 +124,7 @@ We evaluate three public pseudonymous corpora (Table~\ref{tab:dataset_stats}, Ta
     \item \textbf{LFM-BeyMS}~\cite{kowald2021,schedl2016} (Zenodo \texttt{10.5281/zenodo.3784764} / v\texttt{3784765}, CC~BY~4.0): 4,148 users (2,074 mainstream, 2,074 beyond-mainstream), 1,084,922 tracks, 16,687,363 events (2005--2014~UTC); evaluated on RQ1--RQ4 and ablation (5 seeds). Pre-assigned \texttt{beyms.csv}/\texttt{ms.csv} labels are excluded from training/ranking.
     \item \textbf{Yambda-50M}~\cite{ploshkin2025} (HF \texttt{yandex/yambda}, \texttt{flat/50m/listens.parquet}, Apache-2.0): 9,238 users, 877,168 tracks, and 46,467,212 events in the listens file (relative 5-s timestamps, $\approx$300.9 days); evaluated on RQ1, RQ4, and content-free universal-taste ablation (5 seeds).
 \end{itemize}
-Because Music4All-Onion and LFM-BeyMS derive from Last.fm crawls (LFM-2b, LFM-1b), comparing them represents sampling-period replication rather than independent platforms; user IDs are never merged. All three corpora exhibit strong long-tail skew: the top 1\% (10\%) of items capture 32.5\% (74.4\%) of training events in Yambda-50M, 14.1\% (52.0\%) in Music4All-Onion, and 16.2\% (51.2\%) in LFM-BeyMS, with pair counts reaching 60,863 in Music4All-Onion (median 2, mean 5.06), motivating frequency compression (RQ1) and temporal splits.
+Because Music4All-Onion and LFM-BeyMS derive from Last.fm crawls (LFM-2b, LFM-1b), comparing them represents sampling-period replication rather than independent platforms; user IDs are never merged. All three corpora exhibit strong long-tail skew: the top 1\% (10\%) of items capture 32.5\% (74.4\%) of training events in Yambda-50M, 14.1\% (52.0\%) in Music4All-Onion, and 16.2\% (51.2\%) in LFM-BeyMS, with full-log pair counts reaching 60,863 in Music4All-Onion (median 2, mean 5.06), motivating frequency compression (RQ1) and temporal splits.
 
 \textbf{Four-Step Per-User Temporal Split:} Each user's events are sorted chronologically without deduplication: (1)~last $\sim$20\% to \texttt{test}, (2)~last $\sim$10\% of remainder to \texttt{val}, (3)~iterative event-based \texttt{k=5} filtering strictly on \texttt{train}, (4)~cold users/items removed from \texttt{val}/\texttt{test}. For final evaluation, raw \texttt{train+val} are merged (\texttt{trainval}), \texttt{k=5} is recomputed, and \texttt{test\_final} is cleaned (verified in \texttt{docs/reports/verify\_*.json}, 0 cold items/inversions; Fig.~\ref{fig:split_ratios}). All indices, artist maps, popularity vectors, scalers, and tertiles are fitted strictly per fit stage. Warm-start pruning removes 15.3\% \texttt{val}, 18.9\% \texttt{test}, and 16.5\% \texttt{test\_final} rows on LFM-BeyMS.
 
@@ -179,7 +179,7 @@ Yambda-50M
 \end{table*}
 
 \subsection{System Architecture and Numbered Formulations}
-Fig.~\ref{fig:pipeline} maps the pipeline to \texttt{(RQ1)}--\texttt{(RQ4)}, ablation, and significance. Every numbered equation below matches \texttt{src/} (\texttt{report/EQUATION\_AND\_CITATION\_AUDIT.md}).
+Fig.~\ref{fig:pipeline} maps the pipeline to \texttt{(RQ1)}--\texttt{(RQ4)}, ablation, and significance. Every numbered equation below matches the code in \texttt{src/}.
 
 \begin{figure*}[t]
 \centering
@@ -195,7 +195,7 @@ Fig.~\ref{fig:pipeline} maps the pipeline to \texttt{(RQ1)}--\texttt{(RQ4)}, abl
 \node[box, right=of data] (split) {\textbf{Temporal Split \& \texttt{k=5}}\\ \texttt{verify\_splits.py}\\ \texttt{data\_loader.py}};
 \node[rqbox, right=of split] (rq1) {\textbf{(RQ1) Implicit ALS}\\ \texttt{binary}/\texttt{raw}/\texttt{log}\\ + Baselines (\texttt{als.py})};
 
-\node[rqbox, above right=0.35cm and 0.75cm of rq1] (rq2) {\textbf{(RQ2) Taste-Aware}\\ $\tau_u, H_u$ + Universal + $\beta$\\ \texttt{taste.py}, \texttt{taste\_ext.py}};
+\node[rqbox, above right=0.35cm and 0.75cm of rq1] (rq2) {\textbf{(RQ2) Taste-Aware}\\ $\tau_u, H_u$ + Universal + $\beta$\\ \texttt{models/taste.py}};
 \node[rqbox, right=0.75cm of rq1] (rq3) {\textbf{(RQ3) Content CF}\\ Dense + TF-IDF ($\gamma$)\\ \texttt{models/content.py}};
 \node[rqbox, below right=0.35cm and 0.75cm of rq1] (rq4) {\textbf{(RQ4) Repeat vs.\ Disc.}\\ Per-$K$ $\delta$-quota\\ \texttt{repeat\_discovery.py}};
 
@@ -278,12 +278,12 @@ m_{\text{rep}}^{(K)} &= \lfloor \delta K \rfloor, \qquad \tilde{m}_{\text{rep}}^
 \end{equation}
 backfilling shortfalls from the complementary pool and sorting by descending $s_{ui}$ (ascending item\_id tie-break).
 
-\textbf{(v) Mixed Hybrid:} The final list combines the four rankings without trained weights. Let $\ell_u^{1},\dots,\ell_u^{n}$ be, in this order, the listener's CF, taste, content, and repeat rankings. The first three contain only new tracks and the last only played ones, each ordered by its own score. Place $j$ takes the best track of the list whose turn it is, skipping tracks already placed (\texttt{mixed\_hybrid\_round\_robin}):
+\textbf{(v) Mixed Hybrid:} The final list combines the four rankings without trained weights. Let $\ell_u^{1},\dots,\ell_u^{n}$ be, in this order, the listener's CF, taste, content, and repeat rankings. The first three contain only new tracks and the last puts played ones first, each ordered by its own score. Place $j$ takes the best track of the list whose turn it is, skipping tracks already placed (\texttt{mixed\_hybrid\_round\_robin}):
 \begin{equation}
 \hat{i}_j = \operatorname{first}\bigl(\ell_u^{\,1+((j-1) \bmod n)} \setminus \{\hat{i}_1,\dots,\hat{i}_{j-1}\}\bigr), \quad j=1,\dots,K.
 \label{eq:mixed}
 \end{equation}
-With $n=4$, repeats stand at places 4 and 8. Yambda-50M has no content features, so $n=3$ and repeats stand at places 3, 6, and 9. An exhausted list loses its turn. Every place thus names the method that filled it, and the settings of each ranking are those selected on validation data for RQ1--RQ4; the mix adds no tuning.
+With $n=4$, repeats stand at places 4 and 8. Yambda-50M has no content features, so $n=3$ and repeats stand at places 3, 6, and 9. An exhausted list loses its turn. Every place thus names the method that filled it, and the rankings reuse the RQ1--RQ4 settings (taste strength 0.2, tuned on LFM-BeyMS); the mix adds no tuning.
 
 \textbf{Component contrasts.} The ablation keeps the candidates fixed, so each comparison concerns only their order: removing entropy keeps the popularity penalty, removing taste drops it, and $\gamma=0$ tests whether descriptors add information for tracks that already have histories. The quota $\delta$ and the mix also change which tracks may enter the list, so we evaluate them against targets that include repeats and report the discovery share beside accuracy.
 
@@ -322,7 +322,7 @@ Following Section III (Fig.~\ref{fig:split_ratios}), we tuned on validation only
 \end{figure}
 
 \subsection{RQ1 Frequency Weighting and Baseline Results}
-ItemKNN had the highest mean Recall@10 on all three corpora (Table~\ref{tab:rq1_results}, Fig.~\ref{fig:rq1_results}), but the user-level test supports this only on LFM-BeyMS ($r=0.148$). On Music4All-Onion it ties with ALS-Log in NDCG@10: the difference is 0.000007, with a 95\% interval of $[-0.0010, 0.0009]$. ALS-Log also exceeded ALS-Raw in mean NDCG@20 across corpora.
+ItemKNN had the highest mean Recall@10 on all three corpora (Table~\ref{tab:rq1_results}, Fig.~\ref{fig:rq1_results}), but the user-level test supports this only on LFM-BeyMS ($r=0.148$). On Music4All-Onion it ties with ALS-Log in NDCG@10: the difference is 0.000007, with a 95\% interval of $[-0.0010, 0.0009]$, though the rank test is significant ($r=-0.054$). ALS-Log also exceeded ALS-Raw in mean NDCG@20 across corpora.
 
 \begin{table*}[t]
 \centering
@@ -401,9 +401,9 @@ Table~\ref{tab:mixed} evaluates the mix of Eq.~\eqref{eq:mixed} on all songs, ov
 
 \textbf{Against CF.} The mix raises NDCG@10 by 0.0455 on Music4All-Onion, 0.0444 on LFM-BeyMS, and 0.0793 on Yambda-50M ($p_{\rm Holm}<0.001$, $r\ge0.80$), while 20--30\% of the list becomes familiar and its popularity rises by 0.009--0.012.
 
-\textbf{Without the repeat list.} NDCG@10 falls back to that of CF (all differences $\approx$0.0001). Taste and content therefore add no accuracy to the mix, as in the ablation. They lower popularity by 0.0004--0.0017.
+\textbf{Without the repeat list.} NDCG@10 falls back to that of CF (all differences $\approx$0.0001). Taste and content therefore add almost no accuracy to the mix, as in the ablation. They lower popularity by 0.0004--0.0017.
 
-\textbf{Against CF with as many repeats} ($\delta=0.2$; 0.3 on Yambda-50M). This single model scores higher by 0.0415, 0.0422, and 0.0578 in NDCG@10 ($p_{\rm Holm}<0.001$). Recall@10, which ignores order, does not differ significantly on LFM-BeyMS and Yambda-50M and differs by 0.0026 on Music4All-Onion. The two lists thus find nearly as many targets, and the gap lies mostly in their order: the CF score is free to place a repeat first, where a hit counts 1.00, while the mix holds it at place 4 (0.43) and 8 (0.32).
+\textbf{Against CF with the same quota} (2 repeats; 3 on Yambda-50M). This single model scores higher by 0.0415, 0.0422, and 0.0578 in NDCG@10 ($p_{\rm Holm}<0.001$). Recall@10, which ignores order, does not differ significantly on LFM-BeyMS and Yambda-50M and differs by 0.0026 on Music4All-Onion. The gap thus lies mostly in the order: CF can place a repeat first, where a hit counts 1.00, while the mix holds it at places 4 (0.43) and 8 (0.32).
 
 \begin{table}[t]
 \centering
@@ -412,7 +412,7 @@ Table~\ref{tab:mixed} evaluates the mix of Eq.~\eqref{eq:mixed} on all songs, ov
 \scriptsize
 \renewcommand{\arraystretch}{0.92}
 \input{tables/v11_mixed_hybrid.tex}
-\par\smallskip\raggedright Pop: AvgNormPop@10. Disc: DiscProp@10. Max std over all cells of a list: 0.003.
+\par\smallskip\raggedright Pop: AvgNormPop@10. Disc: DiscProp@10. Max std: 0.001.
 \end{table}
 
 \subsection{Example Outputs by Listener Profile}
@@ -438,9 +438,9 @@ List that supplied the track: C = collaborative filtering, T = taste, A = conten
 \begin{itemize}
 \item \textbf{RQ1.} ALS-Log outscored ALS-Raw on mean NDCG@10 but stayed close to ALS-Binary: whether a track was played matters more than how often. On Music4All-Onion, ALS-Raw beat ALS-Log on recall. Holm correction limits our preliminary (v0.3) claim for ALS-Log over ALS-Raw to Yambda-50M.
 \item \textbf{RQ2.} Artist-based reranking reduced popularity on LFM-BeyMS at stable NDCG. Low-$\tau_u$ users had lower NDCG and higher recall than high-$\tau_u$ users. Missing subgroup baselines preclude claims of gap reduction.
-\item \textbf{RQ3.} Pure content performed poorly. Adding content to CF modestly reduced popularity with negligible ranking gains in the warm catalog.
+\item \textbf{RQ3.} Pure content performed poorly. Adding content to CF modestly reduced popularity with negligible ranking gains.
 \item \textbf{RQ4.} PersonalFreq ranked held-out plays best. On Music4All-Onion, unconstrained ranking beat $\delta=0.7$ on both accuracy and discovery, ruling out a strict Pareto frontier.
-\item \textbf{Ablation.} The hybrid earns modest popularity reductions and coverage gains only. Large $|r|$ reflects consistent direction across users even when absolute shifts are tiny.
+\item \textbf{Ablation.} The hybrid mainly earns modest popularity reductions and coverage gains. Large $|r|$ reflects consistent direction across users even when absolute shifts are tiny.
 \item \textbf{Mixed hybrid.} Its value is not accuracy. It fixes how many familiar tracks a listener sees, keeps new tracks in the first three places (two on Yambda-50M), and names the method behind each place. A system that only maximizes offline NDCG@10 should prefer CF with repeats, or PersonalFreq.
 \end{itemize}
 
@@ -463,8 +463,8 @@ Under one leakage-free five-seed protocol on three datasets:
 \textbf{(RQ1)}~ALS-Log has a higher mean \texttt{NDCG@10} than ALS-Raw everywhere, significantly so only on Yambda-50M, and stays close to ALS-Binary. ItemKNN ties with it on Music4All-Onion, leads on LFM-BeyMS (0.0880, $p_{\text{holm}}=0.003$), and has the highest mean \texttt{Recall@10} on every corpus.
 \textbf{(RQ2)}~Artist-based taste reranking on LFM-BeyMS lowers \texttt{AvgNormPop@10} (0.7452$\to$0.7273) without \texttt{NDCG@10} loss (0.0810 vs.\ 0.0806). In the three-dataset ablation, the full hybrid also preserves accuracy and lowers popularity significantly but modestly ($\Delta\in[-0.0149,-0.0025]$, $p_{\text{holm}}<0.001$).
 \textbf{(RQ3)}~Content hybrids match base CF (0.0803 vs.\ 0.0806 on LFM-BeyMS; 0.0933 vs.\ 0.0933 on Music4All-Onion), whereas pure content is weak (0.0025--0.0148).
-\textbf{(RQ4)}~Raising the repeat quota lifts \texttt{NDCG@10}, and PersonalFreq reaches 0.4723--0.6267, but at near-zero discovery (\texttt{DiscProp@10} $\le 0.0179$).
-\textbf{(Mixed hybrid)}~Taking turns among the four rankings lifts \texttt{NDCG@10} by 52--56\% over CF, entirely through its repeat places, and stays below CF with the same number of repeats. It offers a transparent balance of familiar and new tracks, not a more accurate model.
+\textbf{(RQ4)}~Raising the repeat quota lifts \texttt{NDCG@10}, and PersonalFreq reaches 0.4723--0.6267, but at near-zero discovery (\texttt{DiscProp@10} $<0.018$).
+\textbf{(Mixed hybrid)}~Taking turns among the four rankings lifts \texttt{NDCG@10} by 52--56\% over CF, almost entirely through its repeat places, and stays below CF with the same repeat quota. It offers a transparent balance of familiar and new tracks, not a more accurate model.
 All findings are offline. \textbf{Future work} should combine ItemKNN with ALS, evaluate ALS subgroup baselines for RQ2, learn repeat places per user, and test the mix online with play-completion signals.
 
 % ============================================================================

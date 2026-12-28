@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "report/tables/v11_mixed_hybrid.tex"
 DATASETS = [("lfm_beyms", "LFM-BeyMS"), ("yambda", "Yambda-50M"), ("music4all_onion", "Music4All")]
 VARIANTS = [("base_cf", "CF only"), ("mixed_no_repeat", "Mix without repeats"), ("mixed_hybrid", "Mixed hybrid"),
-            ("repeat_delta_matched", "CF, same repeats"), ("personal_frequency", "PersonalFreq")]
+            ("repeat_delta_matched", "CF, same quota"), ("personal_frequency", "PersonalFreq")]
 METRICS = ["ndcg@10", "recall@10", "avg_norm_pop@10", "discovery_proportion@10"]
 
 

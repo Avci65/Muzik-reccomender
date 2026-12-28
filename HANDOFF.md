@@ -481,3 +481,14 @@
 - **Blockers:** Selçuk'un 4 satırı açık.
 - **Dependencies:** Yok.
 - **Next action:** Selçuk'un cevabını işleyip son zip'i üretmek.
+
+## Devir #64 — `claude` -> `ekip` (`2026-12-28`)
+- **Agent:** Claude Code (denetim: Codex)
+- **Task ID:** `V11-V` — Teslim öncesi çapraz denetim
+- **Completed work:** Codex raporu, denklemleri, revision log'u, sunumu ve paketi denetledi. Doğrulanan bulgular düzeltildi: tekrar "sayısı" yerine "kotası", tablo V standart sapma notu (0,001), beraberlikte sıra testinin anlamlı olduğu, taste gücünün LFM-BeyMS'te seçildiği, "almost" ifadeleri, sunumda "en çok 12 deneme". Zip'e elle hesaplanan metrik testinin çıktısı eklendi.
+- **Files:** `report/v11_IEEE_REPORT.tex`, `report/v11_REVISION_LOG.md`, `report/tables/v11_mixed_hybrid.tex`, `scripts/build_mixed_table.py`, `scripts/make_v11_zip.py`, `sunum_final_v3/`, `report/I2RS_2627F_GroupA_v11_AI_LOG.md`
+- **Verified results:** Codex 132 tablo hücresinin hepsini JSON'larla eş buldu. Rapor 8 sayfa. 139 test geçti. Sunum ağ kapalı açıldı.
+- **Decisions:** Eksik şekil PDF'i ve `sunum_ornekleri` bulguları geçersiz; dosyalar denetim kopyasında yoktu, pakette var.
+- **Blockers:** AI log'da Selçuk'un 4 satırı.
+- **Dependencies:** Ham veri için indirme betiği yok; `data/README.md` bağlantıları ve bölme betiklerini veriyor.
+- **Next action:** Selçuk'un cevabını işleyip son zip'i üretmek.

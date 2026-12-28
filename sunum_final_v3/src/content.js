@@ -14,7 +14,7 @@ const TALK = [
   { id: "protocol", who: "Selçuk", sec: 35, title: "First cut, then learn", say: [
     "Önce dinlemeleri zamana göre sıraladık. İlk yüzde 80 ile öğrendik, son yüzde 20'yi test için sakladık.",
     "Az dinlenen şarkıları bu bölmeden sonra eledik. Yani model gelecekten hiçbir şey görmedi.",
-    "Sonra her model bütün şarkıları sıraladı. Sonuçlara iki türlü baktık: önce yalnız yeni şarkılar, sonra bütün şarkılar."], tr: "Aynı modelin 9. sahnede 0,093, 12. sahnede 0,087 almasının nedeni bu iki bakış. Sorulursa: öğrenme kısmında 5'ten az dinlenen şarkılar elendi. Ayarlar doğrulama verisinde 12 denemeyle seçildi, 5 farklı tohumla çalıştırıldı." },
+    "Sonra her model bütün şarkıları sıraladı. Sonuçlara iki türlü baktık: önce yalnız yeni şarkılar, sonra bütün şarkılar."], tr: "Aynı modelin 9. sahnede 0,093, 12. sahnede 0,087 almasının nedeni bu iki bakış. Sorulursa: öğrenme kısmında 5'ten az dinlenen şarkılar elendi. Ayarlar doğrulama verisinde en çok 12 denemeyle seçildi, 5 farklı tohumla çalıştırıldı." },
   { id: "listener", who: "Avci", sec: 15, title: "A listener as a map of mood", say: [
     "Bu harita bir dinleyicinin müziği. Her nokta bir şarkı.",
     "Bu da başka biri. Daha az bilinen şarkılar dinliyor. Şimdi onu izleyeceğiz."], tr: "Sağa doğru mutlu, yukarı doğru enerjik. Büyük nokta çok dinlenen şarkı. Fareyle gösterince adı çıkar. Profiller gerçek ve anonim." },
@@ -39,8 +39,8 @@ const TALK = [
     "Ama yeni şarkı neredeyse hiç kalmıyor. Bu yüzden iki çizgiye birlikte bakıyoruz."], tr: "Hepsi tanıdık olunca Music4All 0,313; 2. sahnedeki 0,472 ise şarkıları dinleme sayısına göre sıralıyor, o yüzden farklı. Fareyle grafikte gez: on sıralık liste ve sayılar değişir." },
   { id: "mixed", who: "Selçuk", sec: 45, title: "What the mixed hybrid really gives", short: "Mixed hybrid", say: [
     "Peki karma listemiz ne kazandırdı? Yalnız benzer dinleyicilere bakan modele göre puan yüzde 52 ile 56 arasında arttı.",
-    "Ama tanıdık şarkıları çıkarınca fark kalmıyor.",
-    "O modele de aynı tanıdık şarkıları verince bizi geçiyor.",
+    "Ama tanıdık şarkıları çıkarınca neredeyse fark kalmıyor.",
+    "O modele de aynı sayıda tanıdık şarkı verince bizi geçiyor.",
     "Çünkü o, tanıdık şarkıları çoğunlukla en üste koyuyor. Biz araya serpiyoruz, yeni şarkılar da görünsün diye. Yani daha doğru bir model yaptık demiyoruz. Dengeli ve nedeni belli bir liste yaptık diyoruz."], tr: "Puan burada NDCG, artış üç sette de var. Son figür: çubuk o sıranın puandaki değeri, mor kısım orada ne sıklıkla tanıdık şarkı olduğu. En önemli dürüstlük anı bu: son cümleyi yavaş söyle." },
   { id: "demo", who: "Avci", sec: 120, title: "Live demo", say: ["Şimdi canlı görelim. Bir dinleyici seçiyorum. On öneri geldi, yanında hangi yöntemin seçtiği yazıyor. Birini açıyorum, neden önerildiği burada. Tanıdık şarkı sayısını artırıyorum, liste değişiyor. Şimdi bir şarkı ekliyorum, öneriler yeniden hesaplanıyor. Birleştirme kuralı rapordakiyle aynı. Bu ayar ve şarkı ekleme sadece demo için, onları ölçmedik."], tr: "D: demo slaytın içinde açılır. Dönüş: alttaki 'Back to the slides' düğmesi (demoya tıkladıktan sonra klavye demodadır). Cümleleri yaptığın işle birlikte söyle, arada sus ve göster.",
     cue: ["0:00 Dinleyici seç, 'See recommendations'", "0:25 Bir şarkının nedenini aç (istersen Enter the track)", "0:55 Tanıdık ayarını oynat", "1:15 Şarkı ekle, liste değişsin", "1:45 Değerlendirilmeyenleri söyle, 'Back to the slides'"] },

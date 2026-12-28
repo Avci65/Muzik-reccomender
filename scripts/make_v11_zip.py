@@ -186,6 +186,12 @@ def build(out: Path, history: list[Path], splits: Path | None, song_catalog: boo
     write(code / "README.md", code_readme())
     write(code / "COMMIT", git("rev-parse", "HEAD") + "\n")  # read by src/models/als.py outside git
     put(report / "v11_IEEE_REPORT.tex", code / "report/v11_IEEE_REPORT.tex")  # the tests compare it with the results
+    # the metric tests with a hand-computed example, and their output
+    done = subprocess.run([sys.executable, "-m", "pytest", "-v", "-p", "no:cacheprovider", "tests/test_evaluator.py"], cwd=ROOT, capture_output=True, encoding="utf-8")
+    write(code / "tests/metric_test_output.txt", done.stdout.replace(str(ROOT), ".").replace(str(Path(sys.executable)), "python"))
+    if done.returncode:
+        problems.append("tests/test_evaluator.py does not pass")
+
     for name in tracked("report/tables"):
         put(ROOT / name, code / name)
 

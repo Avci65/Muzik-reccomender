@@ -64,7 +64,7 @@ Geride kalırsanız: `S` animasyonu bitirir. Demo 8:15'te kapanmalı.
 
 **Selçuk, 1:45 ile 2:20 arası**
 
-İpucu (söylenmez): Aynı modelin 9. sahnede 0,093, 12. sahnede 0,087 almasının nedeni bu iki bakış. Sorulursa: öğrenme kısmında 5'ten az dinlenen şarkılar elendi. Ayarlar doğrulama verisinde 12 denemeyle seçildi, 5 farklı tohumla çalıştırıldı.
+İpucu (söylenmez): Aynı modelin 9. sahnede 0,093, 12. sahnede 0,087 almasının nedeni bu iki bakış. Sorulursa: öğrenme kısmında 5'ten az dinlenen şarkılar elendi. Ayarlar doğrulama verisinde en çok 12 denemeyle seçildi, 5 farklı tohumla çalıştırıldı.
 
 1. Önce dinlemeleri zamana göre sıraladık. İlk yüzde 80 ile öğrendik, son yüzde 20'yi test için sakladık.
 2. Az dinlenen şarkıları bu bölmeden sonra eledik. Yani model gelecekten hiçbir şey görmedi.
@@ -135,8 +135,8 @@ Geride kalırsanız: `S` animasyonu bitirir. Demo 8:15'te kapanmalı.
 İpucu (söylenmez): Puan burada NDCG, artış üç sette de var. Son figür: çubuk o sıranın puandaki değeri, mor kısım orada ne sıklıkla tanıdık şarkı olduğu. En önemli dürüstlük anı bu: son cümleyi yavaş söyle.
 
 1. Peki karma listemiz ne kazandırdı? Yalnız benzer dinleyicilere bakan modele göre puan yüzde 52 ile 56 arasında arttı.
-2. Ama tanıdık şarkıları çıkarınca fark kalmıyor.
-3. O modele de aynı tanıdık şarkıları verince bizi geçiyor.
+2. Ama tanıdık şarkıları çıkarınca neredeyse fark kalmıyor.
+3. O modele de aynı sayıda tanıdık şarkı verince bizi geçiyor.
 4. Çünkü o, tanıdık şarkıları çoğunlukla en üste koyuyor. Biz araya serpiyoruz, yeni şarkılar da görünsün diye. Yani daha doğru bir model yaptık demiyoruz. Dengeli ve nedeni belli bir liste yaptık diyoruz.
 
 ## 13. Live demo
