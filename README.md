@@ -1,6 +1,6 @@
 # Muzik-reccomender — I2RS Group A Ortak Çalışma Alanı
 
-**Beyond Listening Counts: A Multi-Dataset Study of Taste-Aware Hybrid Music Recommendation** projesi için ekip üyeleri ve AI kodlama ajanları (**Antigravity**, **Codex / GPT**, **Claude Code**, **Cursor**, **Gemini CLI**) arasında GitHub üzerinden eşgüdümlü geliştirme ve doğrulama alanı.
+**Beyond Listening Counts: Frequency, Taste, Content, and Repeat Listening in Multi-Dataset Music Recommendation** projesi için ekip üyeleri ve AI kodlama ajanları (**Antigravity**, **Codex / GPT**, **Claude Code**, **Cursor**, **Gemini CLI**) arasında GitHub üzerinden eşgüdümlü geliştirme ve doğrulama alanı.
 
 ## Reproducing the results (v1.1)
 
@@ -27,7 +27,7 @@ This reads the committed summaries and rebuilds the ablation, significance and m
 
 ### 3. Data for a full run
 
-Raw data is not in the repository.
+Raw data is not in the repository. `get_data.py` (in `scripts/`) downloads the public files and checks them.
 
 | Dataset | Source | Licence (as reported) |
 |---|---|---|
@@ -104,9 +104,9 @@ Double-click `demo/index.html`. No server or internet connection is needed. See 
 | **P0 (Doğrulama & Metrikler)** | `T-007` – `T-008` | `src/verify_splits.py`, `src/metrics.py`, `src/evaluator.py` + `tests/test_verify_splits.py`, `tests/test_evaluator.py` | `done` (`29` test) |
 | **P1 (Modeller & Baseline'lar)** | `T-009` – `T-010` | `src/models/{als,baselines,taste,content,repeat_discovery}.py` + testler | `done` (`54` test) |
 | **P1 (Taste / KB / Multi-Engine)** | `T-013` | `src/models/taste_extensions.py`, `src/knowledge_base.py`, `src/models/multi_engine.py` + `tests/test_kb_and_multi_engine.py` | `done` (`65` test) |
-| **P1 (Deney Koşucusu)** | `T-011` | `src/data_loader.py`, `src/run_experiment.py` + `docs/MERVE_T011_RUN_GUIDE.md` | `in-progress` (kod `main`'de, `75` test; Merve'nin yerel 5-seed koşuları sıradaki adım) |
+| **P1 (Deney Koşucusu)** | `T-011` | `src/data_loader.py`, `src/run_experiment.py` + `docs/MERVE_T011_RUN_GUIDE.md` | `done` (üç veri seti, 5 seed) |
 | **P1 (Yerel Veri Doğrulama & Envanter)** | `T-014` | `docs/reports/{verify_*.json,dataset_feature_inventory.json}` (`8f20e26`) | `done` (`merve`; 3/3 `passed: true`, §6.3/§6.4 kapandı, `codex_cross_checker: PASS_WITH_NOTES`) |
-| **P2 (IEEE v0.3 Raporu)** | `T-012` | `report/v03_IEEE_REPORT_DRAFT.tex`, `report/v03_REVISION_LOG.md`, `report/EQUATION_AND_CITATION_AUDIT.md` | `in-progress` (`TABLE III` & §6.3–§6.4 verileri hazır; `[PENDING_RUN]` için `T-011` bekleniyor) |
+| **P2 (IEEE v0.3 Raporu)** | `T-012` | `report/v03_IEEE_REPORT_DRAFT.tex`, `report/v03_REVISION_LOG.md`, `report/EQUATION_AND_CITATION_AUDIT.md` | `done`; güncel rapor `report/v11_IEEE_REPORT.tex` |
 
 ## Klasör ve Dosya Haritası
 - `configs/` — Kilitli v0.3 deney konfigürasyonu (`experiment_v03.yaml`)

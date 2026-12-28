@@ -27,7 +27,7 @@ DATASETS = ("lfm_beyms", "yambda", "music4all_onion")
 VERSIONS = ("v0.1", "v0.2", "v0.3", "v1.0")
 SPLIT_SCRIPTS = ("prep_m4a.py", "make_splits_v2.py")
 TURKEY = timezone(timedelta(hours=3))
-NOT_IN_CODE = {"scripts/make_v10_zip.py", "tests/test_make_v10_zip.py", "scripts/make_v11_zip.py", "tests/test_make_v11_zip.py"}
+NOT_IN_CODE = {"scripts/make_v10_zip.py", "tests/test_make_v10_zip.py", "scripts/make_v11_zip.py", "tests/test_make_v11_zip.py", "scripts/get_data.py", "tests/test_get_data.py"}
 RAW = {".parquet", ".csv", ".tsv", ".bz2", ".npz", ".npy", ".pkl", ".env", ".pyc", ".docx"}
 PRIVATE = {
     "local path": re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:[\\/]+Users[\\/]|(?<![A-Za-z0-9_])/(?:Users|home)/\w"),
@@ -62,7 +62,7 @@ def code_readme() -> str:
         part = part.replace(f"]({folder}", f"](../{folder}").replace(f"`{folder}index.html`", f"`../{folder}index.html`")
     note = "The script that builds them from the raw files (`make_splits_v2.py`) is not part of this repository, so the single command below does not start from the raw downloads."
     assert note in part
-    part = part.replace(note, "Build them from the raw files with the two scripts in `../data/`; `../data/README.md` lists the steps.")
+    part = part.replace(note, "Build them from the raw files with the scripts in `../data/`; `../data/README.md` lists the steps.")
     return "# Code: Beyond Listening Counts, Group A\n\n" + part.rstrip() + "\n"
 
 
@@ -202,6 +202,7 @@ def build(out: Path, history: list[Path], splits: Path | None, song_catalog: boo
     runs = build_runs(supp / "runs")
 
     write(supp / "data/README.md", DATA_README)
+    put(ROOT / "scripts/get_data.py", supp / "data/get_data.py")
     for name in SPLIT_SCRIPTS:
         if splits and (splits / name).is_file():
             put(splits / name, supp / "data" / name)
@@ -227,24 +228,22 @@ DATA_README = """# Data
 
 No raw data is included. Sources, licences and sizes are in `../cards/dataset_card.md`.
 
-1. Download the files:
-   - Music4All-Onion: Zenodo, DOI 10.5281/zenodo.15394646
-   - LFM-BeyMS: Zenodo, DOI 10.5281/zenodo.3784765
-   - Yambda-50M: Hugging Face `yandex/yambda`, file `flat/50m/listens.parquet`
-2. Put them in one working folder:
-   - `data/music4all_onion/userid_trackid_timestamp.tsv.bz2`
-   - `data/lfm_beyms/extracted/LFM-BeyMS/dataset/events.csv`
-   - `data/yambda/listens.parquet`
-3. In that folder, build the splits. The result is written to `splits_v2/`.
+Copy the three scripts of this folder into an empty working folder and run them there, with the packages of `../code/requirements.txt`:
 
 ```powershell
+python get_data.py --check
+python get_data.py
 python prep_m4a.py
 python make_splits_v2.py m4a
 python make_splits_v2.py lfm
 python make_splits_v2.py yambda
 ```
 
-4. Arrange the files as shown in `../code/README.md`, section 3, and start `scripts/run_all.py` with `--data-root`.
+1. `get_data.py` downloads the raw files (about 6 GB) from their official pages, checks them against the published checksums and puts them in place. `--check` only compares the file sizes on the servers. Sources: Music4All-Onion, Zenodo, DOI 10.5281/zenodo.15394646; LFM-BeyMS, Zenodo, DOI 10.5281/zenodo.3784765; Yambda-50M, Hugging Face `yandex/yambda`, file `flat/50m/listens.parquet`.
+2. `prep_m4a.py` and `make_splits_v2.py` build the splits in `splits_v2/`.
+3. The working folder is then the data root of `../code/README.md`, section 4: `python scripts/run_all.py --data-root <working folder>`.
+
+The download script was tested with small local files, and the addresses and sizes were checked on 28 December 2026. For the reported runs the same files were downloaded by hand.
 """
 
 SUPP_README = """# Supplementary material, v1.1, Group A

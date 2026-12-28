@@ -1062,10 +1062,10 @@ def build_fig_rq2_rq4(
                 )
 
     valid_top = ndcg_matrix[~np.isnan(ndcg_matrix)]
-    top_ymax = max(float(np.max(valid_top + ndcg_std_matrix[~np.isnan(ndcg_matrix)])) * 1.65, 0.05) if valid_top.size else 0.15
+    top_ymax = max(float(np.max(valid_top + ndcg_std_matrix[~np.isnan(ndcg_matrix)])) * 1.8, 0.05) if valid_top.size else 0.15
 
     valid_bot = pop_matrix[~np.isnan(pop_matrix)]
-    bot_ymax = max(float(np.max(valid_bot + pop_std_matrix[~np.isnan(pop_matrix)])) * 1.60, 0.5) if valid_bot.size else 1.05
+    bot_ymax = max(float(np.max(valid_bot + pop_std_matrix[~np.isnan(pop_matrix)])) * 1.9, 0.5) if valid_bot.size else 1.05
 
     for v_idx, (_, _, color) in enumerate(variants):
         xs = x_groups + offsets[v_idx]
@@ -1198,7 +1198,7 @@ CONTRASTS = (
      "(b) Full hybrid − base CF   ·   AvgNormPop@10"),
     ("full_warm", "repeat_delta_10", "repeat_delta_0", "ndcg@10", "(c) δ=1 − δ=0   ·   NDCG@10"),
     ("full_warm", "repeat_delta_10", "repeat_delta_0", "discovery_proportion@10",
-     "(d) δ=1 − δ=0   ·   DiscoveryProp@10"),
+     "(d) δ=1 − δ=0   ·   DiscProp@10"),
 )
 
 

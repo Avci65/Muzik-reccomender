@@ -492,3 +492,14 @@
 - **Blockers:** AI log'da Selçuk'un 4 satırı.
 - **Dependencies:** Ham veri için indirme betiği yok; `data/README.md` bağlantıları ve bölme betiklerini veriyor.
 - **Next action:** Selçuk'un cevabını işleyip son zip'i üretmek.
+
+## Devir #65 — `claude` -> `ekip` (`2026-12-28`)
+- **Agent:** Claude Code (denetim: Antigravity)
+- **Task ID:** `V11-V` — İkinci çapraz denetim ve veri indirme betiği
+- **Completed work:** Antigravity'nin bulguları tek tek kontrol edildi, doğrulananlar düzeltildi: var olmayan V-D bölümüne atıf, raporda geçmeyen `d_z` ve SelfInfo denklemi, eksik sembol tanımları, Music4All-Onion sanatçı adı ifadesi (Tablo III ile VI çelişiyordu), sunumda Kowald satırı, veri kartı, karar kaydı ve README'deki eski bilgiler. `scripts/get_data.py` eklendi: üç veri setinin açık ham dosyalarını resmi sayfalardan indirir, sağlama değerlerini kontrol eder, yarım kalan indirmeye devam eder.
+- **Files:** `scripts/get_data.py`, `tests/test_get_data.py`, `scripts/make_v11_zip.py`, `scripts/build_v10_figures.py`, `report/`, `cards/`, `README.md`, `demo/README.md`, `sunum_final_v3/`, `sunum_ornekleri/build.py`
+- **Verified results:** 143 test geçti, rapor 8 sayfa. İndirme, yerel küçük bir sunucuyla uçtan uca denendi; gerçek adreslerin boyutları sunuculardaki dosyalarla aynı.
+- **Decisions:** Zip'te `data/get_data.py`, `prep_m4a.py` ve `make_splits_v2.py` birlikte durur.
+- **Blockers:** AI log'da Selçuk'un 4 satırı.
+- **Dependencies:** Gerçek 6 GB'lık indirme baştan sona çalıştırılmadı.
+- **Next action:** Selçuk'un cevabını işleyip son zip'i üretmek.

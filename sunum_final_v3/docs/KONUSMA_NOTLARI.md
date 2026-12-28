@@ -105,10 +105,10 @@ Geride kalırsanız: `S` animasyonu bitirir. Demo 8:15'te kapanmalı.
 
 **Selçuk, 4:00 ile 4:30 arası**
 
-İpucu (söylenmez): Sıralama puanı NDCG. Recall'da ham sayı Music4All'da üç ayarın en iyisi, o yüzden 'her ölçüde en kötü' deme. Diğer iki yol: logaritma ve 'dinledi / dinlemedi'. 'Şarkı bulma' burada recall. Farklar küçük. Sorulursa: ham sayı ile logaritma farkı, düzeltmeden (Holm) sonra yalnız Yambda'da anlamlı. ItemKNN LFM'de NDCG'de de en iyi.
+İpucu (söylenmez): Sıralama puanı NDCG. Recall'da ham sayı Music4All'da üç ayarın en iyisi, o yüzden 'her ölçüde en kötü' deme. Diğer iki yol: logaritma ve 'dinledi / dinlemedi'. 'Şarkı bulma' burada recall. Farklar küçük. Sorulursa: ham sayı ile logaritma farkı, düzeltmeden (Holm) sonra yalnız Yambda'da anlamlı. ItemKNN'in recall üstünlüğü yalnız LFM'de anlamlı; orada NDCG'de de en iyi.
 
 1. Birinci soru: dinleme sayısını nasıl kullanalım? Sayıyı olduğu gibi kullanınca sıralama puanı üç sette de en düşük çıktı. Diğer iki yol neredeyse aynı.
-2. Bir de basit bir rakibimiz var: ItemKNN. Şarkı bulmada üç sette de en iyisi o. Bunu saklamıyoruz.
+2. Bir de basit bir rakibimiz var: ItemKNN. Şarkı bulmada ortalaması üç sette de en yüksek. Bunu saklamıyoruz.
 
 ## 10. Questions 2 and 3: taste and content
 
@@ -176,6 +176,6 @@ Demo adımları:
 
 **Everyone, 9:00 ile 11:00 arası**
 
-İpucu (söylenmez): A: soru panosu, 1-9: soru. R: sonuçlar, Q: araştırma soruları, D: demo. Her üye cevap verebilmeli.
+İpucu (söylenmez): A: soru panosu, 1-9 ve 0: soru. R: sonuçlar, Q: araştırma soruları, D: demo. Her üye cevap verebilmeli.
 
 1. Sorularınızı alabiliriz.

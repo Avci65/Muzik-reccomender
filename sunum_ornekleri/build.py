@@ -141,7 +141,7 @@ def data() -> dict:
         {"who": "Hu et al.", "year": 2008, "data": "TV logs", "has": [1, 0, 0, 0]},
         {"who": "Sánchez-Moreno et al.", "year": 2016, "data": "Last.fm", "has": [1, 0, 0, 0]},
         {"who": "Schedl & Hauger", "year": 2015, "data": "Last.fm", "has": [0, 1, 0, 0]},
-        {"who": "Kowald et al.", "year": 2021, "data": "LFM-BeyMS", "has": [0, 1, 1, 0]},
+        {"who": "Kowald et al.", "year": 2021, "data": "LFM-BeyMS", "has": [0, 1, 0, 0]},
         {"who": "Moscati et al.", "year": 2022, "data": "Music4All-Onion", "has": [0, 0, 1, 0]},
         {"who": "Tamm et al.", "year": 2026, "data": "Yambda, Music4All", "has": [0, 0, 1, 0]},
         {"who": "Tran et al.", "year": 2024, "data": "Last.fm, Deezer", "has": [0, 0, 0, 1]},

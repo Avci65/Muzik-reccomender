@@ -34,7 +34,7 @@ const scenes = {
   // 1. Title. The ring is real data, but it is explained in the next scene, not here.
   title(c) {
     ring(c, { cx: 1386, cy: 516, r: 232, k: 1.92, spin: true });
-    const lines = ["Beyond", "Listening", "Counts"].map(w => h("span", { style: "display:block" }, w)), sub = txt(98, 660, 42, h("span", "", "A multi-dataset study of", h("br"), "taste-aware hybrid music recommendation"), "dim"), who = txt(98, 836, 31, h("span", "", h("b", "", "Group A"), h("br"), "Merve Selçuk, Abdullah Avci, Aslıgül Tercüman"));
+    const lines = ["Beyond", "Listening", "Counts"].map(w => h("span", { style: "display:block" }, w)), sub = txt(98, 660, 42, h("span", "", "Frequency, taste, content, and repeat listening", h("br"), "in multi-dataset music recommendation"), "dim"), who = txt(98, 836, 31, h("span", "", h("b", "", "Group A"), h("br"), "Merve Selçuk, Abdullah Avci, Aslıgül Tercüman"));
     c.root.append(h("h1", "hero", lines), sub, who, txt(98, 962, 26, "The ring is drawn from real listening data.", "dim")); c.in(lines, { x: -60, dur: 900, gap: 110 }); c.in([sub, who], { dur: 700, delay: 600, gap: 150 });
   },
 
@@ -53,7 +53,7 @@ const scenes = {
   // 3. Table I of the report as lights: which study looked at which idea. Our row is the only one with all four, and it feeds the questions.
   paths(c) {
     const title = head(c, "Four ideas, studied apart", "Seven earlier studies and what each of them looked at"), CX = i => 700 + i * 300, RY = i => 288 + i * 56, OUR = 712;
-    const ROWS = [["Hu et al.", 2008, ["cf"]], ["Schedl and Hauger", 2015, ["taste"]], ["Sánchez-Moreno et al.", 2016, ["cf"]], ["Kowald et al.", 2021, ["taste", "content"]], ["Moscati et al.", 2022, ["content"]], ["Tran et al.", 2024, ["repeat"]], ["Tamm et al.", 2026, ["content"]]], S = { on: ROWS.map(() => 0), our: 0, down: 0 };
+    const ROWS = [["Hu et al.", 2008, ["cf"]], ["Schedl and Hauger", 2015, ["taste"]], ["Sánchez-Moreno et al.", 2016, ["cf"]], ["Kowald et al.", 2021, ["taste"]], ["Moscati et al.", 2022, ["content"]], ["Tran et al.", 2024, ["repeat"]], ["Tamm et al.", 2026, ["content"]]], S = { on: ROWS.map(() => 0), our: 0, down: 0 };
     const paint = living(c, (g, t) => { g.globalCompositeOperation = "lighter";
       SOURCES.forEach((k, i) => { const x = CX(i); g.fillStyle = rgba(RGB[k], .16 + .12 * S.our); g.fillRect(x - 1.5, 262, 3, 412); if (S.down) { const h0 = 96 * S.down; g.fillStyle = rgba(RGB[k], .6); g.fillRect(x - 2, OUR + 34, 4, h0); for (let n = 0; n < 2; n++) { const u = (t * .6 + n / 2 + i * .1) % 1; light(g, x, OUR + 34 + u * h0, 18, RGB[k], Math.sin(u * Math.PI)); } } });
       ROWS.forEach(([, , ks], r) => SOURCES.forEach((k, i) => { const x = CX(i), y = RY(r), on = ks.includes(k) ? S.on[r] : 0; g.fillStyle = rgba(RGB.ink, .16); g.beginPath(); g.arc(x, y, 5, 0, TAU); g.fill(); if (on) { light(g, x, y, 46 * on + 3 * Math.sin(t * 2 + r), RGB[k], .8 * on * (1 - .45 * S.our)); g.fillStyle = rgba(RGB[k], on * (1 - .45 * S.our)); g.beginPath(); g.arc(x, y, 13 * on, 0, TAU); g.fill(); } }));

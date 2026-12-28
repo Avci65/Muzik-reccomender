@@ -1,19 +1,19 @@
 # Dataset Card: I2RS 2627F Group A (v1.1)
 
-Status: draft for v1.1, 23 December 2026. Owner: Aslıgül (A2).
+Status: v1.1, 28 December 2026. Owner: Aslıgül (A2).
 Scope: the three datasets used in the study, *Music4All-Onion*, *LFM-BeyMS* and *Yambda-50M*.
 
-Source labels follow the project rules. **Counts** were read from `docs/reports/verify_*.json` and `docs/reports/dataset_feature_inventory.json` (the outputs of the split verifier). **Licences and DOIs** are `reported` (reported in `SPEC.md` §3); they have not been re-checked against the live repository pages.
+Source labels follow the project rules. **Counts** were read from `docs/reports/verify_*.json` and `docs/reports/dataset_feature_inventory.json` (the outputs of the split verifier). **Licences and DOIs** were checked on the source pages (Zenodo, Hugging Face).
 
 ## 1. Overview
 
 | Dataset | Origin and source | Licence (reported) | Time range | Used for |
 |---|---|---|---|---|
-| Music4All-Onion | Zenodo v2, DOI `10.5281/zenodo.15394646` | CC BY 4.0 | 2005-02-14 to 2020-03-20 | RQ1, RQ2, RQ3, RQ4; demo profiles |
-| LFM-BeyMS | Zenodo, concept DOI `10.5281/zenodo.3784764`, version DOI `10.5281/zenodo.3784765` | CC BY 4.0 | 2005-02-14 to 2014-09-01 (UTC) | RQ1, RQ2, RQ3 (acoustic only), RQ4 |
-| Yambda-50M | Hugging Face, `yandex/yambda`, file `flat/50m/listens.parquet` | Apache-2.0 | Relative seconds (5 s resolution, about 300.9 days) | RQ1, RQ4, popularity-profile taste ablation (RQ2), generalisation check |
+| Music4All-Onion | Zenodo v2, DOI `10.5281/zenodo.15394646` | CC BY 4.0 | 2005-02-14 to 2020-03-20 | RQ1, RQ3, RQ4, ablation with universal taste, mixed hybrid; demo profiles |
+| LFM-BeyMS | Zenodo, concept DOI `10.5281/zenodo.3784764`, version DOI `10.5281/zenodo.3784765` | CC BY 4.0 | 2005-02-14 to 2014-09-01 (UTC) | RQ1, RQ2, RQ3 (acoustic only), RQ4, ablation, mixed hybrid |
+| Yambda-50M | Hugging Face, `yandex/yambda`, file `flat/50m/listens.parquet` | Apache-2.0 | Relative seconds (5 s resolution, about 300.9 days) | RQ1, RQ4, ablation with universal taste, mixed hybrid |
 
-RQ coverage follows `SPEC.md` §2; the ablation is in `docs/reports/v10_summaries/`. Music4All-Onion is the only dataset used in the demo. Yambda uses listens only, so it has no content features.
+The ablation is in `docs/reports/v10_summaries/`. Music4All-Onion is the only dataset used in the demo. Yambda uses listens only, so it has no content features.
 
 ## 2. Size and splits
 
@@ -49,11 +49,11 @@ Per-user temporal split, computed by the split pipeline (`splits_v2`). `Events` 
 | trainval | 36,385,671 | 9,232 | 311,822 |
 | test_final | 8,847,758 | 9,211 | 252,088 |
 
-Sparsity on trainval (unique user-item pairs) is reported as 99.36% (Music4All-Onion), 99.77% (LFM-BeyMS) and 99.63% (Yambda-50M) (`reported`, `SPEC.md` §3).
+Sparsity on trainval (unique user-item pairs) is reported as 99.36% (Music4All-Onion), 99.77% (LFM-BeyMS) and 99.63% (Yambda-50M) (report Table II).
 
 ## 3. Split protocol
 
-1. **Per-user temporal split.** Each user's events are sorted by time. The last part of each history becomes `test`, and the last part of the rest becomes `validation` (`SPEC.md` §4).
+1. **Per-user temporal split.** Each user's events are sorted by time. The last part of each history becomes `test`, and the last part of the rest becomes `validation` (report Section III-B).
 2. **Filter on train only.** Iterative `k = 5` filtering keeps users and items with at least 5 listening events in `train`. Repeat listens are not merged.
 3. **Cold-record cleanup.** Users and items missing from the filtered `train` catalogue are removed from `validation` and `test`.
 4. **Final retraining.** Hyperparameters are chosen on `train` and `validation` only. Then `train` and `validation` are pooled, `k = 5` is applied again, and `test_final` is cleaned against that `trainval` catalogue.
@@ -79,13 +79,13 @@ Source: `docs/reports/dataset_feature_inventory.json` (generated 2026-12-11). Ya
 
 ## 5. Limits
 
-- **Not independent platforms.** Music4All-Onion and LFM-BeyMS are two sampling periods of the same Last.fm-derived source (`SPEC.md` §2). They are not two independent platform samples.
+- **Not independent platforms.** Music4All-Onion and LFM-BeyMS are two sampling periods of the same Last.fm-derived source (report Section III-B). They are not two independent platform samples.
 - **No user linkage.** User IDs are not joined across datasets.
-- **No global chronology.** A per-user split does not give a global time ordering; one user's training period can overlap another user's test period (`SPEC.md` §4.5).
-- **Warm-start loss on LFM-BeyMS.** Train-only cleaning removes a large share of rows: 15.3% of validation, 18.9% of test and 16.5% of test_final rows (`reported`, `SPEC.md` §4.5).
+- **No global chronology.** A per-user split does not give a global time ordering; one user's training period can overlap another user's test period (report Section III-B).
+- **Warm-start loss on LFM-BeyMS.** Train-only cleaning removes a large share of rows: 15.3% of validation, 18.9% of test and 16.5% of test_final rows (report Section III-B).
 - **Acoustic gaps on LFM-BeyMS.** The acoustic TSV has 3,595 rows with non-finite values, 400 items fail the missing-ratio cutoff, and matched items that are unusable number 13 on train (`verify_lfm_beyms.json`) and 18 on trainval (`dataset_feature_inventory.json`). Genre tags cover only about 15.43% of items, so content experiments rely on acoustic features.
 - **Tag coverage on Music4All-Onion.** `id_tags_tf-idf` covers 80.78% of the trainval catalogue and is excluded from RQ3.
-- **Timestamp anomaly.** One Music4All-Onion event has a timestamp before 1971 (`timestamp = 3636`). It is in `train` and therefore also in `trainval`; `val`, `test` and `test_final` have none (`verify_music4all_onion.json`, `pre_1971_count`). It was checked and closed in `SPEC.md` §6.4.
+- **Timestamp anomaly.** One Music4All-Onion event has a timestamp before 1971 (`timestamp = 3636`). It is in `train` and therefore also in `trainval`; `val`, `test` and `test_final` have none (`verify_music4all_onion.json`, `pre_1971_count`). It does not affect any test partition.
 - **Missing source IDs.** None of the three verifier reports has source row IDs. Event identity and the order of tied timestamps therefore cannot be verified. Boundary ties are 82 (Music4All-Onion, train to val) and 1,634 (Yambda, train to val).
 - **Yambda scope.** Listens only, with relative timestamps. Completion and reaction data are not used in core experiments.
 - **Demo profiles.** Profiles in the demo are built from Music4All-Onion for illustration. They are not evaluation results. Accuracy is reported on the Evidence page.
@@ -98,7 +98,7 @@ Source: `docs/reports/dataset_feature_inventory.json` (generated 2026-12-11). Ya
 
 ## 7. Reproduction
 
-Verification runs on local copies of each dataset. Commands and expected inputs are in `docs/MERVE_DATA_GUIDE.md`. The outputs are `docs/reports/verify_*.json` and `docs/reports/dataset_feature_inventory.json`.
+Verification runs on local copies of each dataset. The download script, the split scripts and the steps are in `data/` of the package; the commands are in `code/README.md`. The outputs are `docs/reports/verify_*.json` and `docs/reports/dataset_feature_inventory.json`.
 
 ## 8. References (dataset sources)
 

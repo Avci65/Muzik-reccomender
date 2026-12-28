@@ -33,7 +33,7 @@ There are three built-in listeners: mainstream, niche and repeat-heavy. With the
 | Not for me | Removes a track and fills its place |
 | Rank by | Orders the list by one method alone |
 | Reset | Returns to the default settings |
-| 2D map / 3D | 3D needs WebGL2. Without it the 2D map is used. |
+| 2D map / 3D | Flat or tilted map. "Enter the track" needs WebGL2. |
 | Mouse wheel on the map | Zooms towards the pointer, up to 5 times. Dragging turns the map, **Reset view** brings it back. |
 | Stars on the map | Each star is a recommended track. Its arms, clockwise from the top, are energy, popularity, tempo (200 BPM is full length), danceability and valence; longer is higher. A value that is not in the data has no arm. Its colour goes from sad to happy. The selected star, and the one under the pointer, shows each arm in its own colour. The numbered badge shows the method. Zoom in to read the values. |
 
@@ -54,7 +54,7 @@ None of these functions was evaluated, and none is part of the report. Each can 
 ## Before a presentation
 
 - Try the screens once on the computer and projector that will be used.
-- If 3D is slow, open `recommend.html?view=2d`.
+- If 3D is slow, open `recommend.html?map=flat`.
 - The demo remembers the selected listener in the browser. Use **Reset** to restore the list settings.
 
 ## Data files

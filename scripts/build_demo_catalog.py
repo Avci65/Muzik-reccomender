@@ -2,7 +2,7 @@
 
     python -m scripts.build_demo_catalog data/demo_build <music4all_dir> [--playlist <tsv>] [--tracks 30000]
 
-Writes ``demo/catalog_data.js`` (gitignored, about 10 MB): the most listened tracks of the demo
+Writes ``demo/catalog_data.js`` (gitignored, about 20 MB): the most listened tracks of the demo
 model with their factors in 8 bits, so that ``demo/features/live.js`` can fold in a changed history
 in the browser. The model is not retrained and nothing here was evaluated. With ``--playlist``, the
 track numbers of the private playlist are added to the gitignored ``demo/playlist_data.js``.
