@@ -370,7 +370,7 @@ def test_fig_rq2_rq4_layout_and_personal_freq_separation(
 
     leg_bbox = captured["leg_bbox"]
     titled_axes = [a for a in captured["axes_info"] if a["title"]]
-    assert len(titled_axes) == 2
+    assert [a["title"][:3] for a in titled_axes] == ["(a)", "(b)", "(c)"]
     for ax_info in titled_axes:
         assert leg_bbox.y0 > ax_info["title_bbox"].y1
 

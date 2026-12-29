@@ -22,3 +22,15 @@ runs/
 *.pdf
 /data/
 /models/
+
+# Local demo profile built from a private playlist
+/demo/playlist_data.js
+
+# Local track catalogue for "Add a song" (scripts/build_demo_catalog.py)
+/demo/catalog_data.js
+
+# Local Turkish model for the demo (scripts/build_turkish_catalog.py)
+/demo/turkish_data.js
+
+# Built packages
+/dist/

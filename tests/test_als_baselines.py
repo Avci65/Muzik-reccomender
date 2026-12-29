@@ -300,13 +300,13 @@ def test_als_seed_reproducibility_metadata_and_5seed_evaluator(tmp_path: Path) -
 
     # Verify manifest + metrics write_run_bundle compatibility
     manifest_payload = {
+        **meta,
         "run_id": "test_als_run",
         "dataset": "synthetic",
         "split_pair": "train->val",
         "rq": "rq1",
         "model_name": meta["model_name"],
         "git_commit": meta["git_commit"] or "unknown",
-        **meta,
     }
     bundle_dir = write_run_bundle(tmp_path / "run_001", {"seed": 42}, manifest_payload, per_seed_metrics[0])
     assert (bundle_dir / "manifest.json").exists()
