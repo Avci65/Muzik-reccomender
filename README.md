@@ -6,6 +6,8 @@
 
 Streaming services know what you played, not what you liked. This project compares four ways of using listening histories on three public datasets, merges them into one Top-10 list, and shows the result in an interactive demo.
 
+**[Read the report (PDF, 8 pages)](report/Beyond_Listening_Counts.pdf)**
+
 ## Try the demo
 
 1. Download the repository: **Code → Download ZIP**, then unpack it.
@@ -99,10 +101,10 @@ Raw data is not in this repository. Please follow the licences of the sources.
 | [`scripts/`](scripts/) | Commands that build the tables, the figures and the demo data |
 | [`configs/`](configs/) | The settings of the experiments, fixed before the final runs |
 | [`docs/reports/`](docs/reports/) | The results of every run, as JSON and Markdown |
-| [`report/`](report/) | The report (LaTeX source, tables, figures). Its `supplementary_material_v1.1/` is the submitted package; the same results are in `docs/reports/` and `report/tables/`. |
+| [`report/`](report/) | The [report](report/Beyond_Listening_Counts.pdf) (PDF, LaTeX source, tables, figures). Its `supplementary_material_v1.1/` is the submitted package; the same results are in `docs/reports/` and `report/tables/`. |
 | [`cards/`](cards/) | [Datasets](cards/dataset_card.md), [metrics](cards/metric_card.md) and [design decisions](cards/decision_log.md) |
 | [`tests/`](tests/) | Automated tests |
 
 ## Authors
 
-M. Selçuk, A. Avci and A. Tercüman, Department of Computer Engineering, Eskişehir Osmangazi University. Term project of the recommender systems course, December 2026. The use of AI tools is described at the end of the [report](report/v11_IEEE_REPORT.tex).
+M. Selçuk, A. Avci and A. Tercüman, Department of Computer Engineering, Eskişehir Osmangazi University. Term project of the recommender systems course, December 2026. The use of AI tools is described at the end of the [report](report/Beyond_Listening_Counts.pdf).
