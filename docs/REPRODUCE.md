@@ -16,7 +16,7 @@ Sizes, features and limits are in the [dataset card](../cards/dataset_card.md).
 
 ## 2. Prepare the splits
 
-The models start from splits by time for each listener. **The script that builds these splits (`make_splits_v2.py`) is not in this repository.** The rules are in section 3 of the [dataset card](../cards/dataset_card.md), and `python -m src.verify_splits --help` shows how to check your own splits.
+The models start from splits by time for each listener. **The script that builds these splits (`make_splits_v2.py`) is not in this repository.** The rules are in section 3 of the [dataset card](../cards/dataset_card.md), and `python -m src.verify_splits --help` shows how to check your own splits. `python -m src.feature_inventory --help` does the same for the content features.
 
 Expected folders:
 

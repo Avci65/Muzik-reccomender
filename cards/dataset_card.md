@@ -3,7 +3,7 @@
 Status: v1.1, 28 December 2026.
 Scope: the three datasets used in the study, *Music4All-Onion*, *LFM-BeyMS* and *Yambda-50M*. Section 9 describes the data that only the demo uses.
 
-**Counts** were read from `docs/reports/verify_*.json` and `docs/reports/dataset_feature_inventory.json` (the outputs of the split verifier). **Licences and DOIs** were checked on the source pages (Zenodo, Hugging Face).
+**Counts** were read from `docs/reports/verify_*.json` and `docs/reports/dataset_feature_inventory.json` (the outputs of `src/verify_splits.py` and `src/feature_inventory.py`). **Licences and DOIs** were checked on the source pages (Zenodo, Hugging Face).
 
 ## 1. Overview
 

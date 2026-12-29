@@ -139,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
         download(args.out / path, url, size, checksum)
     if "lfm_beyms" in args.only:
         unpack_lfm(args.out / FILES["lfm_beyms"][0][0], args.out)
-    print("Done. Next: build the splits, see README.md in this folder.")
+    print("Done. Next: build the splits, see docs/REPRODUCE.md.")
     return 0
 
 

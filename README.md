@@ -75,7 +75,7 @@ python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python scripts/run_all.py
-pytest -q tests/
+python -m pytest -q tests/
 ```
 
 Training the models again is described in [docs/REPRODUCE.md](docs/REPRODUCE.md).
@@ -99,7 +99,7 @@ Raw data is not in this repository. Please follow the licences of the sources.
 | [`scripts/`](scripts/) | Commands that build the tables, the figures and the demo data |
 | [`configs/`](configs/) | The settings of the experiments, fixed before the final runs |
 | [`docs/reports/`](docs/reports/) | The results of every run, as JSON and Markdown |
-| [`report/`](report/) | The report (LaTeX source, tables, figures) |
+| [`report/`](report/) | The report (LaTeX source, tables, figures). Its `supplementary_material_v1.1/` is the submitted package; the same results are in `docs/reports/` and `report/tables/`. |
 | [`cards/`](cards/) | [Datasets](cards/dataset_card.md), [metrics](cards/metric_card.md) and [design decisions](cards/decision_log.md) |
 | [`tests/`](tests/) | Automated tests |
 

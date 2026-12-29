@@ -15,7 +15,7 @@ Dates are those of the record. Frozen settings are in `configs/experiment_v03.ya
 | D6 | 9 Dec | Rank the full catalogue | Sampled candidates can change the order of the models | Ranking against sampled negatives | Metric card |
 | D7 | 9 Dec | RQ1 to RQ3 score new tracks only; RQ4 and the mixed hybrid score all tracks | Repeats can only be judged when known tracks may be recommended. The two settings are never compared with each other. | One setting for everything | Report III-A |
 | D8 | 9 Dec | Include LFM-BeyMS in RQ4 | Its repeated plays are kept, and it is small enough to run | Leaving it out, as an earlier note said | `configs/experiment_v03.yaml` |
-| D9 | 20 Dec | Report five seeds on all three datasets; Music4All-Onion was rerun and its three-seed results were removed | Same evidence for every dataset | Mixing three and five seeds | Report IV-A; `runs/` |
+| D9 | 20 Dec | Report five seeds on all three datasets; Music4All-Onion was rerun and its three-seed results were removed | Same evidence for every dataset | Mixing three and five seeds | Report IV-A; `docs/reports/t011_summaries/` |
 
 ## Models
 
