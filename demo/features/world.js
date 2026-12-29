@@ -1,5 +1,5 @@
 // One track as a 3D world: the track, its features, and the known tracks behind it. Opened by features/track.js.
-// Adapted from the team's demo (Avci, branch claude/v11-demo, demo/worlds.js): both themes, Turkish, own overlay.
+// Both themes, English and Turkish, own overlay.
 // It only reads what the page hands over; the lists, the ranks and the explanations are computed in recommend.html.
 //
 // Data to form (artistic mappings of track-level values, not a picture of the sound):

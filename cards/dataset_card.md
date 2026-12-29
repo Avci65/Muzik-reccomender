@@ -1,9 +1,9 @@
-# Dataset Card: I2RS 2627F Group A (v1.1)
+# Dataset card
 
-Status: v1.1, 28 December 2026. Owner: Aslıgül (A2).
+Status: v1.1, 28 December 2026.
 Scope: the three datasets used in the study, *Music4All-Onion*, *LFM-BeyMS* and *Yambda-50M*. Section 9 describes the data that only the demo uses.
 
-Source labels follow the project rules. **Counts** were read from `docs/reports/verify_*.json` and `docs/reports/dataset_feature_inventory.json` (the outputs of the split verifier). **Licences and DOIs** were checked on the source pages (Zenodo, Hugging Face).
+**Counts** were read from `docs/reports/verify_*.json` and `docs/reports/dataset_feature_inventory.json` (the outputs of the split verifier). **Licences and DOIs** were checked on the source pages (Zenodo, Hugging Face).
 
 ## 1. Overview
 
@@ -93,12 +93,12 @@ Source: `docs/reports/dataset_feature_inventory.json` (generated 2026-12-11). Ya
 ## 6. Privacy and redistribution
 
 - Raw data, split parquet files, CSV and TSV files, and model files are not committed (`.gitignore`). The repository holds only JSON and Markdown summaries.
-- A private playlist used for the live demo is kept local only (`demo/playlist_data.js`, gitignored). It is not part of these datasets and is not described here.
+- The demo can also read a local file with a personal playlist (`demo/playlist_data.js`). It is not in this repository.
 - Music4All-Onion and LFM-BeyMS are CC BY 4.0. Any redistribution of derived tables must keep attribution to the source DOIs above.
 
 ## 7. Reproduction
 
-Verification runs on local copies of each dataset. The download script, the split scripts and the steps are in `data/` of the package; the commands are in `code/README.md`. The outputs are `docs/reports/verify_*.json` and `docs/reports/dataset_feature_inventory.json`.
+Verification runs on local copies of each dataset. The download script is `scripts/get_data.py`; the steps are in `docs/REPRODUCE.md`. The outputs are `docs/reports/verify_*.json` and `docs/reports/dataset_feature_inventory.json`.
 
 ## 8. References (dataset sources)
 
@@ -120,4 +120,4 @@ This data is used only by the experimental Turkish option of the demo. It was no
 - **The Turkish label is an estimate.** It was made from the artist and the letters in the names.
 - **No dates.** The source has play counts per listener but no listening dates, so a split by time was not possible.
 - **No accuracy claim.** The model was fitted on all pairs, so its lists are examples only.
-- **Redistribution.** `demo/turkish_data.js` in the package holds values derived from these sources; their terms apply to it.
+- **Redistribution.** `demo/turkish_data.js` is not in this repository. It holds values derived from these sources; their terms apply to it.

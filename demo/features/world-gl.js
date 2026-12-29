@@ -1,4 +1,4 @@
-// From the team's demo (Avci, branch claude/v11-demo, demo/worlds-gl.js); the WebGL options and the form of a track differ.
+// WebGL drawing of a single track ("Enter the track").
 // Drawing layer for the 3D view: a small WebGL2 renderer, with no library, so it also runs from file://.
 // It draws three things: lines of constant width, soft points and closed bodies. It knows nothing about recommendations.
 (function () {

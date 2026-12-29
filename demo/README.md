@@ -51,9 +51,8 @@ These functions need the local file `catalog_data.js`.
 
 None of these functions was evaluated, and none is part of the report. Each can be switched off in `fx_config.js`.
 
-## Before a presentation
+## Tips
 
-- Try the screens once on the computer and projector that will be used.
 - If 3D is slow, open `recommend.html?map=flat`.
 - The demo remembers the selected listener in the browser. Use **Reset** to restore the list settings.
 

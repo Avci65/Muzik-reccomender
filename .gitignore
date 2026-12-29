@@ -32,5 +32,5 @@ runs/
 # Local Turkish model for the demo (scripts/build_turkish_catalog.py)
 /demo/turkish_data.js
 
-# Built submission package (scripts/make_v11_zip.py)
+# Built packages
 /dist/

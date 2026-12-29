@@ -605,7 +605,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--data-scripts",
         type=Path,
         default=REPO_ROOT.parent / "data",
-        help="Folder with get_data.py, prep_m4a.py and make_splits_v2.py (default: ../data, as in the package).",
+        help="Folder with get_data.py, prep_m4a.py and make_splits_v2.py (default: ../data).",
     )
     parser.add_argument(
         "--datasets",

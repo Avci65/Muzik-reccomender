@@ -1,4 +1,4 @@
-# Decision log: I2RS 2627F Group A (v1.1)
+# Decision log
 
 Status: 28 December 2026. Main design decisions, with the reason and the place where each is recorded.
 Dates are those of the record. Frozen settings are in `configs/experiment_v03.yaml` (`FROZEN_T006_20261209`).
@@ -35,14 +35,13 @@ Dates are those of the record. Frozen settings are in `configs/experiment_v03.ya
 | D16 | 22 Dec | Yambda-50M mixes three rankings | It has no content features | Filling the place with another method unmarked | Report III-C |
 | D17 | 24 Dec | Present the mix as a balance of familiar and new tracks, not as a more accurate model | CF with the same number of repeats has a higher NDCG@10 on all three datasets | Reporting only the gain over CF | Report IV-F, Table V |
 
-## Demo and presentation
+## Demo
 
 | # | Date | Decision | Reason | Record |
 |---|---|---|---|---|
-| D18 | 22 Dec | The demo runs offline from a double-click | Only uploaded files may be used in the presentation | `demo/README.md` |
+| D18 | 22 Dec | The demo runs offline from a double-click | It has to work without a server or an internet connection | `demo/README.md` |
 | D19 | 22 Dec | Pick the three example listeners by a fixed rule before seeing any list | Avoids choosing listeners whose lists look good | Report IV-G, Table VI |
 | D20 | 23-25 Dec | Mark Sound match, more lists, added songs, uploaded files and the Turkish option as not evaluated | They are outside the protocol | `demo/README.md` |
-| D21 | 26 Dec | Tables stay in the report; the slides use figures | Tables are hard to read on a projector | The presentation |
 
 ## Known limits of these decisions
 
